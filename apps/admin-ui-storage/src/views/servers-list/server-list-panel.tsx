@@ -32,20 +32,6 @@ import styles from './server-list-panel.module.css';
 const PAGE_SIZE = 10;
 const NAME_SORT: SortingState = [{ id: 'name', desc: false }];
 
-// Temporary demo rows for pagination testing. Delete this list and the spread below.
-const DEMO_SERVERS: Array<ServerVolumeSummaryItem> = Array.from({ length: 20 }, (_, index) => {
-  const number = index + 1;
-  return {
-    name: `zz-demo-server-${String(number).padStart(2, '0')}.example.test`,
-    description: `Demo server ${number}`,
-    primaries: (number % 5) + 1,
-    secondaries: number % 3,
-    indexes: (number % 4) + 1,
-    hsmScheduled: number % 2 === 0,
-    indexer: { running: number % 3 !== 0 },
-  };
-});
-
 function clampPageIndex(pagination: PaginationState, rowCount: number): PaginationState {
   const maxPageIndex = Math.max(0, Math.ceil(rowCount / pagination.pageSize) - 1);
   return pagination.pageIndex > maxPageIndex
@@ -71,7 +57,7 @@ export const ServerListPanel = () => {
     pageSize: PAGE_SIZE,
   });
 
-  const servers = [...serverListAll, ...DEMO_SERVERS].filter((item) =>
+  const servers = serverListAll.filter((item) =>
     item.name.includes(searchServer),
   );
   const listLoading = serversLoading || (allServersList.length > 0 && summaryLoading);
