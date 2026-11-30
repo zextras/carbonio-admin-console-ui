@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   type CreateSnackbarFn,
   SnackbarManagerContext,
-} from '../../components/utilities/SnackbarManager';
+} from '../../components/utilities/snackbar-manager';
 import { useSnackbar } from './useSnackbar';
 
 describe('useSnackbar', () => {

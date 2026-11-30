@@ -10,7 +10,7 @@ import { useContext } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Snackbar } from '../../feedback/snackbar/Snackbar';
-import { SnackbarManager, SnackbarManagerContext } from '../SnackbarManager';
+import { SnackbarManager, SnackbarManagerContext } from '../snackbar-manager';
 
 type TriggerProps = {
   args: CreateSnackbarFnArgs;

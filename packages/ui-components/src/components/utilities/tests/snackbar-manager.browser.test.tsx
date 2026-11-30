@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
-import { SnackbarManager, SnackbarManagerContext } from '../SnackbarManager';
+import { SnackbarManager, SnackbarManagerContext } from '../snackbar-manager';
 
 type TriggerProps = {
   args: CreateSnackbarFnArgs;
@@ -95,7 +95,10 @@ describe('SnackbarManager accessibility', () => {
       await expect.element(region).toBeInTheDocument();
 
       const liveRegions = Array.from(region.element().querySelectorAll('[aria-live]'));
-      expect(liveRegions.map((el) => el.getAttribute('aria-live'))).toEqual(['polite', 'assertive']);
+      expect(liveRegions.map((el) => el.getAttribute('aria-live'))).toEqual([
+        'polite',
+        'assertive',
+      ]);
       expect(liveRegions.map((el) => el.textContent)).toEqual(['', '']);
     });
 
