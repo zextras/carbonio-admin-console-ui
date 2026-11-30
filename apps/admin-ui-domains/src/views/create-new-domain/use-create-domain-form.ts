@@ -125,7 +125,6 @@ export function useCreateDomainForm() {
             routeToDomain(response);
           } else {
             createSnackbar({
-              key: 'error',
               severity: 'error',
               label:
                 response?.Body?.Fault?.Reason?.Text ??
@@ -138,7 +137,6 @@ export function useCreateDomainForm() {
         }
       } catch (error) {
         createSnackbar({
-          key: 'error',
           severity: 'error',
           label:
             (error as Error | undefined)?.message ||
@@ -155,7 +153,6 @@ export function useCreateDomainForm() {
 
   function showSuccessSnackBar(domainName: string): void {
     createSnackbar({
-      key: 'success',
       severity: 'success',
       label: t('label.create_domain_success_msg', {
         domainName,

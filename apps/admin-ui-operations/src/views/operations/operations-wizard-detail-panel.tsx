@@ -74,7 +74,6 @@ export const OperationsWizardDetailPanel = ({
 		`;
     copyTextToClipboard(operationItem);
     createSnackbar({
-      key: 'success',
       severity: 'success',
       label: t('operations.copy_operation_successfully', 'Operation details copied successfully'),
       autoHideTimeout: 3000,

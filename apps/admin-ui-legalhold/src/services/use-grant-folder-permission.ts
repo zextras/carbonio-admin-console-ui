@@ -30,7 +30,6 @@ export function useGrantFolderPermission() {
     },
     onSuccess: () => {
       createSnackbar({
-        key: 'success',
         severity: 'success',
         label: t('legal_hold.permission_given_successfully', 'Permission given successfully'),
         autoHideTimeout: 3000,
@@ -40,7 +39,6 @@ export function useGrantFolderPermission() {
     },
     onError: (error: Error) => {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label:
           error.message ||

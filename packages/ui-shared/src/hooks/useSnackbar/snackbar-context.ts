@@ -29,13 +29,8 @@ type CreateSnackbarFnArgs = {
 	target?: Window;
 	/** Flag to disable the Portal implementation */
 	disablePortal?: boolean;
-	/**
-	 * Show a progress bar for the auto-hide timeout counter.
-	 * Be sure to have uniq keys when showing the progress bar on multiple snackbars.
-	 */
+	/** Show a progress bar for the auto-hide timeout counter. */
 	progressBar?: boolean;
-	/** Component key */
-	key?: string;
 	/**
 	 * Define the behavior over the previous snackbar in the stack.
 	 * When true, hide the previous snackbar, show this snackbar immediately, by placing it at the head of the stack.

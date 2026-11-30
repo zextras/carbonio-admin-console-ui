@@ -101,7 +101,6 @@ export const ActivationTokenSection = ({ onMenuOptionSelect }: ActivationTokenSe
     } else {
       onMenuOptionSelect?.(option);
       createSnackbar({
-        key: 'info-snackbar',
         severity: 'info',
         label: t(
           'core.subscription.renewal_in_progress',

@@ -120,7 +120,6 @@ export const AdvancedDelegatesTable = ({
 
 			if (!editMode) {
 				createSnackbar({
-					key: 'success',
 					severity: 'success',
 					label: t(
 						'account_details.delegate_deleted_successfully',
@@ -183,7 +182,6 @@ export const AdvancedDelegatesTable = ({
 						setShowCreateIdentity(false);
 
 						createSnackbar({
-							key: 'success',
 							severity: 'success',
 							label: editMode
 								? t('account_details.delegate_updated_successfully', 'Delegate`s rights updated successfully')

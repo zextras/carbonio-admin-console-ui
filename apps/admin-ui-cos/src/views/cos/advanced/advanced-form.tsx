@@ -158,7 +158,6 @@ export const CosAdvancedForm = ({
         }
       } catch {
         createSnackbar({
-          key: 'error',
           severity: 'error',
           label: errorMessage,
           autoHideTimeout: 3000,

@@ -226,7 +226,6 @@ export function useAccountFormProvider({
 
   const errorSnackbar = (label: string): void => {
     createSnackbar({
-      key: 'error',
       severity: 'error',
       label,
       autoHideTimeout: 3000,
@@ -237,7 +236,6 @@ export function useAccountFormProvider({
 
   const successSnackbar = (label: string): void => {
     createSnackbar({
-      key: 'success',
       severity: 'success',
       label,
       autoHideTimeout: 3000,

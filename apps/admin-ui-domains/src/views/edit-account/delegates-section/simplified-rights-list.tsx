@@ -91,7 +91,6 @@ export const SimplifiedRightsList = ({
       );
 
       createSnackbar({
-        key: 'success',
         severity: 'success',
         label: t('account_details.delegate_deleted_successfully', 'Delegate deleted successfully'),
         autoHideTimeout: 3000,

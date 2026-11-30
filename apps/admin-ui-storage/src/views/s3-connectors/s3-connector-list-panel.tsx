@@ -110,7 +110,6 @@ export const S3ConnectorListPanel = () => {
       if (response.ok) {
         void queryClient.invalidateQueries({ queryKey: s3ConnectorVolumeQueryKeys.s3Connectors() });
         createSnackbar({
-          key: '1',
           severity: 'success',
           label: t('label.delete_bucket_sucess', 'The {{name}} has been removed', {
             name: connectorDeleteName?.bucketName,
@@ -123,7 +122,6 @@ export const S3ConnectorListPanel = () => {
           typeof response?.error === 'string' ? response.error : response?.error?.message;
 
         createSnackbar({
-          key: '1',
           severity: 'error',
           label:
             errorMessage ||
@@ -135,7 +133,6 @@ export const S3ConnectorListPanel = () => {
       }
     } catch (err) {
       createSnackbar({
-        key: '1',
         severity: 'error',
         label:
           (err instanceof Error ? err.message : undefined) ||

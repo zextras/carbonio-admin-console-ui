@@ -19,7 +19,6 @@ export function usePurgeBackup() {
     mutationFn: (server: string) => triggerBackupPurge(server),
     onError: (error) => {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label:
           error?.message ??

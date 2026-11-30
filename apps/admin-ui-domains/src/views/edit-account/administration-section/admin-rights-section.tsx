@@ -119,7 +119,6 @@ export const AdminRightsSection = ({
 
   const successSnackbar = (label: string): void => {
     createSnackbar({
-      key: 'success',
       severity: 'success',
       label,
       autoHideTimeout: 3000,
@@ -130,7 +129,6 @@ export const AdminRightsSection = ({
 
   const errorSnackbar = (): void => {
     createSnackbar({
-      key: 'error',
       severity: 'error',
       label: t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
       autoHideTimeout: 3000,

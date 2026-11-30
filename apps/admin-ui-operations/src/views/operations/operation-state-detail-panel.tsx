@@ -44,7 +44,6 @@ export const OperationStateDetailPanel = ({
   useEffect(() => {
     if (isError) {
       createSnackbar({
-        key: '1',
         severity: 'error',
         label: t('label.operation.get_all_operation_error', '{{name}}', {
           name: '',

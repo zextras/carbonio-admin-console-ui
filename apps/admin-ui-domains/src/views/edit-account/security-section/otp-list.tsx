@@ -144,7 +144,6 @@ export const OtpList = ({ onGenerate }: OtpListProps) => {
           if (res.ok) {
             setSelectedRows([]);
             createSnackbar({
-              key: 'success',
               severity: 'success',
               label: t('label.otp_deleted_successfully', 'OTP has been deleted successfully'),
               autoHideTimeout: 3000,
@@ -153,7 +152,6 @@ export const OtpList = ({ onGenerate }: OtpListProps) => {
             });
           } else {
             createSnackbar({
-              key: 'error',
               severity: 'error',
               label: t(
                 'label.something_wrong_wrror_msg',
@@ -181,7 +179,6 @@ export const OtpList = ({ onGenerate }: OtpListProps) => {
             res.ok === true || res.ok === 'true' || res.ok === 'ok';
           if (isRestoreSuccess) {
             createSnackbar({
-              key: 'success',
               severity: 'success',
               label: t(
                 'label.otp_restored_successfully',
@@ -195,7 +192,6 @@ export const OtpList = ({ onGenerate }: OtpListProps) => {
             return;
           }
           createSnackbar({
-            key: 'error',
             severity: 'error',
             label: t(
               'label.something_wrong_wrror_msg',
@@ -208,7 +204,6 @@ export const OtpList = ({ onGenerate }: OtpListProps) => {
         },
         onError: (): void => {
           createSnackbar({
-            key: 'error',
             severity: 'error',
             label: t(
               'label.something_wrong_wrror_msg',

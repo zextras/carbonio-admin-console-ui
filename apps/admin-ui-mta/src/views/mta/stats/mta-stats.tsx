@@ -264,7 +264,6 @@ export const MTAStats = () => {
           void queryClient.invalidateQueries({ queryKey: mtaQueryKeys.mailQueueInfo(server.name) });
         });
         createSnackbar({
-          key: 'success',
           severity: 'success',
           label: t('mta.mail_queue_flush_successfully', 'Mail queue flush successfully'),
           autoHideTimeout: 3000,
@@ -273,7 +272,6 @@ export const MTAStats = () => {
         });
       } catch (error) {
         createSnackbar({
-          key: 'error',
           severity: 'error',
           label:
             (error as { error?: { message?: string } })?.error?.message ??

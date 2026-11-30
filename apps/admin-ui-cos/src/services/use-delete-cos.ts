@@ -21,7 +21,6 @@ export function useDeleteCos() {
     onSuccess: async (_data, { cosName }) => {
       await queryClient.invalidateQueries({ queryKey: cosQueryKeys.all });
       createSnackbar({
-        key: 'info',
         severity: 'info',
         label: t('label.delete_cos_succeess', {
           cosname: cosName,
@@ -34,7 +33,6 @@ export function useDeleteCos() {
     },
     onError: (error) => {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label:
           error?.message ||

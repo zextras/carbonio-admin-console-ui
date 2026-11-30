@@ -50,10 +50,7 @@ type SnackbarProps = {
   target?: Window;
   /** Flag to disable the Portal implementation */
   disablePortal?: boolean;
-  /**
-   * Show a progress bar for the auto-hide timeout counter.
-   * Be sure to have uniq keys when showing the progress bar on multiple snackbars.
-   */
+  /** Show a progress bar for the auto-hide timeout counter. */
   progressBar?: boolean;
   ref?: React.Ref<HTMLDivElement>;
 };

@@ -34,7 +34,6 @@ export const DoneDetailPanel = () => {
   useEffect(() => {
     if (isError) {
       createSnackbar({
-        key: '1',
         severity: 'error',
         label: t('label.operation.get_done_operation_error', '{{name}}', {
           name: '',

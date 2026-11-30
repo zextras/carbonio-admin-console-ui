@@ -125,7 +125,6 @@ describe('formatZimbraDateOr', () => {
 describe('somethingWrongSnackbarConfig', () => {
   it('uses the error message when available', () => {
     expect(somethingWrongSnackbarConfig({ message: 'boom' }, t)).toEqual({
-      key: 'error',
       severity: 'error',
       label: 'boom',
       autoHideTimeout: 3000,

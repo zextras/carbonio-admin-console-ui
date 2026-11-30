@@ -206,7 +206,6 @@ export const SendAsTab: FC<SendAsTabProps> = ({
         const fault = responses.find((r: any) => r?.Fault);
         if (fault) {
           createSnackbar({
-            key: 'error',
             severity: 'error',
             label: fault?.Fault?.Reason?.Text,
             autoHideTimeout: 3000,
@@ -217,7 +216,6 @@ export const SendAsTab: FC<SendAsTabProps> = ({
           const updatedEmails = uniq(sendEmailsList.concat(newSenders));
           form.setFieldValue('sendEmails', updatedEmails);
           createSnackbar({
-            key: 'success',
             severity: 'success',
             label: t(
               'domain.distributionList.sendAs.senderAddedSuccessfully',
@@ -232,7 +230,6 @@ export const SendAsTab: FC<SendAsTabProps> = ({
       })
       .catch((error: any) => {
         createSnackbar({
-          key: 'error',
           severity: 'error',
           label: error?.message
             ? error?.message
@@ -274,7 +271,6 @@ export const SendAsTab: FC<SendAsTabProps> = ({
       .then((response: any) => {
         if (response?.Fault) {
           createSnackbar({
-            key: 'error',
             severity: 'error',
             label: response?.Fault?.Reason?.Text,
             autoHideTimeout: 3000,
@@ -292,7 +288,6 @@ export const SendAsTab: FC<SendAsTabProps> = ({
           form.setFieldValue('sendEmails', updatedEmails);
           setSelectedSendEmail([]);
           createSnackbar({
-            key: 'success',
             severity: 'success',
             label: t(
               'domain.distributionList.sendAs.senderRemovedSuccessfully',
@@ -308,7 +303,6 @@ export const SendAsTab: FC<SendAsTabProps> = ({
       })
       .catch((error: any) => {
         createSnackbar({
-          key: 'error',
           severity: 'error',
           label: error?.message
             ? error?.message
@@ -340,7 +334,6 @@ export const SendAsTab: FC<SendAsTabProps> = ({
       sendEmailsList.some((s: any) => s?.name === editingEmailItem?.name && s?.sendAcl === newAcl)
     ) {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label: t(
           'label.distribution_list_already_in_list_error',
@@ -393,7 +386,6 @@ export const SendAsTab: FC<SendAsTabProps> = ({
         );
         form.setFieldValue('sendEmails', updatedList);
         createSnackbar({
-          key: 'success',
           severity: 'success',
           label: t(
             'domain.distributionList.sendAs.permissionUpdatedSuccessfully',
@@ -409,7 +401,6 @@ export const SendAsTab: FC<SendAsTabProps> = ({
       })
       .catch((error: any) => {
         createSnackbar({
-          key: 'error',
           severity: 'error',
           label: error?.message
             ? error?.message

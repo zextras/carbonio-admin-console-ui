@@ -273,7 +273,6 @@ const ResourceEditForm = ({ selectedResource, rawResource, onClose }: ResourceEd
   function handleSave(): void {
     if (currentValues.password && currentValues.password.length < 6) {
       createSnackbar({
-        key: 'pw-short',
         severity: 'error',
         label: t('label.password_length_msg', 'Password should be more than 5 characters'),
         autoHideTimeout: 3000,
@@ -284,7 +283,6 @@ const ResourceEditForm = ({ selectedResource, rawResource, onClose }: ResourceEd
     }
     if (currentValues.password !== currentValues.repeatPassword) {
       createSnackbar({
-        key: 'pw-mismatch',
         severity: 'error',
         label: t('label.password_and_repeat_password_not_match', 'Passwords do not match'),
         autoHideTimeout: 3000,

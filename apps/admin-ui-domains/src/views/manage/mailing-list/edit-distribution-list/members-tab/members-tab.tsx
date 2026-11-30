@@ -180,7 +180,6 @@ export const MembersTab: FC<MembersTabProps> = ({
         const fault = responses.find((r: any) => r?.Fault);
         if (fault) {
           createSnackbar({
-            key: 'error',
             severity: 'error',
             label: fault?.Fault?.Reason?.Text,
             autoHideTimeout: 3000,
@@ -194,7 +193,6 @@ export const MembersTab: FC<MembersTabProps> = ({
           setSearchMember('');
           setMemberErrorMessage('');
           createSnackbar({
-            key: 'success',
             severity: 'success',
             label: t(
               'domain.distributionList.memberAddedSuccessfully',
@@ -209,7 +207,6 @@ export const MembersTab: FC<MembersTabProps> = ({
       })
       .catch((error: any) => {
         createSnackbar({
-          key: 'error',
           severity: 'error',
           label: error?.message
             ? error?.message
@@ -241,7 +238,6 @@ export const MembersTab: FC<MembersTabProps> = ({
       .then((response: any) => {
         if (response?.Fault) {
           createSnackbar({
-            key: 'error',
             severity: 'error',
             label: response?.Fault?.Reason?.Text,
             autoHideTimeout: 3000,
@@ -258,7 +254,6 @@ export const MembersTab: FC<MembersTabProps> = ({
             setFilterMember('');
           }
           createSnackbar({
-            key: 'success',
             severity: 'success',
             label: t(
               'domain.distributionList.memberDeletedSuccessfully',
@@ -274,7 +269,6 @@ export const MembersTab: FC<MembersTabProps> = ({
       })
       .catch((error: any) => {
         createSnackbar({
-          key: 'error',
           severity: 'error',
           label: error?.message
             ? error?.message

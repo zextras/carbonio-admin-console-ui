@@ -24,6 +24,38 @@ const Trigger = ({ args }: TriggerProps) => {
   );
 };
 
+type IdenticalSnackbarTriggersProps = {
+  onCreated: (close: () => void) => void;
+};
+
+/** Queues two snackbars with the same severity and label, told apart only by their action label. */
+const IdenticalSnackbarTriggers = ({ onCreated }: IdenticalSnackbarTriggersProps) => {
+  const createSnackbar = useContext(SnackbarManagerContext);
+  return (
+    <>
+      {['First', 'Second'].map((actionLabel) => (
+        <button
+          key={actionLabel}
+          type="button"
+          onClick={() => {
+            const close = createSnackbar?.({
+              label: 'Saved',
+              severity: 'success',
+              actionLabel,
+              disableAutoHide: true,
+            });
+            if (close) {
+              onCreated(close);
+            }
+          }}
+        >
+          Queue {actionLabel}
+        </button>
+      ))}
+    </>
+  );
+};
+
 type RenderManagerOptions = {
   autoHideDefaultTimeout?: number;
 };
@@ -198,6 +230,39 @@ describe('SnackbarManager accessibility', () => {
       page.getByRole('button', { name: 'Show Saved' }).element().focus();
 
       await expect.element(page.getByText('Saved')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('snackbar identity', () => {
+    it('should restart the auto-hide timer when an identical snackbar replaces the visible one', async () => {
+      await renderManager([
+        { label: 'Saved', severity: 'success', autoHideTimeout: 1000, replace: true },
+      ]);
+      const show = page.getByRole('button', { name: 'Show Saved' });
+
+      await show.click();
+      await wait(700);
+      await show.click();
+      await wait(500);
+
+      await expect.element(page.getByText('Saved')).toBeVisible();
+    });
+
+    it('should close only its own snackbar when another identical one is queued', async () => {
+      const closeFns: Array<() => void> = [];
+      await render(
+        <SnackbarManager>
+          <IdenticalSnackbarTriggers onCreated={(close) => closeFns.push(close)} />
+        </SnackbarManager>,
+      );
+      await page.getByRole('button', { name: 'Queue First' }).click();
+      await page.getByRole('button', { name: 'Queue Second' }).click();
+      await expect.element(page.getByRole('button', { name: 'First' })).toBeVisible();
+
+      closeFns[0]();
+
+      await expect.element(page.getByRole('button', { name: 'Second' })).toBeVisible();
+      await expect.element(page.getByRole('button', { name: 'First' })).not.toBeInTheDocument();
     });
   });
 });

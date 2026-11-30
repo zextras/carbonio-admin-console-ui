@@ -82,7 +82,6 @@ export const MembersSection: FC<any> = () => {
     const parsed = parseEmailInput(member);
     if (parsed.type === 'undefined') {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label: `${t('label.invalid_email_address', 'Invalid email address')} ${member}`,
         autoHideTimeout: 3000,
@@ -93,7 +92,6 @@ export const MembersSection: FC<any> = () => {
     }
     if (parsed.type === 'invalid') {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label: `${t('label.invalid_email_address', 'Invalid email address')} ${
           parsed.firstInvalid

@@ -105,7 +105,6 @@ export const PasswordFields = ({
           });
           if (data) {
             createSnackbar({
-              key: 'success',
               severity: 'success',
               label: t(
                 'account_details.user_password_deleted',

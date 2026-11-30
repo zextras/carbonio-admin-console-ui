@@ -129,7 +129,6 @@ export const SendToTab: FC<SendToTabProps> = ({ form, searchUserLabelValue }) =>
         return;
       case 'undefined':
         createSnackbar({
-          key: 'error',
           severity: 'error',
           label: `${t('label.invalid_email_address', 'Invalid email address')} ${grantEmailItem}`,
           autoHideTimeout: 3000,

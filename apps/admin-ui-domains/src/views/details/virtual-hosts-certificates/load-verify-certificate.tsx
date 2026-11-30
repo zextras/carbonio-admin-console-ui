@@ -84,7 +84,6 @@ export const LoadAndVerifyCert = ({
     await form.validate('change');
     if (!canVerify) {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label: isCertificateAvailable
           ? t(

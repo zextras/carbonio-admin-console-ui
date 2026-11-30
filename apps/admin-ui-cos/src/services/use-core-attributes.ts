@@ -29,7 +29,6 @@ export const useCoreAttributes = (body: Array<CoreAttributeRequest>) => {
   useEffect(() => {
     if (result.error) {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label: result.error?.message
           ? result.error.message

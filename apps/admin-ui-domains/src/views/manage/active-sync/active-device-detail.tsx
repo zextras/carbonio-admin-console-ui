@@ -195,7 +195,6 @@ const ActiveDeviceDetailForm = ({
         // failed one and replaces it — re-raise the failure here so the final
         // visible feedback is accurate for a partially-failed save.
         createSnackbar({
-          key: 'error',
           severity: 'error',
           label:
             failure.reason instanceof Error

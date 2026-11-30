@@ -172,7 +172,6 @@ export function EditHsmPolicyVolumesSection({
                 );
                 if (available.length > 0) {
                   createSnackbar({
-                    key: 'error',
                     severity: 'error',
                     label: t(
                       'hsm.volume_already_selected_in_destination',
@@ -239,7 +238,6 @@ export function EditHsmPolicyVolumesSection({
                 );
                 if (available.length > 0) {
                   createSnackbar({
-                    key: 'error',
                     severity: 'error',
                     label: t(
                       'hsm.volume_already_selected_in_source',

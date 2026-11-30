@@ -51,7 +51,6 @@ export function useVirtualHostsForm({ defaultValues, zimbraId }: UseVirtualHosts
         if (Array.isArray(result?.warning) && result.warning.length > 0) {
           result.warning.forEach((warning) => {
             createSnackbar({
-              key: `warning-${warning.type ?? 'virtual-host'}`,
               severity: 'warning',
               label:
                 warning.message ??

@@ -29,7 +29,6 @@ export function useModifyAccount() {
     },
     onError: (error: Error) => {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label: error?.message
           ? error.message

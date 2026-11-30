@@ -307,7 +307,6 @@ export function VolumesDetailPanel() {
 
   const showCreateErrorSnackbar = (detailsMessage?: unknown): void => {
     createSnackbar({
-      key: 'error',
       severity: 'error',
       label: t('label.volume_detail_error', '{{message}}', {
         message: defaultCreateErrorMessage,
@@ -350,7 +349,6 @@ export function VolumesDetailPanel() {
           )[0];
           if (deleteResponse?.ok) {
             createSnackbar({
-              key: '1',
               severity: 'success',
               label: t('label.volume_deleted', 'Volume deleted successfully'),
             });
@@ -359,7 +357,6 @@ export function VolumesDetailPanel() {
             setOpen(false);
           } else {
             createSnackbar({
-              key: '1',
               severity: 'error',
               label: t('label.volume_detail_error', '{{message}}', {
                 message: 'Something went wrong, please try again',
@@ -370,7 +367,6 @@ export function VolumesDetailPanel() {
         })
         .catch(() => {
           createSnackbar({
-            key: 'error',
             severity: 'error',
             label: t('label.volume_detail_error', '{{message}}', {
               message: 'Something went wrong, please try again',
@@ -398,7 +394,6 @@ export function VolumesDetailPanel() {
           const typeResponse = res as { _jsns: string };
           if (typeResponse?._jsns === ZIMBRA_ADMIN_URN) {
             createSnackbar({
-              key: '1',
               severity: 'success',
               label: t('label.volume_deleted', 'Volume deleted successfully'),
             });
@@ -409,7 +404,6 @@ export function VolumesDetailPanel() {
         })
         .catch(() => {
           createSnackbar({
-            key: 'error',
             severity: 'error',
             label: t('label.volume_detail_error', '{{message}}', {
               message: 'Something went wrong, please try again',
@@ -522,7 +516,6 @@ export function VolumesDetailPanel() {
             pendingOnCompleteRef.current = (): void => {
               invalidateVolumes();
               createSnackbar({
-                key: '1',
                 severity: 'success',
                 label: t('label.volume_created_msg', 'The volume has been created successfully'),
               });
@@ -610,7 +603,6 @@ export function VolumesDetailPanel() {
           pendingOnCompleteRef.current = (): void => {
             if (activateOutcome === 'success') {
               createSnackbar({
-                key: '1',
                 severity: 'success',
                 label: t('label.volume_active', '{{volumeName}} is Currently active', {
                   volumeName: attr?.name,
@@ -621,7 +613,6 @@ export function VolumesDetailPanel() {
             }
             invalidateVolumes();
             createSnackbar({
-              key: '1',
               severity: 'success',
               label: t('label.volume_created_msg', 'The volume has been created successfully'),
             });
@@ -656,7 +647,6 @@ export function VolumesDetailPanel() {
           pendingOnCompleteRef.current = (): void => {
             if (activateOutcome === 'success') {
               createSnackbar({
-                key: '1',
                 severity: 'success',
                 label: t('label.volume_active', '{{volumeName}} is Currently active', {
                   volumeName: attr?.name,
@@ -667,7 +657,6 @@ export function VolumesDetailPanel() {
             }
             invalidateVolumes();
             createSnackbar({
-              key: '1',
               severity: 'success',
               label: t('label.volume_created_msg', 'The volume has been created successfully'),
             });

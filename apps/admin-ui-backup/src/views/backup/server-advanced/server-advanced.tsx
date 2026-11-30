@@ -138,7 +138,6 @@ function ServerAdvancedContent({
       const data = await setCoreAttributes<SetCoreAttributesResponse>(body);
       if (data?.errors && Array.isArray(data?.errors)) {
         createSnackbar({
-          key: 'error',
           severity: 'error',
           label:
             data?.errors[0]?.error ??
@@ -151,7 +150,6 @@ function ServerAdvancedContent({
         form.reset(value, { keepDefaultValues: true });
         void queryClient.invalidateQueries({ queryKey: backupQueryKeys.serverConfig(serverId) });
         createSnackbar({
-          key: 'success',
           severity: 'success',
           label: t(
             'label.the_last_changes_has_been_saved_successfully',

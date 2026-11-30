@@ -29,7 +29,7 @@ export const useRestoreDeleteAccount = ({ onRestored }: UseRestoreDeleteAccountO
   const createSnackbar = useSnackbar();
 
   function showErrorSnackbar(label: string): void {
-    createSnackbar({ key: 'error', severity: 'error', label, ...SNACKBAR_OPTIONS });
+    createSnackbar({ severity: 'error', label, ...SNACKBAR_OPTIONS });
   }
 
   return useMutation({
@@ -45,7 +45,6 @@ export const useRestoreDeleteAccount = ({ onRestored }: UseRestoreDeleteAccountO
       }
       if (data?.operationId) {
         createSnackbar({
-          key: 'success',
           severity: 'success',
           label: t(
             'label.restore_account_has_added_operation_queue',

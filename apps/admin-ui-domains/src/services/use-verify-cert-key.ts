@@ -24,7 +24,6 @@ export function useVerifyCertKey() {
     onSuccess: (data) => {
       if (data?.verifyResult === INVALID) {
         createSnackbar({
-          key: 'error',
           severity: 'error',
           label: t(
             'domain.certificate_invalid_error',
@@ -38,7 +37,6 @@ export function useVerifyCertKey() {
       }
       if (data?.verifyResult) {
         createSnackbar({
-          key: 'success',
           severity: 'success',
           label: t('domain.certificate_valid', 'The certificate is valid'),
           autoHideTimeout: 3000,
@@ -48,7 +46,6 @@ export function useVerifyCertKey() {
         return;
       }
       createSnackbar({
-        key: 'warning',
         severity: 'warning',
         label: t(
           'domain.certificate_valid_but_either_expired_or_exists_non_trusted_CA',
@@ -61,7 +58,6 @@ export function useVerifyCertKey() {
     },
     onError: (error: Error) => {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label: error?.message
           ? error.message

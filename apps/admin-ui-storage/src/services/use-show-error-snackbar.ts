@@ -24,7 +24,6 @@ export function useShowErrorSnackbar(
     // eslint-disable-next-line react-you-might-not-need-an-effect/no-event-handler -- snackbar is an imperative API; the only way to bridge query error state to it is via an effect. Global QueryCache.onError would require modifying the shared ui-shared provider (affecting all apps).
     if (hasError) {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label,
         autoHideTimeout,

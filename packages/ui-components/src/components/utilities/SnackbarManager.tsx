@@ -10,7 +10,7 @@ import {
   type CreateSnackbarFnArgs,
   SnackbarManagerContext,
 } from '@zextras/ui-shared';
-import { type JSX, type PropsWithChildren, useReducer } from 'react';
+import { type JSX, type PropsWithChildren, useReducer, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -26,7 +26,8 @@ const SNACKBAR_ACTION = {
 type SnackbarSeverity = NonNullable<SnackbarProps['severity']>;
 
 type SnackbarEntry = {
-  key: string;
+  /** Manager-generated, unique per createSnackbar call. */
+  id: number;
   severity: SnackbarSeverity;
   element: JSX.Element;
 };
@@ -38,7 +39,7 @@ type SnackbarAction =
     }
   | { type: typeof SNACKBAR_ACTION.POP }
   | { type: typeof SNACKBAR_ACTION.POP_AND_PREPEND; value: SnackbarEntry }
-  | { type: typeof SNACKBAR_ACTION.REMOVE; key: string };
+  | { type: typeof SNACKBAR_ACTION.REMOVE; id: number };
 
 function snackbarsReducer(state: Array<SnackbarEntry>, action: SnackbarAction): Array<SnackbarEntry> {
   switch (action.type) {
@@ -52,7 +53,7 @@ function snackbarsReducer(state: Array<SnackbarEntry>, action: SnackbarAction): 
       return [action.value, ...state.slice(1)];
     }
     case 'remove': {
-      return state.filter((snackbar) => snackbar.key !== action.key);
+      return state.filter((snackbar) => snackbar.id !== action.id);
     }
     default: {
       return state;
@@ -79,10 +80,10 @@ type SnackbarManagerProps = PropsWithChildren<{
 function SnackbarManager({ children, autoHideDefaultTimeout }: SnackbarManagerProps): JSX.Element {
   const { t } = useTranslation();
   const [snackbars, dispatchSnackbar] = useReducer(snackbarsReducer, []);
+  const lastIdRef = useRef(0);
 
   const createSnackbar: CreateSnackbarFn = ({
     label,
-    key,
     severity = 'info',
     onActionClick,
     onClose,
@@ -103,16 +104,17 @@ function SnackbarManager({ children, autoHideDefaultTimeout }: SnackbarManagerPr
       }
       dispatchSnackbar({ type: SNACKBAR_ACTION.POP });
     };
-    const snackKey = key ?? `${severity}-${label}`;
+    lastIdRef.current += 1;
+    const id = lastIdRef.current;
 
     dispatchSnackbar({
       type: replace ? SNACKBAR_ACTION.POP_AND_PREPEND : SNACKBAR_ACTION.PUSH,
       value: {
-        key: snackKey,
+        id,
         severity,
         element: (
           <Snackbar
-            key={snackKey}
+            key={id}
             open
             disablePortal
             severity={severity}
@@ -129,7 +131,7 @@ function SnackbarManager({ children, autoHideDefaultTimeout }: SnackbarManagerPr
       },
     });
 
-    return () => dispatchSnackbar({ type: 'remove', key: snackKey });
+    return () => dispatchSnackbar({ type: SNACKBAR_ACTION.REMOVE, id });
   };
 
   const visible = snackbars.at(0);

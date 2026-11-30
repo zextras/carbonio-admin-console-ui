@@ -46,7 +46,6 @@ export const useStopOperation = (
       }
       if (ok) {
         createSnackbar({
-          key: 'success',
           severity: 'success',
           label: t(successI18nKey, successDefault, {
             name: vars.name,
@@ -58,7 +57,6 @@ export const useStopOperation = (
         void queryClient.invalidateQueries({ queryKey: operationQueryKeys.allOperations() });
       } else {
         createSnackbar({
-          key: 'error',
           severity: 'error',
           label: t('label.stop_operation_helperText', '{{message}}', {
             message: errorMessage,
@@ -72,7 +70,6 @@ export const useStopOperation = (
     },
     onError: (error) => {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label: t('label.operation.stop_operation_error', '{{name}}', {
           name: error?.message,

@@ -84,7 +84,6 @@ export const DomainSaml = () => {
 
   function showSuccessSnackbar(label: string): void {
     createSnackbar({
-      key: 'success',
       severity: 'success',
       label,
       autoHideTimeout: SNACKBAR_TIMEOUT,
@@ -99,7 +98,6 @@ export const DomainSaml = () => {
         ? error.message
         : t('label.something_wrong_error_msg', 'Something went wrong. Please try again.');
     createSnackbar({
-      key: 'error',
       severity: 'error',
       label: message,
       autoHideTimeout: SNACKBAR_TIMEOUT,

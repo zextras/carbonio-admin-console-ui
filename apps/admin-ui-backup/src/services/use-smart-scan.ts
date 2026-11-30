@@ -19,7 +19,6 @@ export function useSmartScan() {
     mutationFn: (server: string) => triggerSmartScan(server),
     onError: (error) => {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label:
           error?.message ??

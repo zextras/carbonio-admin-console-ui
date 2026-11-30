@@ -46,7 +46,6 @@ export const DeleteAccountDialog = ({
 
   const onSuccess = (message: string): void => {
     createSnackbar({
-      key: 'success',
       severity: 'success',
       label: message,
       autoHideTimeout: 3000,
@@ -60,7 +59,6 @@ export const DeleteAccountDialog = ({
   const onError = (error: { message?: string }): void => {
     setIsRequestInProgress(false);
     createSnackbar({
-      key: 'error',
       severity: 'error',
       label: error?.message
         ? error?.message

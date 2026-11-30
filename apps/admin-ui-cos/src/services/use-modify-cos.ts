@@ -26,7 +26,6 @@ export function useModifyCos(cosId?: string) {
         void queryClient.invalidateQueries({ queryKey: cosQueryKeys.detail(cosId) });
       }
       createSnackbar({
-        key: 'success',
         severity: 'success',
         label: t(
           'label.the_last_changes_has_been_saved_successfully',
@@ -39,7 +38,6 @@ export function useModifyCos(cosId?: string) {
     },
     onError: () => {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label: t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
         autoHideTimeout: 3000,

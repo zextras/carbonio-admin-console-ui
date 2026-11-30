@@ -137,7 +137,6 @@ export function useSaveCalResource(resourceId: string) {
     },
     onSuccess: () => {
       createSnackbar({
-        key: 'save-resource-success',
         severity: 'success',
         label: t('label.changes_have_been_saved', 'The changes have been saved'),
         autoHideTimeout: 3000,
@@ -151,7 +150,6 @@ export function useSaveCalResource(resourceId: string) {
     },
     onError: (error: Error) => {
       createSnackbar({
-        key: 'save-resource-error',
         severity: 'error',
         label:
           error.message ||
@@ -173,7 +171,6 @@ export function useDeleteCalResource() {
     mutationFn: (resourceId: string) => deleteCalendarResource(resourceId),
     onSuccess: () => {
       createSnackbar({
-        key: 'delete-resource-success',
         severity: 'success',
         label: t(
           'label.resource_deleted_successfully_generic',
@@ -189,7 +186,6 @@ export function useDeleteCalResource() {
     },
     onError: (error: Error) => {
       createSnackbar({
-        key: 'delete-resource-error',
         severity: 'error',
         label:
           error.message ||
@@ -212,7 +208,6 @@ export function useDisableCalResource() {
       modifyCalendarResource(resourceId, [{ n: 'zimbraAccountStatus', _content: 'closed' }]),
     onSuccess: () => {
       createSnackbar({
-        key: 'disable-resource-success',
         severity: 'success',
         label: t(
           'label.resource_disabled_successfully_generic',
@@ -228,7 +223,6 @@ export function useDisableCalResource() {
     },
     onError: (error: Error) => {
       createSnackbar({
-        key: 'disable-resource-error',
         severity: 'error',
         label:
           error.message ||
@@ -304,7 +298,6 @@ export function useCreateCalResource() {
     },
     onSuccess: (_, input) => {
       createSnackbar({
-        key: 'create-resource-success',
         severity: 'success',
         label: t('label.create_resource_success_msg', {
           resourceName: input.resourceName,
@@ -320,7 +313,6 @@ export function useCreateCalResource() {
     },
     onError: (error: Error) => {
       createSnackbar({
-        key: 'create-resource-error',
         severity: 'error',
         label:
           error.message ||
@@ -348,7 +340,6 @@ export function useDelegateAuth() {
         );
       } else {
         createSnackbar({
-          key: 'delegate-auth-error',
           severity: 'error',
           label: t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
           autoHideTimeout: 3000,
@@ -359,7 +350,6 @@ export function useDelegateAuth() {
     },
     onError: (error: Error) => {
       createSnackbar({
-        key: 'delegate-auth-error',
         severity: 'error',
         label:
           error.message ||

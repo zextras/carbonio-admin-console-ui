@@ -66,7 +66,6 @@ export const CosListPanel = () => {
   useEffect(() => {
     if (error) {
       createSnackbar({
-        key: 'cos-list-error',
         severity: 'error',
         label: t('label.error_loading_cos_list', 'Failed to load COS list. Please try again.'),
         autoHideTimeout: 5000,

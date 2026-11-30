@@ -117,7 +117,6 @@ const GlobalDetailPanelContent = ({
       ) {
         setTimeout(() => {
           createSnackbar({
-            key: 'success',
             severity: 'success',
             label: t(
               'label.mandatory_disclaimer_are_enable_for_all_domain',
@@ -136,7 +135,6 @@ const GlobalDetailPanelContent = ({
       ) {
         setTimeout(() => {
           createSnackbar({
-            key: 'success',
             severity: 'success',
             label: t(
               'label.mandatory_disclaimer_are_enable_only_for_outbound_deliveries',

@@ -36,7 +36,6 @@ export function useModifyConfig<TVariables = Array<ConfigAttribute>>(
       mutationFn ? mutationFn(variables) : modifyConfigAttributes(variables as Array<ConfigAttribute>),
     onSuccess: () => {
       createSnackbar({
-        key: 'success',
         severity: 'success',
         label: t('label.change_save_success_msg', 'The change has been saved successfully'),
         autoHideTimeout: 3000,
@@ -47,7 +46,6 @@ export function useModifyConfig<TVariables = Array<ConfigAttribute>>(
     },
     onError: (error) => {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label: error?.message
           ? error.message

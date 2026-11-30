@@ -28,7 +28,6 @@ export function useCreateCos() {
     onSuccess: async (_data, { name }) => {
       await queryClient.invalidateQueries({ queryKey: cosQueryKeys.all });
       createSnackbar({
-        key: 'success',
         severity: 'success',
         label: t('label.create_cos_success_msg', {
           cosName: name,
@@ -41,7 +40,6 @@ export function useCreateCos() {
     },
     onError: (error) => {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label:
           error?.message ||

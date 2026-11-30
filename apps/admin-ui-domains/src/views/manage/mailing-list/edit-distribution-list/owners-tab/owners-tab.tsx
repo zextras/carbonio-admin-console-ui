@@ -178,7 +178,6 @@ export const OwnersTab: FC<OwnersTabProps> = ({
         const fault = responses.find((r: any) => r?.Fault);
         if (fault) {
           createSnackbar({
-            key: 'error',
             severity: 'error',
             label: fault?.Fault?.Reason?.Text,
             autoHideTimeout: 3000,
@@ -190,7 +189,6 @@ export const OwnersTab: FC<OwnersTabProps> = ({
           form.setFieldValue('ownersList', updatedOwners);
           setSearchOwner('');
           createSnackbar({
-            key: 'success',
             severity: 'success',
             label: t(
               'domain.distributionList.ownerAddedSuccessfully',
@@ -205,7 +203,6 @@ export const OwnersTab: FC<OwnersTabProps> = ({
       })
       .catch((error: any) => {
         createSnackbar({
-          key: 'error',
           severity: 'error',
           label: error?.message
             ? error?.message
@@ -244,7 +241,6 @@ export const OwnersTab: FC<OwnersTabProps> = ({
       .then((response: any) => {
         if (response?.Fault) {
           createSnackbar({
-            key: 'error',
             severity: 'error',
             label: response?.Fault?.Reason?.Text,
             autoHideTimeout: 3000,
@@ -258,7 +254,6 @@ export const OwnersTab: FC<OwnersTabProps> = ({
           form.setFieldValue('ownersList', updatedOwners);
           setSelectedOwnerListMember([]);
           createSnackbar({
-            key: 'success',
             severity: 'success',
             label: t(
               'domain.distributionList.ownerDeletedSuccessfully',
@@ -274,7 +269,6 @@ export const OwnersTab: FC<OwnersTabProps> = ({
       })
       .catch((error: any) => {
         createSnackbar({
-          key: 'error',
           severity: 'error',
           label: error?.message
             ? error?.message

@@ -26,7 +26,6 @@ export function useMigrateVolume(serverId?: string) {
     },
     onError: (error) => {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label:
           error?.message ??

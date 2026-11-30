@@ -89,7 +89,6 @@ export const useReadUnreadNotification = () => {
 		onSuccess: (_content, variables) => {
 			if (variables.showMessage !== false) {
 				createSnackbar({
-					key: 'success',
 					severity: 'success',
 					label: variables.notification.ack
 						? t(
@@ -109,7 +108,6 @@ export const useReadUnreadNotification = () => {
 		},
 		onError: (error: Error) => {
 			createSnackbar({
-				key: 'error',
 				severity: 'error',
 				label:
 					error?.message ||

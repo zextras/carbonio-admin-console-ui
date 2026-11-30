@@ -50,7 +50,6 @@ export function useCreateGalSyncAccount(domainId: string | undefined) {
         void queryClient.invalidateQueries({ queryKey: domainByIdKey(domainId, 0) });
       }
       createSnackbar({
-        key: 'success',
         severity: 'success',
         label: t(
           'label.create_galsync_account_success_msg',
@@ -63,7 +62,6 @@ export function useCreateGalSyncAccount(domainId: string | undefined) {
     },
     onError: (error: Error) => {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label: error?.message
           ? error.message

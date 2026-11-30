@@ -279,7 +279,6 @@ const MTAAntiVirusAndAntiSpamForm = ({ configInformation }: MTAAntiVirusAndAntiS
   function onAddAntivirusMirrors() {
     if (isSpaceAvailableInString(antiVirusMirrorsAddText)) {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label: t(
           'mta.space_not_allowed_in_antivirus_mirror',
@@ -293,7 +292,6 @@ const MTAAntiVirusAndAntiSpamForm = ({ configInformation }: MTAAntiVirusAndAntiS
     }
     if (!isValidHostname(antiVirusMirrorsAddText)) {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label: t('mta.allowed_valid_antivirus_mirror', 'Antivirus mirror is not valid'),
         autoHideTimeout: 3000,
@@ -328,7 +326,6 @@ const MTAAntiVirusAndAntiSpamForm = ({ configInformation }: MTAAntiVirusAndAntiS
   function onAddAdditionalAntivirusDefinition() {
     if (!additionalAntiVirusDefinitionAddText.startsWith('http')) {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label: t(
           'mta.additional_virus_definition_start_with_http_https',

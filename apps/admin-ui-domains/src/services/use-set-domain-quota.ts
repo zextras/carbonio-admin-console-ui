@@ -33,7 +33,6 @@ export function useSetDomainQuota(domainId: string | undefined) {
     },
     onError: () => {
       createSnackbar({
-        key: 'quota-error',
         severity: 'error',
         label: t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
         autoHideTimeout: 3000,

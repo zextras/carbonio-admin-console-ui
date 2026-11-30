@@ -27,7 +27,6 @@ export function useInitDomainForDelegation() {
 			}),
 		onSuccess: (res) => {
 			createSnackbar({
-				key: 'success',
 				severity: 'success',
 				label:
 					res?.message ||
@@ -39,7 +38,6 @@ export function useInitDomainForDelegation() {
 		},
 		onError: (error: Error) => {
 			createSnackbar({
-				key: 'error',
 				severity: 'error',
 				label:
 					error?.message ||

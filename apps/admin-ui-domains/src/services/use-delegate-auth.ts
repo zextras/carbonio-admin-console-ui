@@ -25,7 +25,6 @@ export const useDelegateAuth = () => {
     },
     onError: (error: Error): void => {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label:
           error?.message ||

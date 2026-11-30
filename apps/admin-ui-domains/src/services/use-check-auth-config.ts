@@ -31,7 +31,6 @@ export function useCheckAuthConfig() {
     },
     onError: (error: Error) => {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label: error?.message
           ? error.message

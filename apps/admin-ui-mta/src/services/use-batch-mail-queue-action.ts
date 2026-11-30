@@ -34,7 +34,6 @@ export function useBatchMailQueueAction() {
     },
     onError: (error) => {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label: error?.message
           ? error.message

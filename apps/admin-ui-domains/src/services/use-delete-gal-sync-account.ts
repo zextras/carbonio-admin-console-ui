@@ -26,7 +26,6 @@ export function useDeleteGalSyncAccount(domainId: string | undefined) {
         void queryClient.invalidateQueries({ queryKey: domainByIdKey(domainId, 0) });
       }
       createSnackbar({
-        key: 'success',
         severity: 'success',
         label: t('label.changes_save_success_msg', 'Your changes has been saved!'),
         autoHideTimeout: 3000,
@@ -36,7 +35,6 @@ export function useDeleteGalSyncAccount(domainId: string | undefined) {
     },
     onError: (error: Error) => {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label: error?.message
           ? error.message

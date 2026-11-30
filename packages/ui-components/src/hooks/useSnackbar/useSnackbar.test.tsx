@@ -36,7 +36,7 @@ describe('useSnackbar', () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     const { result } = renderHook(() => useSnackbar());
-    const close = result.current({ key: 'k', label: 'hello' });
+    const close = result.current({ label: 'hello' });
 
     expect(consoleError).toHaveBeenCalledWith('snackbar manager context not initialized');
     expect(close()).toBeUndefined();

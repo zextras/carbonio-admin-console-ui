@@ -118,7 +118,6 @@ export const NotificationView = ({ isShowTitle, isAddPadding = false }: Notifica
   useEffect(() => {
     if (error) {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label:
           error?.message ||
@@ -258,7 +257,6 @@ export const NotificationView = ({ isShowTitle, isAddPadding = false }: Notifica
 		`;
     copyTextToClipboard(notificationItem);
     createSnackbar({
-      key: 'success',
       severity: 'success',
       label:
         t('notification.copy_notification_successfully', 'Notification copied successfully') ??

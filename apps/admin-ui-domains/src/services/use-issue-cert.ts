@@ -31,7 +31,6 @@ export function useIssueCert({ domainId, domainName }: UseIssueCertArgs) {
         });
       }
       createSnackbar({
-        key: 'success',
         severity: 'success',
         label: t(
           'label.certificate_request_success',
@@ -44,7 +43,6 @@ export function useIssueCert({ domainId, domainName }: UseIssueCertArgs) {
     },
     onError: (error: Error) => {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label: error?.message
           ? error.message

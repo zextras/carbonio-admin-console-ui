@@ -48,7 +48,6 @@ export const GlobalServices = () => {
     setServiceEnabledMutation.mutate(nextEnabled, {
       onSuccess: () => {
         createSnackbar({
-          key: 'success',
           severity: 'success',
           label: nextEnabled
             ? t('label.ldap_address_book_service_started', 'ldap-address-book service started')
@@ -60,7 +59,6 @@ export const GlobalServices = () => {
       },
       onError: (error: Error) => {
         createSnackbar({
-          key: 'error',
           severity: 'error',
           label: error.message ?? fallbackError,
           autoHideTimeout: 3000,

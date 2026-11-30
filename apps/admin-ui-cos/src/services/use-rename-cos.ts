@@ -28,7 +28,6 @@ export function useRenameCos(cosId?: string) {
     },
     onError: (error) => {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label:
           error?.message ||

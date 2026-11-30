@@ -155,7 +155,6 @@ export const LegalHoldPanel = () => {
   function onRestore(): void {
     if (selectedAccount?.status === UNSET) {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label: t('legal_hold.legal_hold_status_not_set', 'Legal hold not set in this account'),
         autoHideTimeout: 3000,
