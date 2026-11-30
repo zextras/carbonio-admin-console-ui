@@ -223,7 +223,7 @@ export {
 } from './components/feedback/license-banner/license-banner';
 export * from './components/feedback/Modal';
 export * from './components/feedback/quota/Quota';
-export * from './components/feedback/snackbar/Snackbar';
+export * from './components/feedback/snackbar/snackbar';
 
 /** Utilities components */
 export * from './components/custom/hwizard';

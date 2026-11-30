@@ -14,7 +14,7 @@ import { type JSX, type PropsWithChildren, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 
-import { Snackbar, type SnackbarProps } from '../feedback/snackbar/Snackbar';
+import { Snackbar, type SnackbarProps } from '../feedback/snackbar/snackbar';
 
 type SnackbarSeverity = NonNullable<SnackbarProps['severity']>;
 

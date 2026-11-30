@@ -9,7 +9,7 @@ import { type CreateSnackbarFnArgs } from '@zextras/ui-shared';
 import { useContext } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { Snackbar } from '../../feedback/snackbar/Snackbar';
+import { Snackbar } from '../../feedback/snackbar/snackbar';
 import { SnackbarManager, SnackbarManagerContext } from '../snackbar-manager';
 
 type TriggerProps = {
