@@ -538,4 +538,64 @@ describe('CosQuotaNotification', () => {
       await expect.element(page.getByRole('textbox', { name: 'Notification message' })).toHaveFocus();
     });
   });
+
+  describe('Without the right on the quota notification (403)', () => {
+    const FORWARDING_LABEL = 'Limit user-specified forwarding addresses to (char)';
+
+    it('still saves the other changes, says so, and keeps the notification unsaved', async () => {
+      const modifyCos = await mockOtherSaveCalls();
+      await createBrowserAPIInterceptor(
+        'put',
+        `${NOTIFICATION_URL}/interval`,
+        () => new HttpResponse(null, { status: 403 }),
+      );
+      await setupNotificationTest();
+      await waitForSection();
+
+      await page.getByRole('button', { name: 'Frequency' }).click();
+      await page.getByRole('option', { name: 'Every 30 days' }).click();
+      await userEvent.fill(page.getByRole('textbox', { name: FORWARDING_LABEL }), '512');
+      await page.getByRole('button', { name: 'Save' }).click();
+
+      await expect
+        .element(
+          page.getByText(
+            'The other changes have been saved. You do not have permission to change the quota notification settings.',
+          ),
+        )
+        .toBeVisible();
+      await expect.poll(() => modifyCos.getCalledTimes()).toBe(1);
+      await expect
+        .element(page.getByText('Changes have been saved successfully'))
+        .not.toBeInTheDocument();
+      // the notification was not saved: still modified
+      await expect.element(page.getByRole('button', { name: 'Save' })).toBeVisible();
+      await expect
+        .element(page.getByRole('button', { name: 'Frequency' }))
+        .toHaveTextContent('Every 30 days');
+    });
+
+    it('only says there is no permission when nothing else changed', async () => {
+      const modifyCos = await mockOtherSaveCalls();
+      await createBrowserAPIInterceptor(
+        'put',
+        `${NOTIFICATION_URL}/interval`,
+        () => new HttpResponse(null, { status: 403 }),
+      );
+      await setupNotificationTest();
+      await waitForSection();
+
+      await page.getByRole('button', { name: 'Frequency' }).click();
+      await page.getByRole('option', { name: 'Every 30 days' }).click();
+      await page.getByRole('button', { name: 'Save' }).click();
+
+      await expect
+        .element(
+          page.getByText('You do not have permission to change the quota notification settings.'),
+        )
+        .toBeVisible();
+      expect(modifyCos.getCalledTimes()).toBe(0);
+      await expect.element(page.getByRole('button', { name: 'Save' })).toBeVisible();
+    });
+  });
 });

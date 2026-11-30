@@ -27,20 +27,44 @@ function getErrorLabel(t: TFunction, result: QuotaNotificationSaveResult): strin
   );
 }
 
+export type SaveQuotaNotificationOutcome = 'saved' | 'forbidden';
+
+export function getQuotaNotificationForbiddenLabel(t: TFunction, othersSaved: boolean): string {
+  if (othersSaved) {
+    return t(
+      'account_details.quota_notification.forbidden_others_saved',
+      'The other changes have been saved. You do not have permission to change the quota notification settings.',
+    );
+  }
+  return t(
+    'account_details.quota_notification.forbidden',
+    'You do not have permission to change the quota notification settings.',
+  );
+}
+
 /**
- * Content and frequency are separate calls. When one of them fails the failed part stays dirty,
- * an error snackbar says which one and the save stops here: the form must not report success.
+ * Content and frequency are separate calls. A failure stops the whole save: an error snackbar says
+ * which part failed and the form must not report success. The exception is a 403, which says the
+ * admin has no right on the quota notification and nothing about the other changes: the caller
+ * keeps saving them and reports it at the end (`forbidden`); the notification stays modified.
  */
-export async function saveQuotaNotification(deps: SaveDeps, ctx: SaveContext): Promise<void> {
+export async function saveQuotaNotification(
+  deps: SaveDeps,
+  ctx: SaveContext,
+): Promise<SaveQuotaNotificationOutcome> {
   if (!deps.quotaNotification.isDirty) {
-    return;
+    return 'saved';
   }
   const result = await deps.quotaNotification.save();
-  if (result.content === 'failed' || result.interval === 'failed') {
-    if (result.focusField) {
-      ctx.focusQuotaNotificationField(result.focusField);
-    }
-    ctx.errorSnackbar(getErrorLabel(ctx.t, result));
-    throw new Error('Quota notification save failed');
+  if (result.content !== 'failed' && result.interval !== 'failed') {
+    return 'saved';
   }
+  if (result.forbidden) {
+    return 'forbidden';
+  }
+  if (result.focusField) {
+    ctx.focusQuotaNotificationField(result.focusField);
+  }
+  ctx.errorSnackbar(getErrorLabel(ctx.t, result));
+  throw new Error('Quota notification save failed');
 }

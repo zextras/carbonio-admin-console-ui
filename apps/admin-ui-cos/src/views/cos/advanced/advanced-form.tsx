@@ -121,6 +121,21 @@ function getNotificationSaveErrorLabel(t: TFunction, result: QuotaNotificationSa
   );
 }
 
+function getNotificationForbiddenLabel(t: TFunction, othersSaved: boolean): string {
+  if (othersSaved) {
+    return t(
+      'cos.quota_notification.forbidden_others_saved',
+      'The other changes have been saved. You do not have permission to change the quota notification settings.',
+    );
+  }
+  return t(
+    'cos.quota_notification.forbidden',
+    'You do not have permission to change the quota notification settings.',
+  );
+}
+
+type NotificationSaveOutcome = 'continue' | 'forbidden' | 'stop';
+
 type CosAdvancedFormProps = {
   cosData: AccountType;
   cosName: string | undefined;
@@ -178,6 +193,44 @@ export const CosAdvancedForm = ({
       !!coreAttributesData?.attributes?.[BACKUP_SELF_UNDELETE_ALLOWED]?.[0]?.value,
   };
 
+  function showErrorSnackbar(label: string): void {
+    createSnackbar({
+      key: 'error',
+      severity: 'error',
+      label,
+      autoHideTimeout: 3000,
+      hideButton: true,
+      replace: true,
+    });
+  }
+
+  /**
+   * Content and frequency are separate calls. A failure stops the whole save, because nothing
+   * says the other changes will work either, except a 403: the admin has no right on the quota
+   * notification, which says nothing about the rest of the form. Then the rest is still saved and
+   * the notification stays modified.
+   */
+  async function saveNotificationSettings(
+    hadOtherChanges: boolean,
+  ): Promise<NotificationSaveOutcome> {
+    const result = await notificationState.save();
+    if (result.content !== 'failed' && result.interval !== 'failed') {
+      return 'continue';
+    }
+    if (!result.forbidden) {
+      if (result.focusField) {
+        notificationRef.current?.focusField(result.focusField);
+      }
+      showErrorSnackbar(getNotificationSaveErrorLabel(t, result));
+      return 'stop';
+    }
+    if (hadOtherChanges) {
+      return 'forbidden';
+    }
+    showErrorSnackbar(getNotificationForbiddenLabel(t, false));
+    return 'stop';
+  }
+
   const form = useForm({
     defaultValues: formDefaultValues,
     validators: {
@@ -186,6 +239,7 @@ export const CosAdvancedForm = ({
     },
     onSubmit: async ({ value }) => {
       const { zimbraId = '' } = cosData;
+      const hadOtherChanges = !form.state.isDefaultValue || quotaState.isDirty;
 
       // Nothing is saved, not even the other sections, while the message is invalid.
       const invalidNotificationField = notificationState.validate();
@@ -208,33 +262,13 @@ export const CosAdvancedForm = ({
           });
         }
       } catch {
-        createSnackbar({
-          key: 'error',
-          severity: 'error',
-          label: errorMessage,
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
-        });
+        showErrorSnackbar(errorMessage);
         return;
       }
       await quotaState.save(zimbraId);
 
-      // Content and frequency are separate calls: when one fails the failed part stays dirty
-      // and the rest of the form is not reported as saved.
-      const notificationResult = await notificationState.save();
-      if (notificationResult.content === 'failed' || notificationResult.interval === 'failed') {
-        if (notificationResult.focusField) {
-          notificationRef.current?.focusField(notificationResult.focusField);
-        }
-        createSnackbar({
-          key: 'error',
-          severity: 'error',
-          label: getNotificationSaveErrorLabel(t, notificationResult),
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
-        });
+      const notificationOutcome = await saveNotificationSettings(hadOtherChanges);
+      if (notificationOutcome === 'stop') {
         return;
       }
 
@@ -257,6 +291,10 @@ export const CosAdvancedForm = ({
         onSuccess: () => {
           form.reset(value, { keepDefaultValues: true });
           quotaState.reset();
+          if (notificationOutcome === 'forbidden') {
+            // replaces the success snackbar: the form must not say everything was saved
+            showErrorSnackbar(getNotificationForbiddenLabel(t, true));
+          }
         },
       });
     },

@@ -53,6 +53,11 @@ export type QuotaNotificationSaveResult = {
 	interval: QuotaNotificationPartResult;
 	/** Set when the backend rejected a field of the content: the UI must focus it. */
 	focusField?: QuotaNotificationField;
+	/**
+	 * True when something failed and every failed part was refused with 403: the admin has no right
+	 * on the target. Unlike a transient failure, it says nothing about the other changes of the form.
+	 */
+	forbidden?: boolean;
 };
 
 type Draft = {
@@ -160,6 +165,12 @@ function getFirstInvalidField(errors: QuotaNotificationFieldErrors): QuotaNotifi
 		return 'subject';
 	}
 	return errors.body ? 'body' : null;
+}
+
+const HTTP_FORBIDDEN = 403;
+
+function isForbiddenError(error: unknown): boolean {
+	return error instanceof QuotaNotificationApiError && error.status === HTTP_FORBIDDEN;
 }
 
 async function runPart(action: () => Promise<void>): Promise<'saved' | { error: unknown }> {
@@ -277,12 +288,15 @@ export function useQuotaNotificationState({ target, id, config }: Params): Quota
 			return result;
 		}
 
+		const failures: Array<unknown> = [];
+
 		if (isContentDirty) {
 			const outcome = await runPart(saveContent);
 			if (outcome === 'saved') {
 				result.content = 'saved';
 			} else {
 				result.content = 'failed';
+				failures.push(outcome.error);
 				if (outcome.error instanceof QuotaNotificationApiError) {
 					const mapped = mapServerErrors(outcome.error.errors);
 					setErrors(mapped);
@@ -294,6 +308,13 @@ export function useQuotaNotificationState({ target, id, config }: Params): Quota
 		if (isIntervalDirty) {
 			const outcome = await runPart(saveInterval);
 			result.interval = outcome === 'saved' ? 'saved' : 'failed';
+			if (outcome !== 'saved') {
+				failures.push(outcome.error);
+			}
+		}
+
+		if (failures.length > 0 && failures.every(isForbiddenError)) {
+			result.forbidden = true;
 		}
 
 		if (result.content === 'saved' || result.interval === 'saved') {

@@ -71,7 +71,10 @@ import {
 } from './save/save-general';
 import { savePassword } from './save/save-password';
 import { saveQuota } from './save/save-quota';
-import { saveQuotaNotification } from './save/save-quota-notification';
+import {
+  getQuotaNotificationForbiddenLabel,
+  saveQuotaNotification,
+} from './save/save-quota-notification';
 import { saveRename } from './save/save-rename';
 import type { SaveContext, SaveDeps } from './save/types';
 
@@ -341,6 +344,9 @@ export function useAccountFormProvider({
         remove(modifiedKeys, (ele) => ele === IS_DEFAULT_USER_NAME);
         remove(modifiedKeys, (ele) => ele === DEFAULT_COS_BOOLEAN);
 
+        // before the steps below take their keys out: what else, besides the notification, changed
+        const hadOtherChanges = modifiedKeys.length > 0;
+
         if (!values.sn?.trim()) {
           errorSnackbar(t('label.surname_required', 'Surname is required'));
           return;
@@ -356,7 +362,7 @@ export function useAccountFormProvider({
           await saveCoreAttributes(values, modifiedKeys, saveDeps, saveCtx);
           saveAliases(values, saved, modifiedKeys, saveDeps, saveCtx);
           await saveQuota(values, modifiedKeys, saveDeps, saveCtx);
-          await saveQuotaNotification(saveDeps, saveCtx);
+          const notificationOutcome = await saveQuotaNotification(saveDeps, saveCtx);
           const remainingResult = await saveRemainingAttributes(
             values,
             saved,
@@ -366,7 +372,10 @@ export function useAccountFormProvider({
             saveCtx,
             finalize,
           );
-          if (remainingResult === 'success') {
+          if (remainingResult === 'success' && notificationOutcome === 'forbidden') {
+            // instead of the success snackbar: the form must not say everything was saved
+            errorSnackbar(getQuotaNotificationForbiddenLabel(t, hadOtherChanges));
+          } else if (remainingResult === 'success') {
             successSnackbar(
               t(
                 'label.the_last_changes_has_been_saved_successfully',

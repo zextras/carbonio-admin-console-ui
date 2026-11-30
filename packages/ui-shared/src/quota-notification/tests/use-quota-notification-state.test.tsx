@@ -410,7 +410,7 @@ describe('useQuotaNotificationState', () => {
 				saved = await result.current.save();
 			});
 
-			expect(saved).toEqual({ content: 'unchanged', interval: 'failed' });
+			expect(saved).toEqual({ content: 'unchanged', interval: 'failed', forbidden: true });
 			expect(invalidate).not.toHaveBeenCalled();
 		});
 
@@ -491,6 +491,65 @@ describe('useQuotaNotificationState', () => {
 
 			expect(saved).toEqual({ content: 'failed', interval: 'unchanged' });
 			expect(result.current.errors).toEqual({});
+		});
+
+		it('flags a save refused with 403 on every failed part as forbidden', async () => {
+			vi.mocked(service.putQuotaNotificationContent).mockRejectedValue(
+				new service.QuotaNotificationApiError(403, 'Forbidden'),
+			);
+			vi.mocked(service.putQuotaNotificationInterval).mockRejectedValue(
+				new service.QuotaNotificationApiError(403, 'Forbidden'),
+			);
+			const { result } = setup({ target: 'cos', id: 'cos-1', config: cosConfig() });
+			act(() => {
+				result.current.setOption('custom');
+				result.current.setSubject('Subject');
+				result.current.setBody('Body');
+				result.current.setInterval(30);
+			});
+
+			let saved: unknown;
+			await act(async () => {
+				saved = await result.current.save();
+			});
+
+			expect(saved).toEqual({ content: 'failed', interval: 'failed', forbidden: true });
+			expect(result.current.isDirty).toBe(true);
+		});
+
+		it('does not flag as forbidden when a failed part had another error', async () => {
+			vi.mocked(service.putQuotaNotificationContent).mockRejectedValue(
+				new service.QuotaNotificationApiError(403, 'Forbidden'),
+			);
+			vi.mocked(service.putQuotaNotificationInterval).mockRejectedValue(
+				new service.QuotaNotificationApiError(500, 'Server Error'),
+			);
+			const { result } = setup({ target: 'cos', id: 'cos-1', config: cosConfig() });
+			act(() => {
+				result.current.setOption('custom');
+				result.current.setSubject('Subject');
+				result.current.setBody('Body');
+				result.current.setInterval(30);
+			});
+
+			let saved: unknown;
+			await act(async () => {
+				saved = await result.current.save();
+			});
+
+			expect(saved).toEqual({ content: 'failed', interval: 'failed' });
+		});
+
+		it('does not flag as forbidden when nothing failed', async () => {
+			const { result } = setup({ target: 'cos', id: 'cos-1', config: cosConfig() });
+			act(() => result.current.setInterval(30));
+
+			let saved: unknown;
+			await act(async () => {
+				saved = await result.current.save();
+			});
+
+			expect(saved).toEqual({ content: 'unchanged', interval: 'saved' });
 		});
 
 		it('is clean after every part was saved', async () => {

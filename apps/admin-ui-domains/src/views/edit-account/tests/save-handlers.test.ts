@@ -10,7 +10,10 @@ import { saveAliases } from '../save/save-aliases';
 import { saveAdministrationRights, saveCoreAttributes, saveRemainingAttributes } from '../save/save-general';
 import { savePassword } from '../save/save-password';
 import { saveQuota } from '../save/save-quota';
-import { saveQuotaNotification } from '../save/save-quota-notification';
+import {
+  getQuotaNotificationForbiddenLabel,
+  saveQuotaNotification,
+} from '../save/save-quota-notification';
 import { saveRename } from '../save/save-rename';
 import type { SaveContext, SaveDeps } from '../save/types';
 
@@ -497,7 +500,7 @@ describe('saveQuotaNotification', () => {
     Object.assign(deps.quotaNotification, { isDirty: true });
     mockSave({ content: 'saved', interval: 'unchanged' });
 
-    await expect(saveQuotaNotification(deps, ctx)).resolves.toBeUndefined();
+    await expect(saveQuotaNotification(deps, ctx)).resolves.toBe('saved');
 
     expect(deps.quotaNotification.save).toHaveBeenCalledTimes(1);
     expect(ctx.errorSnackbar).not.toHaveBeenCalled();
@@ -525,6 +528,16 @@ describe('saveQuotaNotification', () => {
     expect(ctx.errorSnackbar).toHaveBeenCalledWith(label);
   });
 
+  it('reports forbidden without a snackbar and without stopping the save', async () => {
+    Object.assign(deps.quotaNotification, { isDirty: true });
+    mockSave({ content: 'failed', interval: 'failed', forbidden: true });
+
+    await expect(saveQuotaNotification(deps, ctx)).resolves.toBe('forbidden');
+
+    expect(ctx.errorSnackbar).not.toHaveBeenCalled();
+    expect(ctx.focusQuotaNotificationField).not.toHaveBeenCalled();
+  });
+
   it('asks to focus the field rejected by the backend', async () => {
     Object.assign(deps.quotaNotification, { isDirty: true });
     mockSave({ content: 'failed', interval: 'unchanged', focusField: 'body' });
@@ -532,5 +545,21 @@ describe('saveQuotaNotification', () => {
     await expect(saveQuotaNotification(deps, ctx)).rejects.toThrow();
 
     expect(ctx.focusQuotaNotificationField).toHaveBeenCalledWith('body');
+  });
+});
+
+describe('getQuotaNotificationForbiddenLabel', () => {
+  const t = ((key: string, fallback?: string) => fallback ?? key) as never;
+
+  it('says only that the admin has no permission when nothing else changed', () => {
+    expect(getQuotaNotificationForbiddenLabel(t, false)).toBe(
+      'You do not have permission to change the quota notification settings.',
+    );
+  });
+
+  it('says that the other changes were saved', () => {
+    expect(getQuotaNotificationForbiddenLabel(t, true)).toBe(
+      'The other changes have been saved. You do not have permission to change the quota notification settings.',
+    );
   });
 });
