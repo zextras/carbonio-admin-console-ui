@@ -14,7 +14,6 @@ import { type IconName } from '../../../web-components/icon-registry';
 import { Button } from '../../basic/button/button';
 import { TIMERS } from '../../constants';
 import { Portal } from '../../utilities/Portal';
-import { Transition } from '../../utilities/Transition';
 import styles from './snackbar.module.css';
 
 const icons: Record<'success' | 'info' | 'warning' | 'error', IconName> = {
@@ -101,61 +100,60 @@ const Snackbar = ({
 
   return (
     <Portal show={open} disablePortal={disablePortal}>
-      <Transition ref={ref} type="fade-in-right">
-        <div
-          className={styles.snackContainer}
-          style={
-            {
-              '--snackbar-z-index': zIndex,
-              '--snackbar-background-color': resolveThemeColor(severity, 'regular'),
-              '--snackbar-progress-color': resolveThemeColor(severity, 'active'),
-            } as React.CSSProperties
+      <div
+        ref={ref}
+        className={styles.snackContainer}
+        style={
+          {
+            '--snackbar-z-index': zIndex,
+            '--snackbar-background-color': resolveThemeColor(severity, 'regular'),
+            '--snackbar-progress-color': resolveThemeColor(severity, 'active'),
+          } as React.CSSProperties
+        }
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+        onFocus={() => setHasFocusWithin(true)}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) {
+            setHasFocusWithin(false);
           }
-          onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={() => setIsHovered(false)}
-          onFocus={() => setHasFocusWithin(true)}
-          onBlur={(event) => {
-            if (!event.currentTarget.contains(event.relatedTarget)) {
-              setHasFocusWithin(false);
-            }
-          }}
-        >
-          <div className={clsx(styles.content, hideButton && styles.contentWithoutAction)}>
-            <ds-icon
-              className={styles.icon}
-              size="large"
-              icon={icons[severity]}
+        }}
+      >
+        <div className={clsx(styles.content, hideButton && styles.contentWithoutAction)}>
+          <ds-icon
+            className={styles.icon}
+            size="large"
+            icon={icons[severity]}
+            color="gray6"
+            aria-hidden="true"
+          ></ds-icon>
+          <div className={styles.body}>
+            <ds-text
+              className={styles.label}
+              as="span"
               color="gray6"
-              aria-hidden="true"
-            ></ds-icon>
-            <div className={styles.body}>
-              <ds-text
-                className={styles.label}
-                as="span"
-                color="gray6"
-                size="medium"
-                overflow={'break-word'}
-              >
-                {label}
-              </ds-text>
-              {!hideButton && (
-                <div className={styles.action}>
-                  <Button label={actionLabel} type="ghost" color="gray6" onClick={handleClick} />
-                </div>
-              )}
-            </div>
+              size="medium"
+              overflow={'break-word'}
+            >
+              {label}
+            </ds-text>
+            {!hideButton && (
+              <div className={styles.action}>
+                <Button label={actionLabel} type="ghost" color="gray6" onClick={handleClick} />
+              </div>
+            )}
           </div>
-          {enableTimeout && progressBar && (
-            <div
-              className={styles.progressBar}
-              style={{
-                animationDuration: `${autoHideTimeout}ms`,
-                animationPlayState: isPaused ? 'paused' : 'running',
-              }}
-            />
-          )}
         </div>
-      </Transition>
+        {enableTimeout && progressBar && (
+          <div
+            className={styles.progressBar}
+            style={{
+              animationDuration: `${autoHideTimeout}ms`,
+              animationPlayState: isPaused ? 'paused' : 'running',
+            }}
+          />
+        )}
+      </div>
     </Portal>
   );
 };

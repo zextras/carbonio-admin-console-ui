@@ -205,13 +205,14 @@ describe('SnackbarManager accessibility', () => {
 
   describe('pause on hover and focus', () => {
     it('should not auto-hide while the pointer is over the snackbar, and hide after it leaves', async () => {
+      // Longer than the 225ms enter animation: hover waits for the snackbar to stop moving.
       await renderManager([{ label: 'Saved', severity: 'success' }], {
-        autoHideDefaultTimeout: 200,
+        autoHideDefaultTimeout: 1000,
       });
 
       await page.getByRole('button', { name: 'Show Saved' }).click();
       await userEvent.hover(page.getByText('Saved'));
-      await wait(500);
+      await wait(1500);
       await expect.element(page.getByText('Saved')).toBeVisible();
 
       await userEvent.unhover(page.getByText('Saved'));
