@@ -1,3 +1,9 @@
+## [0.38.1](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.38.0...v0.38.1) (2026-11-30)
+
+### Bug Fixes
+
+* **ui-shared:** fix license checks capabilities endpoint ([#1452](https://github.com/zextras/carbonio-admin-console-ui/issues/1452)) ([4ada4aa](https://github.com/zextras/carbonio-admin-console-ui/commit/4ada4aa5bb903cbcac19b7282e95f7a2dff77c38))
+
 ## [0.38.0](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.37.1...v0.38.0) (2026-11-30)
 
 ### Features
