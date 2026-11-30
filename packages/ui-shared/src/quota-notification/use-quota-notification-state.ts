@@ -26,6 +26,7 @@ import {
 } from './quota-notification-validation';
 import type {
 	QuotaNotificationConfig,
+	QuotaNotificationErrorCode,
 	QuotaNotificationFieldError,
 	QuotaNotificationIntervalDays,
 	QuotaNotificationTarget,
@@ -127,13 +128,28 @@ function isContentChanged(draft: Draft, baseline: Draft): boolean {
 	);
 }
 
+/** The codes that say something about the text, the only ones shown under a field. */
+const TEXT_ERROR_CODES: ReadonlySet<QuotaNotificationErrorCode> = new Set([
+	'REQUIRED',
+	'TOO_LONG',
+	'FORBIDDEN_CHARACTER',
+	'UNKNOWN_PLACEHOLDER',
+]);
+
+/**
+ * The backend lists every error of a field (too long, forbidden character, then one per unknown
+ * placeholder). Like the client validation, show the first one.
+ */
 function mapServerErrors(errors: Array<QuotaNotificationFieldError>): QuotaNotificationFieldErrors {
 	const mapped: QuotaNotificationFieldErrors = {};
 	errors.forEach(({ field, code, detail }) => {
+		if (!TEXT_ERROR_CODES.has(code)) {
+			return;
+		}
 		if (field === 'content.subject') {
-			mapped.subject = { code, detail };
+			mapped.subject ??= { code, detail };
 		} else if (field === 'content.body') {
-			mapped.body = { code, detail };
+			mapped.body ??= { code, detail };
 		}
 	});
 	return mapped;

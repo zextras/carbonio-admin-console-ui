@@ -44,14 +44,25 @@ export type QuotaNotificationConfig = {
 	interval: QuotaNotificationInterval;
 };
 
+/** The codes of the 400 body (OpenAPI `ValidationError.code`). */
 export type QuotaNotificationErrorCode =
 	| 'REQUIRED'
 	| 'TOO_LONG'
 	| 'FORBIDDEN_CHARACTER'
 	| 'UNKNOWN_PLACEHOLDER'
-	| 'INVALID_INTERVAL';
+	| 'INVALID_INTERVAL'
+	| 'MALFORMED_BODY';
 
-export type QuotaNotificationErrorField = 'content.subject' | 'content.body' | 'interval';
+/**
+ * The fields of the 400 body (OpenAPI `ValidationError.field`). `content` and `interval` come with
+ * `MALFORMED_BODY`; the interval is `interval.days` otherwise.
+ */
+export type QuotaNotificationErrorField =
+	| 'content'
+	| 'content.subject'
+	| 'content.body'
+	| 'interval'
+	| 'interval.days';
 
 export type QuotaNotificationFieldError = {
 	field: QuotaNotificationErrorField;

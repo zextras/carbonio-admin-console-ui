@@ -440,6 +440,59 @@ describe('useQuotaNotificationState', () => {
 			expect(result.current.isContentDirty).toBe(true);
 		});
 
+		it('shows the first error of a field when the backend returns several', async () => {
+			vi.mocked(service.putQuotaNotificationContent).mockRejectedValue(
+				new service.QuotaNotificationApiError(400, 'Bad Request', [
+					{ field: 'content.subject', code: 'TOO_LONG', detail: '150' },
+					{ field: 'content.subject', code: 'FORBIDDEN_CHARACTER', detail: 'U+000A' },
+					{ field: 'content.subject', code: 'UNKNOWN_PLACEHOLDER', detail: '{{foo}}' },
+					{ field: 'content.body', code: 'UNKNOWN_PLACEHOLDER', detail: '{{bar}}' },
+					{ field: 'content.body', code: 'UNKNOWN_PLACEHOLDER', detail: '{{baz}}' },
+				]),
+			);
+			const { result } = setup({ target: 'cos', id: 'cos-1', config: cosConfig() });
+			act(() => {
+				result.current.setOption('custom');
+				result.current.setSubject('Subject');
+				result.current.setBody('Body');
+			});
+
+			let saved: unknown;
+			await act(async () => {
+				saved = await result.current.save();
+			});
+
+			expect(saved).toMatchObject({ content: 'failed', focusField: 'subject' });
+			expect(result.current.errors.subject).toEqual({ code: 'TOO_LONG', detail: '150' });
+			expect(result.current.errors.body).toEqual({
+				code: 'UNKNOWN_PLACEHOLDER',
+				detail: '{{bar}}',
+			});
+		});
+
+		it('does not show under a field the errors that are not about the text', async () => {
+			vi.mocked(service.putQuotaNotificationContent).mockRejectedValue(
+				new service.QuotaNotificationApiError(400, 'Bad Request', [
+					{ field: 'content.subject', code: 'MALFORMED_BODY' },
+					{ field: 'content', code: 'MALFORMED_BODY' },
+				]),
+			);
+			const { result } = setup({ target: 'cos', id: 'cos-1', config: cosConfig() });
+			act(() => {
+				result.current.setOption('custom');
+				result.current.setSubject('Subject');
+				result.current.setBody('Body');
+			});
+
+			let saved: unknown;
+			await act(async () => {
+				saved = await result.current.save();
+			});
+
+			expect(saved).toEqual({ content: 'failed', interval: 'unchanged' });
+			expect(result.current.errors).toEqual({});
+		});
+
 		it('is clean after every part was saved', async () => {
 			const { result } = setup({ target: 'cos', id: 'cos-1', config: cosConfig() });
 			act(() => {
