@@ -6,7 +6,7 @@
 
 import '../../../web-components/ds-icon';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 import { resolveThemeColor } from '../../../theme/theme-utils';
 import { type IconName } from '../../../web-components/icon-registry';
@@ -81,19 +81,27 @@ const Snackbar = ({
     }
   };
 
+  const [isHovered, setIsHovered] = useState(false);
+  const [hasFocusWithin, setHasFocusWithin] = useState(false);
+  const isPaused = isHovered || hasFocusWithin;
+  /** Time left before auto-hide; consumed while the timer runs, frozen while paused. */
+  const remainingTimeRef = useRef(autoHideTimeout);
+
   const enableTimeout = open && !disableAutoHide && onClose !== undefined;
 
   useEffect(() => {
-    let timeout: number;
-    if (enableTimeout) {
-      timeout = setTimeout(() => {
-        onClose();
-      }, autoHideTimeout) as unknown as number;
+    if (!enableTimeout || isPaused) {
+      return undefined;
     }
+    const startedAt = Date.now();
+    const timeout = setTimeout(() => {
+      onClose();
+    }, remainingTimeRef.current);
     return (): void => {
       clearTimeout(timeout);
+      remainingTimeRef.current = Math.max(0, remainingTimeRef.current - (Date.now() - startedAt));
     };
-  }, [onClose, autoHideTimeout, enableTimeout]);
+  }, [onClose, enableTimeout, isPaused]);
 
   return (
     <Portal show={open} disablePortal={disablePortal}>
@@ -106,7 +114,14 @@ const Snackbar = ({
               '--snackbar-background-color': resolveThemeColor(severity, 'regular'),
             } as React.CSSProperties
           }
-          data-testid="snackbar"
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+          onFocus={() => setHasFocusWithin(true)}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) {
+              setHasFocusWithin(false);
+            }
+          }}
         >
           <Container
             orientation="horizontal"
@@ -124,7 +139,12 @@ const Snackbar = ({
           >
             <Row flexShrink={0}>
               <Row flexShrink={0}>
-                <ds-icon size="large" icon={icons[severity]} color="gray6"></ds-icon>
+                <ds-icon
+                  size="large"
+                  icon={icons[severity]}
+                  color="gray6"
+                  aria-hidden="true"
+                ></ds-icon>
               </Row>
             </Row>
             <Container
@@ -163,7 +183,10 @@ const Snackbar = ({
           {enableTimeout && progressBar && (
             <Container
               className={styles.progressBar}
-              style={{ animationDuration: `${autoHideTimeout}ms` }}
+              style={{
+                animationDuration: `${autoHideTimeout}ms`,
+                animationPlayState: isPaused ? 'paused' : 'running',
+              }}
               height={'0.25rem'}
               data-testid={'progress-bar'}
               background={`${severity}.active`}

@@ -300,9 +300,12 @@ describe('EditAccount (browser)', () => {
     await expect.element(saveButton).toBeVisible();
     await saveButton.click();
 
-    await expect.element(page.getByTestId('snackbar')).toBeVisible();
     await expect
-      .element(page.getByText(/not enough seats available for the new edition/i))
+      .element(
+        page
+          .getByRole('region', { name: 'Notifications' })
+          .getByText(/not enough seats available for the new edition/i),
+      )
       .toBeVisible();
     await expect
       .element(page.getByText('Changes have been saved successfully'))
