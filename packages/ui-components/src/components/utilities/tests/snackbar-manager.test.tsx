@@ -136,7 +136,7 @@ describe('Snackbar', () => {
   it('calls onClose when the action is clicked without onActionClick', () => {
     const onClose = vi.fn();
     render(
-      <Snackbar open label="Standalone" actionLabel="Got it" onClose={onClose} disableAutoHide />,
+      <Snackbar label="Standalone" actionLabel="Got it" onClose={onClose} disableAutoHide />,
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Got it' }));

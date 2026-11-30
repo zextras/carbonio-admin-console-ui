@@ -71,8 +71,6 @@ function SnackbarManager({ children, autoHideDefaultTimeout }: SnackbarManagerPr
       element: (
         <Snackbar
           key={id}
-          open
-          disablePortal
           severity={severity}
           label={label}
           onActionClick={handleActionClick}

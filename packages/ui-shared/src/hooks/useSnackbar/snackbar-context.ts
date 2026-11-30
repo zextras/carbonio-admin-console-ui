@@ -21,16 +21,8 @@ type CreateSnackbarFnArgs = {
 	disableAutoHide?: boolean;
 	/** Hide the button in the Snackbar */
 	hideButton?: boolean;
-	/** zIndex of the snackbar */
-	zIndex?: number;
 	/** autoHide timing in milliseconds */
 	autoHideTimeout?: number;
-	/** Window object to use as reference to determine the screenMode */
-	target?: Window;
-	/** Flag to disable the Portal implementation */
-	disablePortal?: boolean;
-	/** Show a progress bar for the auto-hide timeout counter. */
-	progressBar?: boolean;
 	/**
 	 * Define the behavior over the previous snackbar in the stack.
 	 * When true, hide the previous snackbar, show this snackbar immediately, by placing it at the head of the stack.

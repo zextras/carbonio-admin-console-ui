@@ -78,7 +78,7 @@ export function DeleteHsmPolicy({
         severity: 'info',
         label: t('hsm.policy_has_been_coppied', 'HSM Policy has been copied to the clipboard'),
         autoHideTimeout: 2000,
-        actionLabel: '',
+        hideButton: true,
       });
     }
   };

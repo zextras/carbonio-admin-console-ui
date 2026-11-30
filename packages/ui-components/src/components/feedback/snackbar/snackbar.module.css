@@ -27,7 +27,7 @@
   right: 0;
   bottom: 5vh;
   box-shadow: var(--shadow-snackbar);
-  z-index: var(--snackbar-z-index, 1000);
+  z-index: 1000;
   display: flex;
   background-color: var(--snackbar-background-color);
   flex-direction: column;
