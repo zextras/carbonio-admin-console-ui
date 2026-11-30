@@ -121,7 +121,7 @@ describe('ServerDetailPanel (browser)', () => {
       it('should render the search input', async () => {
         setupGetAllServersInterceptor();
         await setupBrowserTest(<ServerListPanel />);
-        await expect.element(page.getByLabelText('Search for a Server')).toBeInTheDocument();
+        await expect.element(page.getByLabelText('Search a server')).toBeInTheDocument();
       });
     });
 
@@ -147,8 +147,9 @@ describe('ServerDetailPanel (browser)', () => {
         expect(page.getByText('Primary', { exact: true }).elements()).toHaveLength(0);
         expect(page.getByText('Secondary', { exact: true }).elements()).toHaveLength(0);
         expect(page.getByText('Index', { exact: true }).elements()).toHaveLength(0);
-        expect(page.getByText('HSM Scheduling', { exact: true }).elements()).toHaveLength(0);
-        expect(page.getByText('Indexer', { exact: true }).elements()).toHaveLength(0);
+        expect(page.getByText('HSM schedule', { exact: true }).elements()).toHaveLength(0);
+        expect(page.getByText('Index running', { exact: true }).elements()).toHaveLength(0);
+        expect(page.getByText('Server name', { exact: true }).elements()).toHaveLength(0);
       });
     });
 
@@ -211,12 +212,12 @@ describe('ServerDetailPanel (browser)', () => {
         setupGetAllServersInterceptor();
         setupZextrasInterceptor();
         await setupBrowserTest(<ServerListPanel />);
-        await expect.element(page.getByText('Server', { exact: true })).toBeInTheDocument();
+        await expect.element(page.getByText('Server name', { exact: true })).toBeInTheDocument();
         await expect.element(page.getByText('Primary', { exact: true })).toBeInTheDocument();
         await expect.element(page.getByText('Secondary', { exact: true })).toBeInTheDocument();
+        await expect.element(page.getByText('HSM schedule', { exact: true })).toBeInTheDocument();
         await expect.element(page.getByText('Index', { exact: true })).toBeInTheDocument();
-        await expect.element(page.getByText('HSM Scheduling', { exact: true })).toBeInTheDocument();
-        await expect.element(page.getByText('Indexer', { exact: true })).toBeInTheDocument();
+        await expect.element(page.getByText('Index running', { exact: true })).toBeInTheDocument();
         await expect
           .element(page.getByText('Description', { exact: true }).first())
           .toBeInTheDocument();
@@ -230,6 +231,9 @@ describe('ServerDetailPanel (browser)', () => {
         await setupBrowserTest(<ServerListPanel />);
         await expect.element(page.getByText('mailstore1.test.com')).toBeInTheDocument();
         await expect.element(page.getByText('mailstore2.test.com')).toBeInTheDocument();
+        await expect.element(page.getByText('Primary mailstore')).toBeInTheDocument();
+        await expect.element(page.getByText('Scheduled').first()).toBeInTheDocument();
+        await expect.element(page.getByText('Running').first()).toBeInTheDocument();
       });
     });
 
