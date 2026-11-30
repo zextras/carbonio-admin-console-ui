@@ -6,17 +6,16 @@
 
 import '../../../web-components/ds-icon';
 
+import clsx from 'clsx';
 import React, { useEffect, useRef, useState } from 'react';
 
 import { resolveThemeColor } from '../../../theme/theme-utils';
 import { type IconName } from '../../../web-components/icon-registry';
 import { Button } from '../../basic/button/button';
 import { TIMERS } from '../../constants';
-import { Container } from '../../layout/Container';
-import { Row } from '../../layout/Row';
 import { Portal } from '../../utilities/Portal';
 import { Transition } from '../../utilities/Transition';
-import styles from './Snackbar.module.css';
+import styles from './snackbar.module.css';
 
 const icons: Record<'success' | 'info' | 'warning' | 'error', IconName> = {
   success: 'CheckmarkOutline',
@@ -109,6 +108,7 @@ const Snackbar = ({
             {
               '--snackbar-z-index': zIndex,
               '--snackbar-background-color': resolveThemeColor(severity, 'regular'),
+              '--snackbar-progress-color': resolveThemeColor(severity, 'active'),
             } as React.CSSProperties
           }
           onMouseEnter={() => setIsHovered(true)}
@@ -120,74 +120,38 @@ const Snackbar = ({
             }
           }}
         >
-          <Container
-            orientation="horizontal"
-            mainAlignment="flex-start"
-            gap={'1rem'}
-            height="auto"
-            width="auto"
-            padding={{
-              top: '0.5rem',
-              right: hideButton ? '1.5rem' : '0.5rem',
-              bottom: '0.5rem',
-              left: '1.5rem',
-            }}
-            maxWidth={'100%'}
-          >
-            <Row flexShrink={0}>
-              <Row flexShrink={0}>
-                <ds-icon
-                  size="large"
-                  icon={icons[severity]}
-                  color="gray6"
-                  aria-hidden="true"
-                ></ds-icon>
-              </Row>
-            </Row>
-            <Container
-              gap={'1rem'}
-              wrap={'wrap'}
-              flexBasis={'fit-content'}
-              mainAlignment={'flex-start'}
-              orientation={'row'}
-              minWidth={0}
-            >
-              <Row
-                mainAlignment="flex-start"
-                flexBasis={'50%'}
-                flexShrink={1}
-                flexGrow={1}
-                width={'auto'}
+          <div className={clsx(styles.content, hideButton && styles.contentWithoutAction)}>
+            <ds-icon
+              className={styles.icon}
+              size="large"
+              icon={icons[severity]}
+              color="gray6"
+              aria-hidden="true"
+            ></ds-icon>
+            <div className={styles.body}>
+              <ds-text
+                className={styles.label}
+                as="span"
+                color="gray6"
+                size="medium"
+                overflow={'break-word'}
               >
-                <ds-text as="span" color="gray6" size="medium" overflow={'break-word'}>
-                  {label}
-                </ds-text>
-              </Row>
+                {label}
+              </ds-text>
               {!hideButton && (
-                <Row
-                  margin={{ left: 'auto', right: '0' }}
-                  wrap={'nowrap'}
-                  flexGrow={0}
-                  flexShrink={0}
-                  minWidth={0}
-                  flexBasis={'fit-content'}
-                >
+                <div className={styles.action}>
                   <Button label={actionLabel} type="ghost" color="gray6" onClick={handleClick} />
-                </Row>
+                </div>
               )}
-            </Container>
-          </Container>
+            </div>
+          </div>
           {enableTimeout && progressBar && (
-            <Container
+            <div
               className={styles.progressBar}
               style={{
                 animationDuration: `${autoHideTimeout}ms`,
                 animationPlayState: isPaused ? 'paused' : 'running',
               }}
-              height={'0.25rem'}
-              data-testid={'progress-bar'}
-              background={`${severity}.active`}
-              width={'100%'}
             />
           )}
         </div>
