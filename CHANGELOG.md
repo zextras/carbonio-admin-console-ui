@@ -1,3 +1,15 @@
+## [0.38.0](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.37.1...v0.38.0) (2026-11-30)
+
+### Features
+
+* **admin-ui-domains:** implement domain list data table ([#1451](https://github.com/zextras/carbonio-admin-console-ui/issues/1451)) ([c78a4e8](https://github.com/zextras/carbonio-admin-console-ui/commit/c78a4e8d397840dc576658702dfdf50fc11e2317))
+
+## [0.37.1](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.37.0...v0.37.1) (2026-11-27)
+
+### Other changes
+
+* **dropdown:** improve dropdown accessibility ([#1450](https://github.com/zextras/carbonio-admin-console-ui/issues/1450)) ([afa8567](https://github.com/zextras/carbonio-admin-console-ui/commit/afa85679e5b74d560e9a6600ddb417f874bd19a1))
+
 ## [0.37.0](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.36.0...v0.37.0) (2026-11-24)
 
 ### Features
