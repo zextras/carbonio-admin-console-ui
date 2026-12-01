@@ -9,7 +9,6 @@ import { describe, expect, it } from 'vitest';
 import {
   domainAttrsToObject,
   filterSessions,
-  formatZimbraDateOr,
   getAccountUserType,
   hasExternalLdapUrl,
   isLdapAuthWithoutFallback,
@@ -108,17 +107,6 @@ describe('filterSessions', () => {
 
   it('returns an empty list when nothing matches', () => {
     expect(filterSessions(sessions, 'nobody')).toEqual([]);
-  });
-});
-
-describe('formatZimbraDateOr', () => {
-  it('formats a zimbra timestamp', () => {
-    expect(formatZimbraDateOr('20260615100000.000Z', 'never')).toBe('15 Jun 2026 | 10:00:00 AM');
-  });
-
-  it('returns the fallback for missing timestamps', () => {
-    expect(formatZimbraDateOr(undefined, 'Never logged in')).toBe('Never logged in');
-    expect(formatZimbraDateOr(null, 'Never logged in')).toBe('Never logged in');
   });
 });
 

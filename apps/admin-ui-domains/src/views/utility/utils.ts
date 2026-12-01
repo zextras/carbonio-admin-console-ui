@@ -1663,3 +1663,11 @@ export const formatZimbraDate = (timestamp: string | undefined | null): string =
     return '';
   }
 };
+
+/**
+ * Formats a Zimbra timestamp like `formatZimbraDate`, returning `fallback`
+ * when the timestamp is missing or cannot be parsed.
+ */
+export function formatZimbraDateOr(timestamp: string | undefined | null, fallback: string): string {
+  return formatZimbraDate(timestamp) || fallback;
+}

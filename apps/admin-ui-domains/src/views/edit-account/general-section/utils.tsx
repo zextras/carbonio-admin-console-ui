@@ -7,7 +7,6 @@ import { type CreateSnackbarFnArgs } from '@zextras/ui-components';
 import type { TFunction } from 'i18next';
 
 import type { Attribute, objectType } from '../../../../types';
-import { formatZimbraDate } from '../../utility/utils';
 
 export type UserSession = {
   name: string;
@@ -67,10 +66,6 @@ export function filterSessions(list: Array<UserSession>, filter: string): Array<
   return list.filter(
     (item: UserSession) => item?.name.includes(filter) || item?.sid.includes(filter),
   );
-}
-
-export function formatZimbraDateOr(timestamp: string | undefined | null, fallback: string): string {
-  return timestamp ? formatZimbraDate(timestamp) : fallback;
 }
 
 export function somethingWrongSnackbarConfig(

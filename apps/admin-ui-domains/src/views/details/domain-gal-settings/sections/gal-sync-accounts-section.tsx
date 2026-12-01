@@ -24,7 +24,7 @@ import { useCreateGalSyncAccount } from '../../../../services/use-create-gal-syn
 import { useDeleteGalSyncAccount } from '../../../../services/use-delete-gal-sync-account';
 import type { GalSyncTarget } from '../../../../services/use-re-sync-gal-account';
 import { useReSyncGalAccount } from '../../../../services/use-re-sync-gal-account';
-import { formatZimbraDate, GalServerTableheaders } from '../../../utility/utils';
+import { formatZimbraDateOr, GalServerTableheaders } from '../../../utility/utils';
 import { CreateGalsyncAccountModel } from '../create-galsync-account-model';
 import { DestroyGalsyncAccountModel } from '../destroy-galsync-account-model';
 import type { ServerGalRow } from '../utils';
@@ -40,11 +40,6 @@ function getGalSyncTargets(serverList: Array<ServerGalRow>): Array<GalSyncTarget
       ? [{ accountId: galAccount.id, dataSourceId: galAccount.dataSourceId }]
       : [],
   );
-}
-
-function getLastSyncLabel(server: ServerGalRow, neverLabel: string): string {
-  if (!server.galAccount) return '-';
-  return formatZimbraDate(server.galAccount.lastSuccessfulSync) || neverLabel;
 }
 
 export const GalSyncAccountsSection = ({
@@ -145,7 +140,9 @@ export const GalSyncAccountsSection = ({
         </Row>
       </Tooltip>,
       <ds-text key={`last-sync-${server.id}`} as="span" color="gray0" weight="regular">
-        {getLastSyncLabel(server, t('label.never', 'Never'))}
+        {server.galAccount
+          ? formatZimbraDateOr(server.galAccount.lastSuccessfulSync, t('label.never', 'Never'))
+          : '-'}
       </ds-text>,
       <ds-text key={`status-${server.id}`} as="span" color="gray0" weight="regular">
         {server.galAccount?.galStatus ?? '-'}

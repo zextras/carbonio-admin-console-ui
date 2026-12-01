@@ -9,6 +9,7 @@ import {
   bytesToHumanReadable,
   bytesToMB,
   formatZimbraDate,
+  formatZimbraDateOr,
   generateRandomString,
   getAllEmailFromString,
   isValidEmail,
@@ -442,6 +443,22 @@ describe('formatZimbraDate()', () => {
       const result = formatZimbraDate(input);
       expect(result).toBe('05 Jan 2025 | 09:05:01 AM');
     });
+  });
+});
+
+describe('formatZimbraDateOr()', () => {
+  it('formats a zimbra timestamp', () => {
+    expect(formatZimbraDateOr('20260615100000.000Z', 'never')).toBe('15 Jun 2026 | 10:00:00 AM');
+  });
+
+  it('returns the fallback for missing timestamps', () => {
+    expect(formatZimbraDateOr(undefined, 'Never logged in')).toBe('Never logged in');
+    expect(formatZimbraDateOr(null, 'Never logged in')).toBe('Never logged in');
+    expect(formatZimbraDateOr('', 'Never logged in')).toBe('Never logged in');
+  });
+
+  it('returns the fallback for a malformed timestamp', () => {
+    expect(formatZimbraDateOr('invalid-date-format', 'Never')).toBe('Never');
   });
 });
 
