@@ -119,13 +119,13 @@ export const Wrapper = ({
 
   const tree = (
     <QueryClientProvider client={queryClient}>
-      <SnackbarManager>
-        <I18NextTestProvider>
+      <I18NextTestProvider>
+        <SnackbarManager>
           <ModalManager>
             <BootstrapBridgeProvider>{children}</BootstrapBridgeProvider>
           </ModalManager>
-        </I18NextTestProvider>
-      </SnackbarManager>
+        </SnackbarManager>
+      </I18NextTestProvider>
     </QueryClientProvider>
   );
 
