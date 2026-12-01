@@ -452,6 +452,7 @@ describe('DomainGalSettings (browser)', () => {
       expect(params.account?.datasource).toEqual({
         by: 'id',
         fullSync: 1,
+        reset: 1,
         _content: DATA_SOURCE_ID,
       });
       await expect.element(page.getByText('GAL sync requested')).toBeVisible();
@@ -506,10 +507,18 @@ describe('DomainGalSettings (browser)', () => {
         .element(page.getByText(/You have created the GALSync account/i))
         .toBeVisible();
       const syncParams = (await syncInterceptor) as {
-        account?: { id?: string; datasource?: { _content?: string } };
+        account?: {
+          id?: string;
+          datasource?: { by?: string; fullSync?: number; reset?: number; _content?: string };
+        };
       };
       expect(syncParams.account?.id).toBe('new-gal-id');
-      expect(syncParams.account?.datasource?._content).toBe(DATA_SOURCE_ID);
+      expect(syncParams.account?.datasource).toEqual({
+        by: 'id',
+        fullSync: 1,
+        reset: 1,
+        _content: DATA_SOURCE_ID,
+      });
     });
 
     it('should open destroy modal and call DeleteGalSyncAccount', async () => {

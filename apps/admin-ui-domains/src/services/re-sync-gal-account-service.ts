@@ -14,6 +14,7 @@ export const reSyncGalAccount = async (accountId: string, dataSourceId: string):
 			datasource: {
 				by: 'id',
 				fullSync: 1,
+				reset: 1,
 				_content: dataSourceId
 			}
 		}
