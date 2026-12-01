@@ -26,11 +26,13 @@ type SnackbarProps = {
   severity?: 'success' | 'info' | 'warning' | 'error';
   /** Snackbar text message */
   label: string;
-  /** Text of the single button; without it the snackbar has no button. */
+  /** Text of the action button; without it the snackbar has no action button. */
   actionLabel?: string;
-  /** Button click handler; defaults to `onClose`. */
+  /** Action button click handler; defaults to `onClose`. */
   onActionClick?: () => void;
-  /** Called when the snackbar should go away (auto-hide, or the button without `onActionClick`). */
+  /** Text of a separate close button shown after the action; without it there is none. */
+  closeLabel?: string;
+  /** Called when the snackbar should go away (auto-hide, the close button, or the action without `onActionClick`). */
   onClose: () => void;
   /** Auto-hide delay in milliseconds; without it the snackbar stays until dismissed. */
   autoHideTimeout?: number;
@@ -41,9 +43,11 @@ const Snackbar = ({
   label,
   actionLabel,
   onActionClick,
+  closeLabel,
   onClose,
   autoHideTimeout,
 }: SnackbarProps) => {
+  const hasButtons = actionLabel !== undefined || closeLabel !== undefined;
   const [isHovered, setIsHovered] = useState(false);
   const [hasFocusWithin, setHasFocusWithin] = useState(false);
   const isPaused = isHovered || hasFocusWithin;
@@ -85,7 +89,7 @@ const Snackbar = ({
       }}
     >
       <div
-        className={clsx(styles.content, actionLabel === undefined && styles.contentWithoutAction)}
+        className={clsx(styles.content, !hasButtons && styles.contentWithoutAction)}
       >
         <ds-icon
           className={styles.icon}
@@ -104,14 +108,19 @@ const Snackbar = ({
           >
             {label}
           </ds-text>
-          {actionLabel !== undefined && (
+          {hasButtons && (
             <div className={styles.action}>
-              <Button
-                label={actionLabel}
-                type="ghost"
-                color="gray6"
-                onClick={onActionClick ?? onClose}
-              />
+              {actionLabel !== undefined && (
+                <Button
+                  label={actionLabel}
+                  type="ghost"
+                  color="gray6"
+                  onClick={onActionClick ?? onClose}
+                />
+              )}
+              {closeLabel !== undefined && (
+                <Button label={closeLabel} type="ghost" color="gray6" onClick={onClose} />
+              )}
             </div>
           )}
         </div>

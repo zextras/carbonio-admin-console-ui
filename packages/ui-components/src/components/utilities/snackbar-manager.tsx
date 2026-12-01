@@ -38,7 +38,8 @@ type SnackbarManagerProps = PropsWithChildren<{
 /**
  * Provides `createSnackbar` and shows one snackbar at a time: a new one replaces the current one.
  * Behaviour follows the severity: success/info auto-hide and have no button unless they carry an
- * action; error/warning stay until dismissed and always have a button (their action, or Close).
+ * action; error/warning stay until dismissed and always have a Close button, after their action if
+ * they carry one, so they can be dismissed without triggering it.
  * The snackbar lives in always-mounted live regions, so screen readers announce it: success/info
  * politely, error/warning assertively. The regions deliberately carry no `status`/`alert` role:
  * they are on every page and would collide with the page's own status elements (e.g. spinners).
@@ -68,8 +69,9 @@ function SnackbarManager({ children, autoHideDefaultTimeout }: SnackbarManagerPr
           key={id}
           severity={severity}
           label={label}
-          actionLabel={action?.label ?? (urgent ? t('label.close', 'Close') : undefined)}
+          actionLabel={action?.label}
           onActionClick={handleAction}
+          closeLabel={urgent ? t('label.close', 'Close') : undefined}
           onClose={remove}
           autoHideTimeout={
             urgent ? undefined : autoHideDefaultTimeout ?? TIMERS.SNACKBAR.DEFAULT_HIDE_TIMEOUT

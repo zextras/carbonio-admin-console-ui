@@ -27,14 +27,15 @@ export const useCoreAttributes = (body: Array<CoreAttributeRequest>) => {
   });
 
   useEffect(() => {
-    if (result.error) {
-      createSnackbar({
-        severity: 'error',
-        label: result.error?.message
-          ? result.error.message
-          : t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-      });
+    if (!result.error) {
+      return undefined;
     }
+    return createSnackbar({
+      severity: 'error',
+      label:
+        result.error.message ||
+        t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
+    });
   }, [result.error, createSnackbar, t]);
 
   return result;

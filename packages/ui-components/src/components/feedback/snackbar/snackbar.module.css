@@ -80,6 +80,7 @@
   flex-wrap: nowrap;
   align-items: center;
   justify-content: center;
+  gap: var(--padding-size-small);
   flex: 0 0 fit-content;
   min-width: 0;
   max-width: 100%;

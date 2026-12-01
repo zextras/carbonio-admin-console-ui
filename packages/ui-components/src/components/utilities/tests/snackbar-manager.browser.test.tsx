@@ -264,11 +264,47 @@ describe('SnackbarManager accessibility', () => {
       ]);
 
       await page.getByRole('button', { name: 'Show Volume not created' }).click();
-      await expect.element(page.getByRole('button', { name: 'Close' })).not.toBeInTheDocument();
       await page.getByRole('button', { name: 'Details' }).click();
 
       expect(onClick).toHaveBeenCalledTimes(1);
       await expect.element(page.getByText('Volume not created')).not.toBeInTheDocument();
+    });
+
+    it('should dismiss an error snackbar with an action through Close, without running the action', async () => {
+      const onClick = vi.fn();
+      await renderManager([
+        {
+          label: 'Volume not created',
+          severity: 'error',
+          action: { label: 'Details', onClick },
+        },
+      ]);
+
+      await page.getByRole('button', { name: 'Show Volume not created' }).click();
+      await expect.element(page.getByRole('button', { name: 'Details' })).toBeVisible();
+      await page.getByRole('button', { name: 'Close' }).click();
+
+      await expect.element(page.getByText('Volume not created')).not.toBeInTheDocument();
+      expect(onClick).not.toHaveBeenCalled();
+    });
+
+    it('should show only the action button on a success snackbar with an action', async () => {
+      await renderManager(
+        [
+          {
+            label: 'Saved',
+            severity: 'success',
+            action: { label: 'Undo', onClick: () => undefined },
+          },
+        ],
+        { autoHideDefaultTimeout: 10_000 },
+      );
+
+      await page.getByRole('button', { name: 'Show Saved' }).click();
+      const region = page.getByRole('region', { name: 'Notifications' });
+      await expect.element(region.getByRole('button', { name: 'Undo' })).toBeVisible();
+
+      expect(region.getByRole('button').elements()).toHaveLength(1);
     });
   });
 

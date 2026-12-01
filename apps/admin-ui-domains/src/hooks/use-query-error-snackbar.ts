@@ -3,11 +3,7 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import {
-  type CreateSnackbarFn,
-  type CreateSnackbarFnArgs,
-  useSnackbar,
-} from '@zextras/ui-components';
+import { type CreateSnackbarFnArgs, useSnackbar } from '@zextras/ui-components';
 import type { TFunction } from 'i18next';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -30,20 +26,9 @@ function buildErrorSnackbarArgs(
   };
 }
 
-function showErrorSnackbar(
-  error: unknown,
-  createSnackbar: CreateSnackbarFn,
-  t: TFunction,
-  options: UseQueryErrorSnackbarOptions,
-): void {
-  if (!error) {
-    return;
-  }
-  createSnackbar(buildErrorSnackbarArgs(error, t, options));
-}
-
 /**
- * Shows an error snackbar whenever `error` becomes truthy.
+ * Shows an error snackbar whenever `error` becomes truthy, and closes it when the error clears
+ * (e.g. the query recovers) or the component unmounts: error snackbars never auto-hide.
  */
 export function useQueryErrorSnackbar(
   error: unknown,
@@ -54,6 +39,9 @@ export function useQueryErrorSnackbar(
   const fallback = options?.fallback;
 
   useEffect(() => {
-    showErrorSnackbar(error, createSnackbar, t, { fallback });
+    if (!error) {
+      return undefined;
+    }
+    return createSnackbar(buildErrorSnackbarArgs(error, t, { fallback }));
   }, [error, createSnackbar, t, fallback]);
 }

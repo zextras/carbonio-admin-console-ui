@@ -116,14 +116,15 @@ export const NotificationView = ({ isShowTitle, isAddPadding = false }: Notifica
   const readUnreadMutation = useReadUnreadNotification();
 
   useEffect(() => {
-    if (error) {
-      createSnackbar({
-        severity: 'error',
-        label:
-          error?.message ||
-          t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-      });
+    if (!error) {
+      return undefined;
     }
+    return createSnackbar({
+      severity: 'error',
+      label:
+        error.message ||
+        t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
+    });
   }, [error, t, createSnackbar]);
 
   const notificationCount = {
