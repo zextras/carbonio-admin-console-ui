@@ -10,7 +10,7 @@ import { find } from 'lodash-es';
 import { useTranslation } from 'react-i18next';
 
 import { ACCOUNT, ADMIN_LOGIN_AS } from '../../../constants';
-import { getUserLoginAs } from '../../../services/get-user-login-as';
+import { getUserLoginAs, getUserLoginAsQueryKey } from '../../../services/get-user-login-as';
 import { useDelegateAuth } from '../../../services/use-delegate-auth';
 
 type AccountHeaderActionsProps = {
@@ -47,7 +47,7 @@ export const AccountHeaderActions = ({
 
   const hasLoginAsRight = hasAdminLoginAsRight(rights);
   const { data: hasAdvancedLoginAsRight = false } = useQuery({
-    queryKey: ['get-user-login-as'],
+    queryKey: getUserLoginAsQueryKey,
     queryFn: getUserLoginAs,
     enabled: isAdvanced && hasLoginAsRight,
     retry: 1,

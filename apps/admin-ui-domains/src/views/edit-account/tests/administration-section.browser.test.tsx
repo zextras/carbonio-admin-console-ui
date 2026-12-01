@@ -7,6 +7,8 @@ import { getQueryClient, setupBrowserTest } from 'admin-ui-test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 
+import { getUserLoginAsQueryKey } from '../../../services/get-user-login-as';
+
 const mockGetAccountMembershipRequest = vi.hoisted(() => vi.fn());
 const mockGetInitializedDomains = vi.hoisted(() => vi.fn());
 const mockSearchDirectory = vi.hoisted(() => vi.fn());
@@ -57,7 +59,7 @@ function setupTest(): ReturnType<typeof getQueryClient> {
     attrs: { zimbraIsAdminAccount: 'TRUE' },
   });
   queryClient.setQueryData(['account', 'info'], { id: 'acc-1', name: 'jane@example.com' });
-  queryClient.setQueryData(['get-user-login-as'], false);
+  queryClient.setQueryData(getUserLoginAsQueryKey, false);
 
   setupBrowserTest(
     <AccountFormTestProvider

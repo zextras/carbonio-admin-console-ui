@@ -14,11 +14,9 @@ vi.mock('../login-as', () => ({
   getLoginAs: vi.fn(),
 }));
 
+import { getUserLoginAsQueryKey } from '../get-user-login-as';
 import { addLoginAs, deleteLoginAs, getLoginAs } from '../login-as';
-import {
-  loginAsQueryKey,
-  useLoginAsMutation,
-} from '../use-login-as';
+import { loginAsQueryKey, useLoginAsMutation } from '../use-login-as';
 
 function createWrapper() {
   const queryClient = new QueryClient({
@@ -78,7 +76,7 @@ describe('useLoginAsMutation', () => {
     result.current.mutate(true);
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['get-user-login-as'] });
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: getUserLoginAsQueryKey });
   });
 
   it('does not invalidate authenticated-user permission for another account', async () => {

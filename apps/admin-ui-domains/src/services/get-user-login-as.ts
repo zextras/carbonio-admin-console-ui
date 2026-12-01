@@ -24,6 +24,8 @@ type GetUserLoginAsContent = {
   };
 };
 
+export const getUserLoginAsQueryKey = ['get-user-login-as'] as const;
+
 export async function getUserLoginAs(): Promise<boolean> {
   const result = await postSoapFetchRequest<Record<string, string>, GetUserLoginAsResponse>(
     '/service/admin/soap/zextras',
