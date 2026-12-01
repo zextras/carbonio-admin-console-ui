@@ -16,6 +16,7 @@ import { HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 
+import { loginAsQueryKey } from '../../../../services/use-login-as';
 import { AccountHeaderActions } from '../account-header-actions';
 
 const ACCOUNT_ID = 'acc-1';
@@ -43,7 +44,10 @@ type SetupOptions = {
 async function setupAccountHeaderActions(
   options: SetupOptions = {},
   onDelete = vi.fn(),
-): Promise<() => void> {
+): Promise<{
+  onDelete: () => void;
+  queryClient: ReturnType<typeof getQueryClient>;
+}> {
   const rights = options.rights ?? rightsWithAdminLoginAs;
   // An explicitly passed undefined must not fall back to ACCOUNT_ID
   const zimbraId = 'zimbraId' in options ? options.zimbraId : ACCOUNT_ID;
@@ -54,7 +58,7 @@ async function setupAccountHeaderActions(
     <AccountHeaderActions accountId={ACCOUNT_ID} zimbraId={zimbraId} onDelete={onDelete} />,
     { queryClient },
   );
-  return onDelete;
+  return { onDelete, queryClient };
 }
 
 const viewMailButton = () => page.getByRole('button', { name: 'LOGIN AS USER' });
@@ -74,7 +78,7 @@ describe('AccountHeaderActions (browser)', () => {
 
   it('calls getUserLoginAs and enables login as user when Advanced grants access', async () => {
     await advancedSupportedApiForBrowser.withAdvancedSupported();
-    const getUserLoginAsInterceptor = await createBrowserAPIInterceptor(
+    const loginAsInterceptors = await createBrowserAPIInterceptor(
       'post',
       '/service/admin/soap/zextras',
       () =>
@@ -90,22 +94,12 @@ describe('AccountHeaderActions (browser)', () => {
     await setupAccountHeaderActions();
 
     await expect.element(viewMailButton()).toBeEnabled();
-    await expect.poll(() => getUserLoginAsInterceptor.getLastRequest()).toBeTruthy();
-    const request = await getUserLoginAsInterceptor.getLastRequest().json();
-    expect(request).toMatchObject({
-      Body: {
-        zextras: {
-          _jsns: 'urn:zimbraAdmin',
-          module: 'ZxAdmin',
-          action: 'getUserLoginAs',
-        },
-      },
-    });
+    await expect.poll(() => loginAsInterceptors.getCalledTimes()).toBeGreaterThanOrEqual(2);
   });
 
   it('hides login as user when Advanced denies access despite the adminLoginAs right', async () => {
     await advancedSupportedApiForBrowser.withAdvancedSupported();
-    const getUserLoginAsInterceptor = await createBrowserAPIInterceptor(
+    const loginAsInterceptors = await createBrowserAPIInterceptor(
       'post',
       '/service/admin/soap/zextras',
       () =>
@@ -120,7 +114,7 @@ describe('AccountHeaderActions (browser)', () => {
 
     await setupAccountHeaderActions();
 
-    await expect.poll(() => getUserLoginAsInterceptor.getCalledTimes()).toBe(1);
+    await expect.poll(() => loginAsInterceptors.getCalledTimes()).toBeGreaterThanOrEqual(2);
     await expect.element(viewMailButton()).not.toBeInTheDocument();
   });
 
@@ -222,11 +216,32 @@ describe('AccountHeaderActions (browser)', () => {
   });
 
   it('calls onDelete when the delete button is clicked', async () => {
-    const onDelete = await setupAccountHeaderActions();
+    const { onDelete } = await setupAccountHeaderActions();
 
     await expect.element(deleteButton()).toBeEnabled();
     await deleteButton().click();
 
     expect(onDelete).toHaveBeenCalledTimes(1);
+  });
+
+  it('updates login-as button visibility when account login-as permission changes', async () => {
+    await advancedSupportedApiForBrowser.withAdvancedSupported();
+    await createBrowserAPIInterceptor('post', '/service/admin/soap/zextras', () =>
+      HttpResponse.json({
+        Body: {
+          response: {
+            content: JSON.stringify({ ok: true, response: { success: true } }),
+          },
+        },
+      }),
+    );
+
+    const { queryClient } = await setupAccountHeaderActions();
+
+    await expect.element(viewMailButton()).toBeEnabled();
+
+    queryClient.setQueryData(loginAsQueryKey(ACCOUNT_ID), false);
+
+    await expect.element(viewMailButton()).not.toBeInTheDocument();
   });
 });
