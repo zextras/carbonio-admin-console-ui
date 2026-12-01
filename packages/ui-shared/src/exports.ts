@@ -39,28 +39,46 @@ export type { Breakpoint } from './hooks/use-breakpoint';
 export { default as I18nFactory } from './i18n/i18n-factory';
 export type { ConfigAttribute } from './react-query/use-modify-config';
 export type {
-	BackupAccountItem,
-	GetBackupAccountsParams,
-	GetBackupAccountsResult,
-	ParsedBackupAccounts,
-	RestoreAccountBody,
-	RestoreAccountRawResponse,
+  BackupAccountItem,
+  GetBackupAccountsParams,
+  GetBackupAccountsResult,
+  ParsedBackupAccounts,
+  RestoreAccountBody,
+  RestoreAccountRawResponse,
 } from './services/backup-account-service';
 export type { BatchRequest } from './services/batch-service';
 export type {
-	SearchDomainsResponse,
-	SoapAttribute,
-	SoapEntity,
+  SearchDomainsResponse,
+  SoapAttribute,
+  SoapEntity,
 } from './services/domain-search-service';
 export type { GetAccountSoapResponse, SoapAccount } from './services/get-account-service';
 export type {
-	ComputedLimit,
-	GetCosQuotaRawResponse,
-	GetCosQuotaResponse,
-	LimitedComputedLimit,
-	QuotaSource,
-	UnlimitedComputedLimit,
+  ComputedLimit,
+  GetCosQuotaRawResponse,
+  GetCosQuotaResponse,
+  LimitedComputedLimit,
+  QuotaSource,
+  UnlimitedComputedLimit,
 } from './services/get-cos-quota';
+export type {
+  LicenseV1AssignedSeatItem,
+  LicenseV1BundleItem,
+  LicenseV1Error,
+  LicenseV1Info,
+  LicenseV1IspInfo,
+  LicenseV1MaintenanceStatus,
+  LicenseV1MeteredInfo,
+  LicenseV1PerpetualInfo,
+  LicenseV1RegularInfo,
+  LicenseV1Result,
+  LicenseV1SeatItem,
+  LicenseV1SeatStatus,
+  LicenseV1Status,
+  LicenseV1TrialInfo,
+  LicenseV1Type,
+} from './services/license-info-service';
+export type { LicenseV1Feature } from './utils/license-v1-features';
 import type { AppRouteDescriptor, CarbonioModule } from '../types';
 import { getAppContext, registerApp } from './apps/loader';
 
@@ -119,16 +137,25 @@ import { cosQuotaQueryKey, useCosQuota } from './react-query/use-cos-quota';
 import { domainByIdKey, useDomainById } from './react-query/use-domain-by-id';
 import { useDomainInformation } from './react-query/use-domain-information';
 import { useDomainSearch } from './react-query/use-domain-search';
-import { useGlobalCarbonioSendAnalytics, useGlobalSettings } from './react-query/use-global-settings';
+import {
+  useGlobalCarbonioSendAnalytics,
+  useGlobalSettings,
+} from './react-query/use-global-settings';
 import { queryFnIsAdvancedSupported, useIsAdvanced } from './react-query/use-is-advanced-supported';
 import { useLastLoginTimestamp } from './react-query/use-last-login';
+import { useLicenseV1Feature } from './react-query/use-license-v1-feature';
+import {
+  LicenseV1QueryError,
+  licenseV1QueryKeys,
+  useLicenseV1Info,
+} from './react-query/use-license-v1-info';
 import { useMailstoreServers } from './react-query/use-mailstore-servers';
 import { modifyConfigAttributes, useModifyConfig } from './react-query/use-modify-config';
 import {
-	type Notification,
-	notificationsQueryKeys,
-	useAllNotifications,
-	useReadUnreadNotification,
+  type Notification,
+  notificationsQueryKeys,
+  useAllNotifications,
+  useReadUnreadNotification,
 } from './react-query/use-notifications';
 import {
   getAllRights,
@@ -146,18 +173,15 @@ import {
   type LicenseSubType,
   type LicenseType,
   type MaintenanceStatus,
-  type ModuleLicenseInfo,
   useActivateLicense,
-  useLicenseInfo,
-  useModuleLicenseInfo,
   useRemoveLicense,
   useVersion,
 } from './react-query/use-subscription';
 import { fetchAccountSettings } from './services/account-api';
 import {
-	doRestoreOnNewAccount,
-	getBackupAccounts,
-	parseBackupAccountsResponse,
+  doRestoreOnNewAccount,
+  getBackupAccounts,
+  parseBackupAccountsResponse,
 } from './services/backup-account-service';
 import { batchService } from './services/batch-service';
 import {
@@ -177,6 +201,7 @@ import {
 } from './services/get-core-attributes';
 import { getCosQuota } from './services/get-cos-quota';
 import { getDomainInformation } from './services/get-domain-information';
+import { fetchLicenseV1Info } from './services/license-info-service';
 import { getAllNotifications, readUnreadNotification } from './services/notification-service';
 import { getCosList } from './services/search-cos-service';
 import {
@@ -199,7 +224,17 @@ import { useIntegrationsStore } from './store/integrations/store';
 import { useLoginConfigStore } from './store/login/store';
 import { useStickyBarStore } from './store/shared/sticky-bar';
 import { useUtilityBarStore } from './utility-bar/store';
-import { isSameOriginUrlOutsideProxyAllowlist, PROXY_EMBEDDED_RESOURCE_ALLOWLIST_PREFIXES } from './utils/proxy-asset-allowlist';
+import {
+  buildSearchFilterQuery,
+  DOMAIN_SEARCH_ATTRIBUTES,
+  joinLdapFragments,
+  MAILBOX_SEARCH_ATTRIBUTES,
+  statusFilterToLdap,
+} from './utils/ldap-search-filter';
+import {
+  isSameOriginUrlOutsideProxyAllowlist,
+  PROXY_EMBEDDED_RESOURCE_ALLOWLIST_PREFIXES,
+} from './utils/proxy-asset-allowlist';
 import { isUnlimitedQuantity } from './utils/quantity';
 import { enumFilterValues, resolveTableStatus } from './utils/table-status';
 import { isValidDecimalInput } from './utils/validators';
@@ -259,6 +294,7 @@ export {
   BASENAME,
   batchService,
   buildPath,
+  buildSearchFilterQuery,
   CARBONIO_ADMIN_DOCUMENTATION_URL_ATTRIBUTE,
   CARBONIO_CE_ADMIN_DOCUMENTATION_URL,
   CARBONIO_HELP_ADMIN_URL,
@@ -268,12 +304,14 @@ export {
   CONTENT,
   cosQuotaQueryKey,
   DEFAULT_ADVANCED_DOCUMENTATION_URL,
+  DOMAIN_SEARCH_ATTRIBUTES,
   domainByIdKey,
   doRestoreOnNewAccount,
   enumFilterValues,
   fetchAccount,
   fetchAccountSettings,
   fetchExternalSoap,
+  fetchLicenseV1Info,
   flushCache,
   FORUM_URL,
   getAccount,
@@ -297,10 +335,14 @@ export {
   isSameOriginUrlOutsideProxyAllowlist,
   isUnlimitedQuantity,
   isValidDecimalInput,
+  joinLdapFragments,
+  LicenseV1QueryError,
+  licenseV1QueryKeys,
   LOCAL_STORAGE_LAST_PRIMARY_KEY,
   LOGIN_V3_CONFIG_PATH,
   loginConfig,
   logout,
+  MAILBOX_SEARCH_ATTRIBUTES,
   modifyConfigAttributes,
   normalizeRoute,
   notificationsQueryKeys,
@@ -325,6 +367,7 @@ export {
   SHELL_APP_ID,
   SnackbarManagerContext,
   soapFetch,
+  statusFilterToLdap,
   TRUE,
   useActions,
   useActivateLicense,
@@ -355,14 +398,14 @@ export {
   useIntegrationsStore,
   useIsAdvanced,
   useLastLoginTimestamp,
-  useLicenseInfo,
+  useLicenseV1Feature,
+  useLicenseV1Info,
   useLocalStorage,
   useLoginConfigStore,
   useMailstoreServers,
   useMediaQuery,
   useModifyConfig,
   useModuleCrumbMenu,
-  useModuleLicenseInfo,
   useMtaServers,
   useNewSubscriptionFeatureFlag,
   usePrimaryBarState,
@@ -401,6 +444,5 @@ export type {
   LicenseSubType,
   LicenseType,
   MaintenanceStatus,
-  ModuleLicenseInfo,
 };
 export type { Notification };

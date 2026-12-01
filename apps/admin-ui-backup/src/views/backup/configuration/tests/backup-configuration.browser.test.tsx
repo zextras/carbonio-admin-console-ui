@@ -109,8 +109,8 @@ function mockZextrasListBucketsWithData() {
             ok: true,
             response: {
               values: [
-                { storeType: 'S3', bucketName: 'bucket-1', uuid: 'uuid-1' },
-                { storeType: 'S3', bucketName: 'bucket-2', uuid: 'uuid-2' },
+                { label: 'S3', bucketName: 'bucket-1', uuid: 'uuid-1' },
+                { label: 'S3', bucketName: 'bucket-2', uuid: 'uuid-2' },
               ],
             },
           }),
@@ -134,28 +134,12 @@ function restoreAccountAndRights(qc: ReturnType<typeof getQueryClient>) {
   ]);
 }
 
-function buildLicenseData(features: Array<{ name: string; quantity: string; enabled: boolean }>) {
-  return {
-    ok: true,
-    response: {
-      type: 'REGULAR',
-      subType: 'PERPETUAL',
-      maintenanceStatus: 'active',
-      features,
-    },
-  };
-}
-
 describe('BackupConfiguration', () => {
   let queryClient: ReturnType<typeof getQueryClient>;
 
   beforeEach(async () => {
     queryClient = getQueryClient();
     await grantUserConfigRights(queryClient);
-    queryClient.setQueryData(
-      ['subscription', 'license'],
-      buildLicenseData([{ name: 'backup_basic', quantity: '1', enabled: true }]),
-    );
     queryClient.setQueryData(['all-servers'], [{ name: SERVER_NAME, id: SERVER_ID }]);
     currentConfigResponse = buildServerConfigResponse();
   });
@@ -282,7 +266,11 @@ describe('BackupConfiguration', () => {
   });
 
   describe('Switches', () => {
-    it('should render the "Backup is enabled at startup" switch', async () => {
+    it.each([
+      'Backup is enabled at startup',
+      'Run the Smartscan at startup',
+      'Enable RealTime Scanner',
+    ])('should render the "%s" switch', async (label) => {
       mockGetAllServers();
       mockGetServerConfig();
       mockZextrasListBuckets();
@@ -292,54 +280,7 @@ describe('BackupConfiguration', () => {
         initialRouterEntry: `/${SERVER_NAME}/configuration_lbl`,
       });
 
-      await expect.element(page.getByText('Backup is enabled at startup')).toBeVisible();
-    });
-
-    it('should render the "Run the Smartscan at startup" switch', async () => {
-      mockGetAllServers();
-      mockGetServerConfig();
-      mockZextrasListBuckets();
-
-      await setupBrowserTest(<BackupConfigurationWithRoute />, {
-        queryClient,
-        initialRouterEntry: `/${SERVER_NAME}/configuration_lbl`,
-      });
-
-      await expect.element(page.getByText('Run the Smartscan at startup')).toBeVisible();
-    });
-
-    it('should render "Enable RealTime Scanner" when realtime feature is licensed', async () => {
-      mockGetAllServers();
-      mockGetServerConfig();
-      mockZextrasListBuckets();
-
-      queryClient.setQueryData(
-        ['subscription', 'license'],
-        buildLicenseData([
-          { name: 'backup_basic', quantity: '1', enabled: true },
-          { name: 'backup_realtime', quantity: '1', enabled: true },
-        ]),
-      );
-
-      await setupBrowserTest(<BackupConfigurationWithRoute />, {
-        queryClient,
-        initialRouterEntry: `/${SERVER_NAME}/configuration_lbl`,
-      });
-
-      await expect.element(page.getByText('Enable RealTime Scanner')).toBeVisible();
-    });
-
-    it('should not render "Enable RealTime Scanner" when realtime feature is not licensed', async () => {
-      mockGetAllServers();
-      mockGetServerConfig();
-      mockZextrasListBuckets();
-
-      await setupBrowserTest(<BackupConfigurationWithRoute />, {
-        queryClient,
-        initialRouterEntry: `/${SERVER_NAME}/configuration_lbl`,
-      });
-
-      expect(page.getByText('Enable RealTime Scanner').elements()).toHaveLength(0);
+      await expect.element(page.getByText(label)).toBeVisible();
     });
   });
 

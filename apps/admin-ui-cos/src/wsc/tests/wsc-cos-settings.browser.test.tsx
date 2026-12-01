@@ -3,11 +3,11 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import { type LicenseV1Info, licenseV1QueryKeys } from '@zextras/ui-shared';
 import {
   advancedSupportedApiForBrowser,
   createBrowserAPIInterceptor,
   createBrowserSoapAPIInterceptor,
-  createBrowserZextrasActionInterceptor,
   delayedSoapApiForBrowser,
   getGetInfoResponseMock,
   getQueryClient,
@@ -65,6 +65,26 @@ const mockCosDataWscDisabled = {
   ],
 };
 
+const CHATS_LICENSE: LicenseV1Info = {
+  licenseType: 'metered',
+  status: 'valid',
+  companyName: 'Acme Corp',
+  partner: 'Zextras Partner',
+  orderId: 'ORD-123',
+  carbonioVersion: '25.1.2',
+  activationToken: 'activation-token',
+  startDate: '2026-01-01T00:00:00.000Z',
+  endDate: '2027-01-01T00:00:00.000Z',
+  totalActiveAccountsNumber: 42,
+  lastSyncTime: null,
+  lastValidationCheck: '2026-11-16T10:30:00.000Z',
+  nextValidationDeadline: '2026-12-16T10:30:00.000Z',
+  renewTimeLeft: 30,
+  maxTotalSeats: 100,
+  addOns: [],
+  bundles: [{ name: 'Chats', assignedSeats: 12 }],
+};
+
 function seedLicenseAndAdminSettings(): void {
   const queryClient = getQueryClient();
   queryClient.setQueryData(['account', 'settings'], {
@@ -72,22 +92,8 @@ function seedLicenseAndAdminSettings(): void {
     attrs: { zimbraIsAdminAccount: 'TRUE' },
     props: [],
   });
-  queryClient.setQueryData(['subscription', 'license'], {
-    ok: true,
-    response: {
-      type: 'Purchased',
-      features: [{ name: 'wsc_basic', enabled: true }],
-    },
-  });
+  queryClient.setQueryData(licenseV1QueryKeys.all, CHATS_LICENSE);
 }
-
-const LICENSE_MOCK = {
-  ok: true,
-  response: {
-    type: 'Purchased',
-    features: [{ name: 'wsc_basic', enabled: true }],
-  },
-};
 
 function mockCatalogServices(): void {
   createBrowserAPIInterceptor('get', '/services/catalog/services', () =>
@@ -98,14 +104,8 @@ function mockCatalogServices(): void {
 function setupUnhandledApiInterceptors(): void {
   mockCatalogServices();
   createBrowserSoapAPIInterceptor('GetInfo', getGetInfoResponseMock());
-  createBrowserZextrasActionInterceptor('getLicenseInfo', () =>
-    HttpResponse.json({
-      Body: {
-        response: {
-          content: JSON.stringify(LICENSE_MOCK),
-        },
-      },
-    }),
+  createBrowserAPIInterceptor('get', '/services/license/v1/info', () =>
+    HttpResponse.json(CHATS_LICENSE),
   );
 }
 

@@ -56,7 +56,7 @@ export function useCreateGalSyncAccount(domainId: string | undefined) {
         vars.account,
         vars.type,
         vars.a,
-        vars.folder
+        vars.folder,
       ),
     onSuccess: (response: CreateGalSyncAccountResponse) => {
       requestInitialGalSync(response)
@@ -75,8 +75,8 @@ export function useCreateGalSyncAccount(domainId: string | undefined) {
         })
         .finally(() => queryClient.invalidateQueries({ queryKey: domainQueryKeys.gal() }));
       if (domainId) {
-        queryClient.invalidateQueries({ queryKey: domainByIdKey(domainId, 1) });
-        queryClient.invalidateQueries({ queryKey: domainByIdKey(domainId, 0) });
+        void queryClient.invalidateQueries({ queryKey: domainByIdKey(domainId, 1) });
+        void queryClient.invalidateQueries({ queryKey: domainByIdKey(domainId, 0) });
       }
       createSnackbar({
         key: 'success',

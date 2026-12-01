@@ -25,7 +25,6 @@ import { page, userEvent } from 'vitest/browser';
 import {
   ADVANCED,
   ADVANCED_LBL,
-  BACKUP_BASIC,
   BACKUP_ROUTE_ID,
   CONFIGURATION_BACKUP,
   SERVER_CONFIG,
@@ -45,18 +44,6 @@ const SERVERS = [
     a: [{ n: 'zimbraServiceHostname', _content: SERVER_NAME }],
   },
 ];
-
-function buildLicenseData(features: Array<{ name: string; quantity: string; enabled: boolean }>) {
-  return {
-    ok: true,
-    response: {
-      type: 'REGULAR',
-      subType: 'PERPETUAL',
-      maintenanceStatus: 'active',
-      features,
-    },
-  };
-}
 
 function grantServerRights(queryClient: ReturnType<typeof getQueryClient>) {
   queryClient.setQueryData(
@@ -79,13 +66,6 @@ function setupInterceptors(): void {
   createBrowserSoapAPIInterceptor('GetAllServers', { server: SERVERS });
 }
 
-function seedLicense(queryClient: ReturnType<typeof getQueryClient>): void {
-  queryClient.setQueryData(
-    ['subscription', 'license'],
-    buildLicenseData([{ name: BACKUP_BASIC, quantity: '1', enabled: true }]),
-  );
-}
-
 describe('BackupListPanel', () => {
   let queryClient: ReturnType<typeof getQueryClient>;
 
@@ -104,7 +84,6 @@ describe('BackupListPanel', () => {
       queryClient = getQueryClient();
       await grantUserConfigRights(queryClient);
       grantServerRights(queryClient);
-      seedLicense(queryClient);
       setupInterceptors();
     });
 
@@ -148,7 +127,6 @@ describe('BackupListPanel', () => {
       queryClient = getQueryClient();
       await grantUserConfigRights(queryClient);
       grantServerRights(queryClient);
-      seedLicense(queryClient);
       setupInterceptors();
     });
 
@@ -181,7 +159,6 @@ describe('BackupListPanel', () => {
       queryClient = getQueryClient();
       await grantUserConfigRights(queryClient);
       grantServerRights(queryClient);
-      seedLicense(queryClient);
       setupInterceptors();
     });
 
@@ -251,7 +228,6 @@ describe('BackupListPanel', () => {
       queryClient = getQueryClient();
       await grantUserConfigRights(queryClient);
       grantServerRights(queryClient);
-      seedLicense(queryClient);
       setupInterceptors();
     });
 
@@ -310,28 +286,6 @@ describe('BackupListPanel', () => {
       await page.getByText('Server Specifics', { exact: true }).click();
 
       await expect.element(page.getByText('Configuration', { exact: true })).toBeVisible();
-    });
-  });
-
-  describe('License gating', () => {
-    beforeEach(async () => {
-      localStorage.clear();
-      queryClient = getQueryClient();
-      await grantUserConfigRights(queryClient);
-      grantServerRights(queryClient);
-      setupInterceptors();
-    });
-
-    it('disables the server dropdown when backup module is not licensed', async () => {
-      queryClient.setQueryData(['subscription', 'license'], buildLicenseData([]));
-
-      await setupBrowserTest(<BackupListPanel />, {
-        initialRouterEntry: `${BACKUP_BASE}/${SERVERS_LIST}`,
-        queryClient,
-      });
-
-      const input = page.getByRole('combobox', { name: 'Select a Server' });
-      await expect.element(input).toBeDisabled();
     });
   });
 });
