@@ -201,10 +201,10 @@ describe('AppView', () => {
       await expect.element(page.getByText(/WARNING/i)).toBeVisible();
       await expect.element(page.getByText(/ERROR/i)).toBeVisible();
 
-      // Table headers
-      await expect.element(page.getByText(/Server/i)).toBeVisible();
-      await expect.element(page.getByText(/Date/i)).toBeVisible();
-      await expect.element(page.getByText(/Type/i)).toBeVisible();
+      // Table headers (exact: advanced mode also renders "Server name" and the servers list link)
+      await expect.element(page.getByText('Server', { exact: true })).toBeVisible();
+      await expect.element(page.getByText('Date', { exact: true })).toBeVisible();
+      await expect.element(page.getByText('Type', { exact: true })).toBeVisible();
     });
   });
 
