@@ -122,6 +122,50 @@ function setupNonGlobalAdminTest(): void {
   );
 }
 
+function setupPromotableAccountTest(): void {
+  const queryClient = getQueryClient();
+  queryClient.setQueryData(['advanced-supported'], { supported: true });
+  queryClient.setQueryData(['account', 'settings'], {
+    attrs: { zimbraIsAdminAccount: 'TRUE' },
+  });
+  setupBrowserTest(
+    <AccountFormTestProvider
+      values={{
+        zimbraId: 'acc-1',
+        name: 'jane@example.com',
+        zimbraIsAdminAccount: 'FALSE',
+        zimbraIsDelegatedAdminAccount: 'FALSE',
+        loginAs: false,
+      }}
+    >
+      <EditAccountAdministrationSection />
+    </AccountFormTestProvider>,
+    { queryClient },
+  );
+}
+
+function setupGlobalAdminWithLoginAsTest(): void {
+  const queryClient = getQueryClient();
+  queryClient.setQueryData(['advanced-supported'], { supported: true });
+  queryClient.setQueryData(['account', 'settings'], {
+    attrs: { zimbraIsAdminAccount: 'TRUE' },
+  });
+  setupBrowserTest(
+    <AccountFormTestProvider
+      values={{
+        zimbraId: 'acc-1',
+        name: 'jane@example.com',
+        zimbraIsAdminAccount: 'TRUE',
+        zimbraIsDelegatedAdminAccount: 'FALSE',
+        loginAs: true,
+      }}
+    >
+      <EditAccountAdministrationSection />
+    </AccountFormTestProvider>,
+    { queryClient },
+  );
+}
+
 describe('EditAccountAdministrationSection (browser)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -177,6 +221,39 @@ describe('EditAccountAdministrationSection (browser)', () => {
 
     await page.getByRole('switch', { name: 'Delegated administration' }).click();
     await expect.element(page.getByRole('switch', { name: LOGIN_AS_USER_LABEL })).not.toBeChecked();
+  });
+
+  it('enables Global administration and stages existing admin-group rights for removal', async () => {
+    setupPromotableAccountTest();
+
+    const globalAdminSwitch = page.getByRole('switch', { name: 'Global administration' });
+    await expect.element(globalAdminSwitch).not.toBeChecked();
+    await expect
+      .element(page.getByRole('switch', { name: 'Delegated administration' }))
+      .toBeVisible();
+
+    await globalAdminSwitch.click();
+
+    await expect.element(globalAdminSwitch).toBeChecked();
+    // Delegated administration row is hidden once the account becomes a global admin.
+    await expect
+      .element(page.getByRole('switch', { name: 'Delegated administration' }))
+      .not.toBeInTheDocument();
+  });
+
+  it('disables Global administration and resets Login as user when delegated administration was not retained', async () => {
+    setupGlobalAdminWithLoginAsTest();
+
+    const globalAdminSwitch = page.getByRole('switch', { name: 'Global administration' });
+    await expect.element(globalAdminSwitch).toBeChecked();
+    const loginAsSwitch = page.getByRole('switch', { name: LOGIN_AS_USER_LABEL });
+    await expect.element(loginAsSwitch).toBeChecked();
+
+    await globalAdminSwitch.click();
+
+    await expect.element(globalAdminSwitch).not.toBeChecked();
+    // Neither admin role remains, so the Login as user row is hidden and its value was reset.
+    await expect.element(page.getByRole('switch', { name: LOGIN_AS_USER_LABEL })).not.toBeInTheDocument();
   });
 
   it('keeps the Login as user row stable when delegated administration is hidden', async () => {

@@ -74,4 +74,38 @@ describe('Login as user service', () => {
       'zextras',
     );
   });
+
+  it('throws when the response content is missing', async () => {
+    mockPostSoapFetchRequest.mockResolvedValue({ Body: { response: {} } });
+
+    await expect(getLoginAs('acc-1')).rejects.toThrow('Missing getLoginAs response content');
+  });
+
+  it('throws with the error message when addLoginAs reports ok: false', async () => {
+    mockPostSoapFetchRequest.mockResolvedValue(
+      response({ ok: false, error: { message: 'Permission denied' } }),
+    );
+
+    await expect(addLoginAs('acc-1')).rejects.toThrow('Permission denied');
+  });
+
+  it('throws a fallback message when addLoginAs reports ok: false with no error message', async () => {
+    mockPostSoapFetchRequest.mockResolvedValue(response({ ok: false }));
+
+    await expect(addLoginAs('acc-1')).rejects.toThrow('Failed to add Login as user grant');
+  });
+
+  it('throws with the error message when deleteLoginAs reports ok: false', async () => {
+    mockPostSoapFetchRequest.mockResolvedValue(
+      response({ ok: false, error: { message: 'Permission denied' } }),
+    );
+
+    await expect(deleteLoginAs('acc-1')).rejects.toThrow('Permission denied');
+  });
+
+  it('throws a fallback message when deleteLoginAs reports ok: false with no error message', async () => {
+    mockPostSoapFetchRequest.mockResolvedValue(response({ ok: false }));
+
+    await expect(deleteLoginAs('acc-1')).rejects.toThrow('Failed to delete Login as user grant');
+  });
 });
