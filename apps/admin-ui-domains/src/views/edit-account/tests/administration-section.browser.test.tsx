@@ -154,6 +154,7 @@ describe('EditAccountAdministrationSection (browser)', () => {
 
     const loginAsSwitch = page.getByRole('switch', { name: LOGIN_AS_USER_LABEL });
     await expect.element(loginAsSwitch).not.toBeChecked();
+    await expect.element(loginAsSwitch).toBeEnabled();
     await loginAsSwitch.click();
 
     await expect.element(loginAsSwitch).toBeChecked();
@@ -165,6 +166,7 @@ describe('EditAccountAdministrationSection (browser)', () => {
     setupTest();
 
     const loginAsSwitch = page.getByRole('switch', { name: LOGIN_AS_USER_LABEL });
+    await expect.element(loginAsSwitch).toBeEnabled();
     await loginAsSwitch.click();
     await expect.element(loginAsSwitch).toBeChecked();
 

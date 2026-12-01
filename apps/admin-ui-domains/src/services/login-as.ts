@@ -29,7 +29,7 @@ type LoginAsContent = {
 async function loginAsRequest(
   action: LoginAsAction,
   accountProperty: 'accountId' | 'email',
-  accountId: string,
+  accountIdentifier: string,
 ): Promise<LoginAsContent> {
   const response = await postSoapFetchRequest<Record<string, string>, LoginAsResponse>(
     '/service/admin/soap/zextras',
@@ -37,7 +37,7 @@ async function loginAsRequest(
       _jsns: 'urn:zimbraAdmin',
       module: 'ZxAdmin',
       action,
-      [accountProperty]: accountId,
+      [accountProperty]: accountIdentifier,
     },
     'zextras',
   );

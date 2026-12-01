@@ -29,7 +29,9 @@ function hasAdminLoginAsRight(
   };
   return (
     !!rightsConfig?.all?.[0]?.right?.find((right) => right?.n === ADMIN_LOGIN_AS) ||
-    !!rightsConfig?.inDomains?.[0]?.rights?.[0].right?.find((right) => right?.n === ADMIN_LOGIN_AS)
+    !!rightsConfig?.inDomains?.[0]?.rights?.[0]?.right?.find(
+      (right) => right?.n === ADMIN_LOGIN_AS,
+    )
   );
 }
 
