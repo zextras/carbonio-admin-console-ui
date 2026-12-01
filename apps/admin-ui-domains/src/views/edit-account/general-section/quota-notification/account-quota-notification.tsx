@@ -15,6 +15,7 @@ import type {
 import {
   countCodePoints,
   getQuotaNotificationPlaceholderToken,
+  insertTextAsTyped,
   QUOTA_NOTIFICATION_FIELD_MAX_LENGTH,
   QUOTA_NOTIFICATION_INTERVALS,
 } from '@zextras/ui-shared';
@@ -72,7 +73,7 @@ function getInheritedCardHelper(
   if (source.type === 'COS') {
     return t(
       `${KEY}.inherited_card_help_cos`,
-      'This user receives the custom message set on the COS ({{cos}}), and it changes whenever the COS message changes. Placeholders like {{example}} are replaced with the real values of the user.',
+      'This user receives the custom message set on the COS ({{cos}}), and it changes whenever the COS message changes. Placeholders like {{example}} in the message are replaced with the real values of the user.',
       { cos: getCosName(source), example },
     );
   }
@@ -131,8 +132,9 @@ export const AccountQuotaNotification = ({ state, config, ref }: AccountQuotaNot
   const customCardId = useId();
   const subjectRef = useRef<HTMLInputElement>(null);
   const messageRef = useRef<HTMLTextAreaElement>(null);
-  const [activeField, setActiveField] = useState<QuotaNotificationField | null>(null);
-  const [noRoomField, setNoRoomField] = useState<QuotaNotificationField | null>(null);
+  // the textarea the user has put the caret in: until then a value is appended at the end
+  const focusedMessage = useRef<HTMLTextAreaElement | null>(null);
+  const [hasNoRoom, setHasNoRoom] = useState(false);
 
   useImperativeHandle(ref, () => ({
     focusField: (field) => {
@@ -161,44 +163,32 @@ export const AccountQuotaNotification = ({ state, config, ref }: AccountQuotaNot
 
   const hasCustomText = state.subject !== '' || state.body !== '';
   const isCustom = state.option === 'custom';
-  const example = getQuotaNotificationPlaceholderToken('quotaLimit');
+  const example = getQuotaNotificationPlaceholderToken('totalQuota');
 
-  function handleBlur(event: React.FocusEvent): void {
-    const next = event.relatedTarget;
-    const staysInEditor =
-      next === subjectRef.current ||
-      next === messageRef.current ||
-      (next instanceof HTMLElement && next.dataset.chip !== undefined);
-    if (!staysInEditor) {
-      setActiveField(null);
-    }
-  }
-
+  // the insert buttons only fill the message: the subject takes no placeholder
   function handleInsert(placeholder: QuotaNotificationPlaceholder): void {
-    if (!activeField) {
-      return;
-    }
-    const element = activeField === 'subject' ? subjectRef.current : messageRef.current;
+    const element = messageRef.current;
     if (!element) {
       return;
     }
     const token = getQuotaNotificationPlaceholderToken(placeholder);
-    const current = activeField === 'subject' ? state.subject : state.body;
-    const start = element.selectionStart ?? current.length;
-    const end = element.selectionEnd ?? start;
+    const current = state.body;
+    const hasCaret = focusedMessage.current === element;
+    const start = hasCaret ? (element.selectionStart ?? current.length) : current.length;
+    const end = hasCaret ? (element.selectionEnd ?? start) : start;
     const next = `${current.slice(0, start)}${token}${current.slice(end)}`;
 
-    if (countCodePoints(next) > QUOTA_NOTIFICATION_FIELD_MAX_LENGTH[activeField]) {
-      setNoRoomField(activeField);
+    if (countCodePoints(next) > QUOTA_NOTIFICATION_FIELD_MAX_LENGTH.body) {
+      setHasNoRoom(true);
       element.focus();
       return;
     }
-    setNoRoomField(null);
-    if (activeField === 'subject') {
-      state.setSubject(next);
-    } else {
-      state.setBody(next);
+    setHasNoRoom(false);
+    // typed through the browser, so that Ctrl+Z undoes it in the message (not an edit elsewhere)
+    if (insertTextAsTyped(element, token, start, end)) {
+      return;
     }
+    state.setBody(next);
     const caret = start + token.length;
     requestAnimationFrame(() => {
       element.focus();
@@ -258,7 +248,7 @@ export const AccountQuotaNotification = ({ state, config, ref }: AccountQuotaNot
               title={t(`${KEY}.custom_card_title`, 'Custom message for this account')}
               helper={t(
                 `${KEY}.custom_card_help`,
-                'This message is sent only to this user when their storage passes the quota threshold. It no longer follows the COS message. The sender address follows the domain of the recipient. Placeholders like {{example}} are replaced with the real values of the user when the email is sent.',
+                'This message is sent only to this user when their used quota passes the threshold. It no longer follows the COS message. The sender address follows the domain of the recipient. Placeholders like {{example}} in the message are replaced with the real values of the user when the email is sent.',
                 { example },
               )}
               isEditable={isCustom}
@@ -267,21 +257,18 @@ export const AccountQuotaNotification = ({ state, config, ref }: AccountQuotaNot
               subject={state.subject}
               message={state.body}
               errors={state.errors}
-              noRoomField={noRoomField}
-              activeField={activeField}
+              hasNoRoom={hasNoRoom}
               disabled={false}
               subjectRef={subjectRef}
               messageRef={messageRef}
-              onSubjectChange={(value) => {
-                setNoRoomField(null);
-                state.setSubject(value);
-              }}
+              onSubjectChange={(value) => state.setSubject(value)}
               onMessageChange={(value) => {
-                setNoRoomField(null);
+                setHasNoRoom(false);
                 state.setBody(value);
               }}
-              onFieldFocus={setActiveField}
-              onFieldBlur={handleBlur}
+              onMessageFocus={() => {
+                focusedMessage.current = messageRef.current;
+              }}
               onInsert={handleInsert}
             />
           )}

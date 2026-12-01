@@ -17,7 +17,7 @@ import {
 
 describe('countCodePoints', () => {
 	it('counts code points, not UTF-16 units', () => {
-		expect('😀'.length).toBe(2);
+		expect('😀').toHaveLength(2);
 		expect(countCodePoints('😀')).toBe(1);
 		expect(countCodePoints('ab😀')).toBe(3);
 	});
@@ -29,7 +29,7 @@ describe('countCodePoints', () => {
 
 	it('counts after NFC normalization', () => {
 		const decomposed = 'é';
-		expect(decomposed.length).toBe(2);
+		expect(decomposed).toHaveLength(2);
 		expect(countCodePoints(decomposed)).toBe(1);
 	});
 });
@@ -53,11 +53,18 @@ describe('normalizeLineBreaks', () => {
 describe('findUnknownPlaceholder', () => {
 	it('accepts the four known placeholders, also repeated', () => {
 		expect(
-			findUnknownPlaceholder('{{usedQuota}} {{quotaLimit}} {{displayName}} {{email}} {{email}}'),
+			findUnknownPlaceholder('{{usedQuota}} {{totalQuota}} {{displayName}} {{emailAddress}} {{emailAddress}}'),
 		).toBeUndefined();
 	});
 
-	it.each(['{{ displayName }}', '{{DisplayName}}', '{{foo}}', '{{}}'])(
+	it.each([
+		'{{ displayName }}',
+		'{{DisplayName}}',
+		'{{foo}}',
+		'{{}}',
+		'{{email}}',
+		'{{quotaLimit}}',
+	])(
 		'rejects %s',
 		(value) => {
 			expect(findUnknownPlaceholder(`Hi ${value}`)).toBe(value);
@@ -247,14 +254,14 @@ describe('agreed edge cases', () => {
 		});
 
 		it('reports the first of several unknown placeholders', () => {
-			expect(validateBody('{{foo}} {{bar}} {{foo}} {{email}}')).toEqual({
+			expect(validateBody('{{foo}} {{bar}} {{foo}} {{emailAddress}}')).toEqual({
 				code: 'UNKNOWN_PLACEHOLDER',
 				detail: '{{foo}}',
 			});
 		});
 
 		it('finds the known placeholder inside triple braces', () => {
-			expect(validateBody('{{{email}}}')).toBeNull();
+			expect(validateBody('{{{emailAddress}}}')).toBeNull();
 		});
 
 		it('keeps a lone {{ or }} as text', () => {

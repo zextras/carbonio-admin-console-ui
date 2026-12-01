@@ -24,10 +24,10 @@ export function getIntervalLabel(t: TFunction, days: number): string {
 
 export function getPlaceholderLabel(t: TFunction, placeholder: QuotaNotificationPlaceholder): string {
   const labels: Record<QuotaNotificationPlaceholder, string> = {
-    usedQuota: t('account_details.quota_notification.placeholder.used_quota', 'Storage used'),
-    quotaLimit: t('account_details.quota_notification.placeholder.quota_limit', 'Total storage'),
+    usedQuota: t('account_details.quota_notification.placeholder.used_quota', 'Used quota'),
+    totalQuota: t('account_details.quota_notification.placeholder.total_quota', 'Total quota'),
     displayName: t('account_details.quota_notification.placeholder.display_name', 'Display name'),
-    email: t('account_details.quota_notification.placeholder.email', 'Email address'),
+    emailAddress: t('account_details.quota_notification.placeholder.email_address', 'Email address'),
   };
   return labels[placeholder];
 }

@@ -18,9 +18,9 @@ export const QUOTA_NOTIFICATION_INTERVALS: ReadonlyArray<QuotaNotificationInterv
 
 export const QUOTA_NOTIFICATION_PLACEHOLDERS: ReadonlyArray<QuotaNotificationPlaceholder> = [
 	'usedQuota',
-	'quotaLimit',
+	'totalQuota',
 	'displayName',
-	'email',
+	'emailAddress',
 ];
 
 export function getQuotaNotificationPlaceholderToken(

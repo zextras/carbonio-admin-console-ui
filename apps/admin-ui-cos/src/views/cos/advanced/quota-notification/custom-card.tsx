@@ -5,7 +5,6 @@
  */
 import { PlainTextarea, TextInput } from '@zextras/ui-components';
 import type {
-  QuotaNotificationField,
   QuotaNotificationFieldErrors,
   QuotaNotificationPlaceholder,
 } from '@zextras/ui-shared';
@@ -23,15 +22,14 @@ type EditorProps = {
   subject: string;
   message: string;
   errors: QuotaNotificationFieldErrors;
-  noRoomField: QuotaNotificationField | null;
-  activeField: QuotaNotificationField | null;
+  /** The value picked with an insert button does not fit in the message. */
+  hasNoRoom: boolean;
   disabled: boolean;
   subjectRef: React.Ref<HTMLInputElement>;
   messageRef: React.Ref<HTMLTextAreaElement>;
   onSubjectChange: (value: string) => void;
   onMessageChange: (value: string) => void;
-  onFieldFocus: (field: QuotaNotificationField) => void;
-  onFieldBlur: (event: React.FocusEvent) => void;
+  onMessageFocus: () => void;
   onInsert: (placeholder: QuotaNotificationPlaceholder) => void;
 };
 
@@ -66,10 +64,9 @@ const ReadOnlyValues = ({ subject, message }: ReadOnlyValuesProps) => {
 type PlaceholderChipsProps = {
   disabled: boolean;
   onInsert: (placeholder: QuotaNotificationPlaceholder) => void;
-  onBlur: (event: React.FocusEvent) => void;
 };
 
-const PlaceholderChips = ({ disabled, onInsert, onBlur }: PlaceholderChipsProps) => {
+const PlaceholderChips = ({ disabled, onInsert }: PlaceholderChipsProps) => {
   const [t] = useTranslation();
   const labelId = useId();
 
@@ -86,10 +83,8 @@ const PlaceholderChips = ({ disabled, onInsert, onBlur }: PlaceholderChipsProps)
             className={styles.chip}
             title={getQuotaNotificationPlaceholderToken(placeholder)}
             disabled={disabled}
-            data-chip=""
-            // keeps the focus (and the caret) in the field the value is inserted into
+            // keeps the focus (and the caret) where it is: the value goes into the message
             onMouseDown={(e) => e.preventDefault()}
-            onBlur={onBlur}
             onClick={() => onInsert(placeholder)}
           >
             {getPlaceholderLabel(t, placeholder)}
@@ -104,21 +99,19 @@ const Editor = ({
   subject,
   message,
   errors,
-  noRoomField,
-  activeField,
+  hasNoRoom,
   disabled,
   subjectRef,
   messageRef,
   onSubjectChange,
   onMessageChange,
-  onFieldFocus,
-  onFieldBlur,
+  onMessageFocus,
   onInsert,
   helper,
 }: EditorProps & { helper: string }) => {
   const [t] = useTranslation();
-  const subjectFeedback = getFieldFeedback(t, 'subject', subject, errors.subject, noRoomField === 'subject');
-  const messageFeedback = getFieldFeedback(t, 'body', message, errors.body, noRoomField === 'body');
+  const subjectFeedback = getFieldFeedback(t, 'subject', subject, errors.subject, false);
+  const messageFeedback = getFieldFeedback(t, 'body', message, errors.body, hasNoRoom);
 
   return (
     <div className={styles.cardBody}>
@@ -132,14 +125,8 @@ const Editor = ({
         description={subjectFeedback.description}
         chip={subjectFeedback.counter}
         onChange={(e) => onSubjectChange(e.target.value)}
-        onFocus={() => onFieldFocus('subject')}
-        onBlur={onFieldBlur}
       />
-      <PlaceholderChips
-        disabled={disabled || activeField === null}
-        onInsert={onInsert}
-        onBlur={onFieldBlur}
-      />
+      <PlaceholderChips disabled={disabled} onInsert={onInsert} />
       <PlainTextarea
         label={t('cos.quota_notification.message_label', 'Notification message')}
         value={message}
@@ -151,8 +138,7 @@ const Editor = ({
         description={messageFeedback.description}
         chip={messageFeedback.counter}
         onChange={(e) => onMessageChange(e.target.value)}
-        onFocus={() => onFieldFocus('body')}
-        onBlur={onFieldBlur}
+        onFocus={onMessageFocus}
       />
       <p className={styles.helper}>{helper}</p>
     </div>

@@ -70,4 +70,8 @@ export type QuotaNotificationFieldError = {
 	detail?: string;
 };
 
-export type QuotaNotificationPlaceholder = 'usedQuota' | 'quotaLimit' | 'displayName' | 'email';
+export type QuotaNotificationPlaceholder =
+	| 'usedQuota'
+	| 'totalQuota'
+	| 'displayName'
+	| 'emailAddress';

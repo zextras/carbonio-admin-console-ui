@@ -58,7 +58,7 @@ const UNLIMITED_QUOTA: GetAccountQuotaRawResponse = {
 
 const COS_CONTENT = {
   subject: 'Students, your storage is almost full',
-  body: 'Hi {{displayName}}, you are using {{usedQuota}} of {{quotaLimit}}.',
+  body: 'Hi {{displayName}}, you are using {{usedQuota}} of {{totalQuota}}.',
   source: COS_SOURCE,
 };
 
@@ -274,6 +274,39 @@ describe('AccountQuotaNotification (browser)', () => {
       await page.getByRole('button', { name: 'Display name' }).click();
 
       await expect.element(message).toHaveValue('Hello {{displayName}}');
+    });
+
+    it('undoes an inserted placeholder in the message, not the last edit of the subject', async () => {
+      await setupNotificationTest({ config: OWN_OVERRIDES });
+      await waitForSection();
+      const subject = page.getByRole('textbox', { name: 'Notification subject' });
+      const message = page.getByRole('textbox', { name: 'Notification message' });
+
+      await userEvent.fill(message, 'Hi ');
+      await userEvent.fill(subject, 'Almost full');
+      await page.getByRole('button', { name: 'Used quota' }).click();
+      await expect.element(message).toHaveValue('Hi {{usedQuota}}');
+      await expect.element(message).toHaveFocus();
+
+      // same as Ctrl+Z / Cmd+Z: the browser keeps a single undo history for the page
+      document.execCommand('undo');
+
+      await expect.element(message).toHaveValue('Hi ');
+      await expect.element(subject).toHaveValue('Almost full');
+    });
+
+    it('inserts the placeholder in the message even when the subject has the focus', async () => {
+      await setupNotificationTest({ config: OWN_OVERRIDES });
+      await waitForSection();
+      const subject = page.getByRole('textbox', { name: 'Notification subject' });
+      const message = page.getByRole('textbox', { name: 'Notification message' });
+
+      await userEvent.fill(message, 'Hi ');
+      await userEvent.fill(subject, 'Almost full');
+      await page.getByRole('button', { name: 'Used quota' }).click();
+
+      await expect.element(message).toHaveValue('Hi {{usedQuota}}');
+      await expect.element(subject).toHaveValue('Almost full');
     });
   });
 

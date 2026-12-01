@@ -48,7 +48,7 @@ export const ReferenceCard = ({ id, subject, message, isOpen, onToggle }: Refere
         <p className={styles.helper}>
           {t(
             'cos.quota_notification.default_card_help',
-            'Carbonio sends this text to every user of this COS whose storage passes the quota threshold. Placeholders are replaced with real values.',
+            'Carbonio sends this text to every user of this COS whose used quota passes the threshold. Placeholders are replaced with real values.',
           )}
         </p>
       </div>

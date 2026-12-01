@@ -12,6 +12,7 @@ export {
 	QUOTA_NOTIFICATION_PLACEHOLDERS,
 	QUOTA_NOTIFICATION_SUBJECT_MAX_LENGTH,
 } from './constants';
+export { insertTextAsTyped } from './insert-text';
 export {
 	deleteQuotaNotificationContent,
 	deleteQuotaNotificationInterval,

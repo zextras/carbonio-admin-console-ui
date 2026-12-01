@@ -57,7 +57,7 @@ const NEVER_CUSTOMIZED = {
 const CUSTOMIZED = {
   content: {
     subject: 'Storage almost full',
-    body: 'Hi {{displayName}}, you use {{usedQuota}} of {{quotaLimit}}.',
+    body: 'Hi {{displayName}}, you use {{usedQuota}} of {{totalQuota}}.',
     source: COS_SOURCE,
     inherited: DEFAULT_INHERITED,
   },
@@ -255,40 +255,78 @@ describe('CosQuotaNotification', () => {
       await expect.element(page.getByText('135 / 150')).toBeVisible();
     });
 
-    it('inserts a placeholder at the caret of the focused field', async () => {
+    it('inserts a placeholder at the caret of the message', async () => {
+      await setupNotificationTest({ config: CUSTOMIZED });
+      await waitForSection();
+      const message = page.getByRole('textbox', { name: 'Notification message' });
+
+      await userEvent.fill(message, 'Hello ');
+      await page.getByRole('button', { name: 'Total quota' }).click();
+
+      await expect.element(message).toHaveValue('Hello {{totalQuota}}');
+    });
+
+    it('inserts the placeholder in the message even when the subject has the focus', async () => {
       await setupNotificationTest({ config: CUSTOMIZED });
       await waitForSection();
       const subject = page.getByRole('textbox', { name: 'Notification subject' });
+      const message = page.getByRole('textbox', { name: 'Notification message' });
 
-      await userEvent.fill(subject, 'Hi ');
-      await page.getByRole('button', { name: 'Total storage' }).click();
+      await userEvent.fill(message, 'Hi ');
+      await userEvent.fill(subject, 'Almost full');
+      await page.getByRole('button', { name: 'Used quota' }).click();
 
-      await expect.element(subject).toHaveValue('Hi {{quotaLimit}}');
+      await expect.element(message).toHaveValue('Hi {{usedQuota}}');
+      await expect.element(subject).toHaveValue('Almost full');
     });
 
-    it('keeps the insert buttons disabled while no field has the focus', async () => {
+    it('undoes an inserted placeholder in the message, not the last edit of the subject', async () => {
+      await setupNotificationTest({ config: CUSTOMIZED });
+      await waitForSection();
+      const subject = page.getByRole('textbox', { name: 'Notification subject' });
+      const message = page.getByRole('textbox', { name: 'Notification message' });
+
+      await userEvent.fill(message, 'Hi ');
+      await userEvent.fill(subject, 'Almost full');
+      await page.getByRole('button', { name: 'Used quota' }).click();
+      await expect.element(message).toHaveValue('Hi {{usedQuota}}');
+      await expect.element(message).toHaveFocus();
+
+      // same as Ctrl+Z / Cmd+Z: the browser keeps a single undo history for the page
+      document.execCommand('undo');
+
+      await expect.element(message).toHaveValue('Hi ');
+      await expect.element(subject).toHaveValue('Almost full');
+    });
+
+    it('appends the placeholder to the message when no field has been used yet', async () => {
       await setupNotificationTest({ config: CUSTOMIZED });
       await waitForSection();
 
-      await expect.element(page.getByRole('button', { name: 'Display name' })).toBeDisabled();
+      const button = page.getByRole('button', { name: 'Display name' });
+      await expect.element(button).toBeEnabled();
+      await button.click();
 
-      await userEvent.click(page.getByRole('textbox', { name: 'Notification subject' }));
-
-      await expect.element(page.getByRole('button', { name: 'Display name' })).toBeEnabled();
+      await expect
+        .element(page.getByRole('textbox', { name: 'Notification message' }))
+        .toHaveValue(`${CUSTOMIZED.content.body}{{displayName}}`);
+      await expect
+        .element(page.getByRole('textbox', { name: 'Notification subject' }))
+        .toHaveValue(CUSTOMIZED.content.subject);
     });
 
     it('does not insert a placeholder that does not fit in the remaining characters', async () => {
       await setupNotificationTest({ config: CUSTOMIZED });
       await waitForSection();
-      const subject = page.getByRole('textbox', { name: 'Notification subject' });
+      const message = page.getByRole('textbox', { name: 'Notification message' });
 
-      await userEvent.fill(subject, 'a'.repeat(145));
+      await userEvent.fill(message, 'a'.repeat(1995));
       await page.getByRole('button', { name: 'Email address' }).click();
 
       await expect
-        .element(page.getByText('There is no room for this value: the limit is 150 characters.'))
+        .element(page.getByText('There is no room for this value: the limit is 2,000 characters.'))
         .toBeVisible();
-      await expect.element(subject).toHaveValue('a'.repeat(145));
+      await expect.element(message).toHaveValue('a'.repeat(1995));
     });
   });
 
@@ -390,14 +428,14 @@ describe('CosQuotaNotification', () => {
       );
       await userEvent.fill(
         page.getByRole('textbox', { name: 'Notification message' }),
-        'Hi {{displayName}}, you use {{usedQuota}} of {{quotaLimit}}.',
+        'Hi {{displayName}}, you use {{usedQuota}} of {{totalQuota}}.',
       );
       await page.getByRole('button', { name: 'Save' }).click();
 
       await expect.poll(() => putContent.getLastRequest()).toBeTruthy();
       expect(await bodyOf(putContent)).toEqual({
         subject: 'Storage almost full',
-        body: 'Hi {{displayName}}, you use {{usedQuota}} of {{quotaLimit}}.',
+        body: 'Hi {{displayName}}, you use {{usedQuota}} of {{totalQuota}}.',
       });
       expect(putInterval.getCalledTimes()).toBe(0);
       await expect
@@ -488,7 +526,7 @@ describe('CosQuotaNotification', () => {
       );
       await userEvent.fill(
         page.getByRole('textbox', { name: 'Notification message' }),
-        'Hi {{displayName}}, you use {{usedQuota}} of {{quotaLimit}}.',
+        'Hi {{displayName}}, you use {{usedQuota}} of {{totalQuota}}.',
       );
       await page.getByRole('button', { name: 'Frequency' }).click();
       await page.getByRole('option', { name: 'Every 30 days' }).click();
