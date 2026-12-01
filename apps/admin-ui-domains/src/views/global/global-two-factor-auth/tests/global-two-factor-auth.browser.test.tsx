@@ -32,10 +32,12 @@ type PoliciesValues = Array<Record<string, PolicyEntry>>;
 const SERVICE_KEYS = [
   'WebAdminUI',
   'WebUI',
+  'ZmWebUI',
   'MobileApp',
   'EAS',
   'DesktopApp',
   'Dav',
+  'Cli',
   'Pop3',
   'Imap',
   'Smtp',
@@ -44,13 +46,15 @@ const SERVICE_KEYS = [
 const SERVICE_LABELS = [
   'Admin API',
   'WebUI',
+  'Legacy Web UI',
   'Mobile Apps',
   'ActiveSync',
   'DesktopSync',
   'DAV',
+  'CLI',
   'POP',
   'IMAP',
-  'SMTP',
+  'SMTP/SOAP',
 ];
 
 function buildDefaultValues(): PoliciesValues {

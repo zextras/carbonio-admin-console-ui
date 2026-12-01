@@ -36,10 +36,12 @@ const DOMAIN_NAME = 'example.com';
 const SERVICE_KEYS = [
   'WebAdminUI',
   'WebUI',
+  'ZmWebUI',
   'MobileApp',
   'EAS',
   'DesktopApp',
   'Dav',
+  'Cli',
   'Pop3',
   'Imap',
   'Smtp',

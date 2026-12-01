@@ -10,7 +10,7 @@ import {
   removeRoute,
   useCurrentUserRights,
   useIsAdvanced,
-  useLicenseInfo,
+  useLicenseV1Info,
 } from '@zextras/ui-shared';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -33,7 +33,7 @@ const App = () => {
   const navigate = useNavigate();
 
   const { data: rights } = useCurrentUserRights();
-  const { data: licenseData } = useLicenseInfo();
+  const { data: licenseData } = useLicenseV1Info();
   const isAdvanced = useIsAdvanced();
   const showCOS = checkShowCOS(rights);
   const createCosRight = checkCreateCosRight(rights);
@@ -73,7 +73,7 @@ const App = () => {
         label: t('label.create_new_cos', 'Create New COS'),
         icon: '',
         onClick: () => {
-          navigate(`/${MANAGE}/${COS_ROUTE_ID}/${CREATE_NEW_COS_ROUTE_ID}`);
+          void navigate(`/${MANAGE}/${COS_ROUTE_ID}/${CREATE_NEW_COS_ROUTE_ID}`);
         },
         disabled: !canCreate,
         tooltipLabel: !canCreate ? tooltipLabel : undefined,

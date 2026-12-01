@@ -14,12 +14,11 @@ import {
   Switch,
   TextInput,
 } from '@zextras/ui-components';
-import { useCurrentUserRights, useGlobalSettings, useModuleLicenseInfo } from '@zextras/ui-shared';
+import { useCurrentUserRights, useGlobalSettings } from '@zextras/ui-shared';
 import type { ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { GlobalConfig } from '../../../../types';
-import { BACKUP_BASIC, BACKUP_REALTIME } from '../../../constants';
 import { useModifyBackupConfig } from '../../../services/use-modify-backup-config';
 import { checkAllowSetBackup } from '../../../utils/check-backup-rights';
 import { BackupConfigHeader } from '../components/backup/backup-config-header';
@@ -31,15 +30,6 @@ function BackupServerConfigForm({ globalConfig }: { readonly globalConfig: Globa
   const modifyMutation = useModifyBackupConfig();
   const { data: rights } = useCurrentUserRights();
   const allowSetBackup = checkAllowSetBackup(rights);
-
-  const { moduleLicenseInfo } = useModuleLicenseInfo();
-  const licenseFeatures = moduleLicenseInfo?.features ?? [];
-  const isBackupModuleLicensed = licenseFeatures.some(
-    (f: Record<string, string | number | boolean>) => f?.name === BACKUP_BASIC && f?.enabled,
-  );
-  const isBackupRealTimeFeatureLicensed = licenseFeatures.some(
-    (f: Record<string, string | number | boolean>) => f?.name === BACKUP_REALTIME && f?.enabled,
-  );
 
   const form = useForm({
     defaultValues: mapGlobalConfigToFormValues(globalConfig),
@@ -55,10 +45,6 @@ function BackupServerConfigForm({ globalConfig }: { readonly globalConfig: Globa
   });
 
   const isDirty = useSelector(form.store, (state) => !state.isDefaultValue);
-
-  if (!isBackupModuleLicensed) {
-    return <RouteLeavingGuard when={false} onSave={() => {}} />;
-  }
 
   return (
     <>
@@ -80,20 +66,18 @@ function BackupServerConfigForm({ globalConfig }: { readonly globalConfig: Globa
         >
           <Row mainAlignment="flex-start" width="100%" padding={{ top: 'large' }} />
           <div className="flex w-full flex-col gap-lg">
-            {isBackupRealTimeFeatureLicensed && (
-              <ListRow>
-                <form.Field name="enableRealtimeScanner">
-                  {(field) => (
-                    <Switch
-                      label={t('backup.enable_realtime_scanner', 'Enable Realtime Scanner')}
-                      value={field.state.value}
-                      onClick={() => field.handleChange(!field.state.value)}
-                      disabled={!allowSetBackup}
-                    />
-                  )}
-                </form.Field>
-              </ListRow>
-            )}
+            <ListRow>
+              <form.Field name="enableRealtimeScanner">
+                {(field) => (
+                  <Switch
+                    label={t('backup.enable_realtime_scanner', 'Enable Realtime Scanner')}
+                    value={field.state.value}
+                    onClick={() => field.handleChange(!field.state.value)}
+                    disabled={!allowSetBackup}
+                  />
+                )}
+              </form.Field>
+            </ListRow>
             <ListRow>
               <form.Field name="moduleEnabledAtStartup">
                 {(field) => (

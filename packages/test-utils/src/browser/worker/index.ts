@@ -22,9 +22,6 @@ const handleZextrasSoapAction: HttpResponseResolver = async ({ request }) => {
 	const action = body?.Body?.zextras?.action;
 	const withContent = (payload: unknown, init?: ResponseInit) =>
 		HttpResponse.json({ Body: { response: { content: JSON.stringify(payload) } } }, init);
-	if (action === 'getLicenseInfo') {
-		return withContent({ ok: true, response: { type: 'None', features: [] } });
-	}
 	if (action === 'getVersion') {
 		return withContent({ ok: true, response: { version: '0.0.0' } });
 	}
@@ -70,6 +67,7 @@ const defaultHandlers = [
 	http.all(/\/service\/extension\/zextras_admin\/quota\/notification\/configs\//, () =>
 		new HttpResponse(null, { status: 404 }),
 	),
+	http.get('/services/license/v1/info', () => HttpResponse.json({}, { status: 404 })),
 	http.get(
 		'/service/extension/zextras_admin/core/getAllServers',
 		() => HttpResponse.json({ items: [] }),

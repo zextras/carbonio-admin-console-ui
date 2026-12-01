@@ -13,7 +13,12 @@ import {
   SettingLayout,
   TextInput,
 } from '@zextras/ui-components';
-import { useIsAdvanced, useLicenseInfo, useUserSettings } from '@zextras/ui-shared';
+import {
+  useIsAdvanced,
+  useLicenseV1Feature,
+  useNewSubscriptionFeatureFlag,
+  useUserSettings,
+} from '@zextras/ui-shared';
 import { ChangeEvent, Dispatch, FC, SetStateAction } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -93,13 +98,11 @@ export const WscSettings: FC<{
 
   const isGlobalAdmin = userSetting?.attrs?.zimbraIsAdminAccount === TRUE;
 
-  const { data: licenseData, isPending, isFetching, error } = useLicenseInfo();
+  const { data: chatsAllowed, isPending, isFetching, error } = useLicenseV1Feature('Chats');
 
-  const wscFeature = licenseData?.response?.features?.find(
-    (feature) => feature.name === 'wsc_basic',
-  );
-  const isLicensed = !!wscFeature?.enabled;
-  const requiresLicenseCheck = isAdvanced;
+  const isLicensed = chatsAllowed === true;
+  const featureFlag = useNewSubscriptionFeatureFlag();
+  const requiresLicenseCheck = isAdvanced && featureFlag;
 
   const wscLicenseDisabledWarningLabel = t(
     'wsc.section.license.warning',
