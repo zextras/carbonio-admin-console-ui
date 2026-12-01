@@ -1542,6 +1542,10 @@ export const TwoFactorPolicyArray = (t: TFunction): TwoFactorPolicy[] => [
     keyToGet: 'WebUI',
   },
   {
+    label: t('domain.legacy_web_ui', 'Legacy Web UI'),
+    keyToGet: 'ZmWebUI',
+  },
+  {
     label: t('domain.mobile_apps', 'Mobile Apps'),
     keyToGet: 'MobileApp',
   },

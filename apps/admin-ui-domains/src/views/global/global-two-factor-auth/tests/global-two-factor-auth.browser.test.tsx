@@ -32,6 +32,7 @@ type PoliciesValues = Array<Record<string, PolicyEntry>>;
 const SERVICE_KEYS = [
   'WebAdminUI',
   'WebUI',
+  'ZmWebUI',
   'MobileApp',
   'EAS',
   'DesktopApp',
@@ -45,6 +46,7 @@ const SERVICE_KEYS = [
 const SERVICE_LABELS = [
   'Admin API',
   'WebUI',
+  'Legacy Web UI',
   'Mobile Apps',
   'ActiveSync',
   'DesktopSync',
