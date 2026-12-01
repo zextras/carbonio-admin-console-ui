@@ -41,7 +41,7 @@ export const AccountHeaderActions = ({
   const { t } = useTranslation();
   const { data: rights = [] } = useCurrentUserRights();
   const isAdvanced = useIsAdvanced();
-  const viewMailMutation = useDelegateAuth();
+  const delegateAuthMutation = useDelegateAuth();
 
   const hasLoginAsRight = hasAdminLoginAsRight(rights);
   const { data: hasAdvancedLoginAsRight = false } = useQuery({
@@ -51,10 +51,10 @@ export const AccountHeaderActions = ({
     retry: 1,
     refetchOnMount: 'always',
   });
-  const allowSetPrivacy = hasLoginAsRight && (!isAdvanced || hasAdvancedLoginAsRight);
+  const allowLoginAs = hasLoginAsRight && (!isAdvanced || hasAdvancedLoginAsRight);
 
-  const onViewMail = (): void => {
-    viewMailMutation.mutate(accountId, {
+  const onLoginAsUser = (): void => {
+    delegateAuthMutation.mutate(accountId, {
       onSuccess: (authToken) => {
         window.open(
           `https://${globalThis.location.hostname}/service/preauth?authtoken=${authToken}&isredirect=1&adminPreAuth=1&redirectURL=/carbonio/`,
@@ -77,15 +77,15 @@ export const AccountHeaderActions = ({
           label={t('label.delete', 'delete')}
         />
       </div>
-      {allowSetPrivacy && (
+      {allowLoginAs && (
         <div className="pr-md">
           <Button
             size="medium"
             type="outlined"
             color="primary"
-            onClick={onViewMail}
+            onClick={onLoginAsUser}
             icon="MailModOutline"
-            disabled={viewMailMutation.isPending}
+            disabled={delegateAuthMutation.isPending}
             label={t('label.login_as_user', 'LOGIN AS USER')}
           />
         </div>

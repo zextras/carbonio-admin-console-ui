@@ -68,4 +68,18 @@ describe('getUserLoginAs', () => {
 
     await expect(getUserLoginAs()).rejects.toThrow(SyntaxError);
   });
+
+  it('throws with the error message when the payload reports ok: false', async () => {
+    mockPostSoapFetchRequest.mockResolvedValue(
+      response({ ok: false, error: { code: 'PERM_DENIED', message: 'Permission denied' } }),
+    );
+
+    await expect(getUserLoginAs()).rejects.toThrow('Permission denied');
+  });
+
+  it('throws a fallback message when ok: false has no error message', async () => {
+    mockPostSoapFetchRequest.mockResolvedValue(response({ ok: false }));
+
+    await expect(getUserLoginAs()).rejects.toThrow('Failed to get user Login as permission');
+  });
 });
