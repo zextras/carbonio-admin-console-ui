@@ -39,6 +39,8 @@ vi.mock('@zextras/ui-shared', async (importOriginal) => ({
 import { EditAccountAdministrationSection } from '../administration-section';
 import { AccountFormTestProvider } from './account-form-test-provider';
 
+const LOGIN_AS_USER_LABEL = 'Show "Login as user"';
+
 const ADMIN_GROUP_DL = {
   id: 'dl-1',
   name: 'zextras-admins__zextras.com',
@@ -150,7 +152,7 @@ describe('EditAccountAdministrationSection (browser)', () => {
   it('stages the Login as user change for confirmation through Save', async () => {
     setupTest();
 
-    const loginAsSwitch = page.getByRole('switch', { name: 'Login as user' });
+    const loginAsSwitch = page.getByRole('switch', { name: LOGIN_AS_USER_LABEL });
     await expect.element(loginAsSwitch).not.toBeChecked();
     await loginAsSwitch.click();
 
@@ -162,7 +164,7 @@ describe('EditAccountAdministrationSection (browser)', () => {
   it('hides and clears Login as user when the last admin role is removed', async () => {
     setupTest();
 
-    const loginAsSwitch = page.getByRole('switch', { name: 'Login as user' });
+    const loginAsSwitch = page.getByRole('switch', { name: LOGIN_AS_USER_LABEL });
     await loginAsSwitch.click();
     await expect.element(loginAsSwitch).toBeChecked();
 
@@ -170,7 +172,7 @@ describe('EditAccountAdministrationSection (browser)', () => {
     await expect.element(loginAsSwitch).not.toBeInTheDocument();
 
     await page.getByRole('switch', { name: 'Delegated administration' }).click();
-    await expect.element(page.getByRole('switch', { name: 'Login as user' })).not.toBeChecked();
+    await expect.element(page.getByRole('switch', { name: LOGIN_AS_USER_LABEL })).not.toBeChecked();
   });
 
   it('keeps the Login as user row stable when delegated administration is hidden', async () => {
@@ -179,7 +181,7 @@ describe('EditAccountAdministrationSection (browser)', () => {
     await expect
       .element(page.getByRole('switch', { name: 'Delegated administration' }))
       .not.toBeInTheDocument();
-    const loginAsSwitch = page.getByRole('switch', { name: 'Login as user' });
+    const loginAsSwitch = page.getByRole('switch', { name: LOGIN_AS_USER_LABEL });
     await expect.element(loginAsSwitch).toBeVisible();
     const loginAsRow = (await loginAsSwitch.element()).closest('div');
     expect(loginAsRow).not.toBeNull();
@@ -189,7 +191,7 @@ describe('EditAccountAdministrationSection (browser)', () => {
     setupNonGlobalAdminTest();
 
     await expect
-      .element(page.getByRole('switch', { name: 'Login as user' }))
+      .element(page.getByRole('switch', { name: LOGIN_AS_USER_LABEL }))
       .not.toBeInTheDocument();
   });
 

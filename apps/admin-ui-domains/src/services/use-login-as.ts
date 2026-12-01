@@ -5,11 +5,11 @@
  */
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { addLoginAs, deleteLoginAs, getLoginAs } from './login-as';
+import { addLoginAs, deleteLoginAs } from './login-as';
 
 export const loginAsQueryKey = (accountId: string) => ['login-as', accountId] as const;
 
-export { getLoginAs };
+export { getLoginAs } from './login-as';
 
 export function useLoginAsMutation(accountId: string, isAuthenticatedAccount: boolean) {
   const queryClient = useQueryClient();
