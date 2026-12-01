@@ -1,0 +1,39 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Zextras <https://www.zextras.com>
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+import { postSoapFetchRequest } from '@zextras/ui-shared';
+
+type GetUserLoginAsResponse = {
+  Body?: {
+    response?: {
+      content?: string;
+    };
+  };
+};
+
+type GetUserLoginAsContent = {
+  response?: {
+    success?: boolean;
+  };
+};
+
+export async function getUserLoginAs(): Promise<boolean> {
+  const result = await postSoapFetchRequest<Record<string, string>, GetUserLoginAsResponse>(
+    '/service/admin/soap/zextras',
+    {
+      _jsns: 'urn:zimbraAdmin',
+      module: 'ZxAdmin',
+      action: 'getUserLoginAs',
+    },
+    'zextras',
+  );
+  const content = result.Body?.response?.content;
+  if (!content) {
+    throw new Error('Missing getUserLoginAs response content');
+  }
+
+  const parsed = JSON.parse(content) as GetUserLoginAsContent;
+  return parsed.response?.success === true;
+}

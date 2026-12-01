@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import {
+  advancedSupportedApiForBrowser,
   createBrowserAPIInterceptor,
   createBrowserSoapAPIInterceptor,
   delayedSoapApiForBrowser,
@@ -56,7 +57,7 @@ async function setupAccountHeaderActions(
   return onDelete;
 }
 
-const viewMailButton = () => page.getByRole('button', { name: 'VIEW MAIL' });
+const viewMailButton = () => page.getByRole('button', { name: 'LOGIN AS USER' });
 const deleteButton = () => page.getByRole('button', { name: 'delete' });
 
 describe('AccountHeaderActions (browser)', () => {
@@ -65,10 +66,62 @@ describe('AccountHeaderActions (browser)', () => {
     vi.stubGlobal('open', openSpy);
   });
 
-  it('disables view mail when the user lacks the adminLoginAs right', async () => {
+  it('hides login as user when the user lacks the adminLoginAs right', async () => {
     await setupAccountHeaderActions({ rights: rightsWithoutAdminLoginAs });
 
-    await expect.element(viewMailButton()).toBeDisabled();
+    await expect.element(viewMailButton()).not.toBeInTheDocument();
+  });
+
+  it('calls getUserLoginAs and enables login as user when Advanced grants access', async () => {
+    await advancedSupportedApiForBrowser.withAdvancedSupported();
+    const getUserLoginAsInterceptor = await createBrowserAPIInterceptor(
+      'post',
+      '/service/admin/soap/zextras',
+      () =>
+        HttpResponse.json({
+          Body: {
+            response: {
+              content: JSON.stringify({ ok: true, response: { success: true } }),
+            },
+          },
+        }),
+    );
+
+    await setupAccountHeaderActions();
+
+    await expect.element(viewMailButton()).toBeEnabled();
+    await expect.poll(() => getUserLoginAsInterceptor.getLastRequest()).toBeTruthy();
+    const request = await getUserLoginAsInterceptor.getLastRequest().json();
+    expect(request).toMatchObject({
+      Body: {
+        zextras: {
+          _jsns: 'urn:zimbraAdmin',
+          module: 'ZxAdmin',
+          action: 'getUserLoginAs',
+        },
+      },
+    });
+  });
+
+  it('hides login as user when Advanced denies access despite the adminLoginAs right', async () => {
+    await advancedSupportedApiForBrowser.withAdvancedSupported();
+    const getUserLoginAsInterceptor = await createBrowserAPIInterceptor(
+      'post',
+      '/service/admin/soap/zextras',
+      () =>
+        HttpResponse.json({
+          Body: {
+            response: {
+              content: JSON.stringify({ ok: true, response: { success: false } }),
+            },
+          },
+        }),
+    );
+
+    await setupAccountHeaderActions();
+
+    await expect.poll(() => getUserLoginAsInterceptor.getCalledTimes()).toBe(1);
+    await expect.element(viewMailButton()).not.toBeInTheDocument();
   });
 
   it('applies theme padding via the pr-md tailwind utility', async () => {
@@ -77,7 +130,7 @@ describe('AccountHeaderActions (browser)', () => {
     const buttonElement = await viewMailButton().element();
     const wrapper = buttonElement.closest('div.pr-md');
     if (!(wrapper instanceof HTMLElement)) {
-      throw new Error('VIEW MAIL button is not wrapped by div.pr-md');
+      throw new Error('LOGIN AS USER button is not wrapped by div.pr-md');
     }
     // pr-md -> var(--padding-size-medium) = 0.75rem
     expect(getComputedStyle(wrapper).paddingRight).toBe('12px');

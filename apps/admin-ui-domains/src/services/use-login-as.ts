@@ -1,0 +1,25 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Zextras <https://www.zextras.com>
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+
+import { addLoginAs, deleteLoginAs, getLoginAs } from './login-as';
+
+export const loginAsQueryKey = (accountId: string) => ['login-as', accountId] as const;
+
+export { getLoginAs };
+
+export function useLoginAsMutation(accountId: string, isAuthenticatedAccount: boolean) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (enabled: boolean) => (enabled ? addLoginAs(accountId) : deleteLoginAs(accountId)),
+    onSuccess: async (_, enabled) => {
+      queryClient.setQueryData(loginAsQueryKey(accountId), enabled);
+      if (isAuthenticatedAccount) {
+        await queryClient.invalidateQueries({ queryKey: ['get-user-login-as'] });
+      }
+    },
+  });
+}

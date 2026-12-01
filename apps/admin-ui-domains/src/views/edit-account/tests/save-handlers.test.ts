@@ -7,7 +7,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { TOTAL_COMPUTED_QUOTA_LIMIT } from '../../../constants';
 import { saveAliases } from '../save/save-aliases';
-import { saveAdministrationRights, saveCoreAttributes, saveRemainingAttributes } from '../save/save-general';
+import {
+  saveAdministrationRights,
+  saveCoreAttributes,
+  saveLoginAs,
+  saveRemainingAttributes,
+} from '../save/save-general';
 import { savePassword } from '../save/save-password';
 import { saveQuota } from '../save/save-quota';
 import { saveRename } from '../save/save-rename';
@@ -23,6 +28,7 @@ function createDeps(): SaveDeps {
     modifyAccountAttributes: { mutateAsync: vi.fn().mockResolvedValue({ ok: true }) },
     removeDistributionListMember: { mutateAsync: vi.fn().mockResolvedValue({ ok: true }) },
     setCoreAttributes: vi.fn().mockResolvedValue({}),
+    setLoginAs: { mutateAsync: vi.fn().mockResolvedValue(undefined) },
   } as unknown as SaveDeps;
 }
 
@@ -198,7 +204,13 @@ describe('saveAliases', () => {
 
   it('does nothing when mail is unchanged', () => {
     const modifiedKeys = ['displayName'];
-    saveAliases({ mail: 'a@x.com' }, { zimbraId: 'acc-1', mail: 'a@x.com' }, modifiedKeys, deps, ctx);
+    saveAliases(
+      { mail: 'a@x.com' },
+      { zimbraId: 'acc-1', mail: 'a@x.com' },
+      modifiedKeys,
+      deps,
+      ctx,
+    );
     expect(deps.addAlias.mutateAsync).not.toHaveBeenCalled();
     expect(deps.deleteAlias.mutateAsync).not.toHaveBeenCalled();
     expect(modifiedKeys).toEqual(['displayName']);
@@ -336,6 +348,34 @@ describe('saveAdministrationRights', () => {
       createContext(),
     );
     expect(deps.removeDistributionListMember.mutateAsync).not.toHaveBeenCalled();
+  });
+});
+
+describe('saveLoginAs', () => {
+  it('applies the staged value and removes it from account attributes', async () => {
+    const deps = createDeps();
+    const modifiedKeys = ['loginAs', 'displayName'];
+
+    await saveLoginAs({ loginAs: true }, modifiedKeys, deps, createContext());
+
+    expect(deps.setLoginAs.mutateAsync).toHaveBeenCalledWith(true);
+    expect(modifiedKeys).toEqual(['displayName']);
+  });
+
+  it('removes the grant when the staged value is false', async () => {
+    const deps = createDeps();
+
+    await saveLoginAs({ loginAs: false }, ['loginAs'], deps, createContext());
+
+    expect(deps.setLoginAs.mutateAsync).toHaveBeenCalledWith(false);
+  });
+
+  it('does not apply the value outside Advanced mode', async () => {
+    const deps = createDeps();
+
+    await saveLoginAs({ loginAs: true }, ['loginAs'], deps, createContext({ isAdvanced: false }));
+
+    expect(deps.setLoginAs.mutateAsync).not.toHaveBeenCalled();
   });
 });
 

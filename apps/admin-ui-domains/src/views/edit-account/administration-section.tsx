@@ -13,12 +13,12 @@ import { TRUE } from '../../constants';
 import { useAccountMembership } from '../../services/use-account-membership';
 import { useAccountForm, useSetAccountValues, useToggleAccountValue } from './account-form-context';
 import {
-	AdminRightsSection,
-	filterAdminGroups,
+  AdminRightsSection,
+  filterAdminGroups,
 } from './administration-section/admin-rights-section';
 
 export const EditAccountAdministrationSection = () => {
-  const { form, account, savedValues } = useAccountForm();
+  const { form, account, savedValues, isSaving } = useAccountForm();
   const setAccountValues = useSetAccountValues();
   const toggleAccountValue = useToggleAccountValue();
   const values = useSelector(form.store, (s) => s.values as Record<string, any>);
@@ -38,6 +38,11 @@ export const EditAccountAdministrationSection = () => {
     isAdvanced &&
     accountDetail?.zimbraIsAdminAccount !== 'TRUE' &&
     accountDetail?.zimbraIsDelegatedAdminAccount === 'TRUE';
+  const showLoginAs =
+    isAdvanced &&
+    isGlobalAdmin &&
+    (accountDetail?.zimbraIsAdminAccount === 'TRUE' ||
+      accountDetail?.zimbraIsDelegatedAdminAccount === 'TRUE');
 
   return (
     <Container
@@ -65,9 +70,14 @@ export const EditAccountAdministrationSection = () => {
                   toggleAccountValue('zimbraIsAdminAccount');
                   setAccountValues((prev: Record<string, any>) => ({
                     ...prev,
-                    zimbraIsDelegatedAdminAccount:
-                      initAccountDetail?.zimbraIsDelegatedAdminAccount,
+                    zimbraIsDelegatedAdminAccount: initAccountDetail?.zimbraIsDelegatedAdminAccount,
                   }));
+                  if (
+                    accountDetail?.zimbraIsAdminAccount === 'TRUE' &&
+                    initAccountDetail?.zimbraIsDelegatedAdminAccount !== 'TRUE'
+                  ) {
+                    form.setFieldValue('loginAs', false);
+                  }
                 }}
                 label={t('account_details.global_administration', 'Global administration')}
               />
@@ -80,12 +90,28 @@ export const EditAccountAdministrationSection = () => {
             <Row width="40%" mainAlignment="flex-start">
               {accountDetail?.zimbraIsAdminAccount !== 'TRUE' && (
                 <Switch
-                  disabled={accountDetail?.zimbraIsAdminAccount === 'TRUE'}
                   value={accountDetail?.zimbraIsDelegatedAdminAccount === 'TRUE'}
-                  onClick={(): void => toggleAccountValue('zimbraIsDelegatedAdminAccount')}
+                  onClick={(): void => {
+                    if (accountDetail?.zimbraIsDelegatedAdminAccount === 'TRUE') {
+                      form.setFieldValue('loginAs', false);
+                    }
+                    toggleAccountValue('zimbraIsDelegatedAdminAccount');
+                  }}
                   label={t('account_details.delegated_administration', 'Delegated administration')}
                 />
               )}
+            </Row>
+          </Row>
+        )}
+        {showLoginAs && (
+          <Row width="100%" padding={{ top: 'large', left: 'large' }} mainAlignment="flex-start">
+            <Row width="40%" mainAlignment="flex-start">
+              <Switch
+                disabled={isSaving || accountDetail.loginAs === undefined}
+                value={accountDetail.loginAs === true}
+                onClick={(): void => toggleAccountValue('loginAs', true, false)}
+                label={t('account_details.show_login_as_user', 'Show "Login as user"')}
+              />
             </Row>
           </Row>
         )}
