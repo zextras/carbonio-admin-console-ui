@@ -50,6 +50,7 @@ import { useAccountQuota } from '../../services/use-account-quota';
 import { useAddAccountAlias } from '../../services/use-add-account-alias';
 import { useCosDetail } from '../../services/use-cos-detail';
 import { useDeleteAccountAlias } from '../../services/use-delete-account-alias';
+import { getLoginAs, loginAsQueryKey, useLoginAsMutation } from '../../services/use-login-as';
 import { useModifyAccountAttributes } from '../../services/use-modify-account-attributes';
 import { useCredentialList, useOtpList } from '../../services/use-otp-credential-list';
 import { useRemoveDistributionListMember } from '../../services/use-remove-distribution-list-member';
@@ -64,6 +65,7 @@ import { saveAliases } from './save/save-aliases';
 import {
   saveAdministrationRights,
   saveCoreAttributes,
+  saveLoginAs,
   saveRemainingAttributes,
 } from './save/save-general';
 import { savePassword } from './save/save-password';
@@ -124,11 +126,13 @@ export function buildSyncedAccountFormValues(
   detail: FlattenedAccount,
   quota?: SuccessfulAccountQuota,
   coreAttrs?: AccountCoreAttributes,
+  loginAs?: boolean,
 ): AccountFormValues {
   return {
     ...buildAccountFormValues(detail),
     ...(quota ? buildQuotaValues(quota) : {}),
     ...(coreAttrs ? buildCoreAttrValues(coreAttrs) : {}),
+    ...(loginAs === undefined ? {} : { loginAs }),
   };
 }
 
@@ -136,6 +140,7 @@ type SavedValuesBaseline = {
   detail: FlattenedAccount | undefined;
   quota: SuccessfulAccountQuota | undefined;
   coreAttrs: AccountCoreAttributes | undefined;
+  loginAs: boolean | undefined;
   values: AccountFormValues;
 };
 
@@ -144,6 +149,7 @@ type BaselineSyncInputs = {
   accountDetailData: FlattenedAccount | undefined;
   accountQuota: SuccessfulAccountQuota | undefined;
   accountCoreAttributes: AccountCoreAttributes | undefined;
+  loginAs: boolean | undefined;
   baseline: SavedValuesBaseline | null;
 };
 
@@ -152,6 +158,7 @@ function computeNextBaseline({
   accountDetailData,
   accountQuota,
   accountCoreAttributes,
+  loginAs,
   baseline,
 }: BaselineSyncInputs): SavedValuesBaseline | null {
   if (!formUntouched) {
@@ -162,7 +169,13 @@ function computeNextBaseline({
       detail: accountDetailData,
       quota: accountQuota,
       coreAttrs: accountCoreAttributes,
-      values: buildSyncedAccountFormValues(accountDetailData, accountQuota, accountCoreAttributes),
+      loginAs,
+      values: buildSyncedAccountFormValues(
+        accountDetailData,
+        accountQuota,
+        accountCoreAttributes,
+        loginAs,
+      ),
     };
   }
   if (accountQuota !== undefined && accountQuota !== baseline?.quota) {
@@ -170,6 +183,7 @@ function computeNextBaseline({
       detail: baseline?.detail,
       quota: accountQuota,
       coreAttrs: baseline?.coreAttrs,
+      loginAs: baseline?.loginAs,
       values: { ...baseline?.values, ...buildQuotaValues(accountQuota) },
     };
   }
@@ -178,7 +192,17 @@ function computeNextBaseline({
       detail: baseline?.detail,
       quota: baseline?.quota,
       coreAttrs: accountCoreAttributes,
+      loginAs: baseline?.loginAs,
       values: { ...baseline?.values, ...buildCoreAttrValues(accountCoreAttributes) },
+    };
+  }
+  if (loginAs !== undefined && loginAs !== baseline?.loginAs) {
+    return {
+      detail: baseline?.detail,
+      quota: baseline?.quota,
+      coreAttrs: baseline?.coreAttrs,
+      loginAs,
+      values: { ...baseline?.values, loginAs },
     };
   }
   return null;
@@ -219,6 +243,11 @@ export function useAccountFormProvider({
   const { data: accountCoreAttributes } = useAccountCoreAttributes(
     isAdvanced ? account.id : undefined,
   );
+  const { data: loginAs } = useQuery({
+    queryKey: loginAsQueryKey(account.id),
+    queryFn: () => getLoginAs(account.id),
+    enabled: isAdvanced,
+  });
   const membership = splitMembership(membershipDl);
 
   const [baseline, setBaseline] = useState<SavedValuesBaseline | null>(null);
@@ -254,6 +283,7 @@ export function useAccountFormProvider({
     modifyAccountAttributes: useModifyAccountAttributes(),
     removeDistributionListMember: useRemoveDistributionListMember(account.id),
     setCoreAttributes,
+    setLoginAs: useLoginAsMutation(account.id, currentUser?.id === account.id),
   };
 
   const form = useForm({
@@ -286,6 +316,7 @@ export function useAccountFormProvider({
           detail: accountDetailData,
           quota: accountQuota,
           coreAttrs: accountCoreAttributes,
+          loginAs: values.loginAs,
           values: values as AccountFormValues,
         });
         onSaved();
@@ -320,6 +351,7 @@ export function useAccountFormProvider({
         try {
           await saveRename(values, saved, modifiedKeys, saveDeps, saveCtx);
           await saveCoreAttributes(values, modifiedKeys, saveDeps, saveCtx);
+          await saveLoginAs(values, modifiedKeys, saveDeps, saveCtx);
           saveAliases(values, saved, modifiedKeys, saveDeps, saveCtx);
           await saveQuota(values, modifiedKeys, saveDeps, saveCtx);
           const remainingResult = await saveRemainingAttributes(
@@ -354,6 +386,7 @@ export function useAccountFormProvider({
     accountDetailData,
     accountQuota,
     accountCoreAttributes,
+    loginAs,
     baseline,
   });
   if (nextBaseline !== null) {
@@ -368,10 +401,10 @@ export function useAccountFormProvider({
       return;
     }
     form.reset(
-      buildSyncedAccountFormValues(accountDetailData, accountQuota, accountCoreAttributes),
+      buildSyncedAccountFormValues(accountDetailData, accountQuota, accountCoreAttributes, loginAs),
       { keepDefaultValues: false },
     );
-  }, [accountDetailData, accountQuota, accountCoreAttributes, isAdvanced, form]);
+  }, [accountDetailData, accountQuota, accountCoreAttributes, loginAs, isAdvanced, form]);
 
   const { data: deletePasswordRight } = useQuery({
     queryKey: domainQueryKeys.checkRight(

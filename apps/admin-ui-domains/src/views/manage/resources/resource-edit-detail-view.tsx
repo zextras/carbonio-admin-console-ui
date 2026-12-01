@@ -362,7 +362,7 @@ const ResourceEditForm = ({ selectedResource, rawResource, onClose }: ResourceEd
   const buttons = [
     {
       align: 'right' as const,
-      label: t('label.view_mail', 'VIEW MAIL'),
+      label: t('label.login_as_user', 'LOGIN AS USER'),
       color: 'primary',
       onClick: () => delegateAuth.mutate(selectedResource.id),
     },

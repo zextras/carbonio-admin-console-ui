@@ -265,8 +265,8 @@ describe('ResourceEditDetailView (browser)', () => {
     });
   });
 
-  describe('VIEW MAIL and password validation', () => {
-    it('renders the VIEW MAIL action', async () => {
+  describe('LOGIN AS USER and password validation', () => {
+    it('renders the LOGIN AS USER action', async () => {
       setup(
         <ResourceEditDetailView
           selectedResource={{ id: RESOURCE_ID, name: RESOURCE_NAME }}
@@ -274,7 +274,7 @@ describe('ResourceEditDetailView (browser)', () => {
         />,
       );
 
-      await expect.element(page.getByRole('button', { name: /view mail/i })).toBeVisible();
+      await expect.element(page.getByRole('button', { name: /login as user/i })).toBeVisible();
     });
 
     it('shows a password length error when a short password is saved', async () => {

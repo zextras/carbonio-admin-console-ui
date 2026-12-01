@@ -1542,6 +1542,10 @@ export const TwoFactorPolicyArray = (t: TFunction): TwoFactorPolicy[] => [
     keyToGet: 'WebUI',
   },
   {
+    label: t('domain.legacy_web_ui', 'Legacy Web UI'),
+    keyToGet: 'ZmWebUI',
+  },
+  {
     label: t('domain.mobile_apps', 'Mobile Apps'),
     keyToGet: 'MobileApp',
   },
@@ -1558,6 +1562,10 @@ export const TwoFactorPolicyArray = (t: TFunction): TwoFactorPolicy[] => [
     keyToGet: 'Dav',
   },
   {
+    label: t('domain.cli', 'CLI'),
+    keyToGet: 'Cli',
+  },
+  {
     label: t('domain.pop', 'POP'),
     keyToGet: 'Pop3',
   },
@@ -1566,7 +1574,7 @@ export const TwoFactorPolicyArray = (t: TFunction): TwoFactorPolicy[] => [
     keyToGet: 'Imap',
   },
   {
-    label: t('domain.smtp', 'SMTP'),
+    label: t('domain.smtpsoap', 'SMTP/SOAP'),
     keyToGet: 'Smtp',
   },
 ];

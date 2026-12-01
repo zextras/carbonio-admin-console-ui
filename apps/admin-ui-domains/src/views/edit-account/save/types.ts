@@ -7,6 +7,7 @@ import type { TFunction } from 'i18next';
 
 import type { useAddAccountAlias } from '../../../services/use-add-account-alias';
 import type { useDeleteAccountAlias } from '../../../services/use-delete-account-alias';
+import type { useLoginAsMutation } from '../../../services/use-login-as';
 import type { useModifyAccountAttributes } from '../../../services/use-modify-account-attributes';
 import type { useRemoveDistributionListMember } from '../../../services/use-remove-distribution-list-member';
 import type { useRenameAccount } from '../../../services/use-rename-account';
@@ -22,6 +23,7 @@ export type SaveDeps = {
   modifyAccountAttributes: ReturnType<typeof useModifyAccountAttributes>;
   removeDistributionListMember: ReturnType<typeof useRemoveDistributionListMember>;
   setCoreAttributes: (body: Record<string, unknown>) => Promise<unknown>;
+  setLoginAs: ReturnType<typeof useLoginAsMutation>;
 };
 
 export type SaveContext = {
