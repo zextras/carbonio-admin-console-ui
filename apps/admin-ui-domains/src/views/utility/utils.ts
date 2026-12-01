@@ -1558,6 +1558,10 @@ export const TwoFactorPolicyArray = (t: TFunction): TwoFactorPolicy[] => [
     keyToGet: 'Dav',
   },
   {
+    label: t('domain.cli', 'CLI'),
+    keyToGet: 'Cli',
+  },
+  {
     label: t('domain.pop', 'POP'),
     keyToGet: 'Pop3',
   },
@@ -1566,7 +1570,7 @@ export const TwoFactorPolicyArray = (t: TFunction): TwoFactorPolicy[] => [
     keyToGet: 'Imap',
   },
   {
-    label: t('domain.smtp', 'SMTP'),
+    label: t('domain.smtpsoap', 'SMTP/SOAP'),
     keyToGet: 'Smtp',
   },
 ];

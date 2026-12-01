@@ -36,6 +36,7 @@ const SERVICE_KEYS = [
   'EAS',
   'DesktopApp',
   'Dav',
+  'Cli',
   'Pop3',
   'Imap',
   'Smtp',
@@ -48,9 +49,10 @@ const SERVICE_LABELS = [
   'ActiveSync',
   'DesktopSync',
   'DAV',
+  'CLI',
   'POP',
   'IMAP',
-  'SMTP',
+  'SMTP/SOAP',
 ];
 
 function buildDefaultValues(): PoliciesValues {

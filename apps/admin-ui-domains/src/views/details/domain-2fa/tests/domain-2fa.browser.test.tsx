@@ -40,6 +40,7 @@ const SERVICE_KEYS = [
   'EAS',
   'DesktopApp',
   'Dav',
+  'Cli',
   'Pop3',
   'Imap',
   'Smtp',
