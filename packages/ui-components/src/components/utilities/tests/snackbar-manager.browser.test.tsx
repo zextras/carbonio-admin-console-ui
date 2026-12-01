@@ -5,7 +5,7 @@
  */
 import { type CreateSnackbarFnArgs } from '@zextras/ui-shared';
 import { useContext } from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
@@ -24,32 +24,27 @@ const Trigger = ({ args }: TriggerProps) => {
   );
 };
 
-type IdenticalSnackbarTriggersProps = {
+type CloseCapturingTriggersProps = {
   onCreated: (close: () => void) => void;
 };
 
-/** Queues two snackbars with the same severity and label, told apart only by their action label. */
-const IdenticalSnackbarTriggers = ({ onCreated }: IdenticalSnackbarTriggersProps) => {
+/** Creates "First" then "Second" (persistent errors), handing back each close function. */
+const CloseCapturingTriggers = ({ onCreated }: CloseCapturingTriggersProps) => {
   const createSnackbar = useContext(SnackbarManagerContext);
   return (
     <>
-      {['First', 'Second'].map((actionLabel) => (
+      {['First', 'Second'].map((label) => (
         <button
-          key={actionLabel}
+          key={label}
           type="button"
           onClick={() => {
-            const close = createSnackbar?.({
-              label: 'Saved',
-              severity: 'success',
-              actionLabel,
-              disableAutoHide: true,
-            });
+            const close = createSnackbar?.({ label, severity: 'error' });
             if (close) {
               onCreated(close);
             }
           }}
         >
-          Queue {actionLabel}
+          Show {label}
         </button>
       ))}
     </>
@@ -89,7 +84,7 @@ function wait(ms: number): Promise<void> {
 describe('SnackbarManager accessibility', () => {
   describe('live regions', () => {
     it('should keep empty polite and assertive live regions mounted before any snackbar is shown', async () => {
-      await renderManager([{ label: 'Saved', severity: 'success', disableAutoHide: true }]);
+      await renderManager([{ label: 'Saved', severity: 'success' }]);
 
       const region = page.getByRole('region', { name: 'Notifications' });
       await expect.element(region).toBeInTheDocument();
@@ -103,7 +98,7 @@ describe('SnackbarManager accessibility', () => {
     });
 
     it('should announce a success snackbar in the polite live region', async () => {
-      await renderManager([{ label: 'Saved', severity: 'success', disableAutoHide: true }]);
+      await renderManager([{ label: 'Saved', severity: 'success' }]);
 
       await page.getByRole('button', { name: 'Show Saved' }).click();
 
@@ -111,7 +106,7 @@ describe('SnackbarManager accessibility', () => {
     });
 
     it('should announce an info snackbar in the polite live region', async () => {
-      await renderManager([{ label: 'Heads up', severity: 'info', disableAutoHide: true }]);
+      await renderManager([{ label: 'Heads up', severity: 'info' }]);
 
       await page.getByRole('button', { name: 'Show Heads up' }).click();
 
@@ -146,12 +141,13 @@ describe('SnackbarManager accessibility', () => {
     });
 
     it('should hide the severity icon from assistive technologies', async () => {
-      await renderManager([{ label: 'Saved', severity: 'success', disableAutoHide: true }]);
+      await renderManager([{ label: 'Saved', severity: 'success' }]);
 
       await page.getByRole('button', { name: 'Show Saved' }).click();
       await expect.element(page.getByText('Saved')).toBeVisible();
 
-      await expect.element(page.getByRole('img')).not.toBeInTheDocument();
+      // Checked once, not polled: a polled `not` would pass as soon as the snackbar auto-hides.
+      expect(page.getByRole('img').elements()).toHaveLength(0);
     });
   });
 
@@ -178,16 +174,6 @@ describe('SnackbarManager accessibility', () => {
       await wait(300);
 
       await expect.element(page.getByText('Quota almost full')).toBeVisible();
-    });
-
-    // Regression guard: already true before CO-3950, must stay true.
-    it('should auto-hide an error snackbar when the caller sets an explicit timeout', async () => {
-      await renderManager([{ label: 'Save failed', severity: 'error', autoHideTimeout: 50 }]);
-
-      await page.getByRole('button', { name: 'Show Save failed' }).click();
-      await expect.element(page.getByText('Save failed')).toBeVisible();
-
-      await expect.element(page.getByText('Save failed')).not.toBeInTheDocument();
     });
 
     // Regression guard: already true before CO-3950, must stay true.
@@ -221,9 +207,18 @@ describe('SnackbarManager accessibility', () => {
     });
 
     it('should not auto-hide while focus is inside the snackbar, and hide after focus leaves', async () => {
-      await renderManager([{ label: 'Saved', severity: 'success', actionLabel: 'Undo' }], {
-        autoHideDefaultTimeout: 200,
-      });
+      await renderManager(
+        [
+          {
+            label: 'Saved',
+            severity: 'success',
+            action: { label: 'Undo', onClick: () => undefined },
+          },
+        ],
+        {
+          autoHideDefaultTimeout: 200,
+        },
+      );
 
       await page.getByRole('button', { name: 'Show Saved' }).click();
       const action = page.getByRole('button', { name: 'Undo' });
@@ -237,11 +232,64 @@ describe('SnackbarManager accessibility', () => {
     });
   });
 
-  describe('snackbar identity', () => {
-    it('should restart the auto-hide timer when an identical snackbar replaces the visible one', async () => {
+  describe('buttons', () => {
+    it('should show no button on a success snackbar', async () => {
+      await renderManager([{ label: 'Saved', severity: 'success' }]);
+
+      await page.getByRole('button', { name: 'Show Saved' }).click();
+      const region = page.getByRole('region', { name: 'Notifications' });
+      await expect.element(region.getByText('Saved')).toBeVisible();
+
+      // Checked once, not polled: a polled `not` would pass as soon as the snackbar auto-hides.
+      expect(region.getByRole('button').elements()).toHaveLength(0);
+    });
+
+    it('should dismiss an error snackbar with its Close button', async () => {
+      await renderManager([{ label: 'Save failed', severity: 'error' }]);
+
+      await page.getByRole('button', { name: 'Show Save failed' }).click();
+      await page.getByRole('button', { name: 'Close' }).click();
+
+      await expect.element(page.getByText('Save failed')).not.toBeInTheDocument();
+    });
+
+    it('should run the action and close the snackbar when its action button is clicked', async () => {
+      const onClick = vi.fn();
       await renderManager([
-        { label: 'Saved', severity: 'success', autoHideTimeout: 1000, replace: true },
+        {
+          label: 'Volume not created',
+          severity: 'error',
+          action: { label: 'Details', onClick },
+        },
       ]);
+
+      await page.getByRole('button', { name: 'Show Volume not created' }).click();
+      await expect.element(page.getByRole('button', { name: 'Close' })).not.toBeInTheDocument();
+      await page.getByRole('button', { name: 'Details' }).click();
+
+      expect(onClick).toHaveBeenCalledTimes(1);
+      await expect.element(page.getByText('Volume not created')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('replacing', () => {
+    it('should replace the visible snackbar immediately with a new one', async () => {
+      await renderManager([
+        { label: 'First', severity: 'error' },
+        { label: 'Second', severity: 'error' },
+      ]);
+
+      await page.getByRole('button', { name: 'Show First' }).click();
+      await page.getByRole('button', { name: 'Show Second' }).click();
+
+      await expect.element(page.getByText('Second')).toBeVisible();
+      await expect.element(page.getByText('First')).not.toBeInTheDocument();
+    });
+
+    it('should restart the auto-hide timer when an identical snackbar replaces the visible one', async () => {
+      await renderManager([{ label: 'Saved', severity: 'success' }], {
+        autoHideDefaultTimeout: 1000,
+      });
       const show = page.getByRole('button', { name: 'Show Saved' });
 
       await show.click();
@@ -252,21 +300,21 @@ describe('SnackbarManager accessibility', () => {
       await expect.element(page.getByText('Saved')).toBeVisible();
     });
 
-    it('should close only its own snackbar when another identical one is queued', async () => {
+    it('should keep the new snackbar when the replaced one is closed through its close function', async () => {
       const closeFns: Array<() => void> = [];
       await render(
         <SnackbarManager>
-          <IdenticalSnackbarTriggers onCreated={(close) => closeFns.push(close)} />
+          <CloseCapturingTriggers onCreated={(close) => closeFns.push(close)} />
         </SnackbarManager>,
       );
-      await page.getByRole('button', { name: 'Queue First' }).click();
-      await page.getByRole('button', { name: 'Queue Second' }).click();
-      await expect.element(page.getByRole('button', { name: 'First' })).toBeVisible();
+      await page.getByRole('button', { name: 'Show First' }).click();
+      await page.getByRole('button', { name: 'Show Second' }).click();
+      await expect.element(page.getByText('First')).not.toBeInTheDocument();
 
       closeFns[0]();
+      await wait(100);
 
-      await expect.element(page.getByRole('button', { name: 'Second' })).toBeVisible();
-      await expect.element(page.getByRole('button', { name: 'First' })).not.toBeInTheDocument();
+      await expect.element(page.getByText('Second')).toBeVisible();
     });
   });
 });

@@ -45,62 +45,19 @@ function renderManager(triggers: Array<TriggerProps>) {
 }
 
 describe('SnackbarManager', () => {
-  it('calls onActionClick and removes the snackbar when the action is clicked', () => {
-    const onActionClick = vi.fn();
-    const onClose = vi.fn();
-    renderManager([
-      {
-        args: {
-          label: 'Saved',
-          actionLabel: 'Undo',
-          onActionClick,
-          onClose,
-          disableAutoHide: true,
-        },
-      },
-    ]);
+  it('runs the action and removes the snackbar when the action is clicked', () => {
+    const onClick = vi.fn();
+    renderManager([{ args: { label: 'Saved', action: { label: 'Undo', onClick } } }]);
 
     fireEvent.click(screen.getByRole('button', { name: 'Show Saved' }));
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
 
-    expect(onActionClick).toHaveBeenCalledTimes(1);
-    expect(onClose).not.toHaveBeenCalled();
+    expect(onClick).toHaveBeenCalledTimes(1);
     expect(screen.queryByText('Saved')).toBeNull();
   });
 
-  it('calls onClose when the action is clicked and no onActionClick is provided', () => {
-    const onClose = vi.fn();
-    renderManager([
-      { args: { label: 'Saved', actionLabel: 'Dismiss', onClose, disableAutoHide: true } },
-    ]);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Show Saved' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
-
-    expect(onClose).toHaveBeenCalledTimes(1);
-    expect(screen.queryByText('Saved')).toBeNull();
-  });
-
-  it('shows queued snackbars one at a time', () => {
-    renderManager([
-      { args: { label: 'First', actionLabel: 'Close first', disableAutoHide: true } },
-      { args: { label: 'Second', actionLabel: 'Close second', disableAutoHide: true } },
-    ]);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Show First' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Show Second' }));
-    expect(screen.getByText('First')).toBeTruthy();
-    expect(screen.queryByText('Second')).toBeNull();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Close first' }));
-    expect(screen.getByText('Second')).toBeTruthy();
-  });
-
-  it('replaces the visible snackbar when replace is set', () => {
-    renderManager([
-      { args: { label: 'First', disableAutoHide: true } },
-      { args: { label: 'Second', disableAutoHide: true, replace: true } },
-    ]);
+  it('replaces the visible snackbar with a new one', () => {
+    renderManager([{ args: { label: 'First' } }, { args: { label: 'Second' } }]);
 
     fireEvent.click(screen.getByRole('button', { name: 'Show First' }));
     fireEvent.click(screen.getByRole('button', { name: 'Show Second' }));
@@ -113,7 +70,7 @@ describe('SnackbarManager', () => {
     let close: (() => void) | undefined;
     renderManager([
       {
-        args: { label: 'Closable', disableAutoHide: true },
+        args: { label: 'Closable', severity: 'error' },
         onCreated: (fn) => {
           close = fn;
         },
@@ -135,9 +92,7 @@ describe('SnackbarManager', () => {
 describe('Snackbar', () => {
   it('calls onClose when the action is clicked without onActionClick', () => {
     const onClose = vi.fn();
-    render(
-      <Snackbar label="Standalone" actionLabel="Got it" onClose={onClose} disableAutoHide />,
-    );
+    render(<Snackbar label="Standalone" actionLabel="Got it" onClose={onClose} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Got it' }));
 
