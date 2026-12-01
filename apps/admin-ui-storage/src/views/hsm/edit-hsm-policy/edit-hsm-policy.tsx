@@ -121,9 +121,6 @@ export function EditHsmPolicy({
     createSnackbar({
       severity: 'error',
       label: msg,
-      autoHideTimeout: 3000,
-      hideButton: true,
-      replace: true,
     });
   };
 

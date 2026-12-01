@@ -114,7 +114,6 @@ export const S3ConnectorListPanel = () => {
           label: t('label.delete_bucket_sucess', 'The {{name}} has been removed', {
             name: connectorDeleteName?.bucketName,
           }),
-          autoHideTimeout: 2000,
         });
         setShowEditDetailView(false);
       } else {
@@ -128,7 +127,6 @@ export const S3ConnectorListPanel = () => {
             t('label.delete_bucket_fail', 'The {{name}} has not been removed', {
               name: connectorDeleteName?.bucketName,
             }),
-          autoHideTimeout: 2000,
         });
       }
     } catch (err) {
@@ -139,7 +137,6 @@ export const S3ConnectorListPanel = () => {
           t('label.delete_bucket_fail', 'The {{name}} has not been removed', {
             name: connectorDeleteName?.bucketName,
           }),
-        autoHideTimeout: 2000,
       });
     }
   };

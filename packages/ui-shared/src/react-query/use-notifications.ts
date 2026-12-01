@@ -99,9 +99,6 @@ export const useReadUnreadNotification = () => {
 								'notification.notification_mark_read_successfully',
 								'Notification mark as read successfully',
 							),
-					autoHideTimeout: 3000,
-					hideButton: true,
-					replace: true,
 				});
 			}
 			void queryClient.invalidateQueries({ queryKey: notificationsQueryKeys.all });
@@ -112,9 +109,6 @@ export const useReadUnreadNotification = () => {
 				label:
 					error?.message ||
 					t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-				autoHideTimeout: 3000,
-				hideButton: true,
-				replace: true,
 			});
 		},
 	});

@@ -37,8 +37,6 @@ import {
   samlAttributeValueToString,
 } from './domain-saml/utils';
 
-const SNACKBAR_TIMEOUT = 3000;
-
 type DomainAttribute = { n: string; _content?: string };
 
 function createInputClearIcon(
@@ -86,9 +84,6 @@ export const DomainSaml = () => {
     createSnackbar({
       severity: 'success',
       label,
-      autoHideTimeout: SNACKBAR_TIMEOUT,
-      hideButton: true,
-      replace: true,
     });
   }
 
@@ -100,9 +95,6 @@ export const DomainSaml = () => {
     createSnackbar({
       severity: 'error',
       label: message,
-      autoHideTimeout: SNACKBAR_TIMEOUT,
-      hideButton: true,
-      replace: true,
     });
   }
 

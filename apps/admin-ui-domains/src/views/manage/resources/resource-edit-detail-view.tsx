@@ -275,9 +275,6 @@ const ResourceEditForm = ({ selectedResource, rawResource, onClose }: ResourceEd
       createSnackbar({
         severity: 'error',
         label: t('label.password_length_msg', 'Password should be more than 5 characters'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
       return;
     }
@@ -285,9 +282,6 @@ const ResourceEditForm = ({ selectedResource, rawResource, onClose }: ResourceEd
       createSnackbar({
         severity: 'error',
         label: t('label.password_and_repeat_password_not_match', 'Passwords do not match'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
       return;
     }

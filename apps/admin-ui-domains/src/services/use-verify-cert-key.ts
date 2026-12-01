@@ -29,9 +29,6 @@ export function useVerifyCertKey() {
             'domain.certificate_invalid_error',
             'The certificate is invalid , please try with other certificate',
           ),
-          autoHideTimeout: 6000,
-          hideButton: true,
-          replace: true,
         });
         return;
       }
@@ -39,9 +36,6 @@ export function useVerifyCertKey() {
         createSnackbar({
           severity: 'success',
           label: t('domain.certificate_valid', 'The certificate is valid'),
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
         });
         return;
       }
@@ -51,9 +45,6 @@ export function useVerifyCertKey() {
           'domain.certificate_valid_but_either_expired_or_exists_non_trusted_CA',
           "The certificate is valid but it's either expired or exists a non trusted CA",
         ),
-        autoHideTimeout: 6000,
-        hideButton: true,
-        replace: true,
       });
     },
     onError: (error: Error) => {
@@ -62,9 +53,6 @@ export function useVerifyCertKey() {
         label: error?.message
           ? error.message
           : t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
   });

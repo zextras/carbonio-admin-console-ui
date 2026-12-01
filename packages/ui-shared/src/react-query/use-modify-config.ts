@@ -38,9 +38,6 @@ export function useModifyConfig<TVariables = Array<ConfigAttribute>>(
       createSnackbar({
         severity: 'success',
         label: t('label.change_save_success_msg', 'The change has been saved successfully'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
       void queryClient.invalidateQueries({ queryKey: ['all-config'] });
     },
@@ -50,9 +47,6 @@ export function useModifyConfig<TVariables = Array<ConfigAttribute>>(
         label: error?.message
           ? error.message
           : t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
   });

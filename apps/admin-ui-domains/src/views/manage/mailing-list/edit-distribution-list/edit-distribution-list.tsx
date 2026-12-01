@@ -222,17 +222,11 @@ function EditDistributionListContent({
           createSnackbar({
             severity: 'error',
             label: fault?.Fault?.Reason?.Text,
-            autoHideTimeout: 3000,
-            hideButton: true,
-            replace: true,
           });
         } else {
           createSnackbar({
             severity: 'success',
             label: t('label.changes_have_been_saved', 'The changes have been saved'),
-            autoHideTimeout: 3000,
-            hideButton: true,
-            replace: true,
           });
           form.reset(finalValue, { keepDefaultValues: true });
         }
@@ -242,9 +236,6 @@ function EditDistributionListContent({
           label: error?.message
             ? error?.message
             : t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
         });
       }
     },
@@ -300,9 +291,6 @@ function EditDistributionListContent({
     createSnackbar({
       severity: 'success',
       label: message,
-      autoHideTimeout: 3000,
-      hideButton: true,
-      replace: true,
     });
     setIsRequestInProgress(false);
     closeHandler();
@@ -325,9 +313,6 @@ function EditDistributionListContent({
           label: error?.message
             ? error?.message
             : t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
         });
       },
     });

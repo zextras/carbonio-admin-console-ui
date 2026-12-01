@@ -59,9 +59,6 @@ function useActiveSyncSnackbar() {
     createSnackbar({
       severity: 'success',
       label,
-      autoHideTimeout: 3000,
-      hideButton: true,
-      replace: true,
     });
   }
 
@@ -69,9 +66,6 @@ function useActiveSyncSnackbar() {
     createSnackbar({
       severity: 'error',
       label: soapErrorMessage(err, t('label.something_wrong_error_msg', FALLBACK_ERROR)),
-      autoHideTimeout: 3000,
-      hideButton: true,
-      replace: true,
     });
   }
 

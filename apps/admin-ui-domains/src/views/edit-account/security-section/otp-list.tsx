@@ -146,9 +146,6 @@ export const OtpList = ({ onGenerate }: OtpListProps) => {
             createSnackbar({
               severity: 'success',
               label: t('label.otp_deleted_successfully', 'OTP has been deleted successfully'),
-              autoHideTimeout: 3000,
-              hideButton: true,
-              replace: true,
             });
           } else {
             createSnackbar({
@@ -157,9 +154,6 @@ export const OtpList = ({ onGenerate }: OtpListProps) => {
                 'label.something_wrong_wrror_msg',
                 'Something went wrong. Please try again.',
               ),
-              autoHideTimeout: 3000,
-              hideButton: true,
-              replace: true,
             });
           }
         },
@@ -184,9 +178,6 @@ export const OtpList = ({ onGenerate }: OtpListProps) => {
                 'label.otp_restored_successfully',
                 'OTP has been restored successfully',
               ),
-              autoHideTimeout: 3000,
-              hideButton: true,
-              replace: true,
             });
             closeRestoreOtpModal();
             return;
@@ -197,9 +188,6 @@ export const OtpList = ({ onGenerate }: OtpListProps) => {
               'label.something_wrong_wrror_msg',
               'Something went wrong. Please try again.',
             ),
-            autoHideTimeout: 3000,
-            hideButton: true,
-            replace: true,
           });
         },
         onError: (): void => {
@@ -209,9 +197,6 @@ export const OtpList = ({ onGenerate }: OtpListProps) => {
               'label.something_wrong_wrror_msg',
               'Something went wrong. Please try again.',
             ),
-            autoHideTimeout: 3000,
-            hideButton: true,
-            replace: true,
           });
         },
       },

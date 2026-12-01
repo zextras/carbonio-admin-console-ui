@@ -122,9 +122,6 @@ export const NotificationView = ({ isShowTitle, isAddPadding = false }: Notifica
         label:
           error?.message ||
           t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     }
   }, [error, t, createSnackbar]);
@@ -261,9 +258,6 @@ export const NotificationView = ({ isShowTitle, isAddPadding = false }: Notifica
       label:
         t('notification.copy_notification_successfully', 'Notification copied successfully') ??
         'Notification copied successfully',
-      autoHideTimeout: 3000,
-      hideButton: true,
-      replace: true,
     });
   };
 

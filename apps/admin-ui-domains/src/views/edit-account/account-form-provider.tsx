@@ -228,9 +228,6 @@ export function useAccountFormProvider({
     createSnackbar({
       severity: 'error',
       label,
-      autoHideTimeout: 3000,
-      hideButton: true,
-      replace: true,
     });
   };
 
@@ -238,9 +235,6 @@ export function useAccountFormProvider({
     createSnackbar({
       severity: 'success',
       label,
-      autoHideTimeout: 3000,
-      hideButton: true,
-      replace: true,
     });
   };
 

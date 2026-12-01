@@ -105,9 +105,6 @@ const OtpWizardStepView = ({
           createSnackbar({
             severity: 'success',
             label: t('domain.editAccount.otpSentSuccessfully', 'OTP has been sent successfully'),
-            autoHideTimeout: 3000,
-            hideButton: true,
-            replace: true,
           });
         },
         onError: (): void => {
@@ -117,9 +114,6 @@ const OtpWizardStepView = ({
               'label.something_wrong_error_msg',
               'Something went wrong. Please try again.',
             ),
-            autoHideTimeout: 3000,
-            hideButton: true,
-            replace: true,
           });
         },
       },

@@ -14,6 +14,7 @@ import { type JSX, type PropsWithChildren, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 
+import { TIMERS } from '../constants';
 import { Snackbar, type SnackbarProps } from '../feedback/snackbar/snackbar';
 
 type SnackbarSeverity = NonNullable<SnackbarProps['severity']>;
@@ -30,42 +31,36 @@ function isUrgent(severity: SnackbarSeverity): boolean {
 }
 
 type SnackbarManagerProps = PropsWithChildren<{
+  /** Auto-hide delay for success and info snackbars; errors and warnings never auto-hide. */
   autoHideDefaultTimeout?: number;
 }>;
 
+/**
+ * Provides `createSnackbar` and shows one snackbar at a time: a new one replaces the current one.
+ * Behaviour follows the severity: success/info auto-hide and have no button unless they carry an
+ * action; error/warning stay until dismissed and always have a button (their action, or Close).
+ * The snackbar lives in always-mounted live regions, so screen readers announce it: success/info
+ * politely, error/warning assertively. The regions deliberately carry no `status`/`alert` role:
+ * they are on every page and would collide with the page's own status elements (e.g. spinners).
+ */
 function SnackbarManager({ children, autoHideDefaultTimeout }: SnackbarManagerProps): JSX.Element {
   const { t } = useTranslation();
-  const [queue, setQueue] = useState<Array<SnackbarEntry>>([]);
+  const [current, setCurrent] = useState<SnackbarEntry | null>(null);
   const lastIdRef = useRef(0);
 
-  const createSnackbar: CreateSnackbarFn = ({
-    label,
-    severity = 'info',
-    onActionClick,
-    onClose,
-    autoHideTimeout,
-    disableAutoHide,
-    replace,
-    ...rest
-  }) => {
+  const createSnackbar: CreateSnackbarFn = ({ label, severity = 'info', action }) => {
     lastIdRef.current += 1;
     const id = lastIdRef.current;
     const remove = (): void => {
-      setQueue((current) => current.filter((snackbar) => snackbar.id !== id));
+      setCurrent((visible) => (visible?.id === id ? null : visible));
     };
-    const handleClose = (): void => {
-      onClose?.();
+    const urgent = isUrgent(severity);
+    const handleAction = (): void => {
+      action?.onClick();
       remove();
     };
-    const handleActionClick = (): void => {
-      if (onActionClick) {
-        onActionClick();
-      } else {
-        onClose?.();
-      }
-      remove();
-    };
-    const entry: SnackbarEntry = {
+
+    setCurrent({
       id,
       severity,
       element: (
@@ -73,22 +68,20 @@ function SnackbarManager({ children, autoHideDefaultTimeout }: SnackbarManagerPr
           key={id}
           severity={severity}
           label={label}
-          onActionClick={handleActionClick}
-          onClose={handleClose}
-          autoHideTimeout={autoHideTimeout ?? autoHideDefaultTimeout}
-          disableAutoHide={disableAutoHide ?? (isUrgent(severity) && autoHideTimeout === undefined)}
-          {...rest}
+          actionLabel={action?.label ?? (urgent ? t('label.close', 'Close') : undefined)}
+          onActionClick={handleAction}
+          onClose={remove}
+          autoHideTimeout={
+            urgent ? undefined : autoHideDefaultTimeout ?? TIMERS.SNACKBAR.DEFAULT_HIDE_TIMEOUT
+          }
         />
       ),
-    };
-
-    setQueue((current) => (replace ? [entry, ...current.slice(1)] : [...current, entry]));
+    });
 
     return remove;
   };
 
-  const visible = queue.at(0);
-  const isVisibleUrgent = visible !== undefined && isUrgent(visible.severity);
+  const isCurrentUrgent = current !== null && isUrgent(current.severity);
 
   return (
     <>
@@ -98,10 +91,10 @@ function SnackbarManager({ children, autoHideDefaultTimeout }: SnackbarManagerPr
       {createPortal(
         <section aria-label={t('label.notifications', 'Notifications')}>
           <div aria-live="polite" aria-atomic="true">
-            {isVisibleUrgent ? null : visible?.element}
+            {isCurrentUrgent ? null : current?.element}
           </div>
           <div aria-live="assertive" aria-atomic="true">
-            {isVisibleUrgent ? visible.element : null}
+            {isCurrentUrgent ? current.element : null}
           </div>
         </section>,
         globalThis.document.body,

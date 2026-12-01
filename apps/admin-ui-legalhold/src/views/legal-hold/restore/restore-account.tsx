@@ -77,9 +77,6 @@ export const RestoreAccountView = ({ legalHoldAccount, onBack }: RestoreAccountV
           'legal_hold.legal_hold_account_blank_error',
           'Legal Hold account should not be blank',
         ),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
       return;
     }

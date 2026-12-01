@@ -35,9 +35,6 @@ export function useCheckAuthConfig() {
         label: error?.message
           ? error.message
           : t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-        autoHideTimeout: 5000,
-        hideButton: true,
-        replace: true,
       });
     },
   });

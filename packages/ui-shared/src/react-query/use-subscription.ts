@@ -157,7 +157,6 @@ export const useRemoveLicense = () => {
               'core.subscription.license_deactivated_successfully',
               'License deactivated successfully',
             ),
-          replace: true,
         });
         invalidateLicenseQuery(queryClient);
       } else {
@@ -166,7 +165,6 @@ export const useRemoveLicense = () => {
           label:
             data.message ||
             t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-          replace: true,
         });
       }
     },
@@ -174,7 +172,6 @@ export const useRemoveLicense = () => {
       createSnackbar({
         severity: 'error',
         label: t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-        replace: true,
       });
     },
   });

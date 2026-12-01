@@ -266,9 +266,6 @@ export const MTAStats = () => {
         createSnackbar({
           severity: 'success',
           label: t('mta.mail_queue_flush_successfully', 'Mail queue flush successfully'),
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
         });
       } catch (error) {
         createSnackbar({
@@ -276,9 +273,6 @@ export const MTAStats = () => {
           label:
             (error as { error?: { message?: string } })?.error?.message ??
             t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
         });
       } finally {
         setFlushRequestInProgress(false);

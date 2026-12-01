@@ -127,9 +127,6 @@ describe('somethingWrongSnackbarConfig', () => {
     expect(somethingWrongSnackbarConfig({ message: 'boom' }, t)).toEqual({
       severity: 'error',
       label: 'boom',
-      autoHideTimeout: 3000,
-      hideButton: true,
-      replace: true,
     });
   });
 

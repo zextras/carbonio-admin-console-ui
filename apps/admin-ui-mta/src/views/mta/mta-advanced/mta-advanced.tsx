@@ -113,9 +113,6 @@ const MTAAdvancedForm = ({ configInformation }: MTAAdvancedFormProps) => {
         createSnackbar({
           severity: 'error',
           label: t('mta.smtpd_not_valid_error', 'Smtpd sender login maps is not valid'),
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
         });
         return;
       }

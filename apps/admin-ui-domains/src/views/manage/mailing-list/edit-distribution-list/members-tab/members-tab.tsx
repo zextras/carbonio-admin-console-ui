@@ -182,9 +182,6 @@ export const MembersTab: FC<MembersTabProps> = ({
           createSnackbar({
             severity: 'error',
             label: fault?.Fault?.Reason?.Text,
-            autoHideTimeout: 3000,
-            hideButton: true,
-            replace: true,
           });
         } else {
           const updatedDlm = uniq(dlm.concat(newMembers));
@@ -198,9 +195,6 @@ export const MembersTab: FC<MembersTabProps> = ({
               'domain.distributionList.memberAddedSuccessfully',
               'Member has been added successfully',
             ),
-            autoHideTimeout: 3000,
-            hideButton: true,
-            replace: true,
           });
         }
         setIsRequestInProgress(false);
@@ -211,9 +205,6 @@ export const MembersTab: FC<MembersTabProps> = ({
           label: error?.message
             ? error?.message
             : t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
         });
         setIsRequestInProgress(false);
       });
@@ -240,9 +231,6 @@ export const MembersTab: FC<MembersTabProps> = ({
           createSnackbar({
             severity: 'error',
             label: response?.Fault?.Reason?.Text,
-            autoHideTimeout: 3000,
-            hideButton: true,
-            replace: true,
           });
         } else {
           const updatedDlm = dlm.filter((item: any) => item !== memberToDelete);
@@ -259,9 +247,6 @@ export const MembersTab: FC<MembersTabProps> = ({
               'domain.distributionList.memberDeletedSuccessfully',
               'Member has been removed successfully',
             ),
-            autoHideTimeout: 3000,
-            hideButton: true,
-            replace: true,
           });
         }
         setIsRequestInProgress(false);
@@ -273,9 +258,6 @@ export const MembersTab: FC<MembersTabProps> = ({
           label: error?.message
             ? error?.message
             : t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
         });
         setIsRequestInProgress(false);
         closeDeleteMemberHandler();

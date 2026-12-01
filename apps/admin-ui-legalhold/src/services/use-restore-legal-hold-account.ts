@@ -59,18 +59,12 @@ export function useRestoreLegalHoldAccount() {
       createSnackbar({
         severity: 'success',
         label: t('legal_hold.account_successful_restored', 'Account successfully restored'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
     onError: (error: Error) => {
       createSnackbar({
         severity: 'error',
         label: restoreErrorMessage(error, fallback),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
   });

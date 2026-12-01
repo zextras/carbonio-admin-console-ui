@@ -10,7 +10,6 @@ import { useEffect } from 'react';
 type ShowErrorSnackbarOptions = {
   label: string;
   onAction?: () => void;
-  autoHideTimeout?: number;
 };
 
 export function useShowErrorSnackbar(
@@ -18,7 +17,7 @@ export function useShowErrorSnackbar(
   options: ShowErrorSnackbarOptions,
 ): void {
   const createSnackbar = useSnackbar();
-  const { label, onAction, autoHideTimeout = 5000 } = options;
+  const { label, onAction } = options;
   const hasError = query.isError && !query.isFetching;
   useEffect(() => {
     // eslint-disable-next-line react-you-might-not-need-an-effect/no-event-handler -- snackbar is an imperative API; the only way to bridge query error state to it is via an effect. Global QueryCache.onError would require modifying the shared ui-shared provider (affecting all apps).
@@ -26,9 +25,8 @@ export function useShowErrorSnackbar(
       createSnackbar({
         severity: 'error',
         label,
-        autoHideTimeout,
       });
       onAction?.();
     }
-  }, [hasError, label, autoHideTimeout, createSnackbar, onAction]);
+  }, [hasError, label, createSnackbar, onAction]);
 }

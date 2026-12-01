@@ -37,9 +37,6 @@ export function useCreateMailingListFlow(onClose: () => void) {
     createSnackbar({
       severity: 'error',
       label,
-      autoHideTimeout: 3000,
-      hideButton: true,
-      replace: true,
     });
   }
 
@@ -130,9 +127,6 @@ export function useCreateMailingListFlow(onClose: () => void) {
           name,
           defaultValue: 'The {{name}} has been created successfully',
         }),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
     onError: (error, variables) => {

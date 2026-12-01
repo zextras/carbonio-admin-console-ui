@@ -118,9 +118,6 @@ export function HSMsettingPanel() {
     createSnackbar({
       severity,
       label: message,
-      autoHideTimeout: 3000,
-      hideButton: true,
-      replace: true,
     });
   };
 

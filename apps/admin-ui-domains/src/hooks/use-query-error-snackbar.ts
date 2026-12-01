@@ -15,10 +15,6 @@ import { useTranslation } from 'react-i18next';
 import { resolveErrorLabel } from '../utils/generate-snackbar-error';
 
 type UseQueryErrorSnackbarOptions = {
-  /** autoHide timeout in milliseconds; defaults to 3000 */
-  timeout?: number;
-  /** Whether to hide the action button; defaults to true */
-  hideButton?: boolean;
   /** Custom label used when the error carries no message */
   fallback?: string;
 };
@@ -28,13 +24,9 @@ function buildErrorSnackbarArgs(
   t: TFunction,
   options: UseQueryErrorSnackbarOptions,
 ): CreateSnackbarFnArgs {
-  const { timeout = 3000, hideButton = true, fallback } = options;
   return {
     severity: 'error',
-    label: resolveErrorLabel(error, t, fallback),
-    autoHideTimeout: timeout,
-    hideButton,
-    replace: true,
+    label: resolveErrorLabel(error, t, options.fallback),
   };
 }
 
@@ -59,9 +51,9 @@ export function useQueryErrorSnackbar(
 ): void {
   const [t] = useTranslation();
   const createSnackbar = useSnackbar();
-  const { timeout = 3000, hideButton = true, fallback } = options ?? {};
+  const fallback = options?.fallback;
 
   useEffect(() => {
-    showErrorSnackbar(error, createSnackbar, t, { timeout, hideButton, fallback });
-  }, [error, createSnackbar, t, timeout, hideButton, fallback]);
+    showErrorSnackbar(error, createSnackbar, t, { fallback });
+  }, [error, createSnackbar, t, fallback]);
 }

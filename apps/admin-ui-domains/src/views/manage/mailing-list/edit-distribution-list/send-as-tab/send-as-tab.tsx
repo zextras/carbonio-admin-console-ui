@@ -208,9 +208,6 @@ export const SendAsTab: FC<SendAsTabProps> = ({
           createSnackbar({
             severity: 'error',
             label: fault?.Fault?.Reason?.Text,
-            autoHideTimeout: 3000,
-            hideButton: true,
-            replace: true,
           });
         } else {
           const updatedEmails = uniq(sendEmailsList.concat(newSenders));
@@ -221,9 +218,6 @@ export const SendAsTab: FC<SendAsTabProps> = ({
               'domain.distributionList.sendAs.senderAddedSuccessfully',
               'Authorized sender has been added successfully',
             ),
-            autoHideTimeout: 3000,
-            hideButton: true,
-            replace: true,
           });
         }
         setIsRequestInProgress(false);
@@ -234,9 +228,6 @@ export const SendAsTab: FC<SendAsTabProps> = ({
           label: error?.message
             ? error?.message
             : t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
         });
         setIsRequestInProgress(false);
       });
@@ -273,9 +264,6 @@ export const SendAsTab: FC<SendAsTabProps> = ({
           createSnackbar({
             severity: 'error',
             label: response?.Fault?.Reason?.Text,
-            autoHideTimeout: 3000,
-            hideButton: true,
-            replace: true,
           });
         } else {
           const updatedEmails = sendEmailsList.filter(
@@ -293,9 +281,6 @@ export const SendAsTab: FC<SendAsTabProps> = ({
               'domain.distributionList.sendAs.senderRemovedSuccessfully',
               'Authorized sender has been removed successfully',
             ),
-            autoHideTimeout: 3000,
-            hideButton: true,
-            replace: true,
           });
         }
         setIsRequestInProgress(false);
@@ -307,9 +292,6 @@ export const SendAsTab: FC<SendAsTabProps> = ({
           label: error?.message
             ? error?.message
             : t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
         });
         setIsRequestInProgress(false);
         closeDeleteSendEmailHandler();
@@ -339,9 +321,6 @@ export const SendAsTab: FC<SendAsTabProps> = ({
           'label.distribution_list_already_in_list_error',
           'The Distribution List / User is already in the list',
         ),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
       return;
     }
@@ -391,9 +370,6 @@ export const SendAsTab: FC<SendAsTabProps> = ({
             'domain.distributionList.sendAs.permissionUpdatedSuccessfully',
             'Permission level has been updated successfully',
           ),
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
         });
         setEditingEmailItem(null);
         setIsOpenEditPermissionDialog(false);
@@ -405,9 +381,6 @@ export const SendAsTab: FC<SendAsTabProps> = ({
           label: error?.message
             ? error?.message
             : t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
         });
         setIsRequestInProgress(false);
       });

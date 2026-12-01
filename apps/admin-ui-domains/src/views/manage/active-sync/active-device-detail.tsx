@@ -200,9 +200,6 @@ const ActiveDeviceDetailForm = ({
             failure.reason instanceof Error
               ? failure.reason.message
               : t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
         });
         return;
       }

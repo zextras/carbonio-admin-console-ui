@@ -75,9 +75,6 @@ export const ServicesPassphrase = () => {
     createSnackbar({
       severity: 'success',
       label,
-      autoHideTimeout: 3000,
-      hideButton: true,
-      replace: true,
     });
   };
 
@@ -85,9 +82,6 @@ export const ServicesPassphrase = () => {
     createSnackbar({
       severity: 'error',
       label: t('label.something_wrong_wrror_msg', 'Something went wrong. Please try again.'),
-      autoHideTimeout: 3000,
-      hideButton: true,
-      replace: true,
     });
   };
 

@@ -81,9 +81,6 @@ export const DomainDeleteSection = ({
             createSnackbar({
               severity: 'error',
               label: item?.Reason?.Text ?? '',
-              autoHideTimeout: 3000,
-              hideButton: true,
-              replace: true,
             }),
           );
           setIsRequestInProgress(false);

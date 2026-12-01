@@ -68,8 +68,6 @@ export const CosListPanel = () => {
       createSnackbar({
         severity: 'error',
         label: t('label.error_loading_cos_list', 'Failed to load COS list. Please try again.'),
-        autoHideTimeout: 5000,
-        replace: true,
       });
     }
   }, [createSnackbar, error, t]);

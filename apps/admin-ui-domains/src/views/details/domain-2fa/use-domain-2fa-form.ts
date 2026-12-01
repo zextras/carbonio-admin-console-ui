@@ -63,9 +63,6 @@ export function useDomain2faForm({ policies, domainName, services }: UseDomain2f
             failureReason instanceof Error
               ? failureReason.message
               : t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
         });
         return;
       }
@@ -81,9 +78,6 @@ export function useDomain2faForm({ policies, domainName, services }: UseDomain2f
             'label.2fa-policy-updated-successfully',
             'The settings have been applied to all services',
           ),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
 
       formApi.reset(value, { keepDefaultValues: true });

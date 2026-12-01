@@ -106,9 +106,6 @@ export const ActivationTokenSection = ({ onMenuOptionSelect }: ActivationTokenSe
           'core.subscription.renewal_in_progress',
           'Subscription renewal feature is in progress.',
         ),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     }
   };

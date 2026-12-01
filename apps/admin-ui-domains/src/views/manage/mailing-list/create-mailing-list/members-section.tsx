@@ -84,9 +84,6 @@ export const MembersSection: FC<any> = () => {
       createSnackbar({
         severity: 'error',
         label: `${t('label.invalid_email_address', 'Invalid email address')} ${member}`,
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
       return;
     }
@@ -96,9 +93,6 @@ export const MembersSection: FC<any> = () => {
         label: `${t('label.invalid_email_address', 'Invalid email address')} ${
           parsed.firstInvalid
         }`,
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
       return;
     }

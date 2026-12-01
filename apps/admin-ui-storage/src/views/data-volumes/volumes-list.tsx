@@ -311,10 +311,11 @@ export function VolumesDetailPanel() {
       label: t('label.volume_detail_error', '{{message}}', {
         message: defaultCreateErrorMessage,
       }),
-      autoHideTimeout: 5000,
-      actionLabel: t('storage.dataVolumes.details', 'Details'),
-      onActionClick: () => {
-        openErrorDetailsModal(detailsMessage);
+      action: {
+        label: t('storage.dataVolumes.details', 'Details'),
+        onClick: () => {
+          openErrorDetailsModal(detailsMessage);
+        },
       },
     });
   };
@@ -371,7 +372,6 @@ export function VolumesDetailPanel() {
             label: t('label.volume_detail_error', '{{message}}', {
               message: 'Something went wrong, please try again',
             }),
-            autoHideTimeout: 5000,
           });
           invalidateVolumes();
           setOpen(false);
@@ -408,7 +408,6 @@ export function VolumesDetailPanel() {
             label: t('label.volume_detail_error', '{{message}}', {
               message: 'Something went wrong, please try again',
             }),
-            autoHideTimeout: 5000,
           });
           setVolume({
             compressBlobs: '',

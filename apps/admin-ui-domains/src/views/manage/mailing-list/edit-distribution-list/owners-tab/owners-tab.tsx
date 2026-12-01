@@ -180,9 +180,6 @@ export const OwnersTab: FC<OwnersTabProps> = ({
           createSnackbar({
             severity: 'error',
             label: fault?.Fault?.Reason?.Text,
-            autoHideTimeout: 3000,
-            hideButton: true,
-            replace: true,
           });
         } else {
           const updatedOwners = uniq(ownersList.concat(newOwners));
@@ -194,9 +191,6 @@ export const OwnersTab: FC<OwnersTabProps> = ({
               'domain.distributionList.ownerAddedSuccessfully',
               'Owner has been added successfully',
             ),
-            autoHideTimeout: 3000,
-            hideButton: true,
-            replace: true,
           });
         }
         setIsRequestInProgress(false);
@@ -207,9 +201,6 @@ export const OwnersTab: FC<OwnersTabProps> = ({
           label: error?.message
             ? error?.message
             : t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
         });
         setIsRequestInProgress(false);
       });
@@ -243,9 +234,6 @@ export const OwnersTab: FC<OwnersTabProps> = ({
           createSnackbar({
             severity: 'error',
             label: response?.Fault?.Reason?.Text,
-            autoHideTimeout: 3000,
-            hideButton: true,
-            replace: true,
           });
         } else {
           const updatedOwners = ownersList.filter(
@@ -259,9 +247,6 @@ export const OwnersTab: FC<OwnersTabProps> = ({
               'domain.distributionList.ownerDeletedSuccessfully',
               'Owner has been removed successfully',
             ),
-            autoHideTimeout: 3000,
-            hideButton: true,
-            replace: true,
           });
         }
         setIsRequestInProgress(false);
@@ -273,9 +258,6 @@ export const OwnersTab: FC<OwnersTabProps> = ({
           label: error?.message
             ? error?.message
             : t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
         });
         setIsRequestInProgress(false);
         closeDeleteOwnerHandler();

@@ -284,9 +284,6 @@ const MTAAntiVirusAndAntiSpamForm = ({ configInformation }: MTAAntiVirusAndAntiS
           'mta.space_not_allowed_in_antivirus_mirror',
           'Space not allowed in antivirus mirror',
         ),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
       return;
     }
@@ -294,9 +291,6 @@ const MTAAntiVirusAndAntiSpamForm = ({ configInformation }: MTAAntiVirusAndAntiS
       createSnackbar({
         severity: 'error',
         label: t('mta.allowed_valid_antivirus_mirror', 'Antivirus mirror is not valid'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
       return;
     }
@@ -331,9 +325,6 @@ const MTAAntiVirusAndAntiSpamForm = ({ configInformation }: MTAAntiVirusAndAntiS
           'mta.additional_virus_definition_start_with_http_https',
           'Additional Virus Definition should start with http',
         ),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
       return;
     }

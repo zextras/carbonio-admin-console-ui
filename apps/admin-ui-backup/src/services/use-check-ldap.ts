@@ -22,17 +22,11 @@ export function useCheckLdap() {
         createSnackbar({
           severity: 'success',
           label: t('backup.ldap_working_properly', 'Ldap working properly'),
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
         });
       } else {
         createSnackbar({
           severity: 'error',
           label: t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
         });
       }
     },
@@ -42,9 +36,6 @@ export function useCheckLdap() {
         label:
           error?.message ??
           t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
   });

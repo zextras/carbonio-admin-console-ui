@@ -139,9 +139,6 @@ export function useSaveCalResource(resourceId: string) {
       createSnackbar({
         severity: 'success',
         label: t('label.changes_have_been_saved', 'The changes have been saved'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
       void queryClient.invalidateQueries({ queryKey: domainQueryKeys.calResource(resourceId) });
       void queryClient.invalidateQueries({
@@ -154,9 +151,6 @@ export function useSaveCalResource(resourceId: string) {
         label:
           error.message ||
           t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
   });
@@ -176,9 +170,6 @@ export function useDeleteCalResource() {
           'label.resource_deleted_successfully_generic',
           'Resource has been deleted successfully',
         ),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
       void queryClient.invalidateQueries({
         queryKey: [...domainQueryKeys.all, 'cal-resource-list'],
@@ -190,9 +181,6 @@ export function useDeleteCalResource() {
         label:
           error.message ||
           t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
   });
@@ -213,9 +201,6 @@ export function useDisableCalResource() {
           'label.resource_disabled_successfully_generic',
           'Resource has been disabled successfully',
         ),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
       void queryClient.invalidateQueries({
         queryKey: [...domainQueryKeys.all, 'cal-resource-list'],
@@ -227,9 +212,6 @@ export function useDisableCalResource() {
         label:
           error.message ||
           t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
   });
@@ -303,9 +285,6 @@ export function useCreateCalResource() {
           resourceName: input.resourceName,
           defaultValue: '{{resourceName}} has been created successfully',
         }),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
       void queryClient.invalidateQueries({
         queryKey: [...domainQueryKeys.all, 'cal-resource-list'],
@@ -317,9 +296,6 @@ export function useCreateCalResource() {
         label:
           error.message ||
           t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
   });
@@ -342,9 +318,6 @@ export function useDelegateAuth() {
         createSnackbar({
           severity: 'error',
           label: t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
         });
       }
     },
@@ -354,9 +327,6 @@ export function useDelegateAuth() {
         label:
           error.message ||
           t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
   });

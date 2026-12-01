@@ -32,9 +32,6 @@ export function useGrantFolderPermission() {
       createSnackbar({
         severity: 'success',
         label: t('legal_hold.permission_given_successfully', 'Permission given successfully'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
     onError: (error: Error) => {
@@ -43,9 +40,6 @@ export function useGrantFolderPermission() {
         label:
           error.message ||
           t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
   });

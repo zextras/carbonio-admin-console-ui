@@ -66,9 +66,6 @@ function showSnackbar(
   createSnackbar({
     severity,
     label,
-    autoHideTimeout: 3000,
-    hideButton: true,
-    replace: true,
   });
 }
 

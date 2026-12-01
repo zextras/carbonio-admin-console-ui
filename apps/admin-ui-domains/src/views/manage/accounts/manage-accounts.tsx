@@ -358,7 +358,6 @@ export const ManageAccounts = () => {
 					label: t('label.display_name_saved', 'Display name saved: {{value}}', {
 						value,
 					}),
-					hideButton: true,
 				});
 				refreshAccountList();
 			})

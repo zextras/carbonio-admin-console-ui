@@ -110,9 +110,6 @@ export const PasswordFields = ({
                 'account_details.user_password_deleted',
                 'User password deleted successfully',
               ),
-              autoHideTimeout: 3000,
-              hideButton: true,
-              replace: true,
             });
           }
         },

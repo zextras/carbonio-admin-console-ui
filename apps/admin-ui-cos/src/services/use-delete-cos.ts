@@ -26,9 +26,6 @@ export function useDeleteCos() {
           cosname: cosName,
           defaultValue: 'The {{cosname}} has been deleted successfully',
         }),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
     onError: (error) => {
@@ -37,9 +34,6 @@ export function useDeleteCos() {
         label:
           error?.message ||
           t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
   });

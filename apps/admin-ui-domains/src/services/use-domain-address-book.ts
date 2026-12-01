@@ -52,9 +52,6 @@ function useAddressBookSnackbar() {
     createSnackbar({
       severity: 'success',
       label,
-      autoHideTimeout: 3000,
-      hideButton: true,
-      replace: true,
     });
   }
 
@@ -62,9 +59,6 @@ function useAddressBookSnackbar() {
     createSnackbar({
       severity: 'error',
       label: errorMessage(asError(err, fallback), fallback),
-      autoHideTimeout: 3000,
-      hideButton: true,
-      replace: true,
     });
   }
 

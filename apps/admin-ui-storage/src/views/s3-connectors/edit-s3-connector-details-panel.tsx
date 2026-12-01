@@ -418,9 +418,6 @@ export function EditS3ConnectorDetailPanel({
       createSnackbar({
         severity: 'info',
         label: t('label.no_changes_have_been_made', 'No changes have been made'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     }
   }

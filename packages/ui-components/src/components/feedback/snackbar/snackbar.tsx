@@ -12,7 +12,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { resolveThemeColor } from '../../../theme/theme-utils';
 import { type IconName } from '../../../web-components/icon-registry';
 import { Button } from '../../basic/button/button';
-import { TIMERS } from '../../constants';
 import styles from './snackbar.module.css';
 
 const icons: Record<'success' | 'info' | 'warning' | 'error', IconName> = {
@@ -26,46 +25,32 @@ type SnackbarProps = {
   /** Snackbar severity */
   severity?: 'success' | 'info' | 'warning' | 'error';
   /** Snackbar text message */
-  label: string | React.ReactElement;
-  /** Snackbar button text */
+  label: string;
+  /** Text of the single button; without it the snackbar has no button. */
   actionLabel?: string;
-  /** Button's click callback */
+  /** Button click handler; defaults to `onClose`. */
   onActionClick?: () => void;
-  /** Callback to handle Snackbar closing */
-  onClose?: () => void;
-  /** Disable the autoHide functionality */
-  disableAutoHide?: boolean;
-  /** Hide the button in the Snackbar */
-  hideButton?: boolean;
-  /** autoHide timing in milliseconds */
+  /** Called when the snackbar should go away (auto-hide, or the button without `onActionClick`). */
+  onClose: () => void;
+  /** Auto-hide delay in milliseconds; without it the snackbar stays until dismissed. */
   autoHideTimeout?: number;
 };
 
 const Snackbar = ({
   severity = 'info',
   label,
-  disableAutoHide = false,
-  hideButton = false,
-  actionLabel = 'Ok',
+  actionLabel,
   onActionClick,
   onClose,
-  autoHideTimeout = TIMERS.SNACKBAR.DEFAULT_HIDE_TIMEOUT,
+  autoHideTimeout,
 }: SnackbarProps) => {
-  const handleClick = () => {
-    if (onActionClick) {
-      onActionClick();
-    } else {
-      onClose?.();
-    }
-  };
-
   const [isHovered, setIsHovered] = useState(false);
   const [hasFocusWithin, setHasFocusWithin] = useState(false);
   const isPaused = isHovered || hasFocusWithin;
   /** Time left before auto-hide; consumed while the timer runs, frozen while paused. */
-  const remainingTimeRef = useRef(autoHideTimeout);
+  const remainingTimeRef = useRef(autoHideTimeout ?? 0);
 
-  const enableTimeout = !disableAutoHide && onClose !== undefined;
+  const enableTimeout = autoHideTimeout !== undefined;
 
   useEffect(() => {
     if (!enableTimeout || isPaused) {
@@ -99,7 +84,9 @@ const Snackbar = ({
         }
       }}
     >
-      <div className={clsx(styles.content, hideButton && styles.contentWithoutAction)}>
+      <div
+        className={clsx(styles.content, actionLabel === undefined && styles.contentWithoutAction)}
+      >
         <ds-icon
           className={styles.icon}
           size="large"
@@ -117,9 +104,14 @@ const Snackbar = ({
           >
             {label}
           </ds-text>
-          {!hideButton && (
+          {actionLabel !== undefined && (
             <div className={styles.action}>
-              <Button label={actionLabel} type="ghost" color="gray6" onClick={handleClick} />
+              <Button
+                label={actionLabel}
+                type="ghost"
+                color="gray6"
+                onClick={onActionClick ?? onClose}
+              />
             </div>
           )}
         </div>

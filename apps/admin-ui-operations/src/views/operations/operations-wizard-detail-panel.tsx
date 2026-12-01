@@ -76,9 +76,6 @@ export const OperationsWizardDetailPanel = ({
     createSnackbar({
       severity: 'success',
       label: t('operations.copy_operation_successfully', 'Operation details copied successfully'),
-      autoHideTimeout: 3000,
-      hideButton: true,
-      replace: true,
     });
   };
 

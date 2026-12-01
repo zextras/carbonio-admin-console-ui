@@ -57,9 +57,6 @@ export const GlobalTwoFactorAuthContent = ({ policies }: GlobalTwoFactorAuthCont
             failureReason instanceof Error
               ? failureReason.message
               : t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
         });
         return;
       }
@@ -75,9 +72,6 @@ export const GlobalTwoFactorAuthContent = ({ policies }: GlobalTwoFactorAuthCont
             'label.2fa-policy-updated-successfully',
             'The settings have been applied to all services',
           ),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
 
       form.reset(value, { keepDefaultValues: true });

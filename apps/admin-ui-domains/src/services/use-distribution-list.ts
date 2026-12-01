@@ -22,9 +22,6 @@ export function useDistributionListSnackbar() {
     createSnackbar({
       severity: 'error',
       label: err.message === '' ? fallback : err.message,
-      autoHideTimeout: 3000,
-      hideButton: true,
-      replace: true,
     });
   }
 

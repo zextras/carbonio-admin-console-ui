@@ -142,9 +142,6 @@ function BackupConfigurationContent({
         createSnackbar({
           severity: 'error',
           label: errorMessage,
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
         });
       } else {
         form.reset(value, { keepDefaultValues: true });
@@ -155,9 +152,6 @@ function BackupConfigurationContent({
             'label.the_last_changes_has_been_saved_successfully',
             'Changes have been saved successfully',
           ),
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
         });
       }
     },

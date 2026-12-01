@@ -50,9 +50,6 @@ export const useStopOperation = (
           label: t(successI18nKey, successDefault, {
             name: vars.name,
           }),
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
         });
         void queryClient.invalidateQueries({ queryKey: operationQueryKeys.allOperations() });
       } else {
@@ -61,9 +58,6 @@ export const useStopOperation = (
           label: t('label.stop_operation_helperText', '{{message}}', {
             message: errorMessage,
           }),
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
         });
       }
       onSuccessClose();
@@ -74,9 +68,6 @@ export const useStopOperation = (
         label: t('label.operation.stop_operation_error', '{{name}}', {
           name: error?.message,
         }),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
   });

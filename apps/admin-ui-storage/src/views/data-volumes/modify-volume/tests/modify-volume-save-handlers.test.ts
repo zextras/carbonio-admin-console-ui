@@ -51,7 +51,6 @@ describe('modify-volume-save-handlers', () => {
       expect(createSnackbar).toHaveBeenCalledWith(
         expect.objectContaining({
           severity: 'error',
-          autoHideTimeout: 5000,
         }),
       );
     });

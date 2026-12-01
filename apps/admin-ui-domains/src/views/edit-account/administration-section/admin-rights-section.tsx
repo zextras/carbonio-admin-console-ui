@@ -121,9 +121,6 @@ export const AdminRightsSection = ({
     createSnackbar({
       severity: 'success',
       label,
-      autoHideTimeout: 3000,
-      hideButton: true,
-      replace: true,
     });
   };
 
@@ -131,9 +128,6 @@ export const AdminRightsSection = ({
     createSnackbar({
       severity: 'error',
       label: t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-      autoHideTimeout: 3000,
-      hideButton: true,
-      replace: true,
     });
   };
 

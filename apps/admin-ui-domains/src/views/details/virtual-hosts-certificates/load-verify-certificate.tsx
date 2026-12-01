@@ -94,9 +94,6 @@ export const LoadAndVerifyCert = ({
               'domain.certificate_content_error',
               'Domain certificate , CA Chain or Private key is invalid',
             ),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
       return;
     }

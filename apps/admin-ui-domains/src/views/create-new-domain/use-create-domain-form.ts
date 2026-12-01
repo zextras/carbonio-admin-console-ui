@@ -129,9 +129,6 @@ export function useCreateDomainForm() {
               label:
                 response?.Body?.Fault?.Reason?.Text ??
                 t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-              autoHideTimeout: 3000,
-              hideButton: true,
-              replace: true,
             });
           }
         }
@@ -141,9 +138,6 @@ export function useCreateDomainForm() {
           label:
             (error as Error | undefined)?.message ||
             t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
         });
       } finally {
         setIsSubmitting(false);
@@ -158,9 +152,6 @@ export function useCreateDomainForm() {
         domainName,
         defaultValue: '{{domainName}} has been created successfully',
       }),
-      autoHideTimeout: 3000,
-      hideButton: true,
-      replace: true,
     });
   }
 

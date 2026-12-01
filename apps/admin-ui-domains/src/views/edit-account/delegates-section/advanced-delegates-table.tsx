@@ -125,9 +125,6 @@ export const AdvancedDelegatesTable = ({
 						'account_details.delegate_deleted_successfully',
 						'Delegate`s rights deleted successfully',
 					),
-					autoHideTimeout: 3000,
-					hideButton: true,
-					replace: true,
 				});
 			}
 		}
@@ -186,9 +183,6 @@ export const AdvancedDelegatesTable = ({
 							label: editMode
 								? t('account_details.delegate_updated_successfully', 'Delegate`s rights updated successfully')
 								: t('account_details.delegate_created_successfully', 'Delegate`s rights created successfully'),
-							autoHideTimeout: 3000,
-							hideButton: true,
-							replace: true,
 						});
 					},
 				},

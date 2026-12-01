@@ -48,9 +48,6 @@ describe('generateSnackbarFromError', () => {
     expect(result).toEqual({
       severity: 'error',
       label: 'The number of results exceeded the limit. Please use search to refine the results.',
-      autoHideTimeout: 3000,
-      hideButton: true,
-      replace: true,
     });
   });
 
@@ -76,8 +73,5 @@ describe('generateSnackbarFromError', () => {
     const result = generateSnackbarFromError(new Error('test'), t);
 
     expect(result).toHaveProperty('severity', 'error');
-    expect(result).toHaveProperty('autoHideTimeout', 3000);
-    expect(result).toHaveProperty('hideButton', true);
-    expect(result).toHaveProperty('replace', true);
   });
 });

@@ -21,9 +21,6 @@ export function useReSyncGalAccount() {
       createSnackbar({
         severity: 'success',
         label: t('label.gal_successfully_re_synced', 'GAL successfully re-synced'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
     onError: (error: Error) => {
@@ -32,9 +29,6 @@ export function useReSyncGalAccount() {
         label: error?.message
           ? error.message
           : t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
   });

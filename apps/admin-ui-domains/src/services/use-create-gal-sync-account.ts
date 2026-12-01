@@ -55,9 +55,6 @@ export function useCreateGalSyncAccount(domainId: string | undefined) {
           'label.create_galsync_account_success_msg',
           'You have created the GALSync account name',
         ),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
     onError: (error: Error) => {
@@ -66,9 +63,6 @@ export function useCreateGalSyncAccount(domainId: string | undefined) {
         label: error?.message
           ? error.message
           : t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
   });
