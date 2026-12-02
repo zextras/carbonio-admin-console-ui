@@ -14,12 +14,6 @@ import {
   type RestoreAccountRequestParams,
 } from './restore-delete-account-service';
 
-const SNACKBAR_OPTIONS = {
-  autoHideTimeout: 3000,
-  hideButton: true,
-  replace: true,
-} as const;
-
 type UseRestoreDeleteAccountOptions = {
   onRestored?: () => void;
 };
@@ -29,7 +23,7 @@ export const useRestoreDeleteAccount = ({ onRestored }: UseRestoreDeleteAccountO
   const createSnackbar = useSnackbar();
 
   function showErrorSnackbar(label: string): void {
-    createSnackbar({ key: 'error', severity: 'error', label, ...SNACKBAR_OPTIONS });
+    createSnackbar({ severity: 'error', label });
   }
 
   return useMutation({
@@ -45,13 +39,11 @@ export const useRestoreDeleteAccount = ({ onRestored }: UseRestoreDeleteAccountO
       }
       if (data?.operationId) {
         createSnackbar({
-          key: 'success',
           severity: 'success',
           label: t(
             'label.restore_account_has_added_operation_queue',
             'The restore of the account has been added to the operation queue successfully',
           ),
-          ...SNACKBAR_OPTIONS,
         });
         onRestored?.();
       }

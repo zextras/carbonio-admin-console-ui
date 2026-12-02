@@ -64,15 +64,13 @@ export const CosListPanel = () => {
   const isShowError = (data?.searchTotal ?? 0) <= 0 && !error;
 
   useEffect(() => {
-    if (error) {
-      createSnackbar({
-        key: 'cos-list-error',
-        severity: 'error',
-        label: t('label.error_loading_cos_list', 'Failed to load COS list. Please try again.'),
-        autoHideTimeout: 5000,
-        replace: true,
-      });
+    if (!error) {
+      return undefined;
     }
+    return createSnackbar({
+      severity: 'error',
+      label: t('label.error_loading_cos_list', 'Failed to load COS list. Please try again.'),
+    });
   }, [createSnackbar, error, t]);
 
   const cosView = cosDetailMatch?.params.operation ?? COS_LIST;

@@ -119,12 +119,8 @@ export function EditHsmPolicy({
 
   const showSnackbar = (msg: string) => {
     createSnackbar({
-      key: 'error',
       severity: 'error',
       label: msg,
-      autoHideTimeout: 3000,
-      hideButton: true,
-      replace: true,
     });
   };
 

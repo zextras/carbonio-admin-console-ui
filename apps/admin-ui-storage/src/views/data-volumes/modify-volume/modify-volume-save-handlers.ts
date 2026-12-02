@@ -17,12 +17,7 @@ type SoapContentResponse = {
   };
 };
 
-type SnackbarCreator = (options: {
-  key: string;
-  severity: 'success' | 'error';
-  label: string;
-  autoHideTimeout?: number;
-}) => void;
+type SnackbarCreator = (options: { severity: 'success' | 'error'; label: string }) => void;
 
 type SaveCallbacks = {
   onSuccess: () => void;
@@ -31,18 +26,15 @@ type SaveCallbacks = {
 
 export function showVolumeSaveError(createSnackbar: SnackbarCreator, t: TFunction): void {
   createSnackbar({
-    key: 'error',
     severity: 'error',
     label: t('label.volume_detail_error', '{{message}}', {
       message: 'Something went wrong, please try again',
     }),
-    autoHideTimeout: 5000,
   });
 }
 
 export function showVolumeSaveSuccess(createSnackbar: SnackbarCreator, t: TFunction): void {
   createSnackbar({
-    key: '1',
     severity: 'success',
     label: t('label.volume_detail_success', 'All changes have been saved successfully'),
   });

@@ -223,14 +223,14 @@ export {
 } from './components/feedback/license-banner/license-banner';
 export * from './components/feedback/Modal';
 export * from './components/feedback/quota/Quota';
-export * from './components/feedback/snackbar/Snackbar';
+export * from './components/feedback/snackbar/snackbar';
 
 /** Utilities components */
 export * from './components/custom/hwizard';
 export * from './components/custom/hwizard-v2';
 export * from './components/utilities/Collapse';
 export * from './components/utilities/ModalManager';
-export * from './components/utilities/SnackbarManager';
+export * from './components/utilities/snackbar-manager';
 export * from './hooks/use-wizard-v2';
 export * from './hooks/usewizard';
 export * from './theme/theme-utils';

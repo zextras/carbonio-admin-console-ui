@@ -44,10 +44,10 @@ export const Wrapper = ({ initialRouterEntries, children }: WrapperProps): React
     initialEntries={initialRouterEntries}
     initialIndex={(initialRouterEntries?.length || 1) - 1}
   >
-    <SnackbarManager>
-      <I18NextTestProvider>
+    <I18NextTestProvider>
+      <SnackbarManager>
         <ModalManager>{children}</ModalManager>
-      </I18NextTestProvider>
-    </SnackbarManager>
+      </SnackbarManager>
+    </I18NextTestProvider>
   </MemoryRouter>
 );

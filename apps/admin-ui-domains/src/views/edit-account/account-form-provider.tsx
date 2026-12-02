@@ -255,23 +255,15 @@ export function useAccountFormProvider({
 
   const errorSnackbar = (label: string): void => {
     createSnackbar({
-      key: 'error',
       severity: 'error',
       label,
-      autoHideTimeout: 3000,
-      hideButton: true,
-      replace: true,
     });
   };
 
   const successSnackbar = (label: string): void => {
     createSnackbar({
-      key: 'success',
       severity: 'success',
       label,
-      autoHideTimeout: 3000,
-      hideButton: true,
-      replace: true,
     });
   };
 

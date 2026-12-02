@@ -85,25 +85,17 @@ export const SendingOptionsSection: FC = () => {
     const parsed = parseEmailInput(grantEmailItem);
     if (parsed.type === 'undefined') {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label: `${t('label.invalid_email_address', 'Invalid email address')} ${grantEmailItem}`,
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
       return;
     }
     if (parsed.type === 'invalid') {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label: `${t('label.invalid_email_address', 'Invalid email address')} ${
           parsed.firstInvalid
         }`,
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
       return;
     }

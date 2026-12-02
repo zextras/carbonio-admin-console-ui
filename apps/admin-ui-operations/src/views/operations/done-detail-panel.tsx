@@ -32,15 +32,15 @@ export const DoneDetailPanel = () => {
   const limit = 10;
 
   useEffect(() => {
-    if (isError) {
-      createSnackbar({
-        key: '1',
-        severity: 'error',
-        label: t('label.operation.get_done_operation_error', '{{name}}', {
-          name: '',
-        }),
-      });
+    if (!isError) {
+      return undefined;
     }
+    return createSnackbar({
+      severity: 'error',
+      label: t('label.operation.get_done_operation_error', '{{name}}', {
+        name: '',
+      }),
+    });
   }, [createSnackbar, isError, t]);
 
   const searchText = searchOperation?.toLocaleLowerCase();

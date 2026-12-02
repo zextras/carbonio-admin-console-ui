@@ -12,12 +12,12 @@ describe('QuotaLegendEntry', () => {
   it('should render label and human-readable size', async () => {
     await setupBrowserTest(<QuotaLegendEntry label="Used" used={1048576} color="red" />);
 
-    expect(page.getByText('Used (1 MB)')).toBeVisible();
+    await expect.element(page.getByText('Used (1 MB)')).toBeVisible();
   });
 
   it('should render a color indicator', async () => {
     await setupBrowserTest(<QuotaLegendEntry label="Used" used={1048576} color="#f00" />);
 
-    expect(page.getByTestId('color-indicator')).toHaveStyle('background: red');
+    await expect.element(page.getByTestId('color-indicator')).toHaveStyle('background: red');
   });
 });

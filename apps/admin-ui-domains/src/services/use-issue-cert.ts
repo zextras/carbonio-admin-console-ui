@@ -31,27 +31,19 @@ export function useIssueCert({ domainId, domainName }: UseIssueCertArgs) {
         });
       }
       createSnackbar({
-        key: 'success',
         severity: 'success',
         label: t(
           'label.certificate_request_success',
           'Processing. Results will be notified to global and domain recipients',
         ),
-        autoHideTimeout: 7000,
-        hideButton: true,
-        replace: true,
       });
     },
     onError: (error: Error) => {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label: error?.message
           ? error.message
           : t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
   });

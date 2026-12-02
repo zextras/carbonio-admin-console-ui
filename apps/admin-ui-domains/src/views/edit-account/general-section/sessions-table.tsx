@@ -122,12 +122,8 @@ export const SessionsTable = () => {
         setEndedSids((prev) => [...prev, selectedSession[0]]);
         setSelectedSession([]);
         createSnackbar({
-          key: 'success',
           severity: 'success',
           label: t('label.session_end_success', 'Session end successfully'),
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
         });
       })
       .catch(handleEndSessionError)

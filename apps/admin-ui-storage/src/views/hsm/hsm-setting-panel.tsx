@@ -112,17 +112,12 @@ export function HSMsettingPanel() {
   ];
 
   const showSnackbar = (
-    key: string,
     severity: 'success' | 'info' | 'warning' | 'error',
     message: string,
   ) => {
     createSnackbar({
-      key,
       severity,
       label: message,
-      autoHideTimeout: 3000,
-      hideButton: true,
-      replace: true,
     });
   };
 
@@ -231,7 +226,7 @@ export function HSMsettingPanel() {
           } else if (data?.error) {
             errMessage = data?.error;
           }
-          showSnackbar('error', 'error', errMessage);
+          showSnackbar('error', errMessage);
         } else {
           form.reset(values, { keepDefaultValues: true });
           await queryClient.invalidateQueries({
@@ -239,7 +234,6 @@ export function HSMsettingPanel() {
           });
           setIsRequestInProgress(false);
           showSnackbar(
-            'success',
             'success',
             t(
               'label.the_last_changes_has_been_saved_successfully',
@@ -250,7 +244,7 @@ export function HSMsettingPanel() {
       })
       .catch((error: { error?: string }) => {
         setIsRequestInProgress(false);
-        showSnackbar('error', 'error', error ? error?.error ?? errorMessage : errorMessage);
+        showSnackbar('error', error ? error?.error ?? errorMessage : errorMessage);
       });
   };
 
@@ -281,12 +275,10 @@ export function HSMsettingPanel() {
               setShowEditHsmPolicyView(false);
               showSnackbar(
                 'success',
-                'success',
                 t('hsm.edit_hsm_policy_success', 'HSM Policy updated successfully'),
               );
             } else {
               showSnackbar(
-                'success',
                 'success',
                 t('hsm.hsm_policy_correctly_deleted', 'HSM Policy was correctly deleted'),
               );
@@ -297,7 +289,7 @@ export function HSMsettingPanel() {
       .catch((error) => {
         setIsRequestInProgress(false);
         setIsEditSaveInProgress(false);
-        showSnackbar('error', 'error', error?.message ? error?.message : errorMessage);
+        showSnackbar('error', error?.message ? error?.message : errorMessage);
       });
   };
 
@@ -321,12 +313,10 @@ export function HSMsettingPanel() {
         if (isRunOperation) {
           showSnackbar(
             'success',
-            'success',
             t('hsm.policies_executed_successfully', 'HSM policies executed successfully'),
           );
         } else {
           showSnackbar(
-            'success',
             'success',
             t('hsm.policies_added_successfully', 'Policies have been added successfully'),
           );
@@ -334,13 +324,13 @@ export function HSMsettingPanel() {
       }
     } else if (info?.error && info?.error?.code === 'MODULE_OR_FEATURE_NOT_LICENSED') {
       setIsEditSaveInProgress(false);
-      showSnackbar('error', 'error', storageNotLicenced);
+      showSnackbar('error', storageNotLicenced);
     } else if (info?.error?.message) {
       setIsEditSaveInProgress(false);
-      showSnackbar('error', 'error', info?.error?.message);
+      showSnackbar('error', info?.error?.message);
     } else if (info?.exception?.message) {
       setIsEditSaveInProgress(false);
-      showSnackbar('error', 'error', info?.exception?.message);
+      showSnackbar('error', info?.exception?.message);
     }
   };
 
@@ -368,14 +358,12 @@ export function HSMsettingPanel() {
       ) {
         showSnackbar(
           'error',
-          'error',
           t('hsm.select_at_least_one_item', 'Select at least one item'),
         );
         return;
       }
       if (hsmPolicyDetail?.policyCriteria.length === 0) {
         showSnackbar(
-          'error',
           'error',
           t('hsm.add_at_least_one_criteria', 'Add at least one criteria'),
         );
@@ -395,7 +383,7 @@ export function HSMsettingPanel() {
       })
       .catch((error) => {
         setIsEditSaveInProgress(false);
-        showSnackbar('error', 'error', error?.message ? error?.message : errorMessage);
+        showSnackbar('error', error?.message ? error?.message : errorMessage);
       });
   };
 

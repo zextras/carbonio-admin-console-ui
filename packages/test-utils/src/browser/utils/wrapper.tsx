@@ -49,7 +49,10 @@ export const getQueryClient = (): QueryClient => {
     defaultOptions: {
       queries: {
         retry: false,
-        gcTime: 0,
+        // Not 0: data seeded with setQueryData must survive until the component subscribes,
+        // which can be several timer ticks later on a busy machine. The root afterAll clears
+        // every registered client (clearQueryClients), so nothing outlives the test file.
+        gcTime: Infinity,
         staleTime: Infinity,
         refetchOnMount: false,
         refetchOnWindowFocus: false,
@@ -116,13 +119,13 @@ export const Wrapper = ({
 
   const tree = (
     <QueryClientProvider client={queryClient}>
-      <SnackbarManager>
-        <I18NextTestProvider>
+      <I18NextTestProvider>
+        <SnackbarManager>
           <ModalManager>
             <BootstrapBridgeProvider>{children}</BootstrapBridgeProvider>
           </ModalManager>
-        </I18NextTestProvider>
-      </SnackbarManager>
+        </SnackbarManager>
+      </I18NextTestProvider>
     </QueryClientProvider>
   );
 

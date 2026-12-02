@@ -60,17 +60,12 @@ function getMailstoreServerNames(servers: Array<{ name?: string }>): Array<strin
 
 function showSnackbar(
   createSnackbar: CreateSnackbar,
-  key: string,
   severity: 'success' | 'error',
   label: string,
 ): void {
   createSnackbar({
-    key,
     severity,
     label,
-    autoHideTimeout: 3000,
-    hideButton: true,
-    replace: true,
   });
 }
 
@@ -136,14 +131,12 @@ export const GlobalActiveSyncContent = ({ config }: GlobalActiveSyncContentProps
         showSnackbar(
           createSnackbar,
           'error',
-          'error',
           reason instanceof Error ? reason.message : fallbackError,
         );
         return;
       }
       showSnackbar(
         createSnackbar,
-        'success',
         'success',
         t(
           'label.the_last_changes_has_been_saved_successfully',
@@ -167,12 +160,11 @@ export const GlobalActiveSyncContent = ({ config }: GlobalActiveSyncContentProps
         showSnackbar(
           createSnackbar,
           'success',
-          'success',
           t('label.servers_have_been_restared', 'Servers have been restared'),
         );
       },
       onError: (error: Error) => {
-        showSnackbar(createSnackbar, 'error', 'error', error.message || fallbackError);
+        showSnackbar(createSnackbar, 'error', error.message || fallbackError);
       },
     });
   }
@@ -186,7 +178,6 @@ export const GlobalActiveSyncContent = ({ config }: GlobalActiveSyncContentProps
         showSnackbar(
           createSnackbar,
           'success',
-          'success',
           t(
             'label.active_sync_has_been_purged_successfully',
             'ActiveSync has been purged successfully',
@@ -194,7 +185,7 @@ export const GlobalActiveSyncContent = ({ config }: GlobalActiveSyncContentProps
         );
       },
       onError: (error: Error) => {
-        showSnackbar(createSnackbar, 'error', 'error', error.message || fallbackError);
+        showSnackbar(createSnackbar, 'error', error.message || fallbackError);
       },
     });
   }

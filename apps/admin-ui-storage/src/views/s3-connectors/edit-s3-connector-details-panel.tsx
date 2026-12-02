@@ -416,12 +416,8 @@ export function EditS3ConnectorDetailPanel({
       setIsVerifyModalOpen(true);
     } else if (!isDirty) {
       createSnackbar({
-        key: 'no-changes',
         severity: 'info',
         label: t('label.no_changes_have_been_made', 'No changes have been made'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     }
   }

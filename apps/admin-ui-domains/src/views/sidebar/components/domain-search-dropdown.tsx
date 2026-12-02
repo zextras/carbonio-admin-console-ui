@@ -35,7 +35,7 @@ export const DomainSearchDropdown = ({
   const domainList = data?.domain ?? [];
   const isShowError = (data?.searchTotal ?? 0) <= 0 && !error;
 
-  useQueryErrorSnackbar(error, { key: 'domain-list-error', timeout: 5000, hideButton: false });
+  useQueryErrorSnackbar(error);
 
   const selectedDomainName = isDomainSelect ? domainInformation?.name ?? '' : '';
   const inputValue = searchText ?? selectedDomainName;
