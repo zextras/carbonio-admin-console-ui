@@ -17,6 +17,24 @@ export const VALUE_BLOCKED = 'VALUE-BLOCKED';
 
 export type SaveRemainingResult = 'failed' | 'success' | 'password-success';
 
+export async function saveLoginAs(
+  values: Record<string, any>,
+  modifiedKeys: Array<string>,
+  deps: SaveDeps,
+  ctx: SaveContext,
+): Promise<void> {
+  if (!ctx.isAdvanced || !modifiedKeys.includes('loginAs')) {
+    return;
+  }
+  try {
+    await deps.setLoginAs.mutateAsync(values.loginAs === true);
+    remove(modifiedKeys, (key) => key === 'loginAs');
+  } catch (error) {
+    ctx.notifySaveError(error as { message?: string });
+    throw error;
+  }
+}
+
 export function saveAdministrationRights(
   values: Record<string, any>,
   modifiedKeys: Array<string>,
@@ -99,7 +117,9 @@ export async function saveRemainingAttributes(
 
   if (modifiedKeys.length === 0) {
     if (isPasswordChange) {
-      ctx.successSnackbar(ctx.t('account_details.user_password_set', 'User password set successfully'));
+      ctx.successSnackbar(
+        ctx.t('account_details.user_password_set', 'User password set successfully'),
+      );
       values.userPassword = VALUE_BLOCKED;
       values.zimbraPasswordMustChange = 'FALSE';
       finalize();

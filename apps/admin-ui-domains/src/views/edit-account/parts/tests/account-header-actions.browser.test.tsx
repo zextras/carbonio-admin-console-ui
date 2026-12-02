@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import {
+  advancedSupportedApiForBrowser,
   createBrowserAPIInterceptor,
   createBrowserSoapAPIInterceptor,
   delayedSoapApiForBrowser,
@@ -15,6 +16,7 @@ import { HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 
+import { loginAsQueryKey } from '../../../../services/use-login-as';
 import { AccountHeaderActions } from '../account-header-actions';
 
 const ACCOUNT_ID = 'acc-1';
@@ -42,7 +44,10 @@ type SetupOptions = {
 async function setupAccountHeaderActions(
   options: SetupOptions = {},
   onDelete = vi.fn(),
-): Promise<() => void> {
+): Promise<{
+  onDelete: () => void;
+  queryClient: ReturnType<typeof getQueryClient>;
+}> {
   const rights = options.rights ?? rightsWithAdminLoginAs;
   // An explicitly passed undefined must not fall back to ACCOUNT_ID
   const zimbraId = 'zimbraId' in options ? options.zimbraId : ACCOUNT_ID;
@@ -53,10 +58,10 @@ async function setupAccountHeaderActions(
     <AccountHeaderActions accountId={ACCOUNT_ID} zimbraId={zimbraId} onDelete={onDelete} />,
     { queryClient },
   );
-  return onDelete;
+  return { onDelete, queryClient };
 }
 
-const viewMailButton = () => page.getByRole('button', { name: 'VIEW MAIL' });
+const viewMailButton = () => page.getByRole('button', { name: 'LOGIN AS USER' });
 const deleteButton = () => page.getByRole('button', { name: 'delete' });
 
 describe('AccountHeaderActions (browser)', () => {
@@ -65,10 +70,52 @@ describe('AccountHeaderActions (browser)', () => {
     vi.stubGlobal('open', openSpy);
   });
 
-  it('disables view mail when the user lacks the adminLoginAs right', async () => {
+  it('hides login as user when the user lacks the adminLoginAs right', async () => {
     await setupAccountHeaderActions({ rights: rightsWithoutAdminLoginAs });
 
-    await expect.element(viewMailButton()).toBeDisabled();
+    await expect.element(viewMailButton()).not.toBeInTheDocument();
+  });
+
+  it('calls getUserLoginAs and enables login as user when Advanced grants access', async () => {
+    await advancedSupportedApiForBrowser.withAdvancedSupported();
+    const loginAsInterceptors = await createBrowserAPIInterceptor(
+      'post',
+      '/service/admin/soap/zextras',
+      () =>
+        HttpResponse.json({
+          Body: {
+            response: {
+              content: JSON.stringify({ ok: true, response: { success: true } }),
+            },
+          },
+        }),
+    );
+
+    await setupAccountHeaderActions();
+
+    await expect.element(viewMailButton()).toBeEnabled();
+    await expect.poll(() => loginAsInterceptors.getCalledTimes()).toBeGreaterThanOrEqual(2);
+  });
+
+  it('hides login as user when Advanced denies access despite the adminLoginAs right', async () => {
+    await advancedSupportedApiForBrowser.withAdvancedSupported();
+    const loginAsInterceptors = await createBrowserAPIInterceptor(
+      'post',
+      '/service/admin/soap/zextras',
+      () =>
+        HttpResponse.json({
+          Body: {
+            response: {
+              content: JSON.stringify({ ok: true, response: { success: false } }),
+            },
+          },
+        }),
+    );
+
+    await setupAccountHeaderActions();
+
+    await expect.poll(() => loginAsInterceptors.getCalledTimes()).toBeGreaterThanOrEqual(2);
+    await expect.element(viewMailButton()).not.toBeInTheDocument();
   });
 
   it('applies theme padding via the pr-md tailwind utility', async () => {
@@ -77,7 +124,7 @@ describe('AccountHeaderActions (browser)', () => {
     const buttonElement = await viewMailButton().element();
     const wrapper = buttonElement.closest('div.pr-md');
     if (!(wrapper instanceof HTMLElement)) {
-      throw new Error('VIEW MAIL button is not wrapped by div.pr-md');
+      throw new Error('LOGIN AS USER button is not wrapped by div.pr-md');
     }
     // pr-md -> var(--padding-size-medium) = 0.75rem
     expect(getComputedStyle(wrapper).paddingRight).toBe('12px');
@@ -169,11 +216,32 @@ describe('AccountHeaderActions (browser)', () => {
   });
 
   it('calls onDelete when the delete button is clicked', async () => {
-    const onDelete = await setupAccountHeaderActions();
+    const { onDelete } = await setupAccountHeaderActions();
 
     await expect.element(deleteButton()).toBeEnabled();
     await deleteButton().click();
 
     expect(onDelete).toHaveBeenCalledTimes(1);
+  });
+
+  it('updates login-as button visibility when account login-as permission changes', async () => {
+    await advancedSupportedApiForBrowser.withAdvancedSupported();
+    await createBrowserAPIInterceptor('post', '/service/admin/soap/zextras', () =>
+      HttpResponse.json({
+        Body: {
+          response: {
+            content: JSON.stringify({ ok: true, response: { success: true } }),
+          },
+        },
+      }),
+    );
+
+    const { queryClient } = await setupAccountHeaderActions();
+
+    await expect.element(viewMailButton()).toBeEnabled();
+
+    queryClient.setQueryData(loginAsQueryKey(ACCOUNT_ID), false);
+
+    await expect.element(viewMailButton()).not.toBeInTheDocument();
   });
 });
