@@ -75,7 +75,7 @@ const PlaceholderChips = ({ disabled, onInsert }: PlaceholderChipsProps) => {
       <span id={labelId} className={styles.helper}>
         {t('account_details.quota_notification.insert_value', 'Insert value:')}
       </span>
-      <div role="group" aria-labelledby={labelId} className={styles.chips}>
+      <fieldset aria-labelledby={labelId} className={styles.chips}>
         {QUOTA_NOTIFICATION_PLACEHOLDERS.map((placeholder) => (
           <button
             key={placeholder}
@@ -90,7 +90,7 @@ const PlaceholderChips = ({ disabled, onInsert }: PlaceholderChipsProps) => {
             {getPlaceholderLabel(t, placeholder)}
           </button>
         ))}
-      </div>
+      </fieldset>
     </div>
   );
 };
@@ -159,7 +159,11 @@ export const CustomCard = ({
   const bodyId = useId();
 
   return (
-    <div id={id} role="group" aria-labelledby={titleId} className={`${styles.card} ${styles.cardEdit}`}>
+    <fieldset
+      id={id}
+      aria-labelledby={titleId}
+      className={`${styles.card} ${styles.cardEdit}`}
+    >
       <div className={styles.cardHead}>
         <p id={titleId} className={styles.cardTitle}>
           {title}
@@ -181,6 +185,6 @@ export const CustomCard = ({
           <ReadOnlyValues subject={editorProps.subject} message={editorProps.message} />
         )}
       </div>
-    </div>
+    </fieldset>
   );
 };

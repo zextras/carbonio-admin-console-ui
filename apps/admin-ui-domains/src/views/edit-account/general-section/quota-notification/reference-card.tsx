@@ -34,9 +34,8 @@ export const ReferenceCard = ({
   const bodyId = useId();
 
   return (
-    <div
+    <fieldset
       id={id}
-      role="group"
       aria-labelledby={titleId}
       className={`${styles.card} ${styles.cardReference}`}
     >
@@ -65,6 +64,6 @@ export const ReferenceCard = ({
         </dl>
         <p className={styles.helper}>{helper}</p>
       </div>
-    </div>
+    </fieldset>
   );
 };

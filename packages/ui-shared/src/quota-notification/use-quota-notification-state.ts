@@ -173,6 +173,15 @@ function isForbiddenError(error: unknown): boolean {
 	return error instanceof QuotaNotificationApiError && error.status === HTTP_FORBIDDEN;
 }
 
+/** Something failed and every failure was a 403: the admin has no right on the target. */
+function areAllForbidden(failures: Array<unknown>): boolean {
+	return failures.length > 0 && failures.every(isForbiddenError);
+}
+
+function hasPart(result: QuotaNotificationSaveResult, state: QuotaNotificationPartResult): boolean {
+	return result.content === state || result.interval === state;
+}
+
 async function runPart(action: () => Promise<void>): Promise<'saved' | { error: unknown }> {
 	try {
 		await action();
@@ -282,6 +291,37 @@ export function useQuotaNotificationState({ target, id, config }: Params): Quota
 		}
 	}
 
+	async function saveContentPart(
+		result: QuotaNotificationSaveResult,
+		failures: Array<unknown>,
+	): Promise<void> {
+		const outcome = await runPart(saveContent);
+		if (outcome === 'saved') {
+			result.content = 'saved';
+			return;
+		}
+		result.content = 'failed';
+		failures.push(outcome.error);
+		if (outcome.error instanceof QuotaNotificationApiError) {
+			const mapped = mapServerErrors(outcome.error.errors);
+			setErrors(mapped);
+			result.focusField = getFirstInvalidField(mapped) ?? undefined;
+		}
+	}
+
+	async function saveIntervalPart(
+		result: QuotaNotificationSaveResult,
+		failures: Array<unknown>,
+	): Promise<void> {
+		const outcome = await runPart(saveInterval);
+		if (outcome === 'saved') {
+			result.interval = 'saved';
+			return;
+		}
+		result.interval = 'failed';
+		failures.push(outcome.error);
+	}
+
 	async function save(): Promise<QuotaNotificationSaveResult> {
 		const result: QuotaNotificationSaveResult = { content: 'unchanged', interval: 'unchanged' };
 		if (!id) {
@@ -291,36 +331,19 @@ export function useQuotaNotificationState({ target, id, config }: Params): Quota
 		const failures: Array<unknown> = [];
 
 		if (isContentDirty) {
-			const outcome = await runPart(saveContent);
-			if (outcome === 'saved') {
-				result.content = 'saved';
-			} else {
-				result.content = 'failed';
-				failures.push(outcome.error);
-				if (outcome.error instanceof QuotaNotificationApiError) {
-					const mapped = mapServerErrors(outcome.error.errors);
-					setErrors(mapped);
-					result.focusField = getFirstInvalidField(mapped) ?? undefined;
-				}
-			}
+			await saveContentPart(result, failures);
 		}
-
 		if (isIntervalDirty) {
-			const outcome = await runPart(saveInterval);
-			result.interval = outcome === 'saved' ? 'saved' : 'failed';
-			if (outcome !== 'saved') {
-				failures.push(outcome.error);
-			}
+			await saveIntervalPart(result, failures);
 		}
 
-		if (failures.length > 0 && failures.every(isForbiddenError)) {
+		if (areAllForbidden(failures)) {
 			result.forbidden = true;
 		}
-
-		if (result.content === 'saved' || result.interval === 'saved') {
+		if (hasPart(result, 'saved')) {
 			await queryClient.invalidateQueries({ queryKey: quotaNotificationQueryKey(target, id) });
 		}
-		if (result.content !== 'failed' && result.interval !== 'failed') {
+		if (!hasPart(result, 'failed')) {
 			reset();
 		}
 		return result;

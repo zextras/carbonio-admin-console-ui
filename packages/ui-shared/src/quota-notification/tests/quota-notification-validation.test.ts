@@ -100,11 +100,11 @@ describe('validateSubject', () => {
 		['\r', 'U+000D'],
 		['\u007f', 'U+007F'],
 		['\u0085', 'U+0085'],
-		[' ', 'U+2028'],
-		['‮', 'U+202E'],
-		['⁦', 'U+2066'],
-		['​', 'U+200B'],
-		['﻿', 'U+FEFF'],
+		['\u2028', 'U+2028'],
+		['\u202e', 'U+202E'],
+		['\u2066', 'U+2066'],
+		['\u200b', 'U+200B'],
+		['\ufeff', 'U+FEFF'],
 		['\ud800', 'U+D800'],
 	])('rejects the forbidden character %j', (char, detail) => {
 		expect(validateSubject(`a${char}b`)).toEqual({ code: 'FORBIDDEN_CHARACTER', detail });

@@ -23,7 +23,11 @@ export const ReferenceCard = ({ id, subject, message, isOpen, onToggle }: Refere
   const bodyId = useId();
 
   return (
-    <div id={id} role="group" aria-labelledby={titleId} className={`${styles.card} ${styles.cardReference}`}>
+    <fieldset
+      id={id}
+      aria-labelledby={titleId}
+      className={`${styles.card} ${styles.cardReference}`}
+    >
       <div className={styles.cardHead}>
         <p id={titleId} className={styles.cardTitle}>
           {t('cos.quota_notification.default_card_title', 'Carbonio default text')}
@@ -52,6 +56,6 @@ export const ReferenceCard = ({ id, subject, message, isOpen, onToggle }: Refere
           )}
         </p>
       </div>
-    </div>
+    </fieldset>
   );
 };
