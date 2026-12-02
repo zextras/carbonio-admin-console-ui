@@ -118,8 +118,8 @@ export const ServerListPanel = () => {
             <DataTableSearch
               value={searchServer}
               onSearchChange={handleSearchChange}
-              placeholder={t('label.search_a_server', 'Search a server')}
-              label={t('label.search_a_server', 'Search a server')}
+              placeholder={t('storage.server_list.search_a_server', 'Search a server')}
+              label={t('storage.server_list.search_a_server', 'Search a server')}
             />
           </DataTableToolbar>
           <DataTableTable

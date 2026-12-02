@@ -57,11 +57,11 @@ const ServerDescriptionCell = ({ row }: ServerCellProps) => (
   </ds-text>
 );
 
-function nameColumn(header: string): DataTableColumnDef<ServerVolumeSummaryItem> {
+function serverNameColumn(t: TFunction): DataTableColumnDef<ServerVolumeSummaryItem> {
   return {
     id: 'name',
     accessorKey: 'name',
-    header,
+    header: t('volume.server_list_header.server_name', 'Server name'),
     enableSorting: true,
     meta: { width: '16rem', fixed: true, primary: true },
     cell: ServerNameCell,
@@ -83,16 +83,11 @@ export function buildServerListColumns(
   t: TFunction,
   isAdvanced: boolean,
 ): Array<DataTableColumnDef<ServerVolumeSummaryItem>> {
-  const serverName = nameColumn(
-    isAdvanced
-      ? t('volume.server_list_header.server_name', 'Server name')
-      : t('volume.server_list_header.server', 'Server'),
-  );
   if (!isAdvanced) {
-    return [serverName, descriptionColumn(t)];
+    return [serverNameColumn(t), descriptionColumn(t)];
   }
   return [
-    serverName,
+    serverNameColumn(t),
     {
       id: 'primaries',
       accessorKey: 'primaries',
@@ -106,16 +101,8 @@ export function buildServerListColumns(
       accessorKey: 'secondaries',
       header: t('volume.server_list_header.secondary', 'Secondary'),
       enableSorting: false,
-      meta: { width: '4rem' },
+      meta: { width: '4.5rem' },
       cell: ServerSecondaryCell,
-    },
-    {
-      id: 'hsm',
-      accessorFn: (row) => Boolean(row.hsmScheduled),
-      header: t('volume.server_list_header.hsm_schedule', 'HSM schedule'),
-      enableSorting: false,
-      meta: { width: '9rem' },
-      cell: ServerHsmCell,
     },
     {
       id: 'indexes',
@@ -126,9 +113,17 @@ export function buildServerListColumns(
       cell: ServerIndexCell,
     },
     {
+      id: 'hsm',
+      accessorFn: (row) => Boolean(row.hsmScheduled),
+      header: t('volume.server_list_header.hsm_schedule', 'HSM schedule'),
+      enableSorting: false,
+      meta: { width: '8.5rem' },
+      cell: ServerHsmCell,
+    },
+    {
       id: 'indexer',
       accessorFn: (row) => Boolean(row.indexer?.running),
-      header: t('volume.server_list_header.index_running', 'Index running'),
+      header: t('volume.server_list_header.indexer', 'Indexer'),
       enableSorting: false,
       meta: { width: '8.5rem' },
       cell: ServerIndexerCell,

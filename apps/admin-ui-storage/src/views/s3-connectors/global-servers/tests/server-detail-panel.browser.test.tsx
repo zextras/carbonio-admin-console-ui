@@ -126,10 +126,10 @@ describe('ServerDetailPanel (browser)', () => {
     });
 
     describe('Table headers', () => {
-      it('should render the Server column header', async () => {
+      it('should render the Server name column header', async () => {
         setupGetAllServersInterceptor();
         await setupBrowserTest(<ServerListPanel />);
-        await expect.element(page.getByText('Server', { exact: true })).toBeInTheDocument();
+        await expect.element(page.getByText('Server name', { exact: true })).toBeInTheDocument();
       });
 
       it('should render the Description column header', async () => {
@@ -149,7 +149,6 @@ describe('ServerDetailPanel (browser)', () => {
         expect(page.getByText('Index', { exact: true }).elements()).toHaveLength(0);
         expect(page.getByText('HSM schedule', { exact: true }).elements()).toHaveLength(0);
         expect(page.getByText('Index running', { exact: true }).elements()).toHaveLength(0);
-        expect(page.getByText('Server name', { exact: true }).elements()).toHaveLength(0);
       });
     });
 
