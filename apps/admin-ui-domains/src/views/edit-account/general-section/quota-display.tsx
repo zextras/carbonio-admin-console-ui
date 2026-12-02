@@ -8,10 +8,9 @@ import { LabeledValue, Row,Select } from '@zextras/ui-components';
 import { useIsAdvanced } from '@zextras/ui-shared';
 import { useTranslation } from 'react-i18next';
 
-import { ABQStatus, backupEnabledStatus } from '../../utility/utils';
+import { ABQStatus, backupEnabledStatus, formatZimbraDateOr } from '../../utility/utils';
 import { useAccountForm, useSetAccountValues } from '../account-form-context';
 import { EditAccountQuotaInputs } from '../parts/edit-account-quota-inputs';
-import { formatZimbraDateOr } from './utils';
 
 export const QuotaDisplay = () => {
   const { form, cosDetail, savedValues } = useAccountForm();
