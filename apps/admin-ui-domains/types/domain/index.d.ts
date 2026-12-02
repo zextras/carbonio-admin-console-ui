@@ -17,15 +17,6 @@ export interface ICertificateContent {
 	content: string;
 }
 
-export interface CreateSnackbarType {
-	key: string;
-	type: 'error' | 'success' | 'warning';
-	label: string;
-	autoHideTimeout: number;
-	hideButton: boolean;
-	replace: boolean;
-}
-
 export interface IntervalType {
 	label?: string;
 	value?: string;

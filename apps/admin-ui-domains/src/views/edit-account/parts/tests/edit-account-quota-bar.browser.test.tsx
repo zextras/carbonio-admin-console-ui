@@ -22,7 +22,7 @@ describe('QuotaBarBreakdown', () => {
       />,
     );
 
-    expect(page.getByText('512 MB of 1 GB (50%)')).toBeVisible();
+    await expect.element(page.getByText('512 MB of 1 GB (50%)')).toBeVisible();
   });
 
   it('should render the correct number of modules with the correct colors', async () => {
@@ -37,10 +37,10 @@ describe('QuotaBarBreakdown', () => {
     );
 
     const segments = page.getByTestId('quota-bar-module-segment');
-    expect(segments).toHaveLength(3);
-    expect(segments.nth(0)).toHaveStyle('background: #10789F');
-    expect(segments.nth(1)).toHaveStyle('background: #FD830B');
-    expect(segments.nth(2)).toHaveStyle('background: #2EAF96');
+    await expect.poll(() => segments.elements()).toHaveLength(3);
+    await expect.element(segments.nth(0)).toHaveStyle('background: #10789F');
+    await expect.element(segments.nth(1)).toHaveStyle('background: #FD830B');
+    await expect.element(segments.nth(2)).toHaveStyle('background: #2EAF96');
   });
 
   it('should show correct size description when quota limit is unlimited', async () => {
@@ -54,7 +54,7 @@ describe('QuotaBarBreakdown', () => {
       />,
     );
 
-    expect(page.getByText('500 MB of Unlimited storage used')).toBeVisible();
+    await expect.element(page.getByText('500 MB of Unlimited storage used')).toBeVisible();
   });
 
   it('should show correct size description when quota limit is limited', async () => {
@@ -72,7 +72,7 @@ describe('QuotaBarBreakdown', () => {
       />,
     );
 
-    expect(page.getByText('512 MB of 2 GB (25%)')).toBeVisible();
+    await expect.element(page.getByText('512 MB of 2 GB (25%)')).toBeVisible();
   });
 
   it('should not show available element in the legend when the limit is unlimited', async () => {
@@ -90,8 +90,10 @@ describe('QuotaBarBreakdown', () => {
       />,
     );
 
-    expect(page.getByTestId('quota-bar-module-segment')).toHaveLength(3);
-    expect(page.getByText(/^Available/)).not.toBeInTheDocument();
+    await expect
+      .poll(() => page.getByTestId('quota-bar-module-segment').elements())
+      .toHaveLength(3);
+    expect(page.getByText(/^Available/).elements()).toHaveLength(0);
   });
 
   it('should show available element in the legend when the limit is limited', async () => {
@@ -109,8 +111,10 @@ describe('QuotaBarBreakdown', () => {
       />,
     );
 
-    expect(page.getByTestId('quota-bar-module-segment')).toHaveLength(3);
-    expect(page.getByText(/^Available/)).toBeVisible();
+    await expect
+      .poll(() => page.getByTestId('quota-bar-module-segment').elements())
+      .toHaveLength(3);
+    await expect.element(page.getByText(/^Available/)).toBeVisible();
   });
 
   it('should show warning banner when limit is limited and usage is between 80 and 100%', async () => {
@@ -128,11 +132,13 @@ describe('QuotaBarBreakdown', () => {
       />,
     );
 
-    expect(
-      page.getByText(
-        'This account is approaching its storage limit. Increase storage quota or notify the user to free up space.',
-      ),
-    ).toBeVisible();
+    await expect
+      .element(
+        page.getByText(
+          'This account is approaching its storage limit. Increase storage quota or notify the user to free up space.',
+        ),
+      )
+      .toBeVisible();
   });
 
   describe('Source icon', () => {

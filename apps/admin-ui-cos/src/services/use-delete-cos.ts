@@ -21,27 +21,19 @@ export function useDeleteCos() {
     onSuccess: async (_data, { cosName }) => {
       await queryClient.invalidateQueries({ queryKey: cosQueryKeys.all });
       createSnackbar({
-        key: 'info',
         severity: 'info',
         label: t('label.delete_cos_succeess', {
           cosname: cosName,
           defaultValue: 'The {{cosname}} has been deleted successfully',
         }),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
     onError: (error) => {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label:
           error?.message ||
           t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
   });

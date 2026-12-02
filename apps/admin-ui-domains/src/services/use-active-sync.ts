@@ -57,23 +57,15 @@ function useActiveSyncSnackbar() {
 
   function success(label: string): void {
     createSnackbar({
-      key: 'success',
       severity: 'success',
       label,
-      autoHideTimeout: 3000,
-      hideButton: true,
-      replace: true,
     });
   }
 
   function error(err: unknown): void {
     createSnackbar({
-      key: 'error',
       severity: 'error',
       label: soapErrorMessage(err, t('label.something_wrong_error_msg', FALLBACK_ERROR)),
-      autoHideTimeout: 3000,
-      hideButton: true,
-      replace: true,
     });
   }
 

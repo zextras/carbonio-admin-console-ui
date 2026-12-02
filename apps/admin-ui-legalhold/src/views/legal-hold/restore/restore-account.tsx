@@ -72,15 +72,11 @@ export const RestoreAccountView = ({ legalHoldAccount, onBack }: RestoreAccountV
   function handleRestoreSubmit(value: RestoreFormValues): void {
     if (account === '') {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label: t(
           'legal_hold.legal_hold_account_blank_error',
           'Legal Hold account should not be blank',
         ),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
       return;
     }

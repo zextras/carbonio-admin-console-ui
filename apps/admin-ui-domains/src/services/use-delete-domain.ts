@@ -29,24 +29,16 @@ export function useDeleteDomain(domainId: string | undefined) {
         void queryClient.invalidateQueries({ queryKey: domainQueryKeys.quota(domainId) });
       }
       createSnackbar({
-        key: 'success',
         severity: 'success',
         label: t('label.delete_domain_success_msg', 'Domain has been deleted successfully'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
     onError: (error: Error) => {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label: error?.message
           ? error.message
           : t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
   });

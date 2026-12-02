@@ -144,24 +144,16 @@ export const OtpList = ({ onGenerate }: OtpListProps) => {
           if (res.ok) {
             setSelectedRows([]);
             createSnackbar({
-              key: 'success',
               severity: 'success',
               label: t('label.otp_deleted_successfully', 'OTP has been deleted successfully'),
-              autoHideTimeout: 3000,
-              hideButton: true,
-              replace: true,
             });
           } else {
             createSnackbar({
-              key: 'error',
               severity: 'error',
               label: t(
                 'label.something_wrong_wrror_msg',
                 'Something went wrong. Please try again.',
               ),
-              autoHideTimeout: 3000,
-              hideButton: true,
-              replace: true,
             });
           }
         },
@@ -181,42 +173,30 @@ export const OtpList = ({ onGenerate }: OtpListProps) => {
             res.ok === true || res.ok === 'true' || res.ok === 'ok';
           if (isRestoreSuccess) {
             createSnackbar({
-              key: 'success',
               severity: 'success',
               label: t(
                 'label.otp_restored_successfully',
                 'OTP has been restored successfully',
               ),
-              autoHideTimeout: 3000,
-              hideButton: true,
-              replace: true,
             });
             closeRestoreOtpModal();
             return;
           }
           createSnackbar({
-            key: 'error',
             severity: 'error',
             label: t(
               'label.something_wrong_wrror_msg',
               'Something went wrong. Please try again.',
             ),
-            autoHideTimeout: 3000,
-            hideButton: true,
-            replace: true,
           });
         },
         onError: (): void => {
           createSnackbar({
-            key: 'error',
             severity: 'error',
             label: t(
               'label.something_wrong_wrror_msg',
               'Something went wrong. Please try again.',
             ),
-            autoHideTimeout: 3000,
-            hideButton: true,
-            replace: true,
           });
         },
       },

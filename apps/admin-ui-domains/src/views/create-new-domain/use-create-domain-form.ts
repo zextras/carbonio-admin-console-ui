@@ -125,27 +125,19 @@ export function useCreateDomainForm() {
             routeToDomain(response);
           } else {
             createSnackbar({
-              key: 'error',
               severity: 'error',
               label:
                 response?.Body?.Fault?.Reason?.Text ??
                 t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-              autoHideTimeout: 3000,
-              hideButton: true,
-              replace: true,
             });
           }
         }
       } catch (error) {
         createSnackbar({
-          key: 'error',
           severity: 'error',
           label:
             (error as Error | undefined)?.message ||
             t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
         });
       } finally {
         setIsSubmitting(false);
@@ -155,15 +147,11 @@ export function useCreateDomainForm() {
 
   function showSuccessSnackBar(domainName: string): void {
     createSnackbar({
-      key: 'success',
       severity: 'success',
       label: t('label.create_domain_success_msg', {
         domainName,
         defaultValue: '{{domainName}} has been created successfully',
       }),
-      autoHideTimeout: 3000,
-      hideButton: true,
-      replace: true,
     });
   }
 

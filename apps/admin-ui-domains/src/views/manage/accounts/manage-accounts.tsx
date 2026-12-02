@@ -354,12 +354,10 @@ export const ManageAccounts = () => {
 			})
 			.then(() => {
 				createSnackbar({
-					key: `edit-display-name-${row.id}`,
 					severity: 'success',
 					label: t('label.display_name_saved', 'Display name saved: {{value}}', {
 						value,
 					}),
-					hideButton: true,
 				});
 				refreshAccountList();
 			})

@@ -46,40 +46,28 @@ export const useStopOperation = (
       }
       if (ok) {
         createSnackbar({
-          key: 'success',
           severity: 'success',
           label: t(successI18nKey, successDefault, {
             name: vars.name,
           }),
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
         });
         void queryClient.invalidateQueries({ queryKey: operationQueryKeys.allOperations() });
       } else {
         createSnackbar({
-          key: 'error',
           severity: 'error',
           label: t('label.stop_operation_helperText', '{{message}}', {
             message: errorMessage,
           }),
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
         });
       }
       onSuccessClose();
     },
     onError: (error) => {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label: t('label.operation.stop_operation_error', '{{name}}', {
           name: error?.message,
         }),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
   });

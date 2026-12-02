@@ -73,6 +73,7 @@ export const ZX_ADDRESS_BOOK = 'ZxAddressBook';
 export const LDAP_ADDRESS_BOOK_SERVICE = 'ldap-address-book';
 export const LDAP_ADDRESS_BOOK_PORT = 8636;
 export const ADDRESS_BOOK_SERVICE_ENABLED = 'addressBookServiceEnabled';
+export const ENABLE_LOGIN_AS = 'enableLoginAs';
 export const ZX_CONFIG_GLOBAL_ACTION = 'global';
 export const DOMAIN_CERTIFICATE = 'domain_certificate';
 export const DOMAIN_CERTIFICATE_CA_CHAIN = 'domain_certificate_ca_chain';

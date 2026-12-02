@@ -42,15 +42,15 @@ export const OperationStateDetailPanel = ({
   const [isSelectedRow, setIsSelectedRow] = useState<Array<string>>([]);
 
   useEffect(() => {
-    if (isError) {
-      createSnackbar({
-        key: '1',
-        severity: 'error',
-        label: t('label.operation.get_all_operation_error', '{{name}}', {
-          name: '',
-        }),
-      });
+    if (!isError) {
+      return undefined;
     }
+    return createSnackbar({
+      severity: 'error',
+      label: t('label.operation.get_all_operation_error', '{{name}}', {
+        name: '',
+      }),
+    });
   }, [createSnackbar, isError, t]);
 
   const closeHandler = (): void => {

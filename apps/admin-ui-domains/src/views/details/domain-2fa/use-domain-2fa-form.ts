@@ -58,15 +58,11 @@ export function useDomain2faForm({ policies, domainName, services }: UseDomain2f
       if (failures.length > 0) {
         const failureReason = failures[0]?.reason;
         createSnackbar({
-          key: 'policy-error',
           severity: 'error',
           label:
             failureReason instanceof Error
               ? failureReason.message
               : t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
         });
         return;
       }
@@ -75,7 +71,6 @@ export function useDomain2faForm({ policies, domainName, services }: UseDomain2f
         .map((result) => (result.status === 'fulfilled' ? result.value.message : undefined))
         .filter((message): message is string => Boolean(message) && message !== OK);
       createSnackbar({
-        key: 'policy-success',
         severity: warningMessages.length > 0 ? 'warning' : 'success',
         label:
           warningMessages[0] ??
@@ -83,9 +78,6 @@ export function useDomain2faForm({ policies, domainName, services }: UseDomain2f
             'label.2fa-policy-updated-successfully',
             'The settings have been applied to all services',
           ),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
 
       formApi.reset(value, { keepDefaultValues: true });

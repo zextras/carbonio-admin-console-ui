@@ -95,12 +95,8 @@ export function useCreateAccountForm(props: CreateAccountProps): {
         form.setFieldValue('name', data?.account?.[0]?.name ?? '');
 
         createSnackbar({
-          key: 'success',
           severity: 'success',
           label: t('label.account_created_successfully', 'The account has been created successfully'),
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
         });
 
         if (isAdvanced) {

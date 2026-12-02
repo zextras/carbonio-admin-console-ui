@@ -220,34 +220,22 @@ function EditDistributionListContent({
         const fault = responses.find((item: any) => item?.Fault);
         if (fault) {
           createSnackbar({
-            key: 'error',
             severity: 'error',
             label: fault?.Fault?.Reason?.Text,
-            autoHideTimeout: 3000,
-            hideButton: true,
-            replace: true,
           });
         } else {
           createSnackbar({
-            key: 'success',
             severity: 'success',
             label: t('label.changes_have_been_saved', 'The changes have been saved'),
-            autoHideTimeout: 3000,
-            hideButton: true,
-            replace: true,
           });
           form.reset(finalValue, { keepDefaultValues: true });
         }
       } catch (error: any) {
         createSnackbar({
-          key: 'error',
           severity: 'error',
           label: error?.message
             ? error?.message
             : t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
         });
       }
     },
@@ -301,12 +289,8 @@ function EditDistributionListContent({
 
   const onSuccess = (message: string) => {
     createSnackbar({
-      key: 'success',
       severity: 'success',
       label: message,
-      autoHideTimeout: 3000,
-      hideButton: true,
-      replace: true,
     });
     setIsRequestInProgress(false);
     closeHandler();
@@ -325,14 +309,10 @@ function EditDistributionListContent({
       onError: (error: any) => {
         setIsRequestInProgress(false);
         createSnackbar({
-          key: 'error',
           severity: 'error',
           label: error?.message
             ? error?.message
             : t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
         });
       },
     });

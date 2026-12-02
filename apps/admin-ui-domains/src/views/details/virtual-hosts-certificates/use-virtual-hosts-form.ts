@@ -49,17 +49,13 @@ export function useVirtualHostsForm({ defaultValues, zimbraId }: UseVirtualHosts
         })) as ModifyDomainResult;
 
         if (Array.isArray(result?.warning) && result.warning.length > 0) {
-          result.warning.forEach((warning) => {
-            createSnackbar({
-              key: `warning-${warning.type ?? 'virtual-host'}`,
-              severity: 'warning',
-              label:
-                warning.message ??
-                t('label.warning_message', 'A warning occurred during the operation'),
-              autoHideTimeout: 5000,
-              hideButton: true,
-              replace: false,
-            });
+          const fallbackWarning = t(
+            'label.warning_message',
+            'A warning occurred during the operation',
+          );
+          createSnackbar({
+            severity: 'warning',
+            label: result.warning.map((warning) => warning.message ?? fallbackWarning).join('; '),
           });
         }
 

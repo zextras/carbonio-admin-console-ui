@@ -137,12 +137,8 @@ export function useSaveCalResource(resourceId: string) {
     },
     onSuccess: () => {
       createSnackbar({
-        key: 'save-resource-success',
         severity: 'success',
         label: t('label.changes_have_been_saved', 'The changes have been saved'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
       void queryClient.invalidateQueries({ queryKey: domainQueryKeys.calResource(resourceId) });
       void queryClient.invalidateQueries({
@@ -151,14 +147,10 @@ export function useSaveCalResource(resourceId: string) {
     },
     onError: (error: Error) => {
       createSnackbar({
-        key: 'save-resource-error',
         severity: 'error',
         label:
           error.message ||
           t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
   });
@@ -173,15 +165,11 @@ export function useDeleteCalResource() {
     mutationFn: (resourceId: string) => deleteCalendarResource(resourceId),
     onSuccess: () => {
       createSnackbar({
-        key: 'delete-resource-success',
         severity: 'success',
         label: t(
           'label.resource_deleted_successfully_generic',
           'Resource has been deleted successfully',
         ),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
       void queryClient.invalidateQueries({
         queryKey: [...domainQueryKeys.all, 'cal-resource-list'],
@@ -189,14 +177,10 @@ export function useDeleteCalResource() {
     },
     onError: (error: Error) => {
       createSnackbar({
-        key: 'delete-resource-error',
         severity: 'error',
         label:
           error.message ||
           t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
   });
@@ -212,15 +196,11 @@ export function useDisableCalResource() {
       modifyCalendarResource(resourceId, [{ n: 'zimbraAccountStatus', _content: 'closed' }]),
     onSuccess: () => {
       createSnackbar({
-        key: 'disable-resource-success',
         severity: 'success',
         label: t(
           'label.resource_disabled_successfully_generic',
           'Resource has been disabled successfully',
         ),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
       void queryClient.invalidateQueries({
         queryKey: [...domainQueryKeys.all, 'cal-resource-list'],
@@ -228,14 +208,10 @@ export function useDisableCalResource() {
     },
     onError: (error: Error) => {
       createSnackbar({
-        key: 'disable-resource-error',
         severity: 'error',
         label:
           error.message ||
           t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
   });
@@ -304,15 +280,11 @@ export function useCreateCalResource() {
     },
     onSuccess: (_, input) => {
       createSnackbar({
-        key: 'create-resource-success',
         severity: 'success',
         label: t('label.create_resource_success_msg', {
           resourceName: input.resourceName,
           defaultValue: '{{resourceName}} has been created successfully',
         }),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
       void queryClient.invalidateQueries({
         queryKey: [...domainQueryKeys.all, 'cal-resource-list'],
@@ -320,14 +292,10 @@ export function useCreateCalResource() {
     },
     onError: (error: Error) => {
       createSnackbar({
-        key: 'create-resource-error',
         severity: 'error',
         label:
           error.message ||
           t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
   });
@@ -348,25 +316,17 @@ export function useDelegateAuth() {
         );
       } else {
         createSnackbar({
-          key: 'delegate-auth-error',
           severity: 'error',
           label: t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
         });
       }
     },
     onError: (error: Error) => {
       createSnackbar({
-        key: 'delegate-auth-error',
         severity: 'error',
         label:
           error.message ||
           t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
   });
