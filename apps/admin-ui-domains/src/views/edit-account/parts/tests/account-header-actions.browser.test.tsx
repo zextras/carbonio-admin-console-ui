@@ -16,7 +16,6 @@ import { HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 
-import { loginAsQueryKey } from '../../../../services/use-login-as';
 import { AccountHeaderActions } from '../account-header-actions';
 
 const ACCOUNT_ID = 'acc-1';
@@ -94,7 +93,7 @@ describe('AccountHeaderActions (browser)', () => {
     await setupAccountHeaderActions();
 
     await expect.element(viewMailButton()).toBeEnabled();
-    await expect.poll(() => loginAsInterceptors.getCalledTimes()).toBeGreaterThanOrEqual(2);
+    await expect.poll(() => loginAsInterceptors.getCalledTimes()).toBeGreaterThanOrEqual(1);
   });
 
   it('hides login as user when Advanced denies access despite the adminLoginAs right', async () => {
@@ -114,7 +113,7 @@ describe('AccountHeaderActions (browser)', () => {
 
     await setupAccountHeaderActions();
 
-    await expect.poll(() => loginAsInterceptors.getCalledTimes()).toBeGreaterThanOrEqual(2);
+    await expect.poll(() => loginAsInterceptors.getCalledTimes()).toBeGreaterThanOrEqual(1);
     await expect.element(viewMailButton()).not.toBeInTheDocument();
   });
 
@@ -224,24 +223,4 @@ describe('AccountHeaderActions (browser)', () => {
     expect(onDelete).toHaveBeenCalledTimes(1);
   });
 
-  it('updates login-as button visibility when account login-as permission changes', async () => {
-    await advancedSupportedApiForBrowser.withAdvancedSupported();
-    await createBrowserAPIInterceptor('post', '/service/admin/soap/zextras', () =>
-      HttpResponse.json({
-        Body: {
-          response: {
-            content: JSON.stringify({ ok: true, response: { success: true } }),
-          },
-        },
-      }),
-    );
-
-    const { queryClient } = await setupAccountHeaderActions();
-
-    await expect.element(viewMailButton()).toBeEnabled();
-
-    queryClient.setQueryData(loginAsQueryKey(ACCOUNT_ID), false);
-
-    await expect.element(viewMailButton()).not.toBeInTheDocument();
-  });
 });

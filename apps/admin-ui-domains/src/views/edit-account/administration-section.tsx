@@ -4,12 +4,17 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+import { useQuery } from '@tanstack/react-query';
 import { useSelector } from '@tanstack/react-store';
 import { Container, Row, Switch } from '@zextras/ui-components';
 import { useIsAdvanced, useUserSettings } from '@zextras/ui-shared';
 import { useTranslation } from 'react-i18next';
 
 import { TRUE } from '../../constants';
+import {
+  getGlobalLoginAsEnabled,
+  globalLoginAsEnabledQueryKey,
+} from '../../services/get-global-login-as-enabled';
 import { useAccountMembership } from '../../services/use-account-membership';
 import { useAccountForm, useSetAccountValues, useToggleAccountValue } from './account-form-context';
 import {
@@ -33,6 +38,11 @@ export const EditAccountAdministrationSection = () => {
   const [t] = useTranslation();
 
   const isGlobalAdmin = userSetting?.attrs?.zimbraIsAdminAccount === TRUE;
+  const { data: isGlobalLoginAsEnabled } = useQuery({
+    queryKey: globalLoginAsEnabledQueryKey,
+    queryFn: getGlobalLoginAsEnabled,
+    enabled: isAdvanced && isGlobalAdmin,
+  });
 
   const showDelegatedRights =
     isAdvanced &&
@@ -41,6 +51,7 @@ export const EditAccountAdministrationSection = () => {
   const showLoginAs =
     isAdvanced &&
     isGlobalAdmin &&
+    isGlobalLoginAsEnabled === true &&
     (accountDetail?.zimbraIsAdminAccount === 'TRUE' ||
       accountDetail?.zimbraIsDelegatedAdminAccount === 'TRUE');
 

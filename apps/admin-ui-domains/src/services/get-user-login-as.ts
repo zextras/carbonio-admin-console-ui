@@ -43,7 +43,7 @@ export async function getUserLoginAs(): Promise<boolean> {
 
   const parsed = JSON.parse(content) as GetUserLoginAsContent;
   if (parsed.ok === false) {
-    throw new Error(parsed.error?.message ?? 'Failed to get user Login as permission');
+    return false;
   }
   return parsed.response?.success === true;
 }

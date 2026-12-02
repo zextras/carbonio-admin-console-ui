@@ -12,7 +12,6 @@ import { useTranslation } from 'react-i18next';
 import { ACCOUNT, ADMIN_LOGIN_AS } from '../../../constants';
 import { getUserLoginAs, getUserLoginAsQueryKey } from '../../../services/get-user-login-as';
 import { useDelegateAuth } from '../../../services/use-delegate-auth';
-import { getLoginAs, loginAsQueryKey } from '../../../services/use-login-as';
 
 type AccountHeaderActionsProps = {
   accountId: string;
@@ -54,17 +53,7 @@ export const AccountHeaderActions = ({
     retry: 1,
     refetchOnMount: 'always',
   });
-  const { data: isLoginAsEnabledForAccount = true } = useQuery({
-    queryKey: loginAsQueryKey(accountId),
-    queryFn: () => getLoginAs(accountId),
-    enabled: isAdvanced && hasLoginAsRight,
-    retry: 1,
-    refetchOnMount: 'always',
-  });
-  const allowLoginAs =
-    hasLoginAsRight &&
-    (!isAdvanced || hasAdvancedLoginAsRight) &&
-    (!isAdvanced || isLoginAsEnabledForAccount);
+  const allowLoginAs = hasLoginAsRight && (!isAdvanced || hasAdvancedLoginAsRight);
 
   const onLoginAsUser = (): void => {
     delegateAuthMutation.mutate(accountId, {
