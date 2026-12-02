@@ -1,3 +1,9 @@
+## [0.39.1](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.39.0...v0.39.1) (2026-12-02)
+
+### Bug Fixes
+
+* login as button enabled with future flag ([#1458](https://github.com/zextras/carbonio-admin-console-ui/issues/1458)) ([21d1b2d](https://github.com/zextras/carbonio-admin-console-ui/commit/21d1b2de98607823b491b3b1ed6715448fb45697))
+
 ## [0.39.0](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.38.1...v0.39.0) (2026-12-01)
 
 ### Features
