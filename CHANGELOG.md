@@ -1,3 +1,9 @@
+## [0.39.2](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.39.1...v0.39.2) (2026-12-02)
+
+### Bug Fixes
+
+* **snackbar:** introduce accessible, severity-driven snackbars ([#1457](https://github.com/zextras/carbonio-admin-console-ui/issues/1457)) ([5714dd5](https://github.com/zextras/carbonio-admin-console-ui/commit/5714dd563a918094f8dd8a1f187dcafe359ebab7))
+
 ## [0.39.1](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.39.0...v0.39.1) (2026-12-02)
 
 ### Bug Fixes
