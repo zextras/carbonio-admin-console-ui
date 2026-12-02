@@ -56,12 +56,12 @@ describe('EditAccountQuotaWarnings', () => {
     it('should show over quota banner when usage is more than 100%', async () => {
       await setupTest({ mailbox: 500, files: 500, wsc: 500, total: 1024 });
 
-      expect(page.getByText(OVER_QUOTA_BANNER)).toBeVisible();
+      await expect.element(page.getByText(OVER_QUOTA_BANNER)).toBeVisible();
     });
     it('should show over quota banner when usage is exactly 100%', async () => {
       await setupTest({ mailbox: 500, files: 300, wsc: 224, total: 1024 });
 
-      expect(page.getByText(OVER_QUOTA_BANNER)).toBeVisible();
+      await expect.element(page.getByText(OVER_QUOTA_BANNER)).toBeVisible();
     });
     it('should not show over quota banner when usage is less than 100%', async () => {
       await setupTest({ mailbox: 400, files: 300, wsc: 200, total: 1024 });
@@ -76,12 +76,12 @@ describe('EditAccountQuotaWarnings', () => {
     it('should show warning banner when usage is more than 80% and less than 100%', async () => {
       await setupTest({ mailbox: 500, files: 200, wsc: 200, total: 1000 });
 
-      expect(page.getByText(WARNING_BANNER)).toBeVisible();
+      await expect.element(page.getByText(WARNING_BANNER)).toBeVisible();
     });
     it('should show warning banner when usage is exactly 80%', async () => {
       await setupTest({ mailbox: 500, files: 200, wsc: 100, total: 1000 });
 
-      expect(page.getByText(WARNING_BANNER)).toBeVisible();
+      await expect.element(page.getByText(WARNING_BANNER)).toBeVisible();
     });
     it('should not show warning banner when usage is less than 80%', async () => {
       await setupTest({ mailbox: 100, files: 100, wsc: 200, total: 1000 });

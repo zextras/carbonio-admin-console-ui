@@ -116,18 +116,15 @@ export const NotificationView = ({ isShowTitle, isAddPadding = false }: Notifica
   const readUnreadMutation = useReadUnreadNotification();
 
   useEffect(() => {
-    if (error) {
-      createSnackbar({
-        key: 'error',
-        severity: 'error',
-        label:
-          error?.message ||
-          t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
-      });
+    if (!error) {
+      return undefined;
     }
+    return createSnackbar({
+      severity: 'error',
+      label:
+        error.message ||
+        t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
+    });
   }, [error, t, createSnackbar]);
 
   const notificationCount = {
@@ -258,14 +255,10 @@ export const NotificationView = ({ isShowTitle, isAddPadding = false }: Notifica
 		`;
     copyTextToClipboard(notificationItem);
     createSnackbar({
-      key: 'success',
       severity: 'success',
       label:
         t('notification.copy_notification_successfully', 'Notification copied successfully') ??
         'Notification copied successfully',
-      autoHideTimeout: 3000,
-      hideButton: true,
-      replace: true,
     });
   };
 

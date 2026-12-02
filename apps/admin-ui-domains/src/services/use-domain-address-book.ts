@@ -50,23 +50,15 @@ function useAddressBookSnackbar() {
 
   function success(label: string): void {
     createSnackbar({
-      key: 'success',
       severity: 'success',
       label,
-      autoHideTimeout: 3000,
-      hideButton: true,
-      replace: true,
     });
   }
 
   function error(err: Error): void {
     createSnackbar({
-      key: 'error',
       severity: 'error',
       label: errorMessage(asError(err, fallback), fallback),
-      autoHideTimeout: 3000,
-      hideButton: true,
-      replace: true,
     });
   }
 

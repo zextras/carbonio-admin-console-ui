@@ -1,3 +1,21 @@
+## [0.39.2](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.39.1...v0.39.2) (2026-12-02)
+
+### Bug Fixes
+
+* **snackbar:** introduce accessible, severity-driven snackbars ([#1457](https://github.com/zextras/carbonio-admin-console-ui/issues/1457)) ([5714dd5](https://github.com/zextras/carbonio-admin-console-ui/commit/5714dd563a918094f8dd8a1f187dcafe359ebab7))
+
+## [0.39.1](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.39.0...v0.39.1) (2026-12-02)
+
+### Bug Fixes
+
+* login as button enabled with future flag ([#1458](https://github.com/zextras/carbonio-admin-console-ui/issues/1458)) ([21d1b2d](https://github.com/zextras/carbonio-admin-console-ui/commit/21d1b2de98607823b491b3b1ed6715448fb45697))
+
+## [0.39.0](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.38.1...v0.39.0) (2026-12-01)
+
+### Features
+
+* [CO-4865] add permission to adminLoginAs ([#1455](https://github.com/zextras/carbonio-admin-console-ui/issues/1455)) ([8cd5d8e](https://github.com/zextras/carbonio-admin-console-ui/commit/8cd5d8e3ad2c56bdae77f7ee2bdcb1fd6e813912))
+
 ## [0.38.1](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.38.0...v0.38.1) (2026-11-30)
 
 ### Bug Fixes

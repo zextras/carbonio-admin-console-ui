@@ -146,25 +146,17 @@ export const VolumeManagement = ({
       onSuccess: (res) => {
         if (res?.error?.details) {
           createSnackbar({
-            key: 'error',
             severity: 'error',
             label:
               res?.error?.message ??
               t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-            autoHideTimeout: 3000,
-            hideButton: true,
-            replace: true,
           });
         } else {
           setIsShowSetExternalVolume(false);
           setIsManageExternalVolumeEnable(false);
           createSnackbar({
-            key: 'info',
             severity: 'info',
             label: t('label.operation_now_in_queue', 'The operation is now in the queue'),
-            autoHideTimeout: 3000,
-            hideButton: true,
-            replace: true,
           });
         }
       },

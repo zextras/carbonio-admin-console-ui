@@ -28,27 +28,19 @@ export function useCreateCos() {
     onSuccess: async (_data, { name }) => {
       await queryClient.invalidateQueries({ queryKey: cosQueryKeys.all });
       createSnackbar({
-        key: 'success',
         severity: 'success',
         label: t('label.create_cos_success_msg', {
           cosName: name,
           defaultValue: '{{cosName}} has been created successfully',
         }),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
     onError: (error) => {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label:
           error?.message ||
           t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
   });

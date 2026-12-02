@@ -150,7 +150,6 @@ export const useRemoveLicense = () => {
     onSuccess: (data) => {
       if (data.ok) {
         createSnackbar({
-          key: '1',
           severity: 'success',
           label:
             data.message ||
@@ -158,26 +157,21 @@ export const useRemoveLicense = () => {
               'core.subscription.license_deactivated_successfully',
               'License deactivated successfully',
             ),
-          replace: true,
         });
         invalidateLicenseQuery(queryClient);
       } else {
         createSnackbar({
-          key: '1',
           severity: 'error',
           label:
             data.message ||
             t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-          replace: true,
         });
       }
     },
     onError: () => {
       createSnackbar({
-        key: '1',
         severity: 'error',
         label: t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-        replace: true,
       });
     },
   });

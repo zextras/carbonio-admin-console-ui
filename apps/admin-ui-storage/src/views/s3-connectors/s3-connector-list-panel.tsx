@@ -110,12 +110,10 @@ export const S3ConnectorListPanel = () => {
       if (response.ok) {
         void queryClient.invalidateQueries({ queryKey: s3ConnectorVolumeQueryKeys.s3Connectors() });
         createSnackbar({
-          key: '1',
           severity: 'success',
           label: t('label.delete_bucket_sucess', 'The {{name}} has been removed', {
             name: connectorDeleteName?.bucketName,
           }),
-          autoHideTimeout: 2000,
         });
         setShowEditDetailView(false);
       } else {
@@ -123,26 +121,22 @@ export const S3ConnectorListPanel = () => {
           typeof response?.error === 'string' ? response.error : response?.error?.message;
 
         createSnackbar({
-          key: '1',
           severity: 'error',
           label:
             errorMessage ||
             t('label.delete_bucket_fail', 'The {{name}} has not been removed', {
               name: connectorDeleteName?.bucketName,
             }),
-          autoHideTimeout: 2000,
         });
       }
     } catch (err) {
       createSnackbar({
-        key: '1',
         severity: 'error',
         label:
           (err instanceof Error ? err.message : undefined) ||
           t('label.delete_bucket_fail', 'The {{name}} has not been removed', {
             name: connectorDeleteName?.bucketName,
           }),
-        autoHideTimeout: 2000,
       });
     }
   };

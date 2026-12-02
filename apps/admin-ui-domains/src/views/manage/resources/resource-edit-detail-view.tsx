@@ -273,23 +273,15 @@ const ResourceEditForm = ({ selectedResource, rawResource, onClose }: ResourceEd
   function handleSave(): void {
     if (currentValues.password && currentValues.password.length < 6) {
       createSnackbar({
-        key: 'pw-short',
         severity: 'error',
         label: t('label.password_length_msg', 'Password should be more than 5 characters'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
       return;
     }
     if (currentValues.password !== currentValues.repeatPassword) {
       createSnackbar({
-        key: 'pw-mismatch',
         severity: 'error',
         label: t('label.password_and_repeat_password_not_match', 'Passwords do not match'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
       return;
     }
@@ -370,7 +362,7 @@ const ResourceEditForm = ({ selectedResource, rawResource, onClose }: ResourceEd
   const buttons = [
     {
       align: 'right' as const,
-      label: t('label.view_mail', 'VIEW MAIL'),
+      label: t('label.login_as_user', 'LOGIN AS USER'),
       color: 'primary',
       onClick: () => delegateAuth.mutate(selectedResource.id),
     },

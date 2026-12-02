@@ -79,12 +79,8 @@ export const DomainDeleteSection = ({
         if (res?.Fault) {
           res.Fault.forEach((item) =>
             createSnackbar({
-              key: 'error',
               severity: 'error',
               label: item?.Reason?.Text ?? '',
-              autoHideTimeout: 3000,
-              hideButton: true,
-              replace: true,
             }),
           );
           setIsRequestInProgress(false);

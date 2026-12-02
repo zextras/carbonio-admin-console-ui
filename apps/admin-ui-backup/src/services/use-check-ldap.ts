@@ -20,34 +20,22 @@ export function useCheckLdap() {
     onSuccess: (data) => {
       if (data?.ok) {
         createSnackbar({
-          key: 'success',
           severity: 'success',
           label: t('backup.ldap_working_properly', 'Ldap working properly'),
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
         });
       } else {
         createSnackbar({
-          key: 'error',
           severity: 'error',
           label: t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
         });
       }
     },
     onError: (error) => {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label:
           error?.message ??
           t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
   });

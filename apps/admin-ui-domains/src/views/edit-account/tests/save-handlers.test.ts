@@ -7,7 +7,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { TOTAL_COMPUTED_QUOTA_LIMIT } from '../../../constants';
 import { saveAliases } from '../save/save-aliases';
-import { saveAdministrationRights, saveCoreAttributes, saveRemainingAttributes } from '../save/save-general';
+import {
+  saveAdministrationRights,
+  saveCoreAttributes,
+  saveLoginAs,
+  saveRemainingAttributes,
+} from '../save/save-general';
 import { savePassword } from '../save/save-password';
 import { saveQuota } from '../save/save-quota';
 import {
@@ -31,6 +36,7 @@ function createDeps(): SaveDeps {
       isDirty: false,
       save: vi.fn().mockResolvedValue({ content: 'unchanged', interval: 'unchanged' }),
     },
+    setLoginAs: { mutateAsync: vi.fn().mockResolvedValue(undefined) },
   } as unknown as SaveDeps;
 }
 
@@ -207,7 +213,13 @@ describe('saveAliases', () => {
 
   it('does nothing when mail is unchanged', () => {
     const modifiedKeys = ['displayName'];
-    saveAliases({ mail: 'a@x.com' }, { zimbraId: 'acc-1', mail: 'a@x.com' }, modifiedKeys, deps, ctx);
+    saveAliases(
+      { mail: 'a@x.com' },
+      { zimbraId: 'acc-1', mail: 'a@x.com' },
+      modifiedKeys,
+      deps,
+      ctx,
+    );
     expect(deps.addAlias.mutateAsync).not.toHaveBeenCalled();
     expect(deps.deleteAlias.mutateAsync).not.toHaveBeenCalled();
     expect(modifiedKeys).toEqual(['displayName']);
@@ -346,6 +358,64 @@ describe('saveAdministrationRights', () => {
     );
     expect(deps.removeDistributionListMember.mutateAsync).not.toHaveBeenCalled();
   });
+
+  it('reports a failed removal through notifySaveError', async () => {
+    const deps = createDeps();
+    const ctx = createContext();
+    deps.removeDistributionListMember.mutateAsync = vi
+      .fn()
+      .mockRejectedValue(new Error('remove failed'));
+
+    saveAdministrationRights(
+      { name: 'user@example.com', deleteAdministrationRights: [{ id: 'dl-1' }] },
+      ['zimbraIsAdminAccount'],
+      deps,
+      ctx,
+    );
+
+    await vi.waitFor(() => {
+      expect(ctx.notifySaveError).toHaveBeenCalledWith(new Error('remove failed'));
+    });
+  });
+});
+
+describe('saveLoginAs', () => {
+  it('applies the staged value and removes it from account attributes', async () => {
+    const deps = createDeps();
+    const modifiedKeys = ['loginAs', 'displayName'];
+
+    await saveLoginAs({ loginAs: true }, modifiedKeys, deps, createContext());
+
+    expect(deps.setLoginAs.mutateAsync).toHaveBeenCalledWith(true);
+    expect(modifiedKeys).toEqual(['displayName']);
+  });
+
+  it('removes the grant when the staged value is false', async () => {
+    const deps = createDeps();
+
+    await saveLoginAs({ loginAs: false }, ['loginAs'], deps, createContext());
+
+    expect(deps.setLoginAs.mutateAsync).toHaveBeenCalledWith(false);
+  });
+
+  it('does not apply the value outside Advanced mode', async () => {
+    const deps = createDeps();
+
+    await saveLoginAs({ loginAs: true }, ['loginAs'], deps, createContext({ isAdvanced: false }));
+
+    expect(deps.setLoginAs.mutateAsync).not.toHaveBeenCalled();
+  });
+
+  it('notifies and rethrows when setLoginAs fails', async () => {
+    const deps = createDeps();
+    const ctx = createContext();
+    deps.setLoginAs.mutateAsync = vi.fn().mockRejectedValue(new Error('login-as failed'));
+
+    await expect(
+      saveLoginAs({ loginAs: true }, ['loginAs'], deps, ctx),
+    ).rejects.toThrow('login-as failed');
+    expect(ctx.notifySaveError).toHaveBeenCalledWith(new Error('login-as failed'));
+  });
 });
 
 describe('saveCoreAttributes', () => {
@@ -374,6 +444,33 @@ describe('saveCoreAttributes', () => {
     const deps = createDeps();
     await saveCoreAttributes({ zimbraId: 'acc-1' }, ['displayName'], deps, createContext());
     expect(deps.setCoreAttributes).not.toHaveBeenCalled();
+  });
+
+  it('includes abqMode in the body when it was modified', async () => {
+    const deps = createDeps();
+    const ctx = createContext();
+    const modifiedKeys = ['abqMode', 'displayName'];
+    await saveCoreAttributes({ zimbraId: 'acc-1', abqMode: 'strict' }, modifiedKeys, deps, ctx);
+    expect(deps.setCoreAttributes).toHaveBeenCalledWith({
+      abqMode: { value: 'strict', objectName: 'acc-1', configType: 'account' },
+    });
+    expect(modifiedKeys).toEqual(['displayName']);
+  });
+
+  it('includes backupEnabled in the body when it was modified', async () => {
+    const deps = createDeps();
+    const ctx = createContext();
+    const modifiedKeys = ['backupEnabled', 'displayName'];
+    await saveCoreAttributes(
+      { zimbraId: 'acc-1', backupEnabled: true },
+      modifiedKeys,
+      deps,
+      ctx,
+    );
+    expect(deps.setCoreAttributes).toHaveBeenCalledWith({
+      backupEnabled: { value: true, objectName: 'acc-1', configType: 'account' },
+    });
+    expect(modifiedKeys).toEqual(['displayName']);
   });
 
   it('notifies and rethrows when setCoreAttributes fails', async () => {
@@ -421,6 +518,24 @@ describe('saveRemainingAttributes', () => {
     expect(result).toBe('success');
     expect(ctx.successSnackbar).not.toHaveBeenCalled();
     expect(finalize).toHaveBeenCalledTimes(1);
+  });
+
+  it('clears the COS id when switching back to the default COS', async () => {
+    const modifiedKeys = ['zimbraCOSId'];
+    const result = await saveRemainingAttributes(
+      { defaultCOS: true, zimbraCOSId: 'cos-1' },
+      { zimbraId: 'acc-1' },
+      modifiedKeys,
+      false,
+      deps,
+      ctx,
+      finalize,
+    );
+    expect(deps.modifyAccountAttributes.mutateAsync).toHaveBeenCalledWith({
+      id: 'acc-1',
+      modifiedData: { zimbraCOSId: '' },
+    });
+    expect(result).toBe('success');
   });
 
   it('masks the password field on a password-only save', async () => {

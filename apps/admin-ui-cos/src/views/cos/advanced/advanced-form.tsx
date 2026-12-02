@@ -195,12 +195,8 @@ export const CosAdvancedForm = ({
 
   function showErrorSnackbar(label: string): void {
     createSnackbar({
-      key: 'error',
       severity: 'error',
       label,
-      autoHideTimeout: 3000,
-      hideButton: true,
-      replace: true,
     });
   }
 

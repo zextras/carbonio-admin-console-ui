@@ -15,7 +15,7 @@ describe('QuotaBar', () => {
       <QuotaBar modules={[]} background="#f00" limit={{ type: 'limited', value: 1 }} used={0} />,
     );
 
-    expect(page.getByTestId('quota-bar')).toHaveStyle('background: red');
+    await expect.element(page.getByTestId('quota-bar')).toHaveStyle('background: red');
   });
 
   it('should render the correct number of modules with the correct colors', async () => {
@@ -29,10 +29,10 @@ describe('QuotaBar', () => {
     );
 
     const segments = page.getByTestId('quota-bar-module-segment');
-    expect(segments).toHaveLength(modules.length);
-    modules.forEach((module, index) => {
-      expect(segments.nth(index)).toHaveStyle(`background: ${module.color}`);
-    });
+    await expect.poll(() => segments.elements()).toHaveLength(modules.length);
+    for (const [index, module] of modules.entries()) {
+      await expect.element(segments.nth(index)).toHaveStyle(`background: ${module.color}`);
+    }
   });
 
   it('should render the correct number of modules even if they exceed the limit', async () => {
@@ -46,10 +46,10 @@ describe('QuotaBar', () => {
     );
 
     const segments = page.getByTestId('quota-bar-module-segment');
-    expect(segments).toHaveLength(modules.length);
-    modules.forEach((module, index) => {
-      expect(segments.nth(index)).toBeVisible();
-    });
+    await expect.poll(() => segments.elements()).toHaveLength(modules.length);
+    for (const index of modules.keys()) {
+      await expect.element(segments.nth(index)).toBeVisible();
+    }
   });
 
   it('should render the legend entry for the available space with the correct label', async () => {
@@ -62,7 +62,9 @@ describe('QuotaBar', () => {
       <QuotaBar modules={modules} limit={{ type: 'limited', value: 15 }} used={12} />,
     );
 
-    expect(page.getByTestId('quota-bar-legend-entry').getByText('Available (3 B)')).toBeVisible();
+    await expect
+      .element(page.getByTestId('quota-bar-legend-entry').getByText('Available (3 B)'))
+      .toBeVisible();
   });
 
   it('should render the legend with the correct number of entries', async () => {
@@ -76,6 +78,6 @@ describe('QuotaBar', () => {
     );
 
     const legendEntries = page.getByTestId('quota-bar-legend-entry');
-    expect(legendEntries).toHaveLength(modules.length + 1);
+    await expect.poll(() => legendEntries.elements()).toHaveLength(modules.length + 1);
   });
 });

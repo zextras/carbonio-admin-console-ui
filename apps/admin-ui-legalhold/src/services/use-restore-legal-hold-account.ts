@@ -57,22 +57,14 @@ export function useRestoreLegalHoldAccount() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: legalHoldQueryKeys.all });
       createSnackbar({
-        key: 'success',
         severity: 'success',
         label: t('legal_hold.account_successful_restored', 'Account successfully restored'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
     onError: (error: Error) => {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label: restoreErrorMessage(error, fallback),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
   });

@@ -172,15 +172,11 @@ export function EditHsmPolicyVolumesSection({
                 );
                 if (available.length > 0) {
                   createSnackbar({
-                    key: 'error',
                     severity: 'error',
                     label: t(
                       'hsm.volume_already_selected_in_destination',
                       'Volume already selected in destination volume',
                     ),
-                    autoHideTimeout: 3000,
-                    hideButton: true,
-                    replace: true,
                   });
                 } else {
                   updateSourceVolumeSelection(selected.map(String));
@@ -239,15 +235,11 @@ export function EditHsmPolicyVolumesSection({
                 );
                 if (available.length > 0) {
                   createSnackbar({
-                    key: 'error',
                     severity: 'error',
                     label: t(
                       'hsm.volume_already_selected_in_source',
                       'Volume already selected in source volume',
                     ),
-                    autoHideTimeout: 3000,
-                    hideButton: true,
-                    replace: true,
                   });
                 } else {
                   updateDestinationVolumeSelection(selected.map(String));

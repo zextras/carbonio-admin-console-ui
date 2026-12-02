@@ -65,12 +65,8 @@ export const SignatureDetail = ({
 
   const showErrorSnackbar = (): void => {
     createSnackbar({
-      key: 'error',
       severity: 'error',
       label: t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-      autoHideTimeout: 3000,
-      hideButton: true,
-      replace: true,
     });
   };
 

@@ -52,15 +52,11 @@ export const GlobalTwoFactorAuthContent = ({ policies }: GlobalTwoFactorAuthCont
       if (failures.length > 0) {
         const failureReason = failures[0]?.reason;
         createSnackbar({
-          key: 'policy-error',
           severity: 'error',
           label:
             failureReason instanceof Error
               ? failureReason.message
               : t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
         });
         return;
       }
@@ -69,7 +65,6 @@ export const GlobalTwoFactorAuthContent = ({ policies }: GlobalTwoFactorAuthCont
         .map((result) => (result.status === 'fulfilled' ? result.value.message : undefined))
         .filter((message): message is string => Boolean(message) && message !== OK);
       createSnackbar({
-        key: 'policy-success',
         severity: warningMessages.length > 0 ? 'warning' : 'success',
         label:
           warningMessages[0] ??
@@ -77,9 +72,6 @@ export const GlobalTwoFactorAuthContent = ({ policies }: GlobalTwoFactorAuthCont
             'label.2fa-policy-updated-successfully',
             'The settings have been applied to all services',
           ),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
 
       form.reset(value, { keepDefaultValues: true });

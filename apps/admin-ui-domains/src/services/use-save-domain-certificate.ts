@@ -52,24 +52,16 @@ export function useSaveDomainCertificate({ domainId, domainName }: CertMutationI
     onSuccess: async () => {
       await invalidateCertCaches(queryClient, domainId, domainName);
       createSnackbar({
-        key: 'success',
         severity: 'success',
         label: t('domain.certificate_saved', 'The certificates have been saved'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
     onError: (error: Error) => {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label: error?.message
           ? error.message
           : t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
   });
@@ -93,24 +85,16 @@ export function useDeleteDomainCertificate({ domainId, domainName }: CertMutatio
     onSuccess: async () => {
       await invalidateCertCaches(queryClient, domainId, domainName);
       createSnackbar({
-        key: 'success',
         severity: 'success',
         label: t('domain.certificate_removed', 'The certificates has been removed'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
     onError: (error: Error) => {
       createSnackbar({
-        key: 'error',
         severity: 'error',
         label: error?.message
           ? error.message
           : t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-        autoHideTimeout: 3000,
-        hideButton: true,
-        replace: true,
       });
     },
   });

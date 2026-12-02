@@ -1,0 +1,374 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Zextras <https://www.zextras.com>
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, renderHook, waitFor } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const mockUseAccountDetail = vi.hoisted(() => vi.fn());
+const mockUseAccountSpecificDetail = vi.hoisted(() => vi.fn());
+const mockUseCosDetail = vi.hoisted(() => vi.fn());
+const mockUseSignatures = vi.hoisted(() => vi.fn());
+const mockUseAccountMembership = vi.hoisted(() => vi.fn());
+const mockUseUserSessions = vi.hoisted(() => vi.fn());
+const mockUseOtpList = vi.hoisted(() => vi.fn());
+const mockUseCredentialList = vi.hoisted(() => vi.fn());
+const mockUseAccountGrants = vi.hoisted(() => vi.fn());
+const mockUseAccountQuota = vi.hoisted(() => vi.fn());
+const mockUseAccountCoreAttributes = vi.hoisted(() => vi.fn());
+const mockUseAddAccountAlias = vi.hoisted(() => vi.fn());
+const mockUseDeleteAccountAlias = vi.hoisted(() => vi.fn());
+const mockUseModifyAccountAttributes = vi.hoisted(() => vi.fn());
+const mockUseRemoveDistributionListMember = vi.hoisted(() => vi.fn());
+const mockUseRenameAccount = vi.hoisted(() => vi.fn());
+const mockUseSetAccountQuota = vi.hoisted(() => vi.fn());
+const mockUseSetPassword = vi.hoisted(() => vi.fn());
+const mockUseLoginAsMutation = vi.hoisted(() => vi.fn());
+const mockGetLoginAs = vi.hoisted(() => vi.fn());
+const mockCheckRightRequest = vi.hoisted(() => vi.fn());
+const mockFlushCache = vi.hoisted(() => vi.fn());
+const mockSetCoreAttributes = vi.hoisted(() => vi.fn());
+const mockUseIsAdvanced = vi.hoisted(() => vi.fn());
+const mockUseSnackbar = vi.hoisted(() => vi.fn());
+const mockUseUserAccount = vi.hoisted(() => vi.fn());
+const mockUseUserSettings = vi.hoisted(() => vi.fn());
+const mockCreateSnackbar = vi.hoisted(() => vi.fn());
+const mockUseQuotaNotificationConfig = vi.hoisted(() => vi.fn(() => ({ data: undefined })));
+const mockQuotaNotificationState = vi.hoisted(() => ({
+  isDirty: false,
+  validate: vi.fn(() => null),
+  reset: vi.fn(),
+  save: vi.fn(),
+}));
+
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: (_key: string, fallback?: string) => fallback ?? _key }),
+}));
+
+vi.mock('@zextras/ui-shared', () => ({
+  flushCache: mockFlushCache,
+  setCoreAttributes: mockSetCoreAttributes,
+  useIsAdvanced: mockUseIsAdvanced,
+  useQuotaNotificationConfig: mockUseQuotaNotificationConfig,
+  useQuotaNotificationState: () => mockQuotaNotificationState,
+  useSnackbar: mockUseSnackbar,
+  useUserAccount: mockUseUserAccount,
+  useUserSettings: mockUseUserSettings,
+}));
+
+vi.mock('../../../services/check-right', () => ({
+  checkRightRequest: mockCheckRightRequest,
+}));
+
+vi.mock('../../../services/use-account-detail', () => ({
+  useAccountDetail: mockUseAccountDetail,
+  useAccountSpecificDetail: mockUseAccountSpecificDetail,
+}));
+
+vi.mock('../../../services/use-account-core-attributes', () => ({
+  useAccountCoreAttributes: mockUseAccountCoreAttributes,
+}));
+
+vi.mock('../../../services/use-cos-detail', () => ({
+  useCosDetail: mockUseCosDetail,
+}));
+
+vi.mock('../../../services/use-signatures', () => ({
+  useSignatures: mockUseSignatures,
+}));
+
+vi.mock('../../../services/use-account-membership', () => ({
+  useAccountMembership: mockUseAccountMembership,
+}));
+
+vi.mock('../../../services/use-user-sessions', () => ({
+  useUserSessions: mockUseUserSessions,
+}));
+
+vi.mock('../../../services/use-otp-credential-list', () => ({
+  useOtpList: mockUseOtpList,
+  useCredentialList: mockUseCredentialList,
+}));
+
+vi.mock('../../../services/use-account-grants', () => ({
+  useAccountGrants: mockUseAccountGrants,
+}));
+
+vi.mock('../../../services/use-account-quota', () => ({
+  useAccountQuota: mockUseAccountQuota,
+}));
+
+vi.mock('../../../services/use-add-account-alias', () => ({
+  useAddAccountAlias: mockUseAddAccountAlias,
+}));
+
+vi.mock('../../../services/use-delete-account-alias', () => ({
+  useDeleteAccountAlias: mockUseDeleteAccountAlias,
+}));
+
+vi.mock('../../../services/use-login-as', () => ({
+  getLoginAs: mockGetLoginAs,
+  loginAsQueryKey: (accountId: string) => ['login-as', accountId] as const,
+  useLoginAsMutation: mockUseLoginAsMutation,
+}));
+
+vi.mock('../../../services/use-modify-account-attributes', () => ({
+  useModifyAccountAttributes: mockUseModifyAccountAttributes,
+}));
+
+vi.mock('../../../services/use-remove-distribution-list-member', () => ({
+  useRemoveDistributionListMember: mockUseRemoveDistributionListMember,
+}));
+
+vi.mock('../../../services/use-rename-account', () => ({
+  useRenameAccount: mockUseRenameAccount,
+}));
+
+vi.mock('../../../services/use-set-account-quota', () => ({
+  useSetAccountQuota: mockUseSetAccountQuota,
+}));
+
+vi.mock('../../../services/use-set-password', () => ({
+  useSetPassword: mockUseSetPassword,
+}));
+
+import { useAccountFormProvider } from '../account-form-provider';
+
+function createWrapper(queryClient: QueryClient) {
+  const Wrapper = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  );
+  Wrapper.displayName = 'Wrapper';
+  return Wrapper;
+}
+
+function createDetail(overrides: Record<string, unknown> = {}): Record<string, any> {
+  return {
+    zimbraId: 'acc-1',
+    name: 'jane@example.com',
+    sn: 'Doe',
+    displayName: 'Old Display Name',
+    ...overrides,
+  };
+}
+
+describe('useAccountFormProvider', () => {
+  const account = { id: 'acc-1', name: 'jane@example.com' };
+  const onSaved = vi.fn();
+  const onDomainRenamed = vi.fn();
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+
+    mockUseAccountSpecificDetail.mockReturnValue({ data: {} });
+    mockUseCosDetail.mockReturnValue({ data: {} });
+    mockUseSignatures.mockReturnValue({ data: [] });
+    mockUseAccountMembership.mockReturnValue({ data: [] });
+    mockUseUserSessions.mockReturnValue({ data: [] });
+    mockUseOtpList.mockReturnValue({ data: [] });
+    mockUseCredentialList.mockReturnValue({ data: [] });
+    mockUseAccountGrants.mockReturnValue({ data: undefined, refetch: vi.fn() });
+    mockUseAccountQuota.mockReturnValue({ data: undefined });
+    mockUseAccountCoreAttributes.mockReturnValue({ data: undefined });
+    mockUseAddAccountAlias.mockReturnValue({ mutateAsync: vi.fn().mockResolvedValue({}) });
+    mockUseDeleteAccountAlias.mockReturnValue({ mutateAsync: vi.fn().mockResolvedValue({}) });
+    mockUseModifyAccountAttributes.mockReturnValue({
+      mutateAsync: vi.fn().mockResolvedValue({ ok: true }),
+    });
+    mockUseRemoveDistributionListMember.mockReturnValue({
+      mutateAsync: vi.fn().mockResolvedValue({}),
+    });
+    mockUseRenameAccount.mockReturnValue({ mutateAsync: vi.fn().mockResolvedValue({}) });
+    mockUseSetAccountQuota.mockReturnValue({ mutateAsync: vi.fn().mockResolvedValue({}) });
+    mockUseSetPassword.mockReturnValue({ mutateAsync: vi.fn().mockResolvedValue({}) });
+    mockUseLoginAsMutation.mockReturnValue({ mutateAsync: vi.fn().mockResolvedValue(undefined) });
+    mockGetLoginAs.mockResolvedValue(false);
+    mockCheckRightRequest.mockResolvedValue({ allow: false });
+    mockFlushCache.mockResolvedValue(undefined);
+    mockSetCoreAttributes.mockResolvedValue({});
+    mockUseIsAdvanced.mockReturnValue(false);
+    mockUseSnackbar.mockReturnValue(mockCreateSnackbar);
+    mockUseUserAccount.mockReturnValue({ id: 'other-admin' });
+    mockUseUserSettings.mockReturnValue({ attrs: { zimbraIsAdminAccount: 'FALSE' } });
+    mockUseAccountDetail.mockReturnValue({ data: createDetail() });
+  });
+
+  it('syncs the baseline when only the Login as flag changes (keeping detail/quota/core attrs stable)', async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    mockUseIsAdvanced.mockReturnValue(true);
+    const detail = createDetail();
+    mockUseAccountDetail.mockReturnValue({ data: detail });
+    queryClient.setQueryData(['login-as', account.id], false);
+
+    const { result } = renderHook(
+      () => useAccountFormProvider({ account, onSaved, onDomainRenamed }),
+      { wrapper: createWrapper(queryClient) },
+    );
+
+    await waitFor(() => expect(result.current.savedValues.loginAs).toBe(false));
+
+    act(() => {
+      queryClient.setQueryData(['login-as', account.id], true);
+    });
+
+    await waitFor(() => expect(result.current.savedValues.loginAs).toBe(true));
+  });
+
+  it('flushes the account cache after saving when the current user is a global admin', async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    mockUseUserSettings.mockReturnValue({ attrs: { zimbraIsAdminAccount: 'TRUE' } });
+
+    const { result } = renderHook(
+      () => useAccountFormProvider({ account, onSaved, onDomainRenamed }),
+      { wrapper: createWrapper(queryClient) },
+    );
+
+    await waitFor(() => expect(result.current.savedValues.sn).toBe('Doe'));
+
+    act(() => {
+      result.current.form.setFieldValue('displayName', 'New Display Name');
+    });
+    await act(async () => {
+      await result.current.form.handleSubmit();
+    });
+
+    expect(mockFlushCache).toHaveBeenCalledWith('account', 'id', 'acc-1');
+  });
+
+  it('does not flush the account cache after saving when the current user is not a global admin', async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    mockUseUserSettings.mockReturnValue({ attrs: { zimbraIsAdminAccount: 'FALSE' } });
+
+    const { result } = renderHook(
+      () => useAccountFormProvider({ account, onSaved, onDomainRenamed }),
+      { wrapper: createWrapper(queryClient) },
+    );
+
+    await waitFor(() => expect(result.current.savedValues.sn).toBe('Doe'));
+
+    act(() => {
+      result.current.form.setFieldValue('displayName', 'Another Display Name');
+    });
+    await act(async () => {
+      await result.current.form.handleSubmit();
+    });
+
+    const modifyAccountAttributes = mockUseModifyAccountAttributes.mock.results[0]?.value;
+    expect(modifyAccountAttributes.mutateAsync).toHaveBeenCalled();
+    expect(mockFlushCache).not.toHaveBeenCalled();
+  });
+
+  it('blocks submission and shows an error when the surname is blank', async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { result } = renderHook(
+      () => useAccountFormProvider({ account, onSaved, onDomainRenamed }),
+      { wrapper: createWrapper(queryClient) },
+    );
+
+    await waitFor(() => expect(result.current.savedValues.sn).toBe('Doe'));
+
+    act(() => {
+      result.current.form.setFieldValue('sn', '   ');
+    });
+    await act(async () => {
+      await result.current.form.handleSubmit();
+    });
+
+    expect(mockCreateSnackbar).toHaveBeenCalledWith(
+      expect.objectContaining({ label: 'Surname is required' }),
+    );
+    const modifyAccountAttributes = mockUseModifyAccountAttributes.mock.results[0]?.value;
+    expect(modifyAccountAttributes.mutateAsync).not.toHaveBeenCalled();
+  });
+
+  it('blocks submission and shows an error when the new password is too short', async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { result } = renderHook(
+      () => useAccountFormProvider({ account, onSaved, onDomainRenamed }),
+      { wrapper: createWrapper(queryClient) },
+    );
+
+    await waitFor(() => expect(result.current.savedValues.sn).toBe('Doe'));
+
+    act(() => {
+      result.current.form.setFieldValue('password', '123');
+      result.current.form.setFieldValue('repeatPassword', '123');
+    });
+    await act(async () => {
+      await result.current.form.handleSubmit();
+    });
+
+    expect(mockCreateSnackbar).toHaveBeenCalledWith(
+      expect.objectContaining({ label: 'Password should be more than 5 character' }),
+    );
+    const modifyAccountAttributes = mockUseModifyAccountAttributes.mock.results[0]?.value;
+    expect(modifyAccountAttributes.mutateAsync).not.toHaveBeenCalled();
+  });
+
+  it('skips resetting the form from fresh data while the form is touched', async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const detail = createDetail();
+    mockUseAccountDetail.mockReturnValue({ data: detail });
+    mockUseIsAdvanced.mockReturnValue(false);
+
+    const { result, rerender } = renderHook(
+      () => useAccountFormProvider({ account, onSaved, onDomainRenamed }),
+      { wrapper: createWrapper(queryClient) },
+    );
+
+    await waitFor(() => expect(result.current.savedValues.sn).toBe('Doe'));
+
+    act(() => {
+      result.current.form.setFieldValue('sn', 'ChangedByUser');
+    });
+    expect(result.current.form.state.isTouched).toBe(true);
+
+    mockUseIsAdvanced.mockReturnValue(true);
+    rerender();
+
+    expect(result.current.form.state.values.sn).toBe('ChangedByUser');
+  });
+
+  it('resets the form to the last saved values via resetToSaved', async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { result } = renderHook(
+      () => useAccountFormProvider({ account, onSaved, onDomainRenamed }),
+      { wrapper: createWrapper(queryClient) },
+    );
+
+    await waitFor(() => expect(result.current.savedValues.sn).toBe('Doe'));
+
+    act(() => {
+      result.current.form.setFieldValue('sn', 'DirtyName');
+    });
+    expect(result.current.form.state.values.sn).toBe('DirtyName');
+
+    act(() => {
+      result.current.resetToSaved();
+    });
+
+    expect(result.current.form.state.values.sn).toBe('Doe');
+  });
+
+  it('refetches account grants via refetchGrants', async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const refetch = vi.fn();
+    mockUseAccountGrants.mockReturnValue({ data: undefined, refetch });
+
+    const { result } = renderHook(
+      () => useAccountFormProvider({ account, onSaved, onDomainRenamed }),
+      { wrapper: createWrapper(queryClient) },
+    );
+
+    await waitFor(() => expect(result.current.savedValues.sn).toBe('Doe'));
+
+    act(() => {
+      result.current.refetchGrants();
+    });
+
+    expect(refetch).toHaveBeenCalledTimes(1);
+  });
+});

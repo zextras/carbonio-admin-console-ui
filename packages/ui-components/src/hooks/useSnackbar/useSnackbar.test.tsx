@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   type CreateSnackbarFn,
   SnackbarManagerContext,
-} from '../../components/utilities/SnackbarManager';
+} from '../../components/utilities/snackbar-manager';
 import { useSnackbar } from './useSnackbar';
 
 describe('useSnackbar', () => {
@@ -36,7 +36,7 @@ describe('useSnackbar', () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     const { result } = renderHook(() => useSnackbar());
-    const close = result.current({ key: 'k', label: 'hello' });
+    const close = result.current({ label: 'hello' });
 
     expect(consoleError).toHaveBeenCalledWith('snackbar manager context not initialized');
     expect(close()).toBeUndefined();

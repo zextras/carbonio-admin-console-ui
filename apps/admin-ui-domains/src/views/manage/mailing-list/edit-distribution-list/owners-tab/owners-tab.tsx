@@ -178,41 +178,29 @@ export const OwnersTab: FC<OwnersTabProps> = ({
         const fault = responses.find((r: any) => r?.Fault);
         if (fault) {
           createSnackbar({
-            key: 'error',
             severity: 'error',
             label: fault?.Fault?.Reason?.Text,
-            autoHideTimeout: 3000,
-            hideButton: true,
-            replace: true,
           });
         } else {
           const updatedOwners = uniq(ownersList.concat(newOwners));
           form.setFieldValue('ownersList', updatedOwners);
           setSearchOwner('');
           createSnackbar({
-            key: 'success',
             severity: 'success',
             label: t(
               'domain.distributionList.ownerAddedSuccessfully',
               'Owner has been added successfully',
             ),
-            autoHideTimeout: 3000,
-            hideButton: true,
-            replace: true,
           });
         }
         setIsRequestInProgress(false);
       })
       .catch((error: any) => {
         createSnackbar({
-          key: 'error',
           severity: 'error',
           label: error?.message
             ? error?.message
             : t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
         });
         setIsRequestInProgress(false);
       });
@@ -244,12 +232,8 @@ export const OwnersTab: FC<OwnersTabProps> = ({
       .then((response: any) => {
         if (response?.Fault) {
           createSnackbar({
-            key: 'error',
             severity: 'error',
             label: response?.Fault?.Reason?.Text,
-            autoHideTimeout: 3000,
-            hideButton: true,
-            replace: true,
           });
         } else {
           const updatedOwners = ownersList.filter(
@@ -258,15 +242,11 @@ export const OwnersTab: FC<OwnersTabProps> = ({
           form.setFieldValue('ownersList', updatedOwners);
           setSelectedOwnerListMember([]);
           createSnackbar({
-            key: 'success',
             severity: 'success',
             label: t(
               'domain.distributionList.ownerDeletedSuccessfully',
               'Owner has been removed successfully',
             ),
-            autoHideTimeout: 3000,
-            hideButton: true,
-            replace: true,
           });
         }
         setIsRequestInProgress(false);
@@ -274,14 +254,10 @@ export const OwnersTab: FC<OwnersTabProps> = ({
       })
       .catch((error: any) => {
         createSnackbar({
-          key: 'error',
           severity: 'error',
           label: error?.message
             ? error?.message
             : t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-          autoHideTimeout: 3000,
-          hideButton: true,
-          replace: true,
         });
         setIsRequestInProgress(false);
         closeDeleteOwnerHandler();

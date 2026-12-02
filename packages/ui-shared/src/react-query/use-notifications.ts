@@ -89,7 +89,6 @@ export const useReadUnreadNotification = () => {
 		onSuccess: (_content, variables) => {
 			if (variables.showMessage !== false) {
 				createSnackbar({
-					key: 'success',
 					severity: 'success',
 					label: variables.notification.ack
 						? t(
@@ -100,23 +99,16 @@ export const useReadUnreadNotification = () => {
 								'notification.notification_mark_read_successfully',
 								'Notification mark as read successfully',
 							),
-					autoHideTimeout: 3000,
-					hideButton: true,
-					replace: true,
 				});
 			}
 			void queryClient.invalidateQueries({ queryKey: notificationsQueryKeys.all });
 		},
 		onError: (error: Error) => {
 			createSnackbar({
-				key: 'error',
 				severity: 'error',
 				label:
 					error?.message ||
 					t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-				autoHideTimeout: 3000,
-				hideButton: true,
-				replace: true,
 			});
 		},
 	});

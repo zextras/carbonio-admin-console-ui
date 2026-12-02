@@ -28,10 +28,6 @@ export function resolveErrorLabel(error: unknown, t: TFunction, fallback?: strin
 }
 
 export const generateSnackbarFromError = (error: Error, t: TFunction): CreateSnackbarFnArgs => ({
-	key: 'error',
 	severity: 'error',
-	label: resolveErrorLabel(error, t),
-	autoHideTimeout: 3000,
-	hideButton: true,
-	replace: true
+	label: resolveErrorLabel(error, t)
 });

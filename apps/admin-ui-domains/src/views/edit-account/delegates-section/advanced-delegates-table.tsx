@@ -120,15 +120,11 @@ export const AdvancedDelegatesTable = ({
 
 			if (!editMode) {
 				createSnackbar({
-					key: 'success',
 					severity: 'success',
 					label: t(
 						'account_details.delegate_deleted_successfully',
 						'Delegate`s rights deleted successfully',
 					),
-					autoHideTimeout: 3000,
-					hideButton: true,
-					replace: true,
 				});
 			}
 		}
@@ -183,14 +179,10 @@ export const AdvancedDelegatesTable = ({
 						setShowCreateIdentity(false);
 
 						createSnackbar({
-							key: 'success',
 							severity: 'success',
 							label: editMode
 								? t('account_details.delegate_updated_successfully', 'Delegate`s rights updated successfully')
 								: t('account_details.delegate_created_successfully', 'Delegate`s rights created successfully'),
-							autoHideTimeout: 3000,
-							hideButton: true,
-							replace: true,
 						});
 					},
 				},

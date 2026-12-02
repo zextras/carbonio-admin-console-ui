@@ -33,7 +33,6 @@ type QuarantineActionContext = {
 function onErrorSnackbar({ createSnackbar, t }: QuarantineActionContext) {
   return (error: Error): void => {
     createSnackbar({
-      key: 'error',
       severity: 'error',
       label:
         error?.message ||
@@ -51,7 +50,6 @@ export const useDeleteQuarantineMessage = () => {
     mutationFn: (id: string) => msgActionRequest(id, 'delete'),
     onSuccess: () => {
       createSnackbar({
-        key: 'info',
         severity: 'info',
         label: t('quarantine.message_deleted', 'Message deleted'),
         ...SNACKBAR_OPTS,
@@ -70,7 +68,6 @@ export const useDeliverQuarantineMessage = () => {
     mutationFn: (msg: IncompleteMessage) => bounceMsgRequest(msg),
     onSuccess: () => {
       createSnackbar({
-        key: 'info',
         severity: 'info',
         label: t('quarantine.message_delivered', 'Message delivered'),
         ...SNACKBAR_OPTS,
@@ -89,7 +86,6 @@ export const useRemoveQuarantineAttachment = () => {
     mutationFn: ({ id, part }: { id: string; part: string }) => removeAttachmentsRequest(id, part),
     onSuccess: () => {
       createSnackbar({
-        key: 'info',
         severity: 'info',
         label: t('quarantine.attachment_deleted', 'Attachment deleted'),
         ...SNACKBAR_OPTS,
@@ -148,7 +144,6 @@ export const useRecreateQuarantineAccount = () => {
     },
     onSuccess: () => {
       createSnackbar({
-        key: 'success',
         severity: 'success',
         label: t('label.account_created_successfully', 'The account has been created successfully'),
         ...SNACKBAR_OPTS,
