@@ -7,6 +7,7 @@ import { getQueryClient, setupBrowserTest } from 'admin-ui-test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 
+import { globalLoginAsEnabledQueryKey } from '../../../services/get-global-login-as-enabled';
 import { getUserLoginAsQueryKey } from '../../../services/get-user-login-as';
 
 const mockGetAccountMembershipRequest = vi.hoisted(() => vi.fn());
@@ -59,6 +60,7 @@ function setupTest(): ReturnType<typeof getQueryClient> {
     attrs: { zimbraIsAdminAccount: 'TRUE' },
   });
   queryClient.setQueryData(['account', 'info'], { id: 'acc-1', name: 'jane@example.com' });
+  queryClient.setQueryData(globalLoginAsEnabledQueryKey, true);
   queryClient.setQueryData(getUserLoginAsQueryKey, false);
 
   setupBrowserTest(
@@ -84,6 +86,7 @@ function setupGlobalAdminTest(): void {
   queryClient.setQueryData(['account', 'settings'], {
     attrs: { zimbraIsAdminAccount: 'TRUE' },
   });
+  queryClient.setQueryData(globalLoginAsEnabledQueryKey, true);
   setupBrowserTest(
     <AccountFormTestProvider
       values={{
@@ -106,6 +109,7 @@ function setupNonGlobalAdminTest(): void {
   queryClient.setQueryData(['account', 'settings'], {
     attrs: { zimbraIsAdminAccount: 'FALSE' },
   });
+  queryClient.setQueryData(globalLoginAsEnabledQueryKey, true);
   setupBrowserTest(
     <AccountFormTestProvider
       values={{
@@ -128,6 +132,7 @@ function setupPromotableAccountTest(): void {
   queryClient.setQueryData(['account', 'settings'], {
     attrs: { zimbraIsAdminAccount: 'TRUE' },
   });
+  queryClient.setQueryData(globalLoginAsEnabledQueryKey, true);
   setupBrowserTest(
     <AccountFormTestProvider
       values={{
@@ -150,6 +155,7 @@ function setupGlobalAdminWithLoginAsTest(): void {
   queryClient.setQueryData(['account', 'settings'], {
     attrs: { zimbraIsAdminAccount: 'TRUE' },
   });
+  queryClient.setQueryData(globalLoginAsEnabledQueryKey, true);
   setupBrowserTest(
     <AccountFormTestProvider
       values={{
@@ -270,6 +276,33 @@ describe('EditAccountAdministrationSection (browser)', () => {
 
   it('hides Login as user from authenticated users who are not global admins', async () => {
     setupNonGlobalAdminTest();
+
+    await expect
+      .element(page.getByRole('switch', { name: LOGIN_AS_USER_LABEL }))
+      .not.toBeInTheDocument();
+  });
+
+  it('hides Login as user when global enableLoginAs is false', async () => {
+    const queryClient = getQueryClient();
+    queryClient.setQueryData(['advanced-supported'], { supported: true });
+    queryClient.setQueryData(['account', 'settings'], {
+      attrs: { zimbraIsAdminAccount: 'TRUE' },
+    });
+    queryClient.setQueryData(globalLoginAsEnabledQueryKey, false);
+    setupBrowserTest(
+      <AccountFormTestProvider
+        values={{
+          zimbraId: 'acc-1',
+          name: 'jane@example.com',
+          zimbraIsAdminAccount: 'TRUE',
+          zimbraIsDelegatedAdminAccount: 'FALSE',
+          loginAs: true,
+        }}
+      >
+        <EditAccountAdministrationSection />
+      </AccountFormTestProvider>,
+      { queryClient },
+    );
 
     await expect
       .element(page.getByRole('switch', { name: LOGIN_AS_USER_LABEL }))
