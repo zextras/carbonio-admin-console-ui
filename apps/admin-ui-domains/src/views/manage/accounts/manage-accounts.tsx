@@ -249,7 +249,6 @@ export const ManageAccounts = () => {
 		!!domainName,
 	);
 
-	// Unfiltered catalog total for the page subtitle (table/pagination keep the filtered total).
 	const { data: allAccountsData } = useAccountListDirectory(
 		{
 			attr: ACCOUNT_LIST_ATTRS,

@@ -121,9 +121,6 @@ function setupSearchDirectoryInterceptor(
         searchTotal: searchTotal ?? accounts.length,
         more: false,
     };
-    // Mount fires filtered list + unfiltered catalog SearchDirectory calls.
-    // MSW uses the latest matching handler for every request, so register the
-    // catalog/list pair as two identical handlers and await the topmost one.
     void createBrowserSoapAPIInterceptor<
         { query?: string; offset?: number } & Record<string, unknown>,
         Record<string, unknown>
