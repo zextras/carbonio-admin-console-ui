@@ -571,9 +571,11 @@ const ChipInputComponent = <TValue = unknown,>({
     setIsOpen,
   });
 
+  // suggestionOpen already implies non-empty options; captured once so the mount notification
+  // depends only on the initial render.
   const initialSuggestionOpenRef = useRef(suggestionOpen);
   useEffect(() => {
-    if (initialSuggestionOpenRef.current && !isEmpty(options)) {
+    if (initialSuggestionOpenRef.current) {
       onOptionsDisplayChange?.(true);
     }
   }, []);
