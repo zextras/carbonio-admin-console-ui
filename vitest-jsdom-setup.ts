@@ -97,7 +97,7 @@ beforeEach(() => {
 });
 
 beforeAll(() => {
-  server.listen({ onUnhandledRequest: 'warn' });
+  server.listen({ onUnhandledFrame: 'warn' });
 });
 
 afterAll(() => {
