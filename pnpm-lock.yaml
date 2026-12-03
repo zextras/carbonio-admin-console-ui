@@ -348,8 +348,8 @@ importers:
         specifier: ^2.6.0
         version: 2.6.0
       i18next:
-        specifier: ^26.3.1
-        version: 26.7.2(@typescript/typescript6@6.0.2)
+        specifier: ^27.2.10
+        version: 27.2.10(@typescript/typescript6@6.0.2)
       immer:
         specifier: 11.1.8
         version: 11.1.8
@@ -366,8 +366,8 @@ importers:
         specifier: ^2.2.2
         version: 2.2.2
       react-i18next:
-        specifier: ^17.0.8
-        version: 17.1.13(@typescript/typescript6@6.0.2)(i18next@26.7.2(@typescript/typescript6@6.0.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^18.0.3
+        version: 18.0.3(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(i18next@27.2.10(@typescript/typescript6@6.0.2))(react@19.3.1)
       react-router:
         specifier: ^8.3.0
         version: 8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -520,8 +520,8 @@ importers:
         specifier: ^4.4.0
         version: 4.4.0
       i18next:
-        specifier: ^26.3.1
-        version: 26.7.2(@typescript/typescript6@6.0.2)
+        specifier: ^27.2.10
+        version: 27.2.10(@typescript/typescript6@6.0.2)
       i18next-http-backend:
         specifier: ^4.0.0
         version: 4.1.2
@@ -538,8 +538,8 @@ importers:
         specifier: ^19.2.7
         version: 19.3.1(react@19.3.1)
       react-i18next:
-        specifier: ^17.0.8
-        version: 17.1.13(@typescript/typescript6@6.0.2)(i18next@26.7.2(@typescript/typescript6@6.0.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^18.0.3
+        version: 18.0.3(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(i18next@27.2.10(@typescript/typescript6@6.0.2))(react@19.3.1)
       react-router:
         specifier: ^8.3.0
         version: 8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -674,8 +674,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/ui-shared
       i18next:
-        specifier: ^26.3.1
-        version: 26.7.2(@typescript/typescript6@6.0.2)
+        specifier: ^27.2.10
+        version: 27.2.10(@typescript/typescript6@6.0.2)
       immer:
         specifier: 11.1.8
         version: 11.1.8
@@ -686,8 +686,8 @@ importers:
         specifier: ^19.2.7
         version: 19.3.1
       react-i18next:
-        specifier: ^17.0.8
-        version: 17.1.13(@typescript/typescript6@6.0.2)(i18next@26.7.2(@typescript/typescript6@6.0.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^18.0.3
+        version: 18.0.3(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(i18next@27.2.10(@typescript/typescript6@6.0.2))(react@19.3.1)
       react-router:
         specifier: ^8.3.0
         version: 8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -792,14 +792,14 @@ importers:
         specifier: workspace:*
         version: link:../../packages/ui-shared
       i18next:
-        specifier: ^26.3.1
-        version: 26.7.2(@typescript/typescript6@6.0.2)
+        specifier: ^27.2.10
+        version: 27.2.10(@typescript/typescript6@6.0.2)
       react:
         specifier: ^19.2.7
         version: 19.3.1
       react-i18next:
-        specifier: ^17.0.8
-        version: 17.1.13(@typescript/typescript6@6.0.2)(i18next@26.7.2(@typescript/typescript6@6.0.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^18.0.3
+        version: 18.0.3(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(i18next@27.2.10(@typescript/typescript6@6.0.2))(react@19.3.1)
       react-router:
         specifier: ^8.3.0
         version: 8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -916,8 +916,8 @@ importers:
         specifier: ^2.6.0
         version: 2.6.0
       i18next:
-        specifier: ^26.3.1
-        version: 26.7.2(@typescript/typescript6@6.0.2)
+        specifier: ^27.2.10
+        version: 27.2.10(@typescript/typescript6@6.0.2)
       immer:
         specifier: 11.1.8
         version: 11.1.8
@@ -937,8 +937,8 @@ importers:
         specifier: ^2.2.2
         version: 2.2.2
       react-i18next:
-        specifier: ^17.0.8
-        version: 17.1.13(@typescript/typescript6@6.0.2)(i18next@26.7.2(@typescript/typescript6@6.0.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^18.0.3
+        version: 18.0.3(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(i18next@27.2.10(@typescript/typescript6@6.0.2))(react@19.3.1)
       react-router:
         specifier: ^8.3.0
         version: 8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1067,8 +1067,8 @@ importers:
         specifier: ^2.6.0
         version: 2.6.0
       i18next:
-        specifier: ^26.3.1
-        version: 26.7.2(@typescript/typescript6@6.0.2)
+        specifier: ^27.2.10
+        version: 27.2.10(@typescript/typescript6@6.0.2)
       immer:
         specifier: 11.1.8
         version: 11.1.8
@@ -1088,8 +1088,8 @@ importers:
         specifier: ^2.2.2
         version: 2.2.2
       react-i18next:
-        specifier: ^17.0.8
-        version: 17.1.13(@typescript/typescript6@6.0.2)(i18next@26.7.2(@typescript/typescript6@6.0.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^18.0.3
+        version: 18.0.3(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(i18next@27.2.10(@typescript/typescript6@6.0.2))(react@19.3.1)
       react-router:
         specifier: ^8.3.0
         version: 8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1218,8 +1218,8 @@ importers:
         specifier: ^2.6.0
         version: 2.6.0
       i18next:
-        specifier: ^26.3.1
-        version: 26.7.2(@typescript/typescript6@6.0.2)
+        specifier: ^27.2.10
+        version: 27.2.10(@typescript/typescript6@6.0.2)
       immer:
         specifier: 11.1.8
         version: 11.1.8
@@ -1239,8 +1239,8 @@ importers:
         specifier: ^2.2.2
         version: 2.2.2
       react-i18next:
-        specifier: ^17.0.8
-        version: 17.1.13(@typescript/typescript6@6.0.2)(i18next@26.7.2(@typescript/typescript6@6.0.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^18.0.3
+        version: 18.0.3(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(i18next@27.2.10(@typescript/typescript6@6.0.2))(react@19.3.1)
       react-router:
         specifier: ^8.3.0
         version: 8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1351,14 +1351,14 @@ importers:
         specifier: workspace:*
         version: link:../../packages/ui-shared
       i18next:
-        specifier: ^26.3.1
-        version: 26.7.2(@typescript/typescript6@6.0.2)
+        specifier: ^27.2.10
+        version: 27.2.10(@typescript/typescript6@6.0.2)
       react:
         specifier: ^19.2.7
         version: 19.3.1
       react-i18next:
-        specifier: ^17.0.8
-        version: 17.1.13(@typescript/typescript6@6.0.2)(i18next@26.7.2(@typescript/typescript6@6.0.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^18.0.3
+        version: 18.0.3(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(i18next@27.2.10(@typescript/typescript6@6.0.2))(react@19.3.1)
       react-router:
         specifier: ^8.3.0
         version: 8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1469,8 +1469,8 @@ importers:
         specifier: ^2.6.0
         version: 2.6.0
       i18next:
-        specifier: ^26.3.1
-        version: 26.7.2(@typescript/typescript6@6.0.2)
+        specifier: ^27.2.10
+        version: 27.2.10(@typescript/typescript6@6.0.2)
       immer:
         specifier: 11.1.8
         version: 11.1.8
@@ -1490,8 +1490,8 @@ importers:
         specifier: ^2.2.2
         version: 2.2.2
       react-i18next:
-        specifier: ^17.0.8
-        version: 17.1.13(@typescript/typescript6@6.0.2)(i18next@26.7.2(@typescript/typescript6@6.0.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^18.0.3
+        version: 18.0.3(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(i18next@27.2.10(@typescript/typescript6@6.0.2))(react@19.3.1)
       react-router:
         specifier: ^8.3.0
         version: 8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1611,8 +1611,8 @@ importers:
         specifier: ^2.6.0
         version: 2.6.0
       i18next:
-        specifier: ^26.3.1
-        version: 26.7.2(@typescript/typescript6@6.0.2)
+        specifier: ^27.2.10
+        version: 27.2.10(@typescript/typescript6@6.0.2)
       immer:
         specifier: 11.1.8
         version: 11.1.8
@@ -1632,8 +1632,8 @@ importers:
         specifier: ^2.2.2
         version: 2.2.2
       react-i18next:
-        specifier: ^17.0.8
-        version: 17.1.13(@typescript/typescript6@6.0.2)(i18next@26.7.2(@typescript/typescript6@6.0.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^18.0.3
+        version: 18.0.3(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(i18next@27.2.10(@typescript/typescript6@6.0.2))(react@19.3.1)
       react-router:
         specifier: ^8.3.0
         version: 8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1756,8 +1756,8 @@ importers:
         specifier: ^2.6.0
         version: 2.6.0
       i18next:
-        specifier: ^26.3.1
-        version: 26.7.2(@typescript/typescript6@6.0.2)
+        specifier: ^27.2.10
+        version: 27.2.10(@typescript/typescript6@6.0.2)
       immer:
         specifier: 11.1.8
         version: 11.1.8
@@ -1777,8 +1777,8 @@ importers:
         specifier: ^2.2.2
         version: 2.2.2
       react-i18next:
-        specifier: ^17.0.8
-        version: 17.1.13(@typescript/typescript6@6.0.2)(i18next@26.7.2(@typescript/typescript6@6.0.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^18.0.3
+        version: 18.0.3(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(i18next@27.2.10(@typescript/typescript6@6.0.2))(react@19.3.1)
       react-router:
         specifier: ^8.3.0
         version: 8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1898,8 +1898,8 @@ importers:
         specifier: ^2.6.0
         version: 2.6.0
       i18next:
-        specifier: ^26.3.1
-        version: 26.7.2(@typescript/typescript6@6.0.2)
+        specifier: ^27.2.10
+        version: 27.2.10(@typescript/typescript6@6.0.2)
       immer:
         specifier: 11.1.8
         version: 11.1.8
@@ -1919,8 +1919,8 @@ importers:
         specifier: ^2.2.2
         version: 2.2.2
       react-i18next:
-        specifier: ^17.0.8
-        version: 17.1.13(@typescript/typescript6@6.0.2)(i18next@26.7.2(@typescript/typescript6@6.0.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^18.0.3
+        version: 18.0.3(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(i18next@27.2.10(@typescript/typescript6@6.0.2))(react@19.3.1)
       react-router:
         specifier: ^8.3.0
         version: 8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -2028,8 +2028,8 @@ importers:
         specifier: workspace:*
         version: link:../ui-shared
       i18next:
-        specifier: ^26.3.1
-        version: 26.7.2(@typescript/typescript6@6.0.2)
+        specifier: ^27.2.10
+        version: 27.2.10(@typescript/typescript6@6.0.2)
       react:
         specifier: ^19.2.7
         version: 19.3.1
@@ -2116,8 +2116,8 @@ importers:
         specifier: ^4.3.1
         version: 4.3.1
       react-i18next:
-        specifier: ^17.0.8
-        version: 17.1.13(@typescript/typescript6@6.0.2)(i18next@26.7.2(@typescript/typescript6@6.0.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^18.0.3
+        version: 18.0.3(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(i18next@27.2.10(@typescript/typescript6@6.0.2))(react@19.3.1)
       react-router:
         specifier: ^8.3.0
         version: 8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -2195,8 +2195,8 @@ importers:
         specifier: ^4.4.0
         version: 4.4.0
       i18next:
-        specifier: ^26.3.1
-        version: 26.7.2(@typescript/typescript6@6.0.2)
+        specifier: ^27.2.10
+        version: 27.2.10(@typescript/typescript6@6.0.2)
       i18next-http-backend:
         specifier: ^4.0.0
         version: 4.1.2
@@ -2213,8 +2213,8 @@ importers:
         specifier: ^19.2.7
         version: 19.3.1(react@19.3.1)
       react-i18next:
-        specifier: ^17.0.8
-        version: 17.1.13(@typescript/typescript6@6.0.2)(i18next@26.7.2(@typescript/typescript6@6.0.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^18.0.3
+        version: 18.0.3(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(i18next@27.2.10(@typescript/typescript6@6.0.2))(react@19.3.1)
       react-router:
         specifier: ^8.3.0
         version: 8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -6316,8 +6316,9 @@ packages:
       typescript:
         optional: true
 
-  i18next@26.7.2:
-    resolution: {integrity: sha512-RsOY3BeaCDdkk52NeJSFAXELQ2rQXBO/tOub6L8ue2ICPfR/FRDWDOfEDg4xMPd1SqO5goVYQ6i72qWEUB/PPw==}
+  i18next@27.2.10:
+    resolution: {integrity: sha512-v2hQPOZ4yvfhK5CNyXevVjneTX85rDxgTKSV96tftmp89yrF1MEFIDV0i6jYKEnzR3lnWDe62HktDFy6624/UQ==}
+    engines: {node: '>=22'}
     peerDependencies:
       typescript: ^5 || ^6 || ^7
     peerDependenciesMeta:
@@ -7502,18 +7503,16 @@ packages:
     peerDependencies:
       react: ^19.3.1
 
-  react-i18next@17.1.13:
-    resolution: {integrity: sha512-ZxhOSlyKSKPtbUNPLwYMmE3w3bhoc0jaZJZ6bc7wGOT6cLbrbs//6m01HxCLtFdSjHvFpwFwoPhxxzIlHSs9cw==}
+  react-i18next@18.0.3:
+    resolution: {integrity: sha512-S84rtVuaKuiRtoCOspbGEaDlFjka+KvK/A5YCOr4LQ41XF3iJOrJ5rqQTD/jJHFVUf6X1i4ZMN5PGGgpz8NN6g==}
+    engines: {node: '>=22'}
     peerDependencies:
-      i18next: '>= 26.2.0'
-      react: '>= 16.8.0'
-      react-dom: '*'
-      react-native: '*'
+      '@types/react': '*'
+      i18next: '>= 27.0.1'
+      react: '>= 18.0.0'
       typescript: ^5 || ^6 || ^7
     peerDependenciesMeta:
-      react-dom:
-        optional: true
-      react-native:
+      '@types/react':
         optional: true
       typescript:
         optional: true
@@ -12699,7 +12698,7 @@ snapshots:
     optionalDependencies:
       typescript: '@typescript/typescript6@6.0.2'
 
-  i18next@26.7.2(@typescript/typescript6@6.0.2):
+  i18next@27.2.10(@typescript/typescript6@6.0.2):
     optionalDependencies:
       typescript: '@typescript/typescript6@6.0.2'
 
@@ -13801,15 +13800,13 @@ snapshots:
       react: 19.3.1
       scheduler: 0.28.0
 
-  react-i18next@17.1.13(@typescript/typescript6@6.0.2)(i18next@26.7.2(@typescript/typescript6@6.0.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  react-i18next@18.0.3(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(i18next@27.2.10(@typescript/typescript6@6.0.2))(react@19.3.1):
     dependencies:
-      '@babel/runtime': 7.29.17
       html-parse-stringify: 4.0.1
-      i18next: 26.7.2(@typescript/typescript6@6.0.2)
+      i18next: 27.2.10(@typescript/typescript6@6.0.2)
       react: 19.3.1
-      use-sync-external-store: 1.7.0(react@19.3.1)
     optionalDependencies:
-      react-dom: 19.3.1(react@19.3.1)
+      '@types/react': 19.3.3
       typescript: '@typescript/typescript6@6.0.2'
 
   react-is@16.13.1: {}
