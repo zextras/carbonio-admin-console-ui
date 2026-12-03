@@ -249,6 +249,22 @@ export const ManageAccounts = () => {
 		!!domainName,
 	);
 
+	// Unfiltered catalog total for the page subtitle (table/pagination keep the filtered total).
+	const { data: allAccountsData } = useAccountListDirectory(
+		{
+			attr: ACCOUNT_LIST_ATTRS,
+			type: 'accounts',
+			domainName,
+			query: '',
+			offset: 0,
+			limit: 1,
+			sortBy: 'name',
+			sortAscending: ASC,
+			select: selectAccountListWithTotal,
+		},
+		!!domainName,
+	);
+
 	if (data?.total !== totalRowCount) {
 		setTotalRowCount(data?.total);
 	}
@@ -293,6 +309,7 @@ export const ManageAccounts = () => {
 
 	const accounts: Array<AccountRowItem> = (data?.accounts ?? []).map(flattenAccountAttributes);
 	const totalAccount = data?.total ?? 0;
+	const totalAccountsCatalog = allAccountsData?.total ?? 0;
 	const tableStatus = resolveTableStatus(isPending, isError, accounts.length);
 
 	const filterDefs: Array<DataTableFilterDef> = [
@@ -435,7 +452,7 @@ export const ManageAccounts = () => {
 								</ds-text>
 								<ds-text as="p" size="small" weight="light" color="gray1">
 									{t('domain.accounts.count', '{{count}} accounts', {
-										count: totalAccount,
+										count: totalAccountsCatalog,
 									})}
 								</ds-text>
 							</div>

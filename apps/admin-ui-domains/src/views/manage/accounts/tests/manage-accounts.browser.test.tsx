@@ -116,17 +116,36 @@ function setupSearchDirectoryInterceptor(
     accounts: Array<AccountEntry> = ACCOUNTS,
     searchTotal?: number,
 ): Promise<{ query?: string; offset?: number } & Record<string, unknown>> {
-    return createBrowserSoapAPIInterceptor<
-        { query?: string; offset?: number } & Record<string, unknown>,
-        Record<string, unknown>
-    >('SearchDirectory', {
+    const response = {
         account: accounts,
         searchTotal: searchTotal ?? accounts.length,
         more: false,
-    });
+    };
+    // Mount fires filtered list + unfiltered catalog SearchDirectory calls.
+    // MSW uses the latest matching handler for every request, so register the
+    // catalog/list pair as two identical handlers and await the topmost one.
+    void createBrowserSoapAPIInterceptor<
+        { query?: string; offset?: number } & Record<string, unknown>,
+        Record<string, unknown>
+    >('SearchDirectory', response);
+    return createBrowserSoapAPIInterceptor<
+        { query?: string; offset?: number } & Record<string, unknown>,
+        Record<string, unknown>
+    >('SearchDirectory', response);
 }
 
-type DynamicSearchDirectoryParams = { offset?: number; limit?: number } & Record<string, unknown>;
+type DynamicSearchDirectoryParams = { offset?: number; limit?: number; query?: unknown } & Record<
+    string,
+    unknown
+>;
+
+function queryContent(params: DynamicSearchDirectoryParams): string {
+    const { query } = params;
+    if (typeof query === 'string') {
+        return query;
+    }
+    return (query as { _content?: string } | undefined)?._content ?? '';
+}
 
 /**
  * Persistent dynamic SearchDirectory handler (mirrors the domain-list
@@ -387,6 +406,33 @@ describe('ManageAccounts (browser)', () => {
 
             await expect.element(page.getByText('user1@example.com')).toBeInTheDocument();
         });
+
+        it('keeps the header account count unfiltered while search narrows the table', async () => {
+            interceptDynamicSearchDirectory((params) => {
+                const content = queryContent(params);
+                if (content.includes('user1')) {
+                    return {
+                        account: [ACCOUNTS[0]],
+                        searchTotal: 1,
+                        more: false,
+                    };
+                }
+                return { account: ACCOUNTS, searchTotal: ACCOUNTS.length, more: false };
+            });
+            await setupBrowserTest(<ManageAccounts />);
+
+            await expect.element(page.getByText('3 accounts')).toBeVisible();
+
+            const searchInput = page.getByLabelText("I'm looking for this account…");
+            await searchInput.fill('user1');
+
+            await expect
+                .poll(() => page.getByText('user2@example.com').elements(), { timeout: 5000 })
+                .toHaveLength(0);
+            await expect.element(page.getByText('user1@example.com')).toBeVisible();
+            await expect.element(page.getByText('3 accounts')).toBeVisible();
+            await expect.element(page.getByText('1 result')).toBeVisible();
+        }, 15_000);
     });
 
     describe('Account type detection', () => {
