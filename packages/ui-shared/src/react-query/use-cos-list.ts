@@ -21,16 +21,52 @@ type CosListResponse = {
 };
 
 type UseCosListOptions = {
-	searchQuery: string;
+	searchQuery?: string;
+	/** Full LDAP query; when set, replaces keyword-based searchQuery building. */
+	query?: string;
 	limit: number;
 	offset: number;
+	sortBy?: string;
+	sortAscending?: string;
+	attrs?: string;
 	enabled?: boolean;
+	select?: (res: CosListResponse) => unknown;
 };
 
-export const useCosList = ({ searchQuery, limit, offset, enabled = true }: UseCosListOptions) => {
+export const useCosList = ({
+	searchQuery = '',
+	query,
+	limit,
+	offset,
+	sortBy,
+	sortAscending,
+	attrs,
+	enabled = true,
+	select,
+}: UseCosListOptions) => {
 	return useQuery({
-		queryKey: ['cos', 'list', searchQuery, limit, offset],
-		queryFn: () => getCosList<CosListResponse>(searchQuery, limit, offset),
+		queryKey: [
+			'cos',
+			'list',
+			searchQuery,
+			query ?? null,
+			limit,
+			offset,
+			sortBy ?? null,
+			sortAscending ?? null,
+			attrs ?? null,
+		],
+		queryFn: () =>
+			getCosList<CosListResponse>({
+				searchKeyWord: searchQuery,
+				query,
+				limit,
+				offset,
+				sortBy,
+				sortAscending,
+				attrs,
+			}),
+		select,
 		enabled,
 		staleTime: 30_000,
 		retry: 1,

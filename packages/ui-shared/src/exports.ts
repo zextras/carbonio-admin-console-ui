@@ -226,6 +226,7 @@ import { useStickyBarStore } from './store/shared/sticky-bar';
 import { useUtilityBarStore } from './utility-bar/store';
 import {
   buildSearchFilterQuery,
+  COS_SEARCH_ATTRIBUTES,
   DOMAIN_SEARCH_ATTRIBUTES,
   joinLdapFragments,
   MAILBOX_SEARCH_ATTRIBUTES,
@@ -302,6 +303,7 @@ export {
   CARBONIO_LOGO_URL,
   CONFIG,
   CONTENT,
+  COS_SEARCH_ATTRIBUTES,
   cosQuotaQueryKey,
   DEFAULT_ADVANCED_DOCUMENTATION_URL,
   DOMAIN_SEARCH_ATTRIBUTES,

@@ -97,4 +97,34 @@ describe('getCosList', () => {
 
 		await expect(getCosList('test')).rejects.toThrow('SOAP fault');
 	});
+
+	it('should use a full LDAP query when query is provided on the params object', async () => {
+		vi.mocked(soapFetch).mockResolvedValue({ cos: [] });
+
+		await getCosList({
+			query: '(&(zimbraCosStatus=active)(|(cn=*default*)))',
+			limit: 10,
+			offset: 0,
+			attrs: 'cn,description,zimbraCosStatus',
+			sortBy: 'cn',
+			sortAscending: 'desc',
+		});
+
+		const callArgs = vi.mocked(soapFetch).mock.calls[0][1] as Record<string, unknown>;
+		expect(callArgs.query).toEqual({
+			_content: '(&(zimbraCosStatus=active)(|(cn=*default*)))',
+		});
+		expect(callArgs.attrs).toBe('cn,description,zimbraCosStatus');
+		expect(callArgs.sortAscending).toBe('0');
+		expect(callArgs.limit).toBe(10);
+	});
+
+	it('should prefer query over searchKeyWord when both are set', async () => {
+		vi.mocked(soapFetch).mockResolvedValue({ cos: [] });
+
+		await getCosList({ searchKeyWord: 'ignored', query: '(|(cn=*kept*))' });
+
+		const callArgs = vi.mocked(soapFetch).mock.calls[0][1] as Record<string, unknown>;
+		expect(callArgs.query).toEqual({ _content: '(|(cn=*kept*))' });
+	});
 });
