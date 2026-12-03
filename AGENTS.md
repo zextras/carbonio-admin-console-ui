@@ -36,6 +36,7 @@ This file provides guidance for agentic coding assistants working in this reposi
 - `pnpm add <package> --filter <appname>` - Add to specific workspace
 - `pnpm add -D <package> -w` - Add dev dependency to root
 - `pnpm add <package> -r` - Add to all workspaces
+- `pnpm msw:init` - Regenerate all committed `mockServiceWorker.js` files; run after every `msw` version bump (MSW v3 has no postinstall). See "MSW version" in `docs/browser-test-conventions.md`
 
 ## Code Style Guidelines
 
