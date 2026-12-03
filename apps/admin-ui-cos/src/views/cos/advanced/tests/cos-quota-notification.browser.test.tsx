@@ -153,7 +153,7 @@ describe('CosQuotaNotification', () => {
       await expect.element(page.getByText(DEFAULT_SUBJECT)).toBeVisible();
       await expect.element(page.getByText(DEFAULT_BODY)).toBeVisible();
       await expect.element(page.getByRole('button', { name: 'Frequency' })).toHaveTextContent(
-        'Every 7 days',
+        'Every 7 days (default)',
       );
       await expect
         .element(page.getByRole('textbox', { name: 'Notification subject' }))
@@ -173,6 +173,20 @@ describe('CosQuotaNotification', () => {
       await expect.element(page.getByRole('button', { name: 'Frequency' })).toHaveTextContent(
         'Every 14 days',
       );
+    });
+
+    it('marks 7 days as the default in the frequency options', async () => {
+      await setupNotificationTest({ config: CUSTOMIZED });
+      await waitForSection();
+
+      await page.getByRole('button', { name: 'Frequency' }).click();
+
+      await expect.element(page.getByRole('option', { name: 'Every day' })).toBeVisible();
+      await expect
+        .element(page.getByRole('option', { name: 'Every 7 days (default)' }))
+        .toBeVisible();
+      await expect.element(page.getByRole('option', { name: 'Every 14 days' })).toBeVisible();
+      await expect.element(page.getByRole('option', { name: 'Every 30 days' })).toBeVisible();
     });
 
     it('keeps the section enabled when the unlimited quota is on', async () => {

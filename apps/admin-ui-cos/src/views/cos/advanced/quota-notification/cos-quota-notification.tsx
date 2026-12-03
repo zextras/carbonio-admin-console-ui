@@ -15,6 +15,7 @@ import {
   countCodePoints,
   getQuotaNotificationPlaceholderToken,
   insertTextAsTyped,
+  QUOTA_NOTIFICATION_DEFAULT_INTERVAL,
   QUOTA_NOTIFICATION_FIELD_MAX_LENGTH,
   QUOTA_NOTIFICATION_INTERVALS,
 } from '@zextras/ui-shared';
@@ -68,7 +69,9 @@ export const CosQuotaNotification = ({
     value: days,
   }));
   const intervalSelection =
-    intervalItems.find((item) => item.value === state.interval) ?? intervalItems[1];
+    intervalItems.find((item) => item.value === state.interval) ??
+    intervalItems.find((item) => item.value === QUOTA_NOTIFICATION_DEFAULT_INTERVAL) ??
+    intervalItems[0];
 
   const hasCustomText = state.subject !== '' || state.body !== '';
   const isCustom = state.option === 'custom';

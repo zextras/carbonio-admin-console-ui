@@ -7,6 +7,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import { QUOTA_NOTIFICATION_DEFAULT_INTERVAL } from './constants';
 import {
 	deleteQuotaNotificationContent,
 	deleteQuotaNotificationInterval,
@@ -99,13 +100,11 @@ export type QuotaNotificationState = {
 	reset: () => void;
 };
 
-const DEFAULT_COS_INTERVAL: QuotaNotificationIntervalDays = 7;
-
 function deriveBaseline(
 	target: QuotaNotificationTarget,
 	config: QuotaNotificationConfig | undefined,
 ): Draft {
-	const defaultInterval = target === 'cos' ? DEFAULT_COS_INTERVAL : 'inherit';
+	const defaultInterval = target === 'cos' ? QUOTA_NOTIFICATION_DEFAULT_INTERVAL : 'inherit';
 	if (!config) {
 		return { option: 'inherit', subject: '', body: '', interval: defaultInterval };
 	}

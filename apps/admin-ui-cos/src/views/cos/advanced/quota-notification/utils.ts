@@ -11,6 +11,7 @@ import type {
 } from '@zextras/ui-shared';
 import {
   getQuotaNotificationCounter,
+  QUOTA_NOTIFICATION_DEFAULT_INTERVAL,
   QUOTA_NOTIFICATION_FIELD_MAX_LENGTH,
 } from '@zextras/ui-shared';
 import type { TFunction } from 'i18next';
@@ -18,6 +19,11 @@ import type { TFunction } from 'i18next';
 export function getIntervalLabel(t: TFunction, days: number): string {
   if (days === 1) {
     return t('cos.quota_notification.every_day', 'Every day');
+  }
+  if (days === QUOTA_NOTIFICATION_DEFAULT_INTERVAL) {
+    return t('cos.quota_notification.every_n_days_default', 'Every {{days}} days (default)', {
+      days,
+    });
   }
   return t('cos.quota_notification.every_n_days', 'Every {{days}} days', { days });
 }

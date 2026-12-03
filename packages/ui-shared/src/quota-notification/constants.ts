@@ -16,6 +16,9 @@ export const QUOTA_NOTIFICATION_INTERVALS: ReadonlyArray<QuotaNotificationInterv
 	1, 7, 14, 30,
 ];
 
+/** Re-notification interval the backend applies when no COS or account sets one. */
+export const QUOTA_NOTIFICATION_DEFAULT_INTERVAL: QuotaNotificationIntervalDays = 7;
+
 export const QUOTA_NOTIFICATION_PLACEHOLDERS: ReadonlyArray<QuotaNotificationPlaceholder> = [
 	'usedQuota',
 	'totalQuota',
