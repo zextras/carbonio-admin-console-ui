@@ -97,58 +97,60 @@ export const ServerListPanel = () => {
       </div>
       <ds-divider></ds-divider>
       <div className={styles.content}>
-        <DataTableRoot
-          data={pagedServers}
-          columns={columns}
-          getRowId={(row) => row.name}
-          primaryColumnId="name"
-          getRowLabel={(server) => server.name}
-          manualSorting
-          manualPagination
-          manualFiltering
-          rowCount={servers.length}
-          state={{ sorting, pagination }}
-          onSortingChange={handleSortingChange}
-          onPaginationChange={setPagination}
-          rowActions={rowActions}
-          rowActionsMode="direct"
-          onRowAction={({ row }) => {
-            openServer(row);
-          }}
-        >
-          <DataTableLiveRegion />
-          <DataTableToolbar>
-            <DataTableSearch
-              value={searchServer}
-              onSearchChange={handleSearchChange}
-              placeholder={t('storage.server_list.search_a_server', 'Search a server')}
-              label={t('storage.server_list.search_a_server', 'Search a server')}
-            />
-          </DataTableToolbar>
-          <DataTableTable
-            aria-label={t('buckets.servers_list', 'Servers List')}
-            status={tableStatus}
-            onRetry={() => {
-              void refetch();
+        <div className={styles.tableHost}>
+          <DataTableRoot
+            data={pagedServers}
+            columns={columns}
+            getRowId={(row) => row.name}
+            primaryColumnId="name"
+            getRowLabel={(server) => server.name}
+            manualSorting
+            manualPagination
+            manualFiltering
+            rowCount={servers.length}
+            state={{ sorting, pagination }}
+            onSortingChange={handleSortingChange}
+            onPaginationChange={setPagination}
+            rowActions={rowActions}
+            rowActionsMode="direct"
+            onRowAction={({ row }) => {
+              openServer(row);
             }}
-            onRowClick={openServer}
-            emptyTitle={t('label.this_list_is_empty', 'This list is empty.')}
-            emptyDescription={null}
-            errorTitle={t('label.something_went_wrong', 'Something went wrong')}
-            errorDescription={t(
-              'label.could_not_load_servers',
-              'We could not load servers. Try again.',
-            )}
-            retryLabel={t('label.retry', 'Retry')}
-          />
-          {tableStatus !== 'loading' &&
-            tableStatus !== 'error' &&
-            (showPagination ? (
-              <DataTablePagination />
-            ) : (
-              <DataTableTableFooter paginationThreshold={PAGE_SIZE} />
-            ))}
-        </DataTableRoot>
+          >
+            <DataTableLiveRegion />
+            <DataTableToolbar>
+              <DataTableSearch
+                value={searchServer}
+                onSearchChange={handleSearchChange}
+                placeholder={t('storage.server_list.search_a_server', 'Search a server')}
+                label={t('storage.server_list.search_a_server', 'Search a server')}
+              />
+            </DataTableToolbar>
+            <DataTableTable
+              aria-label={t('buckets.servers_list', 'Servers List')}
+              status={tableStatus}
+              onRetry={() => {
+                void refetch();
+              }}
+              onRowClick={openServer}
+              emptyTitle={t('label.this_list_is_empty', 'This list is empty.')}
+              emptyDescription={null}
+              errorTitle={t('label.something_went_wrong', 'Something went wrong')}
+              errorDescription={t(
+                'label.could_not_load_servers',
+                'We could not load servers. Try again.',
+              )}
+              retryLabel={t('label.retry', 'Retry')}
+            />
+            {tableStatus !== 'loading' &&
+              tableStatus !== 'error' &&
+              (showPagination ? (
+                <DataTablePagination />
+              ) : (
+                <DataTableTableFooter paginationThreshold={PAGE_SIZE} />
+              ))}
+          </DataTableRoot>
+        </div>
       </div>
     </div>
   );

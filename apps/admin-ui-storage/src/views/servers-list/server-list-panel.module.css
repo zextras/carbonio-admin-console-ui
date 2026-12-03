@@ -7,16 +7,23 @@
 .panel {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: stretch;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   height: 100%;
+  min-height: 0;
   background: var(--color-white);
   overflow: hidden;
   position: relative;
+  box-sizing: border-box;
 }
 
 .title {
+  flex: 0 0 auto;
+  max-width: 100%;
   padding: var(--padding-size-large);
+  box-sizing: border-box;
 }
 
 .content {
@@ -24,9 +31,21 @@
   flex-direction: column;
   align-items: stretch;
   width: 100%;
-  flex: 1 1 auto;
+  max-width: 100%;
+  min-width: 0;
+  flex: 1 1 0;
   min-height: 0;
   padding: var(--padding-size-large);
   box-sizing: border-box;
-  margin-bottom: 2rem;
+  overflow: hidden;
+}
+
+.tableHost {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
 }
