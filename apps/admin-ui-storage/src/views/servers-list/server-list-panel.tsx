@@ -28,16 +28,9 @@ import { type ServerVolumeSummaryItem } from '../../services/server-volume-summa
 import { useServerVolumeSummary } from '../../services/use-server-volume-summary';
 import { buildServerListColumns } from './server-list-columns';
 import styles from './server-list-panel.module.css';
+import { clampPageIndex, NAME_SORT, pageServers, sortServersByName } from './server-list-utils';
 
 const PAGE_SIZE = 10;
-const NAME_SORT: SortingState = [{ id: 'name', desc: false }];
-
-function clampPageIndex(pagination: PaginationState, rowCount: number): PaginationState {
-  const maxPageIndex = Math.max(0, Math.ceil(rowCount / pagination.pageSize) - 1);
-  return pagination.pageIndex > maxPageIndex
-    ? { ...pagination, pageIndex: maxPageIndex }
-    : pagination;
-}
 
 export const ServerListPanel = () => {
   const [t] = useTranslation();
@@ -57,9 +50,9 @@ export const ServerListPanel = () => {
     pageSize: PAGE_SIZE,
   });
 
-  const servers = serverListAll.filter((item) =>
-    item.name.includes(searchServer),
-  );
+  const servers = serverListAll.filter((item) => item.name.includes(searchServer));
+  const sortedServers = sortServersByName(servers, sorting);
+  const pagedServers = pageServers(sortedServers, pagination);
   const listLoading = serversLoading || (allServersList.length > 0 && summaryLoading);
   const tableStatus = resolveTableStatus(listLoading, isError, servers.length);
   const showPagination = servers.length > PAGE_SIZE;
@@ -85,6 +78,16 @@ export const ServerListPanel = () => {
     setPagination((prev) => ({ ...prev, pageIndex: 0 }));
   }
 
+  function handleSortingChange(
+    updater: SortingState | ((prev: SortingState) => SortingState),
+  ): void {
+    setSorting((prev) => {
+      const next = typeof updater === 'function' ? updater(prev) : updater;
+      return next.length > 0 ? next : NAME_SORT;
+    });
+    setPagination((prev) => ({ ...prev, pageIndex: 0 }));
+  }
+
   return (
     <div className={styles.panel}>
       <div className={styles.title}>
@@ -95,17 +98,17 @@ export const ServerListPanel = () => {
       <ds-divider></ds-divider>
       <div className={styles.content}>
         <DataTableRoot
-          data={servers}
+          data={pagedServers}
           columns={columns}
           getRowId={(row) => row.name}
           primaryColumnId="name"
           getRowLabel={(server) => server.name}
-          manualSorting={false}
-          manualPagination={false}
+          manualSorting
+          manualPagination
           manualFiltering
           rowCount={servers.length}
           state={{ sorting, pagination }}
-          onSortingChange={setSorting}
+          onSortingChange={handleSortingChange}
           onPaginationChange={setPagination}
           rowActions={rowActions}
           rowActionsMode="direct"
