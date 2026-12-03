@@ -20,7 +20,7 @@ type CosListResponse = {
 	more?: boolean;
 };
 
-type UseCosListOptions = {
+type UseCosListOptions<TData = CosListResponse> = {
 	searchQuery?: string;
 	/** Full LDAP query; when set, replaces keyword-based searchQuery building. */
 	query?: string;
@@ -30,10 +30,10 @@ type UseCosListOptions = {
 	sortAscending?: string;
 	attrs?: string;
 	enabled?: boolean;
-	select?: (res: CosListResponse) => unknown;
+	select?: (res: CosListResponse) => TData;
 };
 
-export const useCosList = ({
+export const useCosList = <TData = CosListResponse>({
 	searchQuery = '',
 	query,
 	limit,
@@ -43,7 +43,7 @@ export const useCosList = ({
 	attrs,
 	enabled = true,
 	select,
-}: UseCosListOptions) => {
+}: UseCosListOptions<TData>) => {
 	return useQuery({
 		queryKey: [
 			'cos',
