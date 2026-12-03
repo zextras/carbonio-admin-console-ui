@@ -1,3 +1,15 @@
+## [0.40.0](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.39.3...v0.40.0) (2026-12-03)
+
+### Features
+
+* Quota notification message settings on CoS and account pages ([615d6ae](https://github.com/zextras/carbonio-admin-console-ui/commit/615d6aec104e33b7f876d96954c18b9f7dd0b1c9))
+
+## [0.39.3](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.39.2...v0.39.3) (2026-12-03)
+
+### Bug Fixes
+
+* display unfiltered account count in header while filtering table ([#1459](https://github.com/zextras/carbonio-admin-console-ui/issues/1459)) ([35194b9](https://github.com/zextras/carbonio-admin-console-ui/commit/35194b95d471b4af2dabc5d32bf478e159b0efa5))
+
 ## [0.39.2](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.39.1...v0.39.2) (2026-12-02)
 
 ### Bug Fixes
