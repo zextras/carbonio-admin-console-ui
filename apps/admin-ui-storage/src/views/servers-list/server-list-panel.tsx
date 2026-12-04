@@ -3,54 +3,90 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-
-import { LegacyInput, type THeader } from '@zextras/ui-components';
-import { useIsAdvanced, useMailstoreServers } from '@zextras/ui-shared';
-import { type ChangeEvent, type ReactElement, useState } from 'react';
+import type { PaginationState, SortingState } from '@tanstack/react-table';
+import {
+  DataTableLiveRegion,
+  DataTablePagination,
+  DataTableRoot,
+  type DataTableRowAction,
+  DataTableSearch,
+  DataTableTable,
+  DataTableTableFooter,
+  DataTableToolbar,
+} from '@zextras/ui-components';
+import {
+  replaceHistory,
+  resolveTableStatus,
+  useIsAdvanced,
+  useMailstoreServers,
+} from '@zextras/ui-shared';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { DATA_VOLUMES } from '../../constants';
+import { type ServerVolumeSummaryItem } from '../../services/server-volume-summary-service';
 import { useServerVolumeSummary } from '../../services/use-server-volume-summary';
-import { headerAdvanced } from '../utility/utils';
+import { buildServerListColumns } from './server-list-columns';
 import styles from './server-list-panel.module.css';
-import { ServersListTable } from './server-list-table';
+import { clampPageIndex, NAME_SORT, pageServers, sortServersByName } from './server-list-utils';
 
-function SearchFilterIcon(): ReactElement {
-  return (
-    <ds-icon icon="FunnelOutline" size="large" color="primary"></ds-icon>
-  );
+const PAGE_SIZE = 10;
+
+function openServer(server: ServerVolumeSummaryItem): void {
+  if (server.name) {
+    replaceHistory(`/${server.name}/${DATA_VOLUMES}`);
+  }
 }
 
 export const ServerListPanel = () => {
   const [t] = useTranslation();
-  const { data: allServersList = [] } = useMailstoreServers();
   const isAdvanced = useIsAdvanced();
-  const { data: serverListAll = [], isLoading } = useServerVolumeSummary(
-    isAdvanced,
-    allServersList,
-  );
-  const serverHeaderAdvanced = headerAdvanced(t);
-  const [searchServer, setSearchServer] = useState<string>('');
+  const { data: allServersList = [], isLoading: serversLoading } = useMailstoreServers();
+  const {
+    data: serverListAll = [],
+    isLoading: summaryLoading,
+    isError,
+    refetch,
+  } = useServerVolumeSummary(isAdvanced, allServersList);
 
-  const serversList = serverListAll.filter((item) => item.name.includes(searchServer));
+  const [searchServer, setSearchServer] = useState('');
+  const [sorting, setSorting] = useState<SortingState>(NAME_SORT);
+  const [pagination, setPagination] = useState<PaginationState>({
+    pageIndex: 0,
+    pageSize: PAGE_SIZE,
+  });
 
-  const headerCE: Array<THeader> = [
-    {
-      id: 'Server',
-      label: t('volume.server_list_header.server', 'Server'),
-      i18nAllLabel: 'All',
-      width: '60%',
-      bold: true,
-    },
-    {
-      id: 'Description',
-      label: t('volume.server_list_header.description', 'Description'),
-      i18nAllLabel: 'All',
-      width: '30%',
-      bold: true,
-    },
+  const servers = serverListAll.filter((item) => item.name.includes(searchServer));
+  const sortedServers = sortServersByName(servers, sorting);
+  const pagedServers = pageServers(sortedServers, pagination);
+  const listLoading = serversLoading || (allServersList.length > 0 && summaryLoading);
+  const tableStatus = resolveTableStatus(listLoading, isError, servers.length);
+  const showPagination = servers.length > PAGE_SIZE;
+
+  const clampedPagination = clampPageIndex(pagination, servers.length);
+  if (clampedPagination.pageIndex !== pagination.pageIndex) {
+    setPagination(clampedPagination);
+  }
+
+  const columns = buildServerListColumns(t, isAdvanced);
+  const rowActions: Array<DataTableRowAction> = [
+    { id: 'open', label: t('volume.open_server', 'Open server') },
   ];
 
-  if (isLoading) return <ds-page-shimmer></ds-page-shimmer>;
+  function handleSearchChange(next: string): void {
+    setSearchServer(next);
+    setPagination((prev) => ({ ...prev, pageIndex: 0 }));
+  }
+
+  function handleSortingChange(
+    updater: SortingState | ((prev: SortingState) => SortingState),
+  ): void {
+    setSorting((prev) => {
+      const next = typeof updater === 'function' ? updater(prev) : updater;
+      return next.length > 0 ? next : NAME_SORT;
+    });
+    setPagination((prev) => ({ ...prev, pageIndex: 0 }));
+  }
 
   return (
     <div className={styles.panel}>
@@ -61,23 +97,59 @@ export const ServerListPanel = () => {
       </div>
       <ds-divider></ds-divider>
       <div className={styles.content}>
-        <div className={styles.searchBox}>
-          <LegacyInput
-            disabled={serversList.length === 0 && searchServer.length === 0}
-            label={t('label.search_for_a_Server', `Search for a Server`)}
-            backgroundColor="gray5"
-            CustomIcon={SearchFilterIcon}
-            value={searchServer}
-            onChange={(e: ChangeEvent<HTMLInputElement>): void => {
-              setSearchServer(e.target.value);
+        <div className={styles.tableHost}>
+          <DataTableRoot
+            data={pagedServers}
+            columns={columns}
+            getRowId={(row) => row.name}
+            primaryColumnId="name"
+            getRowLabel={(server) => server.name}
+            manualSorting
+            manualPagination
+            manualFiltering
+            rowCount={servers.length}
+            state={{ sorting, pagination }}
+            onSortingChange={handleSortingChange}
+            onPaginationChange={setPagination}
+            rowActions={rowActions}
+            rowActionsMode="direct"
+            onRowAction={({ row }) => {
+              openServer(row);
             }}
-          />
-        </div>
-        <div className={styles.tableSection}>
-          <ServersListTable
-            volumes={serversList}
-            headers={isAdvanced ? serverHeaderAdvanced : headerCE}
-          />
+          >
+            <DataTableLiveRegion />
+            <DataTableToolbar>
+              <DataTableSearch
+                value={searchServer}
+                onSearchChange={handleSearchChange}
+                placeholder={t('storage.server_list.search_a_server', 'Search a server')}
+                label={t('storage.server_list.search_a_server', 'Search a server')}
+              />
+            </DataTableToolbar>
+            <DataTableTable
+              aria-label={t('buckets.servers_list', 'Servers List')}
+              status={tableStatus}
+              onRetry={() => {
+                void refetch();
+              }}
+              onRowClick={openServer}
+              emptyTitle={t('label.this_list_is_empty', 'This list is empty.')}
+              emptyDescription={null}
+              errorTitle={t('label.something_went_wrong', 'Something went wrong')}
+              errorDescription={t(
+                'label.could_not_load_servers',
+                'We could not load servers. Try again.',
+              )}
+              retryLabel={t('label.retry', 'Retry')}
+            />
+            {tableStatus !== 'loading' &&
+              tableStatus !== 'error' &&
+              (showPagination ? (
+                <DataTablePagination />
+              ) : (
+                <DataTableTableFooter paginationThreshold={PAGE_SIZE} />
+              ))}
+          </DataTableRoot>
         </div>
       </div>
     </div>

@@ -7,35 +7,44 @@
 .panel {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: stretch;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   height: 100%;
+  min-height: 0;
   background: var(--color-white);
-  overflow-y: auto;
+  overflow: hidden;
   position: relative;
+  box-sizing: border-box;
 }
 
 .title {
+  flex: 0 0 auto;
+  max-width: 100%;
   padding: var(--padding-size-large);
+  box-sizing: border-box;
 }
 
 .content {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: stretch;
   width: 100%;
-  height: calc(100vh - 200px);
-  padding: var(--padding-size-extralarge) var(--padding-size-large)
-    var(--padding-size-large);
+  max-width: 100%;
+  min-width: 0;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: var(--padding-size-large);
   box-sizing: border-box;
+  overflow: hidden;
 }
 
-.searchBox {
+.tableHost {
   width: 100%;
-  background: var(--color-gray6-regular);
-  padding: var(--padding-size-small) 0 var(--padding-size-large);
-}
-
-.tableSection {
-  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
 }
