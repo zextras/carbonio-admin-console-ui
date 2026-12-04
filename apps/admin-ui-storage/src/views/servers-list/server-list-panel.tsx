@@ -32,6 +32,12 @@ import { clampPageIndex, NAME_SORT, pageServers, sortServersByName } from './ser
 
 const PAGE_SIZE = 10;
 
+function openServer(server: ServerVolumeSummaryItem): void {
+  if (server.name) {
+    replaceHistory(`/${server.name}/${DATA_VOLUMES}`);
+  }
+}
+
 export const ServerListPanel = () => {
   const [t] = useTranslation();
   const isAdvanced = useIsAdvanced();
@@ -66,12 +72,6 @@ export const ServerListPanel = () => {
   const rowActions: Array<DataTableRowAction> = [
     { id: 'open', label: t('volume.open_server', 'Open server') },
   ];
-
-  function openServer(server: ServerVolumeSummaryItem): void {
-    if (server.name) {
-      replaceHistory(`/${server.name}/${DATA_VOLUMES}`);
-    }
-  }
 
   function handleSearchChange(next: string): void {
     setSearchServer(next);
