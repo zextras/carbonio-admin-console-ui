@@ -6,27 +6,66 @@
 
 import { soapFetch } from '../network/fetch';
 
+export type GetCosListParams = {
+	searchKeyWord?: string;
+	/** Full LDAP query string; when set, replaces keyword-based `(|(cn=*…*))` building. */
+	query?: string;
+	limit?: number;
+	offset?: number;
+	sortBy?: string;
+	/** `'asc'` / `'1'` ascending, `'desc'` / `'0'` descending. Default ascending. */
+	sortAscending?: string;
+	attrs?: string;
+};
+
+function resolveSortAscending(value: string | undefined): string {
+	if (value === undefined || value === '' || value === 'asc' || value === '1') {
+		return '1';
+	}
+	return '0';
+}
+
+function resolveLdapQuery(params: GetCosListParams): string {
+	if (params.query !== undefined) {
+		return params.query;
+	}
+	if (params.searchKeyWord && params.searchKeyWord !== '') {
+		return `(|(cn=*${params.searchKeyWord}*))`;
+	}
+	return '';
+}
+
+/**
+ * SearchDirectory for COSes. Accepts either a keyword string (legacy positional
+ * callers) or a params object. Keyword form builds `(|(cn=*keyword*))`.
+ */
 export const getCosList = async <T = unknown>(
-	searchKeyWord: string,
+	searchKeyWordOrParams: string | GetCosListParams = '',
 	limit?: number,
 	offset?: number,
-): Promise<T> =>
-	soapFetch(`SearchDirectory`, {
+): Promise<T> => {
+	const params: GetCosListParams =
+		typeof searchKeyWordOrParams === 'string'
+			? { searchKeyWord: searchKeyWordOrParams, limit, offset }
+			: searchKeyWordOrParams;
+
+	return soapFetch(`SearchDirectory`, {
 		method: 'POST',
 		credentials: 'include',
 		headers: {
 			'Content-Type': 'application/json',
 		},
 		_jsns: 'urn:zimbraAdmin',
-		limit: limit ?? 50,
-		offset: offset ?? 0,
-		sortBy: 'cn',
-		sortAscending: '1',
+		limit: params.limit ?? 50,
+		offset: params.offset ?? 0,
+		sortBy: params.sortBy ?? 'cn',
+		sortAscending: resolveSortAscending(params.sortAscending),
 		applyCos: 'false',
 		applyConfig: 'false',
-		attrs: 'cn,description',
+		attrs: params.attrs ?? 'cn,description',
 		types: 'coses',
 		query: {
-			_content: !!searchKeyWord && searchKeyWord !== '' ? `(|(cn=*${searchKeyWord}*))` : '',
+			_content: resolveLdapQuery(params),
 		},
 	});
+};

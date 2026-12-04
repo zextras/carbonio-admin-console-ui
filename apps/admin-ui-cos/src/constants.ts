@@ -30,6 +30,7 @@ export const COS = 'cos';
 export const MOBILE_CALENDAR_FEATURE_SYNC = 'mobileCalendarFeatureSync';
 export const MOBILE_CONTACT_FEATURE_SYNC = 'mobileContactFeatureSync';
 export const ASC = 'asc';
+export const DESC = 'desc';
 export const IS_COS_DETAIL_LIST_EXPANDED = 'isCosDetailListExpanded';
 export const IS_GENERAL_LIST_EXPANDED = 'isGeneralListExpanded';
 export const BACKUP_ENABLED = 'backupEnabled';
