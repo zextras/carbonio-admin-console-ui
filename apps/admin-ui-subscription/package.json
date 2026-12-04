@@ -33,7 +33,7 @@
     "i18next": "^27.2.10",
     "immer": "^11.1.8",
     "lodash-es": "^4.17.21",
-    "posthog-js": "^1.457.5",
+    "posthog-js": "^1.457.8",
     "qrcode.react": "^4.2.0",
     "react": "^19.2.7",
     "react-csv": "^2.2.2",
