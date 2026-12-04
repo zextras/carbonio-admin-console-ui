@@ -89,7 +89,7 @@ describe('useCosList', () => {
 					offset: 0,
 					sortBy: 'cn',
 					sortAscending: 'asc',
-					attrs: 'cn,description,zimbraCosStatus',
+					attrs: 'cn,description,zimbraId',
 					select: (res) => ({ coses: res.cos ?? [], total: res.searchTotal ?? 0 }),
 				}),
 			{ wrapper },
@@ -100,7 +100,7 @@ describe('useCosList', () => {
 			'SearchDirectory',
 			expect.objectContaining({
 				query: { _content: '(|(cn=*default*))' },
-				attrs: 'cn,description,zimbraCosStatus',
+				attrs: 'cn,description,zimbraId',
 				sortBy: 'cn',
 				sortAscending: '1',
 			}),

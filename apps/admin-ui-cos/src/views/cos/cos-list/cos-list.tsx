@@ -5,34 +5,26 @@
  */
 
 import {
-	buildFilterChips,
 	Button,
 	type DataTableColumnDef,
 	DataTableCustomize,
-	DataTableFilterChips,
-	type DataTableFilterDef,
-	DataTableFilters,
 	DataTableLiveRegion,
 	DataTablePagination,
 	DataTableRoot,
+	type DataTableRowAction,
 	DataTableSearch,
 	DataTableTable,
 	DataTableTableFooter,
 	DataTableToolbar,
-	removeFilterChip,
-	StatusBadge,
 } from '@zextras/ui-components';
 import {
 	buildSearchFilterQuery,
 	COS_SEARCH_ATTRIBUTES,
-	enumFilterValues,
 	replaceHistory,
 	resolveTableStatus,
-	statusFilterToLdap,
 	useCosList,
 	useDebouncedValue,
 } from '@zextras/ui-shared';
-import { noop } from 'lodash-es';
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
@@ -45,11 +37,10 @@ import {
 } from '../../../constants';
 import { useQueryErrorSnackbar } from '../../../hooks/use-query-error-snackbar';
 import { useServerTableState } from '../../../hooks/use-server-table-state';
-import { getCosStatusBadgeTone, getStatusDisplay } from '../../../utils/status';
 import styles from './cos-list.module.css';
 import { CosRowItem, flattenCosAttributes } from './cos-list-row';
 
-const COS_LIST_ATTRS = 'cn,description,zimbraCosStatus,zimbraId,zimbraCosType';
+const COS_LIST_ATTRS = 'cn,description,zimbraId';
 
 const COS_SORTABLE_IDS = new Set(['name']);
 
@@ -67,16 +58,6 @@ type CosListData = {
 	coses: Array<CosListEntry>;
 	total: number;
 };
-
-const COS_STATUS_IDS = [
-	'active',
-	'maintenance',
-	'locked',
-	'closed',
-	'pending',
-	'lockout',
-	'suspended',
-] as const;
 
 function selectCosListWithTotal(res: { cos?: Array<CosListEntry>; searchTotal?: number }): CosListData {
 	return {
@@ -106,13 +87,6 @@ const CosNameCell = ({ row }: CosCellProps) => (
 	</ds-text>
 );
 
-const CosStatusCell = ({ row }: CosCellProps) => {
-	const { t } = useTranslation();
-	const status = row.original.zimbraCosStatus;
-	const { label: statusLabel } = getStatusDisplay(status, t);
-	return <StatusBadge tone={getCosStatusBadgeTone(status)} label={statusLabel} />;
-};
-
 const CosDescriptionCell = ({ row }: CosCellProps) => {
 	const description = row.original.description || '\u00a0';
 	return (
@@ -133,22 +107,14 @@ export const CosList = () => {
 		setPagination,
 		searchString,
 		setSearchString,
-		filters,
-		setFilters,
 	} = useServerTableState({
 		pageSize: RECORD_DISPLAY_LIMIT,
 		initialSorting: NAME_SORT,
 		totalRowCount,
 	});
 
-	const statusFilter = statusFilterToLdap(enumFilterValues(filters, 'status'), 'zimbraCosStatus');
 	const debouncedSearch = useDebouncedValue(searchString, 700);
-	const searchQuery = buildSearchFilterQuery(
-		debouncedSearch,
-		statusFilter,
-		'',
-		COS_SEARCH_ATTRIBUTES,
-	);
+	const searchQuery = buildSearchFilterQuery(debouncedSearch, '', '', COS_SEARCH_ATTRIBUTES);
 	const { sortBy, sortAscending } = sortingToCosParams(sorting);
 
 	const { data, isPending, isError, error, refetch } = useCosList({
@@ -196,16 +162,8 @@ export const CosList = () => {
 		});
 	}
 
-	const filterDefs: Array<DataTableFilterDef> = [
-		{
-			id: 'status',
-			label: t('label.status', 'Status'),
-			type: 'enum',
-			options: COS_STATUS_IDS.map((value) => {
-				const { label } = getStatusDisplay(value, t);
-				return { label, value };
-			}),
-		},
+	const rowActions: Array<DataTableRowAction> = [
+		{ id: 'general', label: t('label.general_information', 'General information') },
 	];
 
 	const columns: Array<DataTableColumnDef<CosRowItem>> = [
@@ -214,28 +172,19 @@ export const CosList = () => {
 			accessorKey: 'name',
 			header: t('label.Cos_name', 'Cos Name'),
 			enableSorting: true,
-			meta: { width: '30%', fixed: true, primary: true, copyable: true },
+			meta: { width: '40%', fixed: true, primary: true, copyable: true },
 			cell: CosNameCell,
-		},
-		{
-			id: 'status',
-			accessorFn: (row) => row.zimbraCosStatus,
-			header: t('label.status', 'Status'),
-			enableSorting: false,
-			meta: { width: '12rem' },
-			cell: CosStatusCell,
 		},
 		{
 			id: 'description',
 			accessorFn: (row) => row.description,
 			header: t('label.description', 'Description'),
 			enableSorting: false,
-			meta: { width: '40%' },
+			meta: { width: '50%' },
 			cell: CosDescriptionCell,
 		},
 	];
 
-	const filterChips = buildFilterChips(filters, filterDefs);
 	const showPaginationControls = totalCos > RECORD_DISPLAY_LIMIT;
 
 	return (
@@ -285,12 +234,18 @@ export const CosList = () => {
 								getRowLabel={(cos) => cos.name}
 								manualSorting
 								manualPagination
-								manualFiltering
 								rowCount={totalCos}
 								persistenceKey="admin.cos.cos-list"
 								state={{ sorting, pagination }}
 								onSortingChange={handleSortingChange}
 								onPaginationChange={setPagination}
+								rowActions={rowActions}
+								rowActionsMode="direct"
+								onRowAction={({ action, row }) => {
+									if (action.id === 'general') {
+										openCosGeneralInformation(row);
+									}
+								}}
 							>
 								<DataTableLiveRegion />
 								<DataTableToolbar>
@@ -306,25 +261,8 @@ export const CosList = () => {
 											`I'm looking for this Cos…`,
 										)}
 									/>
-									<DataTableFilters
-										filterDefs={filterDefs}
-										filters={filters}
-										onFiltersChange={setFilters}
-										onApplyResetSelection={noop}
-									/>
 									<DataTableCustomize />
 								</DataTableToolbar>
-								{filterChips.length > 0 && (
-									<DataTableFilterChips
-										chips={filterChips}
-										onRemoveChip={(chip) => {
-											setFilters(removeFilterChip(filters, chip));
-										}}
-										onClearAll={() => {
-											setFilters({});
-										}}
-									/>
-								)}
 								<DataTableTable
 									aria-label={t('label.Cos_list', 'COS List')}
 									status={tableStatus}

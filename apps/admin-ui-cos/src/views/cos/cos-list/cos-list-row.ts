@@ -12,9 +12,6 @@ type Attribute = {
 export type CosRowItem = {
 	id: string;
 	name: string;
-	zimbraCosType: string;
-	zimbraCosStatus: string;
-	zimbraCosName: string;
 	zimbraId: string;
 	description: string;
 };
@@ -36,9 +33,6 @@ export function flattenCosAttributes(entry: {
 	return {
 		id: entry.id,
 		name: entry.name,
-		zimbraCosType: map.zimbraCosType ?? '',
-		zimbraCosStatus: map.zimbraCosStatus ?? 'active',
-		zimbraCosName: map.zimbraCosName ?? map.cn ?? entry.name,
 		zimbraId: map.zimbraId ?? entry.id,
 		description: map.description ?? '',
 	};

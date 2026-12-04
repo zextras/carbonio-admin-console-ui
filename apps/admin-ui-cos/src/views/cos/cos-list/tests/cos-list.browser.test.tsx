@@ -27,19 +27,14 @@ const mockedReplaceHistory = vi.mocked(replaceHistory);
 type CosAttr = { n: string; _content: string };
 type CosItem = { name: string; id: string; a: Array<CosAttr> };
 
-function buildCos(
-	name: string,
-	id: string,
-	status = 'active',
-	extraAttrs: Array<CosAttr> = [],
-): CosItem {
+function buildCos(name: string, id: string, extraAttrs: Array<CosAttr> = []): CosItem {
 	return {
 		name,
 		id,
 		a: [
-			{ n: 'zimbraCosStatus', _content: status },
 			{ n: 'cn', _content: name },
 			{ n: 'description', _content: `${name} description` },
+			{ n: 'zimbraId', _content: id },
 			...extraAttrs,
 		],
 	};
@@ -88,10 +83,7 @@ function interceptDynamicCos(
 	return calls;
 }
 
-const SAMPLE_COSES: Array<CosItem> = [
-	buildCos('default', 'cos-1', 'active'),
-	buildCos('premium', 'cos-2', 'closed'),
-];
+const SAMPLE_COSES: Array<CosItem> = [buildCos('default', 'cos-1'), buildCos('premium', 'cos-2')];
 
 function setup(ui: ReactElement) {
 	return setupBrowserTest(ui);
@@ -112,13 +104,14 @@ describe('CosList (browser)', () => {
 			await expect.element(page.getByText('2 COS')).toBeVisible();
 		});
 
-		it('renders the table column headers', async () => {
+		it('renders the table column headers without Status', async () => {
 			interceptCos([]);
 			await setup(<CosList />);
 
 			await expect.element(page.getByText('Cos Name', { exact: true })).toBeVisible();
-			await expect.element(page.getByText('Status', { exact: true })).toBeVisible();
 			await expect.element(page.getByText('Description', { exact: true })).toBeVisible();
+			await expect.element(page.getByText('Status', { exact: true })).not.toBeInTheDocument();
+			await expect.element(page.getByRole('button', { name: /filters/i })).not.toBeInTheDocument();
 		});
 
 		it('renders the search input', async () => {
@@ -141,14 +134,14 @@ describe('CosList (browser)', () => {
 	});
 
 	describe('With data', () => {
-		it('displays COS names and status labels', async () => {
+		it('displays COS names and descriptions', async () => {
 			interceptCos(SAMPLE_COSES, 2);
 			await setup(<CosList />);
 
 			await expect.element(page.getByText('default')).toBeVisible();
 			await expect.element(page.getByText('premium')).toBeVisible();
-			await expect.element(page.getByText('Active', { exact: true })).toBeVisible();
-			await expect.element(page.getByText('Closed', { exact: true })).toBeVisible();
+			await expect.element(page.getByText('default description')).toBeVisible();
+			await expect.element(page.getByText('premium description')).toBeVisible();
 		});
 
 		it('navigates to general information on row click', async () => {
@@ -156,6 +149,16 @@ describe('CosList (browser)', () => {
 			await setup(<CosList />);
 
 			await page.getByText('default').click();
+			expect(mockedReplaceHistory).toHaveBeenCalledWith('/cos-1/general_information');
+		});
+
+		it('navigates to general information from the direct row action', async () => {
+			interceptCos(SAMPLE_COSES, 2);
+			await setup(<CosList />);
+
+			await page
+				.getByRole('button', { name: /General information for default/ })
+				.click();
 			expect(mockedReplaceHistory).toHaveBeenCalledWith('/cos-1/general_information');
 		});
 	});
@@ -207,39 +210,6 @@ describe('CosList (browser)', () => {
 				.poll(() => page.getByText('premium').elements(), { timeout: 5000 })
 				.toHaveLength(0);
 			await expect.element(page.getByText('default')).toBeVisible();
-			await expect.element(page.getByText('2 COS')).toBeVisible();
-			await expect.element(page.getByText('1 result')).toBeVisible();
-		}, 15_000);
-	});
-
-	describe('Status filter', () => {
-		it('sends a zimbraCosStatus LDAP filter and narrows the table', async () => {
-			const calls = interceptDynamicCos((params) => {
-				const content = queryContent(params);
-				if (content.includes('zimbraCosStatus=closed')) {
-					return {
-						cos: [SAMPLE_COSES[1]],
-						searchTotal: 1,
-						more: false,
-					};
-				}
-				return { cos: SAMPLE_COSES, searchTotal: SAMPLE_COSES.length, more: false };
-			});
-			await setup(<CosList />);
-
-			await expect.element(page.getByText('default')).toBeVisible();
-
-			await page.getByRole('button', { name: /filters/i }).click();
-			await page.getByRole('checkbox', { name: 'Closed' }).click();
-			await page.getByRole('button', { name: /^apply$/i }).click();
-
-			await expect
-				.poll(() => page.getByText('default').elements(), { timeout: 5000 })
-				.toHaveLength(0);
-			await expect.element(page.getByText('premium')).toBeVisible();
-			await expect
-				.poll(() => calls.some((c) => queryContent(c).includes('zimbraCosStatus=closed')))
-				.toBe(true);
 			await expect.element(page.getByText('2 COS')).toBeVisible();
 			await expect.element(page.getByText('1 result')).toBeVisible();
 		}, 15_000);

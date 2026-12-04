@@ -102,19 +102,19 @@ describe('getCosList', () => {
 		vi.mocked(soapFetch).mockResolvedValue({ cos: [] });
 
 		await getCosList({
-			query: '(&(zimbraCosStatus=active)(|(cn=*default*)))',
+			query: '(|(cn=*default*))',
 			limit: 10,
 			offset: 0,
-			attrs: 'cn,description,zimbraCosStatus',
+			attrs: 'cn,description,zimbraId',
 			sortBy: 'cn',
 			sortAscending: 'desc',
 		});
 
 		const callArgs = vi.mocked(soapFetch).mock.calls[0][1] as Record<string, unknown>;
 		expect(callArgs.query).toEqual({
-			_content: '(&(zimbraCosStatus=active)(|(cn=*default*)))',
+			_content: '(|(cn=*default*))',
 		});
-		expect(callArgs.attrs).toBe('cn,description,zimbraCosStatus');
+		expect(callArgs.attrs).toBe('cn,description,zimbraId');
 		expect(callArgs.sortAscending).toBe('0');
 		expect(callArgs.limit).toBe(10);
 	});
