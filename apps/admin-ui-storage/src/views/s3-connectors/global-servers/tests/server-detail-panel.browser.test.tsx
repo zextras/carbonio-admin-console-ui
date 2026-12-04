@@ -13,17 +13,27 @@ import { replaceHistory } from '@zextras/ui-shared';
 import {
   advancedSupportedApiForBrowser,
   createBrowserSoapAPIInterceptor,
+  delayedBrowserZextrasActionInterceptor,
+  delayedSoapApiForBrowser,
   setupBrowserTest,
   worker,
 } from 'admin-ui-test-utils';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 
 import { DATA_VOLUMES } from '../../../../constants';
 import { ServerListPanel } from '../../../servers-list/server-list-panel';
 
 const mockedReplaceHistory = vi.mocked(replaceHistory);
+
+async function setupServerListPanel(): Promise<void> {
+  await setupBrowserTest(
+    <div style={{ height: '800px', width: '100%', minWidth: 0 }}>
+      <ServerListPanel />
+    </div>,
+  );
+}
 
 type MailstoreServer = {
   id: string;
@@ -182,35 +192,48 @@ describe('ServerDetailPanel (browser)', () => {
     describe('Rendering', () => {
       it('should render the Servers List title', async () => {
         setupGetAllServersInterceptor();
-        await setupBrowserTest(<ServerListPanel />);
+        await setupServerListPanel();
         await expect.element(page.getByText('Servers List', { exact: true })).toBeVisible();
       });
 
       it('should render the search input', async () => {
         setupGetAllServersInterceptor();
-        await setupBrowserTest(<ServerListPanel />);
+        await setupServerListPanel();
         await expect.element(page.getByLabelText('Search a server')).toBeInTheDocument();
       });
 
       it('should show the results footer when there are 10 or fewer servers', async () => {
         setupGetAllServersInterceptor();
-        await setupBrowserTest(<ServerListPanel />);
+        await setupServerListPanel();
         await expect.element(page.getByText('mailstore1.test.com')).toBeInTheDocument();
         await expect.element(page.getByText('2 results')).toBeInTheDocument();
         expect(page.getByRole('button', { name: 'Page 2' }).elements()).toHaveLength(0);
+      });
+
+      it('should show the loading state while servers are fetching', async () => {
+        delayedSoapApiForBrowser('GetAllServers', { server: SERVERS }, 400);
+        await setupServerListPanel();
+
+        await expect
+          .poll(() => document.querySelector('tbody')?.getAttribute('aria-busy'))
+          .toBe('true');
+        await expect.element(page.getByText('mailstore1.test.com')).toBeInTheDocument();
+        await expect
+          .poll(() => document.querySelector('tbody')?.getAttribute('aria-busy'))
+          .toBeNull();
       });
     });
 
     describe('Table headers', () => {
       it('should render the Server name column header', async () => {
         setupGetAllServersInterceptor();
-        await setupBrowserTest(<ServerListPanel />);
+        await setupServerListPanel();
         await expect.element(page.getByText('Server name', { exact: true })).toBeInTheDocument();
       });
 
       it('should render the Description column header', async () => {
         setupGetAllServersInterceptor();
-        await setupBrowserTest(<ServerListPanel />);
+        await setupServerListPanel();
         await expect
           .element(page.getByText('Description', { exact: true }).first())
           .toBeInTheDocument();
@@ -218,7 +241,7 @@ describe('ServerDetailPanel (browser)', () => {
 
       it('should not render advanced-only column headers', async () => {
         setupGetAllServersInterceptor();
-        await setupBrowserTest(<ServerListPanel />);
+        await setupServerListPanel();
         await expect.element(page.getByText('Servers List', { exact: true })).toBeVisible();
         expect(page.getByText('Primary', { exact: true }).elements()).toHaveLength(0);
         expect(page.getByText('Secondary', { exact: true }).elements()).toHaveLength(0);
@@ -231,21 +254,21 @@ describe('ServerDetailPanel (browser)', () => {
     describe('Server list with data', () => {
       it('should display server names', async () => {
         setupGetAllServersInterceptor();
-        await setupBrowserTest(<ServerListPanel />);
+        await setupServerListPanel();
         await expect.element(page.getByText('mailstore1.test.com')).toBeInTheDocument();
         await expect.element(page.getByText('mailstore2.test.com')).toBeInTheDocument();
       });
 
       it('should display server descriptions', async () => {
         setupGetAllServersInterceptor();
-        await setupBrowserTest(<ServerListPanel />);
+        await setupServerListPanel();
         await expect.element(page.getByText('Primary mailstore')).toBeInTheDocument();
         await expect.element(page.getByText('Secondary mailstore')).toBeInTheDocument();
       });
 
       it('should render a row when the server has no description', async () => {
         setupGetAllServersInterceptor([buildServer(3)]);
-        await setupBrowserTest(<ServerListPanel />);
+        await setupServerListPanel();
         await expect.element(page.getByText('mailstore03.test.com')).toBeInTheDocument();
       });
     });
@@ -253,7 +276,7 @@ describe('ServerDetailPanel (browser)', () => {
     describe('Search', () => {
       it('should filter the list by server name', async () => {
         setupGetAllServersInterceptor();
-        await setupBrowserTest(<ServerListPanel />);
+        await setupServerListPanel();
         await expect.element(page.getByText('mailstore1.test.com')).toBeInTheDocument();
 
         await page.getByLabelText('Search a server').fill('mailstore2');
@@ -262,15 +285,26 @@ describe('ServerDetailPanel (browser)', () => {
         expect(page.getByText('mailstore1.test.com').elements()).toHaveLength(0);
         await expect.element(page.getByText('1 result')).toBeInTheDocument();
       });
+
+      it('should show the empty state when search matches no servers', async () => {
+        setupGetAllServersInterceptor();
+        await setupServerListPanel();
+        await expect.element(page.getByText('mailstore1.test.com')).toBeInTheDocument();
+
+        await page.getByLabelText('Search a server').fill('no-such-server');
+
+        await expect.element(page.getByText('This list is empty.')).toBeInTheDocument();
+        expect(page.getByText('mailstore1.test.com').elements()).toHaveLength(0);
+      });
     });
 
     describe('Sorting', () => {
       it('should sort by server name when the header is clicked', async () => {
         setupGetAllServersInterceptor();
-        await setupBrowserTest(<ServerListPanel />);
+        await setupServerListPanel();
         await expect.element(page.getByText('mailstore1.test.com')).toBeInTheDocument();
 
-        await page.getByText('Server name', { exact: true }).click();
+        await userEvent.click(page.getByText('Server name', { exact: true }));
 
         await expect
           .poll(() => {
@@ -283,10 +317,49 @@ describe('ServerDetailPanel (browser)', () => {
 
         await expect
           .poll(() => {
-            const names = page.getByText(/mailstore\d\.test\.com/).elements().map((el) => el.textContent);
+            const names = page
+              .getByText(/mailstore\d\.test\.com/)
+              .elements()
+              .map((el) => el.textContent);
             return names;
           })
           .toEqual(['mailstore2.test.com', 'mailstore1.test.com']);
+      });
+
+      it('should restore name ascending when sorting is cleared', async () => {
+        setupGetAllServersInterceptor();
+        await setupServerListPanel();
+        await expect.element(page.getByText('mailstore1.test.com')).toBeInTheDocument();
+
+        await userEvent.click(page.getByText('Server name', { exact: true }));
+        await expect
+          .poll(() => {
+            const header = Array.from(document.querySelectorAll('thead th')).find((th) =>
+              th.textContent?.includes('Server name'),
+            );
+            return header?.getAttribute('aria-sort') ?? null;
+          })
+          .toBe('descending');
+
+        await userEvent.click(page.getByText('Server name', { exact: true }));
+
+        await expect
+          .poll(() => {
+            const header = Array.from(document.querySelectorAll('thead th')).find((th) =>
+              th.textContent?.includes('Server name'),
+            );
+            return header?.getAttribute('aria-sort') ?? null;
+          })
+          .toBe('ascending');
+        await expect
+          .poll(() => {
+            const names = page
+              .getByText(/mailstore\d\.test\.com/)
+              .elements()
+              .map((el) => el.textContent);
+            return names;
+          })
+          .toEqual(['mailstore1.test.com', 'mailstore2.test.com']);
       });
     });
 
@@ -296,13 +369,13 @@ describe('ServerDetailPanel (browser)', () => {
           buildServer(index + 1, { description: `Server ${index + 1}` }),
         );
         setupGetAllServersInterceptor(manyServers);
-        await setupBrowserTest(<ServerListPanel />);
+        await setupServerListPanel();
 
         await expect.element(page.getByText('mailstore01.test.com')).toBeInTheDocument();
         await expect.element(page.getByRole('button', { name: 'Page 2' })).toBeInTheDocument();
         expect(page.getByText('mailstore11.test.com').elements()).toHaveLength(0);
 
-        await page.getByRole('button', { name: 'Page 2' }).click();
+        await userEvent.click(page.getByRole('button', { name: 'Page 2' }));
 
         await expect.element(page.getByText('mailstore11.test.com')).toBeInTheDocument();
         await expect.element(page.getByText('mailstore12.test.com')).toBeInTheDocument();
@@ -314,9 +387,9 @@ describe('ServerDetailPanel (browser)', () => {
           buildServer(index + 1, { description: `Server ${index + 1}` }),
         );
         setupGetAllServersInterceptor(manyServers);
-        await setupBrowserTest(<ServerListPanel />);
+        await setupServerListPanel();
 
-        await page.getByRole('button', { name: 'Page 2' }).click();
+        await userEvent.click(page.getByRole('button', { name: 'Page 2' }));
         await expect.element(page.getByText('mailstore11.test.com')).toBeInTheDocument();
 
         await page.getByLabelText('Search a server').fill('mailstore01');
@@ -325,12 +398,29 @@ describe('ServerDetailPanel (browser)', () => {
         await expect.element(page.getByText('1 result')).toBeInTheDocument();
         expect(page.getByRole('button', { name: 'Page 2' }).elements()).toHaveLength(0);
       });
+
+      it('should change the page size from the pagination controls', async () => {
+        const manyServers = Array.from({ length: 12 }, (_, index) =>
+          buildServer(index + 1, { description: `Server ${index + 1}` }),
+        );
+        setupGetAllServersInterceptor(manyServers);
+        await setupServerListPanel();
+
+        await expect.element(page.getByText('mailstore01.test.com')).toBeInTheDocument();
+        expect(page.getByText('mailstore11.test.com').elements()).toHaveLength(0);
+
+        await page.getByRole('combobox', { name: 'Rows per page' }).selectOptions('25');
+
+        await expect.element(page.getByText('mailstore01.test.com')).toBeInTheDocument();
+        await expect.element(page.getByText('mailstore11.test.com')).toBeInTheDocument();
+        await expect.element(page.getByText('mailstore12.test.com')).toBeInTheDocument();
+      });
     });
 
     describe('Empty state', () => {
       it('should show empty list message when no servers exist', async () => {
         setupGetAllServersInterceptor([]);
-        await setupBrowserTest(<ServerListPanel />);
+        await setupServerListPanel();
         await expect.element(page.getByText('This list is empty.')).toBeInTheDocument();
       });
     });
@@ -342,27 +432,29 @@ describe('ServerDetailPanel (browser)', () => {
 
       it('should navigate to data volumes when clicking the first server row', async () => {
         setupGetAllServersInterceptor();
-        await setupBrowserTest(<ServerListPanel />);
+        await setupServerListPanel();
 
-        await page.getByText('mailstore1.test.com').click();
+        await userEvent.click(page.getByText('mailstore1.test.com'));
 
         expect(mockedReplaceHistory).toHaveBeenCalledWith(`/mailstore1.test.com/${DATA_VOLUMES}`);
       });
 
       it('should navigate to data volumes when clicking the second server row', async () => {
         setupGetAllServersInterceptor();
-        await setupBrowserTest(<ServerListPanel />);
+        await setupServerListPanel();
 
-        await page.getByText('mailstore2.test.com').click();
+        await userEvent.click(page.getByText('mailstore2.test.com'));
 
         expect(mockedReplaceHistory).toHaveBeenCalledWith(`/mailstore2.test.com/${DATA_VOLUMES}`);
       });
 
       it('should navigate to data volumes from the open arrow', async () => {
         setupGetAllServersInterceptor();
-        await setupBrowserTest(<ServerListPanel />);
+        await setupServerListPanel();
 
-        await page.getByRole('button', { name: 'Open server for mailstore1.test.com' }).click();
+        await userEvent.click(
+          page.getByRole('button', { name: 'Open server for mailstore1.test.com' }),
+        );
 
         expect(mockedReplaceHistory).toHaveBeenCalledWith(`/mailstore1.test.com/${DATA_VOLUMES}`);
       });
@@ -378,7 +470,7 @@ describe('ServerDetailPanel (browser)', () => {
       it('should render all advanced column headers', async () => {
         setupGetAllServersInterceptor();
         setupZextrasInterceptor();
-        await setupBrowserTest(<ServerListPanel />);
+        await setupServerListPanel();
         await expect.element(page.getByText('Server name', { exact: true })).toBeInTheDocument();
         await expect.element(page.getByText('Primary', { exact: true })).toBeInTheDocument();
         await expect.element(page.getByText('Secondary', { exact: true })).toBeInTheDocument();
@@ -395,7 +487,7 @@ describe('ServerDetailPanel (browser)', () => {
       it('should display server names and scheduled/running badges', async () => {
         setupGetAllServersInterceptor();
         setupZextrasInterceptor();
-        await setupBrowserTest(<ServerListPanel />);
+        await setupServerListPanel();
         await expect.element(page.getByText('mailstore1.test.com')).toBeInTheDocument();
         await expect.element(page.getByText('mailstore2.test.com')).toBeInTheDocument();
         await expect.element(page.getByText('Primary mailstore')).toBeInTheDocument();
@@ -412,7 +504,7 @@ describe('ServerDetailPanel (browser)', () => {
             indexes: ['i1', 'i2', 'i3', 'i4'],
           },
         });
-        await setupBrowserTest(<ServerListPanel />);
+        await setupServerListPanel();
 
         await expect.element(page.getByText('mailstore1.test.com')).toBeInTheDocument();
         await expect.element(page.getByText('3', { exact: true })).toBeInTheDocument();
@@ -428,7 +520,7 @@ describe('ServerDetailPanel (browser)', () => {
             indexerRunning: false,
           },
         });
-        await setupBrowserTest(<ServerListPanel />);
+        await setupServerListPanel();
 
         await expect.element(page.getByText('Disabled')).toBeInTheDocument();
         await expect.element(page.getByText('Not Running')).toBeInTheDocument();
@@ -439,7 +531,7 @@ describe('ServerDetailPanel (browser)', () => {
         setupZextrasInterceptor([SERVERS[0].name], {
           [SERVERS[0].name]: { omitVolumes: true },
         });
-        await setupBrowserTest(<ServerListPanel />);
+        await setupServerListPanel();
 
         await expect.element(page.getByText('mailstore1.test.com')).toBeInTheDocument();
         await expect.element(page.getByText('Scheduled')).toBeInTheDocument();
@@ -447,18 +539,81 @@ describe('ServerDetailPanel (browser)', () => {
       });
     });
 
+    describe('Loading state', () => {
+      it('should show loading while the advanced summary is fetching', async () => {
+        setupGetAllServersInterceptor();
+        delayedBrowserZextrasActionInterceptor(
+          'getAllVolumes',
+          () =>
+            HttpResponse.json({
+              Body: {
+                response: {
+                  content: JSON.stringify({
+                    ok: true,
+                    response: {
+                      [SERVERS[0].name]: {
+                        response: {
+                          primaries: ['vol1'],
+                          secondaries: ['vol2'],
+                          indexes: ['idx1'],
+                        },
+                      },
+                      [SERVERS[1].name]: {
+                        response: {
+                          primaries: ['vol1'],
+                          secondaries: ['vol2'],
+                          indexes: ['idx1'],
+                        },
+                      },
+                    },
+                  }),
+                },
+              },
+            }),
+          400,
+        );
+        worker.use(
+          http.get('/service/extension/zextras_admin/core/getAllServers', async () => {
+            await new Promise((resolve) => setTimeout(resolve, 400));
+            return HttpResponse.json({
+              servers: SERVERS.map((server) => ({
+                [server.name]: {
+                  name: server.name,
+                  ZxPowerstore: {
+                    services: { 'indexer-manager': { running: true } },
+                    attributes: {
+                      powerstoreMoveScheduler: {
+                        value: { 'cron-enabled': true },
+                      },
+                    },
+                  },
+                },
+              })),
+            });
+          }),
+        );
+        await setupServerListPanel();
+
+        await expect
+          .poll(() => document.querySelector('tbody')?.getAttribute('aria-busy'))
+          .toBe('true');
+        await expect.element(page.getByText('mailstore1.test.com')).toBeInTheDocument();
+      }, 20_000);
+    });
+
     describe('Error state', () => {
       it('should show the error state and reload servers on retry', async () => {
         setupGetAllServersInterceptor();
         setupZextrasFaultInterceptor();
-        await setupBrowserTest(<ServerListPanel />);
+        await setupServerListPanel();
 
+        await expect.element(page.getByText('Something went wrong')).toBeInTheDocument();
         await expect
           .element(page.getByText('We could not load servers. Try again.'))
           .toBeInTheDocument();
 
         setupZextrasInterceptor();
-        await page.getByRole('button', { name: 'Retry' }).click();
+        await userEvent.click(page.getByRole('button', { name: 'Retry' }));
 
         await expect.element(page.getByText('mailstore1.test.com')).toBeInTheDocument();
         await expect.element(page.getByText('Scheduled').first()).toBeInTheDocument();
@@ -473,11 +628,23 @@ describe('ServerDetailPanel (browser)', () => {
       it('should navigate to data volumes when clicking a server row in advanced mode', async () => {
         setupGetAllServersInterceptor();
         setupZextrasInterceptor();
-        await setupBrowserTest(<ServerListPanel />);
+        await setupServerListPanel();
 
-        await page.getByText('mailstore1.test.com').click();
+        await userEvent.click(page.getByText('mailstore1.test.com'));
 
         expect(mockedReplaceHistory).toHaveBeenCalledWith(`/mailstore1.test.com/${DATA_VOLUMES}`);
+      });
+
+      it('should navigate to data volumes from the open arrow in advanced mode', async () => {
+        setupGetAllServersInterceptor();
+        setupZextrasInterceptor();
+        await setupServerListPanel();
+
+        await userEvent.click(
+          page.getByRole('button', { name: 'Open server for mailstore2.test.com' }),
+        );
+
+        expect(mockedReplaceHistory).toHaveBeenCalledWith(`/mailstore2.test.com/${DATA_VOLUMES}`);
       });
     });
   });
