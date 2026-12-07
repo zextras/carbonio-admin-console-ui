@@ -31,6 +31,7 @@
     "lint:ci": "turbo run lint --concurrency=4",
     "lint:fix": "turbo run lint:fix",
     "lint:inspect": "eslint-config-inspector",
+    "msw:init": "msw init",
     "type-lint": "turbo run type-lint",
     "sonar": "sonar-scanner",
     "sonarlint": "tsx scripts/sonarlint.ts",
@@ -75,6 +76,7 @@
     "eslint-plugin-unused-imports": "^4.4.1",
     "knip": "^6.27.0",
     "lit": "^3.3.2",
+    "msw": "^3.0.8",
     "oxc-transform-react": "^0.148.0",
     "playwright": "^1.61.1",
     "react-router": "^8.3.0",
@@ -110,6 +112,8 @@
       "./apps/admin-ui-backup/public",
       "./apps/admin-ui-legalhold/public",
       "./apps/admin-ui-cos/public",
+      "./apps/admin-ui-notifications/public",
+      "./apps/admin-ui-operations/public",
       "public",
       "packages/ui-components/public"
     ]
