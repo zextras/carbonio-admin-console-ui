@@ -8,17 +8,19 @@ import { LabeledValue, Row, Select } from '@zextras/ui-components';
 import { useIsAdvanced } from '@zextras/ui-shared';
 import { useTranslation } from 'react-i18next';
 
+import { useCanSetAccountQuota } from '../../../services/use-can-set-account-quota';
 import { ABQStatus, backupEnabledStatus } from '../../utility/utils';
 import { useAccountForm, useSetAccountValues } from '../account-form-context';
 import { EditAccountQuotaInputs } from '../parts/edit-account-quota-inputs';
 import { formatZimbraDateOr } from './utils';
 
 export const QuotaDisplay = () => {
-  const { form, cosDetail, savedValues } = useAccountForm();
+  const { form, cosDetail, savedValues, account } = useAccountForm();
   const values = useSelector(form.store, (s) => s.values as Record<string, any>);
   const setAccountValues = useSetAccountValues();
   const [t] = useTranslation();
   const isAdvanced = useIsAdvanced();
+  const canSetQuota = useCanSetAccountQuota(account.id);
 
   const ABQ_STATUS = ABQStatus(t);
   const BACKUP_ENABLED_STATUS = backupEnabledStatus(t);
@@ -68,6 +70,7 @@ export const QuotaDisplay = () => {
         accountDetail={values}
         initialAccountDetail={savedValues}
         setAccountDetail={setAccountValues}
+        readOnly={!canSetQuota}
       />
       <Row width="100%" padding={{ top: 'large', left: 'large' }} mainAlignment="space-between">
         <Row width="49%" mainAlignment="flex-start">

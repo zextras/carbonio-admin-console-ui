@@ -13,18 +13,9 @@ import { QuotaLimitInput } from '../edit-account-quota-inputs';
 
 const defaultQuotaLimit = 10737418240;
 
-function setupAdvancedTest(
-  component: React.ReactElement,
-  quotaLimit?: number,
-  isGlobalAdmin = true,
-) {
+function setupAdvancedTest(component: React.ReactElement, quotaLimit?: number) {
   const queryClient = getQueryClient();
   queryClient.setQueryData(['advanced-supported'], { supported: true });
-  queryClient.setQueryData(['account', 'settings'], {
-    prefs: {},
-    attrs: { zimbraIsAdminAccount: isGlobalAdmin ? 'TRUE' : 'FALSE' },
-    props: [],
-  });
   if (typeof quotaLimit === 'number') {
     queryClient.setQueryData(domainQueryKeys.quota('test-domain'), {
       type: 'success',
@@ -45,18 +36,17 @@ function setupNotAdvancedTest(component: React.ReactElement) {
 }
 
 describe('QuotaLimitInput', () => {
-  it('should render the quota controls read-only for a non global admin', async () => {
+  it('should render the quota controls read-only when the admin cannot change the quota', async () => {
     await setupAdvancedTest(
       <QuotaLimitInput
+        readOnly
         totalComputedQuotaLimit={defaultQuotaLimit}
         totalQuotaSource="account"
         onChange={vi.fn()}
       />,
-      undefined,
-      false,
     );
 
-    await expect.element(page.getByRole('spinbutton', { name: 'Total quota(GB)' })).toBeDisabled();
+    await expect.element(page.getByRole('textbox', { name: 'Total quota(GB)' })).toBeDisabled();
     await expect.element(page.getByRole('switch', { name: 'Unlimited quota' })).toBeDisabled();
     expect(document.querySelectorAll('[data-testid="icon: RefreshOutline"]')).toHaveLength(0);
   });
@@ -64,6 +54,7 @@ describe('QuotaLimitInput', () => {
   it('should render the total quota input when advanced is supported', async () => {
     await setupAdvancedTest(
       <QuotaLimitInput
+        readOnly={false}
         totalComputedQuotaLimit={defaultQuotaLimit}
         onChange={vi.fn()}
       />,
@@ -75,6 +66,7 @@ describe('QuotaLimitInput', () => {
   it('should render nothing when advanced is not supported', async () => {
     const { container } = await setupNotAdvancedTest(
       <QuotaLimitInput
+        readOnly={false}
         totalComputedQuotaLimit={defaultQuotaLimit}
         onChange={vi.fn()}
       />,
@@ -86,6 +78,7 @@ describe('QuotaLimitInput', () => {
   it('should allow numeric input', async () => {
     await setupAdvancedTest(
       <QuotaLimitInput
+        readOnly={false}
         totalComputedQuotaLimit={defaultQuotaLimit}
         onChange={vi.fn()}
       />,
@@ -99,6 +92,7 @@ describe('QuotaLimitInput', () => {
   it('should render an empty input when a zero value is passed as prop', async () => {
     await setupAdvancedTest(
       <QuotaLimitInput
+        readOnly={false}
         totalComputedQuotaLimit={0}
         onChange={vi.fn()}
       />,
@@ -111,6 +105,7 @@ describe('QuotaLimitInput', () => {
   it('should render an empty input when an undefined value is passed as prop', async () => {
     await setupAdvancedTest(
       <QuotaLimitInput
+        readOnly={false}
         totalComputedQuotaLimit={undefined}
         onChange={vi.fn()}
       />,
@@ -123,6 +118,7 @@ describe('QuotaLimitInput', () => {
   it('should strip non-numeric characters from input', async () => {
     await setupAdvancedTest(
       <QuotaLimitInput
+        readOnly={false}
         totalComputedQuotaLimit={0}
         onChange={vi.fn()}
       />,
@@ -136,6 +132,7 @@ describe('QuotaLimitInput', () => {
   it('should strip a zero value from input', async () => {
     await setupAdvancedTest(
       <QuotaLimitInput
+        readOnly={false}
         totalComputedQuotaLimit={20000}
         onChange={vi.fn()}
       />,
@@ -150,6 +147,7 @@ describe('QuotaLimitInput', () => {
     const onChangeMock = vi.fn();
     await setupAdvancedTest(
       <QuotaLimitInput
+        readOnly={false}
         totalComputedQuotaLimit={defaultQuotaLimit}
         onChange={onChangeMock}
       />,
@@ -168,6 +166,7 @@ describe('QuotaLimitInput', () => {
     const onChangeMock = vi.fn();
     await setupAdvancedTest(
       <QuotaLimitInput
+        readOnly={false}
         totalComputedQuotaLimit={defaultQuotaLimit}
         onChange={onChangeMock}
       />,
@@ -182,6 +181,7 @@ describe('QuotaLimitInput', () => {
     const onChangeMock = vi.fn();
     await setupAdvancedTest(
       <QuotaLimitInput
+        readOnly={false}
         totalComputedQuotaLimit={defaultQuotaLimit}
         onChange={onChangeMock}
       />,
@@ -196,6 +196,7 @@ describe('QuotaLimitInput', () => {
   it('should disable the unlimited switch when domainQuotaConstraint is defined', async () => {
     await setupAdvancedTest(
       <QuotaLimitInput
+        readOnly={false}
         totalComputedQuotaLimit={defaultQuotaLimit}
         onChange={vi.fn()}
       />,
@@ -212,6 +213,7 @@ describe('QuotaLimitInput', () => {
   it('should enable the unlimited switch when domainQuotaConstraint is not-set', async () => {
     await setupAdvancedTest(
       <QuotaLimitInput
+        readOnly={false}
         totalComputedQuotaLimit={defaultQuotaLimit}
         onChange={vi.fn()}
       />,
@@ -228,6 +230,7 @@ describe('QuotaLimitInput', () => {
     const onChangeMock = vi.fn();
     await setupAdvancedTest(
       <QuotaLimitInput
+        readOnly={false}
         totalComputedQuotaLimit={defaultQuotaLimit}
         totalQuotaSource="account"
         onChange={onChangeMock}
@@ -247,6 +250,7 @@ describe('QuotaLimitInput', () => {
       const onChangeMock = vi.fn();
       await setupAdvancedTest(
         <QuotaLimitInput
+          readOnly={false}
           totalComputedQuotaLimit={defaultQuotaLimit}
           totalQuotaSource={source}
           onChange={onChangeMock}
@@ -264,6 +268,7 @@ describe('QuotaLimitInput', () => {
     const onChangeMock = vi.fn();
     await setupAdvancedTest(
       <QuotaLimitInput
+        readOnly={false}
         totalComputedQuotaLimit={defaultQuotaLimit}
         onChange={onChangeMock}
       />,
@@ -282,6 +287,7 @@ describe('QuotaLimitInput', () => {
       const domainConstraint = 10737418240; // 10 GB in bytes
       await setupAdvancedTest(
         <QuotaLimitInput
+          readOnly={false}
           totalComputedQuotaLimit={defaultQuotaLimit}
           onChange={vi.fn()}
         />,
@@ -298,6 +304,7 @@ describe('QuotaLimitInput', () => {
     it('should not show description under the input when a domain constraint is not set', async () => {
       await setupAdvancedTest(
         <QuotaLimitInput
+          readOnly={false}
           totalComputedQuotaLimit={defaultQuotaLimit}
           onChange={vi.fn()}
         />,
@@ -311,6 +318,7 @@ describe('QuotaLimitInput', () => {
       const domainConstraint = 10737418240; // 10 GB in bytes
       await setupAdvancedTest(
         <QuotaLimitInput
+          readOnly={false}
           totalComputedQuotaLimit={defaultQuotaLimit}
           onChange={vi.fn()}
         />,
@@ -338,6 +346,7 @@ describe('QuotaLimitInput', () => {
       const domainConstraint = 10737418240; // 10 GB in bytes
       await setupAdvancedTest(
         <QuotaLimitInput
+          readOnly={false}
           totalComputedQuotaLimit={defaultQuotaLimit}
           totalQuotaSource="account"
           onChange={vi.fn()}
@@ -357,6 +366,7 @@ describe('QuotaLimitInput', () => {
       const cosLimit = 5368709120; // 5 GB in bytes
       await setupAdvancedTest(
         <QuotaLimitInput
+          readOnly={false}
           totalComputedQuotaLimit={defaultQuotaLimit}
           cosComputedLimit={cosLimit}
           totalQuotaSource="account"
@@ -376,6 +386,7 @@ describe('QuotaLimitInput', () => {
       const cosLimit = 5368709120; // 5 GB in bytes
       await setupAdvancedTest(
         <QuotaLimitInput
+          readOnly={false}
           totalComputedQuotaLimit={defaultQuotaLimit}
           cosComputedLimit={cosLimit}
           totalQuotaSource="account"
@@ -396,6 +407,7 @@ describe('QuotaLimitInput', () => {
       const cosLimit = 10737418240; // 5 GB in bytes
       await setupAdvancedTest(
         <QuotaLimitInput
+          readOnly={false}
           totalComputedQuotaLimit={defaultQuotaLimit}
           cosComputedLimit={cosLimit}
           totalQuotaSource="account"
@@ -415,6 +427,7 @@ describe('QuotaLimitInput', () => {
       const domainConstraint = 10737418240; // 10 GB in bytes
       await setupAdvancedTest(
         <QuotaLimitInput
+          readOnly={false}
           totalComputedQuotaLimit={defaultQuotaLimit}
           totalQuotaSource="domain"
           onChange={vi.fn()}

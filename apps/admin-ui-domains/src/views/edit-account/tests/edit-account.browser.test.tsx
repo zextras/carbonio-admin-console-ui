@@ -199,9 +199,9 @@ describe('EditAccount (browser)', () => {
       { queryClient, withDomainIdRoute: true, initialRouterEntry: '/domain-id' },
     );
 
-    const quotaInput = page.getByRole('spinbutton', { name: 'Total quota(GB)' });
+    const quotaInput = page.getByRole('textbox', { name: 'Total quota(GB)' });
     await expect.element(quotaInput).toBeVisible();
-    await expect.element(quotaInput).toHaveValue(10);
+    await expect.element(quotaInput).toHaveValue('10');
   });
 
   it('hides the save button after saving the total quota', { timeout: 20_000 }, async () => {
@@ -232,13 +232,13 @@ describe('EditAccount (browser)', () => {
       { queryClient, withDomainIdRoute: true, initialRouterEntry: '/domain-id' },
     );
 
-    const quotaInput = page.getByRole('spinbutton', { name: 'Total quota(GB)' });
-    await expect.element(quotaInput).toHaveValue(10);
+    const quotaInput = page.getByRole('textbox', { name: 'Total quota(GB)' });
+    await expect.element(quotaInput).toHaveValue('10');
     await expect.element(page.getByRole('textbox', { name: /^Surname/ })).toHaveValue('User');
 
     await userEvent.clear(quotaInput);
     await userEvent.type(quotaInput, '5');
-    await expect.element(quotaInput).toHaveValue(5);
+    await expect.element(quotaInput).toHaveValue('5');
 
     const saveButton = page.getByRole('button', { name: 'Save' });
     await expect.element(saveButton).toBeVisible();

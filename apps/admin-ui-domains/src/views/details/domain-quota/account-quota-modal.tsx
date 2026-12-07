@@ -15,6 +15,7 @@ import type { ComputedLimit, GetAccountQuotaResponse } from '../../../services/a
 import { domainQueryKeys } from '../../../services/domain-query-keys';
 import { useAccountQuota } from '../../../services/use-account-quota';
 import { useAssignableCosList } from '../../../services/use-assignable-cos-list';
+import { useCanSetAccountQuota } from '../../../services/use-can-set-account-quota';
 import { useDomainQuota } from '../../../services/use-domain-quota';
 import { useModifyAccountAttributes } from '../../../services/use-modify-account-attributes';
 import { useSetAccountQuota } from '../../../services/use-set-account-quota';
@@ -51,10 +52,12 @@ type AccountQuotaModalFormProps = AccountQuotaModalProps & {
   assignableCoses: Array<CosEntry>;
   /** COS the accounts without an explicit COS belong to. */
   inheritedCosId: string;
-  /** Quota of the account, only loaded for global admins. */
+  /** Quota of the account, only loaded for admins allowed to change it. */
   accountQuota: AccountQuotaSuccess | undefined;
   domainQuotaConstraint: DomainQuotaConstraint;
   isGlobalAdmin: boolean;
+  /** The admin may change the quota of the account (global admin, or granted the account quota right). */
+  canSetQuota: boolean;
 };
 
 function isSameLimit(a: ComputedLimit | undefined, b: ComputedLimit | undefined): boolean {
@@ -77,6 +80,7 @@ const AccountQuotaModalForm = ({
   accountQuota,
   domainQuotaConstraint,
   isGlobalAdmin,
+  canSetQuota,
 }: AccountQuotaModalFormProps) => {
   const [t] = useTranslation();
   const createSnackbar = useSnackbar();
@@ -105,7 +109,7 @@ const AccountQuotaModalForm = ({
     .map((cos) => ({ label: cos.name, value: cos.id }));
 
   const cosChanged = cosId !== account.cosId;
-  const quotaChanged = isGlobalAdmin && !isSameLimit(quotaLimit, initialQuotaLimit);
+  const quotaChanged = canSetQuota && !isSameLimit(quotaLimit, initialQuotaLimit);
   const exceedsDomainLimit = quotaExceedsDomainLimit(
     quotaValueFromLimit(computedLimitToLimit(quotaLimit)),
     domainQuotaConstraint,
@@ -212,7 +216,7 @@ const AccountQuotaModalForm = ({
             {!cosId && <TotalQuotaSourceIcon source="cos" />}
           </div>
         </div>
-        {isGlobalAdmin && (
+        {canSetQuota && (
           <>
             <ds-divider></ds-divider>
             <div className="flex flex-col gap-sm">
@@ -226,6 +230,7 @@ const AccountQuotaModalForm = ({
                 initialTotalComputedQuotaLimit={computedLimitToLimit(initialQuotaLimit)}
                 totalQuotaSource={accountQuota?.totalLimitSource}
                 onChange={setQuotaLimit}
+                readOnly={!canSetQuota}
               />
             </div>
           </>
@@ -238,17 +243,20 @@ const AccountQuotaModalForm = ({
 export const AccountQuotaModal = ({ account, domainName, onClose }: AccountQuotaModalProps) => {
   const userSetting = useUserSettings();
   const isGlobalAdmin = userSetting?.attrs?.zimbraIsAdminAccount === TRUE;
+  const canSetQuota = useCanSetAccountQuota(account.id);
   const { data: domain } = useSelectedDomain();
   const { data: cosData } = useCosList({ searchQuery: '', limit: 0, offset: 0 });
   const cosList = cosData?.cos;
   const assignableCoses = useAssignableCosList(cosList);
-  const { data: accountQuota } = useAccountQuota(account.id, isGlobalAdmin);
+  const { data: accountQuota } = useAccountQuota(account.id, canSetQuota);
+  // the storages service only lets global admins read the domain limit
   const { data: domainQuota } = useDomainQuota(domain?.id, isGlobalAdmin);
 
   const isReady =
     cosList &&
     assignableCoses &&
-    (!isGlobalAdmin || (accountQuota?.type === 'success' && domainQuota));
+    (!canSetQuota || accountQuota?.type === 'success') &&
+    (!isGlobalAdmin || domainQuota);
 
   if (!isReady) {
     return (
@@ -269,6 +277,7 @@ export const AccountQuotaModal = ({ account, domainName, onClose }: AccountQuota
       accountQuota={accountQuota}
       domainQuotaConstraint={domainQuota?.type === 'success' ? domainQuota.limit : 'not-set'}
       isGlobalAdmin={isGlobalAdmin}
+      canSetQuota={canSetQuota}
     />
   );
 };

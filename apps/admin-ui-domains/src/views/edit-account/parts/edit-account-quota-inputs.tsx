@@ -12,13 +12,12 @@ import {
   Switch,
   SwitchProps,
 } from '@zextras/ui-components';
-import { useIsAdvanced, useUserSettings } from '@zextras/ui-shared';
+import { useIsAdvanced } from '@zextras/ui-shared';
 import { TFunction } from 'i18next';
 import React, { ComponentProps, Dispatch, SetStateAction, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 
-import { TRUE } from '../../../constants';
 import { ComputedLimit, QuotaSource } from '../../../services/account-quota';
 import { useDomainQuota } from '../../../services/use-domain-quota';
 import { AccountDetail, CosDetail } from '../../manage/accounts/account-detail-types';
@@ -33,6 +32,8 @@ type QuotaLimitInputProps = {
   cosComputedLimit?: number | 'unlimited';
   totalQuotaSource?: QuotaSource;
   onChange: (value?: ComputedLimit) => void;
+  /** The admin is not allowed to change the quota of the account (the storages service answers 401). */
+  readOnly: boolean;
   /** Remove the left inset of the account form, to align the controls with the surrounding content. */
   flush?: boolean;
 };
@@ -103,6 +104,7 @@ export const QuotaLimitInput = ({
   cosComputedLimit,
   totalQuotaSource,
   onChange,
+  readOnly: isReadOnly,
   flush = false,
 }: QuotaLimitInputProps): React.JSX.Element | null => {
   const [quotaValue, setQuotaValue] = useState<number | 'unlimited' | undefined>(() =>
@@ -148,9 +150,6 @@ export const QuotaLimitInput = ({
   };
 
   const isAdvanced = useIsAdvanced();
-  const userSetting = useUserSettings();
-  // the storages service only lets global admins change account quota (401 otherwise)
-  const isReadOnly = userSetting?.attrs?.zimbraIsAdminAccount !== TRUE;
   const [t] = useTranslation();
 
   const switchValue = quotaValue === 'unlimited';
@@ -224,6 +223,8 @@ type EditAccountQuotaInputsProps = {
   cosDetail: CosDetail;
   initialAccountDetail: AccountDetail;
   setAccountDetail: Dispatch<SetStateAction<AccountDetail>>;
+  /** The admin is not allowed to change the quota of the account. */
+  readOnly: boolean;
 };
 
 export const EditAccountQuotaInputs = ({
@@ -231,6 +232,7 @@ export const EditAccountQuotaInputs = ({
   cosDetail,
   initialAccountDetail,
   setAccountDetail,
+  readOnly,
 }: EditAccountQuotaInputsProps): React.JSX.Element => {
   const onTotalComputedQuotaLimitChange: ComponentProps<typeof QuotaLimitInput>['onChange'] = (
     value,
@@ -247,6 +249,7 @@ export const EditAccountQuotaInputs = ({
       )}
       totalQuotaSource={accountDetail.totalQuotaSource}
       onChange={onTotalComputedQuotaLimitChange}
+      readOnly={readOnly}
     />
   );
 };

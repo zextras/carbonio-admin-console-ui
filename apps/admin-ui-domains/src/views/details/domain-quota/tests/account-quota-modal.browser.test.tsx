@@ -258,6 +258,27 @@ describe('AccountQuotaModal (browser)', () => {
     expect(modifyCalls).toHaveLength(1);
   });
 
+  it('should let a delegated admin granted the account quota right set a custom quota', async () => {
+    mockCheckRight([ACCOUNT.id]);
+    const modifyCalls = mockModifyAccount();
+    const putQuota = await mockStorages();
+    const { onClose } = renderModal({ isGlobalAdmin: false });
+
+    await expect.element(page.getByRole('heading', { name: 'Quota' })).toBeVisible();
+    const quotaInput = page.getByRole('textbox', { name: 'Total quota(GB)' });
+    await expect.element(quotaInput).toBeEnabled();
+    await userEvent.clear(quotaInput);
+    await userEvent.type(quotaInput, '20');
+    await page.getByRole('button', { name: 'Save' }).click();
+
+    await vi.waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(modifyCalls).toHaveLength(0);
+    await expect.poll(() => putQuota.getCalledTimes()).toBe(1);
+    expect(await putQuota.getLastRequest().json()).toEqual({
+      limit: { type: 'limited', value: 20 * GB },
+    });
+  });
+
   it('should revert an explicit COS to the inherited one', async () => {
     const modifyCalls = mockModifyAccount();
     const putQuota = await mockStorages();
