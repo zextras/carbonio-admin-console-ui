@@ -5,9 +5,20 @@
  */
 import type { TFunction } from 'i18next';
 
+import type { ServerVolumeSummaryItem } from '../../../services/server-volume-summary-service';
 import { buildServerListColumns } from '../server-list-columns';
 
 const t = ((key: string, fallback?: string) => fallback ?? key) as TFunction;
+
+function readAccessor(
+  column: ReturnType<typeof buildServerListColumns>[number] | undefined,
+  row: ServerVolumeSummaryItem,
+): unknown {
+  if (!column || !('accessorFn' in column) || typeof column.accessorFn !== 'function') {
+    throw new Error('Expected an accessor function');
+  }
+  return column.accessorFn(row, 0);
+}
 
 describe('buildServerListColumns', () => {
   it('returns the community column set', () => {
@@ -37,18 +48,14 @@ describe('buildServerListColumns', () => {
 
   it('reads HSM and indexer values through accessor functions', () => {
     const columns = buildServerListColumns(t, true);
-    const hsmColumn = columns.find((column) => column.id === 'hsm') as {
-      accessorFn: (row: { hsmScheduled?: boolean; indexer?: { running: boolean } }) => boolean;
-    };
-    const indexerColumn = columns.find((column) => column.id === 'indexer') as {
-      accessorFn: (row: { hsmScheduled?: boolean; indexer?: { running: boolean } }) => boolean;
-    };
-    const row = {
+    const row: ServerVolumeSummaryItem = {
+      name: 'mailstore.test.com',
+      description: '',
       hsmScheduled: true,
       indexer: { running: false },
     };
 
-    expect(hsmColumn.accessorFn(row)).toBe(true);
-    expect(indexerColumn.accessorFn(row)).toBe(false);
+    expect(readAccessor(columns.find((column) => column.id === 'hsm'), row)).toBe(true);
+    expect(readAccessor(columns.find((column) => column.id === 'indexer'), row)).toBe(false);
   });
 });
