@@ -45,6 +45,7 @@ import {
   WHITELABEL_SETTINGS,
   ZIMBRA_DOMAIN_MANDATORY_MAIL_SIGNATURE_ENABLED,
 } from '../../../constants';
+import { useCanViewDomainQuotaReport } from '../../../services/use-can-view-domain-quota-report';
 import type { Domain } from '../../../store/types';
 
 export type UseSidebarOptionsParams = {
@@ -67,6 +68,7 @@ export const useSidebarOptions = ({
   const isAdvanced = useIsAdvanced();
   const userSetting = useUserSettings();
   const isGlobalAdmin = userSetting?.attrs?.zimbraIsAdminAccount === TRUE;
+  const canViewQuotaReport = useCanViewDomainQuotaReport(domainInformation?.name);
   const { data: backupData } = useBackupServers({ enabled: isAdvanced });
   const { data: rights } = useCurrentUserRights();
   const { data: globalConfigInformation = [] } = useAllConfig();
@@ -226,8 +228,8 @@ export const useSidebarOptions = ({
   });
 
   const detailItems: Array<ListItemType> = detailOptions.filter((item) => {
-    // the quota report endpoint of the storages service is reserved to global admins
-    if (item.id === MAILBOX_QUOTA && !(isAdvanced && isGlobalAdmin)) {
+    // the quota report of the storages service needs a global admin or the domain quota right
+    if (item.id === MAILBOX_QUOTA && !(isAdvanced && canViewQuotaReport)) {
       return false;
     }
     if (!isAdvanced) {

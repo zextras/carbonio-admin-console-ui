@@ -15,6 +15,10 @@ vi.mock('@zextras/ui-shared', () => ({
   useUserSettings: vi.fn(() => ({ attrs: { zimbraIsAdminAccount: 'TRUE' } })),
 }));
 
+vi.mock('../../../../services/use-can-view-domain-quota-report', () => ({
+  useCanViewDomainQuotaReport: vi.fn(() => true),
+}));
+
 import {
   getAllRights,
   useAllConfig,
@@ -24,6 +28,7 @@ import {
   useUserSettings,
 } from '@zextras/ui-shared';
 
+import { useCanViewDomainQuotaReport } from '../../../../services/use-can-view-domain-quota-report';
 import { useSidebarOptions } from '../use-sidebar-options';
 
 const useIsAdvancedMock = useIsAdvanced as unknown as Mock;
@@ -31,6 +36,7 @@ const useBackupServersMock = useBackupServers as unknown as Mock;
 const useCurrentUserRightsMock = useCurrentUserRights as unknown as Mock;
 const useAllConfigMock = useAllConfig as unknown as Mock;
 const useUserSettingsMock = useUserSettings as unknown as Mock;
+const useCanViewQuotaReportMock = useCanViewDomainQuotaReport as unknown as Mock;
 const getAllRightsMock = getAllRights as unknown as Mock;
 
 function renderOptionsHook({
@@ -136,21 +142,28 @@ describe('useSidebarOptions', () => {
       expect(ids).not.toContain('global/address_book');
     });
 
-    it('should show the quota detail item only to global admins on advanced', () => {
+    it('should show the quota detail item only on advanced to admins allowed to view the quota report', () => {
       useBackupServersMock.mockReturnValue({ data: undefined });
       useAllConfigMock.mockReturnValue({ data: [] });
       useCurrentUserRightsMock.mockReturnValue({ data: [] });
       getAllRightsMock.mockReturnValue([]);
 
+      useCanViewQuotaReportMock.mockReturnValue(true);
       useIsAdvancedMock.mockReturnValue(true);
       expect(renderOptionsHook().detailItems.map((i) => i.id)).toContain('mailbox_quota');
 
       useIsAdvancedMock.mockReturnValue(false);
       expect(renderOptionsHook().detailItems.map((i) => i.id)).not.toContain('mailbox_quota');
 
+      // a delegated admin without the domain quota right
       useIsAdvancedMock.mockReturnValue(true);
       useUserSettingsMock.mockReturnValue({ attrs: { zimbraIsAdminAccount: 'FALSE' } });
+      useCanViewQuotaReportMock.mockReturnValue(false);
       expect(renderOptionsHook().detailItems.map((i) => i.id)).not.toContain('mailbox_quota');
+
+      // a delegated admin granted the domain quota right
+      useCanViewQuotaReportMock.mockReturnValue(true);
+      expect(renderOptionsHook().detailItems.map((i) => i.id)).toContain('mailbox_quota');
 
       useUserSettingsMock.mockReturnValue({ attrs: { zimbraIsAdminAccount: 'TRUE' } });
     });

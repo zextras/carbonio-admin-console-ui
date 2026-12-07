@@ -75,7 +75,8 @@ export function parseDomainQuotaReport(csv: string): Array<DomainAccountQuota> {
 
 /**
  * Returns the used space of every account of a domain, split by module.
- * Only global admins are allowed to call the underlying endpoint.
+ * Global admins, and delegated admins holding the `getDomainQuotaUsage` right on the domain, are allowed
+ * to call the underlying endpoint (see `useCanViewDomainQuotaReport`).
  * @param domainName The name of the domain.
  * @returns The quota usage of all the accounts of the domain.
  */

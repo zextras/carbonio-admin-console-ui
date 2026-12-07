@@ -9,6 +9,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { STORAGES_API_BASE_URL } from '../../../constants';
+import { useCanViewDomainQuotaReport } from '../../../services/use-can-view-domain-quota-report';
 
 interface QuotaReportDownloadButtonProps {
   domainName: string;
@@ -16,8 +17,13 @@ interface QuotaReportDownloadButtonProps {
 
 export const QuotaReportDownloadButton = ({
   domainName,
-}: QuotaReportDownloadButtonProps): React.JSX.Element => {
+}: QuotaReportDownloadButtonProps): React.JSX.Element | null => {
   const [t] = useTranslation();
+  const canViewReport = useCanViewDomainQuotaReport(domainName);
+
+  if (!canViewReport) {
+    return null;
+  }
 
   const downloadQuotaReport = () => {
     globalThis.location.href = `${STORAGES_API_BASE_URL}/quota/domain/report/${domainName}`;

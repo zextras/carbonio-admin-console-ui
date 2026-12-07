@@ -86,8 +86,20 @@ function mockCountAccount(coses: Array<{ id: string; name: string; count: number
   );
 }
 
-function renderQuota(attributes: Array<{ n: string; _content: string }> = []) {
+function renderQuota(
+  attributes: Array<{ n: string; _content: string }> = [],
+  { isGlobalAdmin = true }: { isGlobalAdmin?: boolean } = {},
+) {
   const queryClient = getQueryClient();
+  // the test query client garbage-collects unobserved queries at once, and the download button
+  // (which reads the admin account) only mounts once the report has loaded
+  queryClient.setQueryDefaults(['account'], { gcTime: Infinity });
+  queryClient.setQueryData(['account', 'settings'], {
+    prefs: {},
+    attrs: { zimbraIsAdminAccount: isGlobalAdmin ? 'TRUE' : 'FALSE' },
+    props: [],
+  });
+  queryClient.setQueryData(['account', 'info'], { id: 'admin-id', name: `admin@${DOMAIN_NAME}` });
   queryClient.setQueryData(domainByIdKey(DOMAIN_ID, 1), {
     id: DOMAIN_ID,
     name: DOMAIN_NAME,
@@ -125,6 +137,57 @@ describe('DomainQuota (browser)', () => {
     await expect
       .element(page.getByRole('button', { name: /download quota report/i }))
       .toBeVisible();
+  });
+
+  describe('quota report download button', () => {
+    const downloadButton = () => page.getByRole('button', { name: /download quota report/i });
+
+    function mockDomainQuotaRight(allow: boolean): void {
+      worker.use(
+        http.post('/service/admin/soap/CheckRightRequest', async ({ request }) => {
+          // the body of a mocked request: its shape is the one the app under test sends
+          const body = (await request.json()) as {
+            Body: {
+              CheckRightRequest: {
+                target: { _content: string; type: string };
+                grantee: { _content: string; by: string };
+                right: { _content: string };
+              };
+            };
+          };
+          const { target, grantee, right } = body.Body.CheckRightRequest;
+          const isDomainQuotaCheck =
+            right._content === 'getDomainQuotaUsage' &&
+            target.type === 'domain' &&
+            target._content === DOMAIN_NAME &&
+            grantee.by === 'id' &&
+            grantee._content === 'admin-id';
+          return HttpResponse.json({
+            Body: { CheckRightResponse: { allow: allow && isDomainQuotaCheck } },
+          });
+        }),
+      );
+    }
+
+    it('should be shown to a delegated admin holding the domain quota right', async () => {
+      mockReport(buildReport([`alice@${DOMAIN_NAME}, 0, 0, 0, 0, ${GB}`]));
+      mockDomainQuotaRight(true);
+
+      await renderQuota([], { isGlobalAdmin: false });
+
+      await expect.element(page.getByText(`alice@${DOMAIN_NAME}`)).toBeVisible();
+      await expect.element(downloadButton()).toBeVisible();
+    });
+
+    it('should be hidden from a delegated admin without the domain quota right', async () => {
+      mockReport(buildReport([`alice@${DOMAIN_NAME}, 0, 0, 0, 0, ${GB}`]));
+      mockDomainQuotaRight(false);
+
+      await renderQuota([], { isGlobalAdmin: false });
+
+      await expect.element(page.getByText(`alice@${DOMAIN_NAME}`)).toBeVisible();
+      await expect.element(downloadButton()).not.toBeInTheDocument();
+    });
   });
 
   it('should color in red only the rows that exceed their quota', async () => {
