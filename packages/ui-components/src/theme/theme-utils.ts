@@ -126,13 +126,28 @@ const INHERITED_CSS_PROPERTIES = new Set([
   'word-wrap',
 ]);
 
+function isCoveredByShorthand(prop: string, styles: Record<string, string>): boolean {
+  return Object.keys(styles).some((other) => prop.startsWith(`${other}-`));
+}
+
+// Browsers list shorthands (e.g. `white-space`, `text-decoration`) in `style.item(i)` only as
+// their longhands, so inherited properties are read by name; custom properties are enumerated.
 export function getInlineStyles(el: HTMLElement): Record<string, string> {
   const result: Record<string, string> = {};
   for (let i = 0; i < el.style.length; i++) {
     const prop = el.style.item(i);
-    if (!prop.startsWith('--') && !INHERITED_CSS_PROPERTIES.has(prop)) continue;
+    if (!prop.startsWith('--')) continue;
     const value = el.style.getPropertyValue(prop);
     if (value) result[prop] = value;
+  }
+
+  const inherited: Record<string, string> = {};
+  for (const prop of INHERITED_CSS_PROPERTIES) {
+    const value = el.style.getPropertyValue(prop);
+    if (value) inherited[prop] = value;
+  }
+  for (const [prop, value] of Object.entries(inherited)) {
+    if (!isCoveredByShorthand(prop, inherited)) result[prop] = value;
   }
   return result;
 }

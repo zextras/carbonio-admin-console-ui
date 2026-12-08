@@ -123,6 +123,17 @@ vi.mock('@zextras/ui-components', () => ({
   ),
 }));
 
+type SeedableForm = { setFieldValue: (key: string, value: unknown) => void };
+
+function seedForm(form: unknown, seed: Record<string, unknown>): void {
+  if (!form) {
+    return;
+  }
+  Object.entries(seed).forEach(([key, value]) => {
+    (form as SeedableForm).setFieldValue(key, value);
+  });
+}
+
 vi.mock('./advanced-mailstores-definition', async () => {
   const React = await import('react');
   const { useAdvancedVolumeContext } = await import('./create-advanced-volume-context');
@@ -134,16 +145,8 @@ vi.mock('./advanced-mailstores-definition', async () => {
       const volumeCtx = React.useContext(VolumeContext);
 
       React.useEffect(() => {
-        Object.entries(mockFormSeed.advanced).forEach(([key, value]) => {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          (form.setFieldValue as any)(key, value);
-        });
-        if (volumeCtx?.form) {
-          Object.entries(mockFormSeed.volume).forEach(([key, value]) => {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            (volumeCtx.form.setFieldValue as any)(key, value);
-          });
-        }
+        seedForm(form, mockFormSeed.advanced);
+        seedForm(volumeCtx?.form, mockFormSeed.volume);
       }, [form, volumeCtx]);
 
       return <div data-testid="step-definition" />;

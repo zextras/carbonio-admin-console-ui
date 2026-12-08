@@ -6,7 +6,7 @@
 
 import '../../web-components/ds-icon';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { resolveThemeColor } from '../../theme/theme-utils';
 import { INPUT_BACKGROUND_COLOR, INPUT_DIVIDER_COLOR } from '../constants';
@@ -173,6 +173,27 @@ const DefaultLabelFactory = <T,>({
   );
 };
 
+/**
+ * The selection to render: the controlled `selection` prop when it matches the selection mode,
+ * otherwise the internal (uncontrolled) state.
+ */
+function resolveSelected<T>(
+  multiple: boolean,
+  selection: SelectItem<T> | Array<SelectItem<T>> | undefined,
+  internalSelected: Array<SelectItem<T>>,
+): Array<SelectItem<T>> {
+  if (selection === undefined || selection === null) {
+    return internalSelected;
+  }
+  if (multiple && Array.isArray(selection)) {
+    return selection;
+  }
+  if (!multiple && !Array.isArray(selection)) {
+    return [selection];
+  }
+  return internalSelected;
+}
+
 const SelectComponent = function SelectFn<T = string>({
   background = INPUT_BACKGROUND_COLOR,
   isRequired = false,
@@ -191,18 +212,19 @@ const SelectComponent = function SelectFn<T = string>({
   ...rest
 }: LegacySelectProps<T>): React.JSX.Element {
   const initialState = defaultSelection ?? selection ?? [];
-  const [selected, setSelected] = useState<SelectItem<T>[]>(
+  const [internalSelected, setInternalSelected] = useState<SelectItem<T>[]>(
     Array.isArray(initialState) ? initialState : [initialState],
   );
   const [open, setOpen] = useState(false);
   const [focus, setFocus] = useState(false);
 
   const isControlled = selection !== undefined && selection !== null;
+  const selected = resolveSelected(multiple, selection, internalSelected);
 
   const selectItem = (item: SelectItem<T>) => {
     const newSelected = [...selected, item];
     if (!isControlled) {
-      setSelected(newSelected);
+      setInternalSelected(newSelected);
     }
     (onChange as MultipleSelectionOnChange<T>)(newSelected);
   };
@@ -210,14 +232,14 @@ const SelectComponent = function SelectFn<T = string>({
   const deselectItem = (item: SelectItem<T>) => {
     const newSelected = selected.filter((obj) => obj.value !== item.value);
     if (!isControlled) {
-      setSelected(newSelected);
+      setInternalSelected(newSelected);
     }
     (onChange as MultipleSelectionOnChange<T>)(newSelected);
   };
 
   const updateSingleSelection = (item: SelectItem<T>) => {
     if (!isControlled) {
-      setSelected(item.value !== null && item.value !== undefined ? [item] : []);
+      setInternalSelected(item.value !== null && item.value !== undefined ? [item] : []);
     }
     (onChange as SingleSelectionOnChange<T>)(item.value);
   };
@@ -251,7 +273,7 @@ const SelectComponent = function SelectFn<T = string>({
 
   const deselectAll = (): void => {
     if (!isControlled) {
-      setSelected([]);
+      setInternalSelected([]);
     }
     (onChange as MultipleSelectionOnChange<T>)([]);
   };
@@ -259,7 +281,7 @@ const SelectComponent = function SelectFn<T = string>({
   const selectAll = (): void => {
     const newSelected = items.filter((obj) => !obj.disabled);
     if (!isControlled) {
-      setSelected(newSelected);
+      setInternalSelected(newSelected);
     }
     (onChange as MultipleSelectionOnChange<T>)(newSelected);
   };
@@ -280,16 +302,6 @@ const SelectComponent = function SelectFn<T = string>({
       ...mappedItems,
     ];
   }
-
-  useEffect(() => {
-    if (isControlled) {
-      if (multiple && Array.isArray(selection)) {
-        setSelected(selection);
-      } else if (!multiple && !Array.isArray(selection)) {
-        setSelected([selection]);
-      }
-    }
-  }, [isControlled, multiple, onChange, selection]);
 
   return (
     <Dropdown

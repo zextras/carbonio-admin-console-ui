@@ -73,6 +73,20 @@ describe('LegacySelect', () => {
       expect(onChange).toHaveBeenCalledWith('green');
       expect(screen.getByRole('button', { name: /Red/ })).toBeTruthy();
     });
+
+    it('shows the new selection when the controlled selection prop changes', () => {
+      const { rerender } = render(
+        <LegacySelect label="Color" items={items} onChange={vi.fn()} selection={items[0]} />,
+      );
+      expect(screen.getByRole('button', { name: /Red/ })).toBeTruthy();
+
+      rerender(
+        <LegacySelect label="Color" items={items} onChange={vi.fn()} selection={items[1]} />,
+      );
+
+      expect(screen.getByRole('button', { name: /Green/ })).toBeTruthy();
+      expect(screen.queryByRole('button', { name: /Red/ })).toBeNull();
+    });
   });
 
   describe('multiple selection', () => {
@@ -132,6 +146,31 @@ describe('LegacySelect', () => {
 
       await clickItem('Everything');
       expect(onChange).toHaveBeenLastCalledWith([]);
+    });
+
+    it('shows the new selection when the controlled selection prop changes', () => {
+      const { rerender } = render(
+        <LegacySelect
+          label="Colors"
+          items={items}
+          onChange={vi.fn()}
+          multiple
+          selection={[items[0]]}
+        />,
+      );
+      expect(screen.getByRole('button', { name: /Red/ })).toBeTruthy();
+
+      rerender(
+        <LegacySelect
+          label="Colors"
+          items={items}
+          onChange={vi.fn()}
+          multiple
+          selection={[items[0], items[1]]}
+        />,
+      );
+
+      expect(screen.getByRole('button', { name: /Red, Green/ })).toBeTruthy();
     });
   });
 });

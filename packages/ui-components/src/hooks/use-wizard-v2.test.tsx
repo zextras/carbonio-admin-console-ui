@@ -145,6 +145,33 @@ describe('useWizardV2', () => {
 			});
 			expect(result.current.data).toBe(initialData);
 		});
+
+		it('builds on the latest controlled data after the parent updates it', () => {
+			const onChange = vi.fn();
+			const data = { currentStep: 'step1', steps: {} };
+			const { result, rerender, sectionRef, activeRef, steps } = renderWizard({ data, onChange });
+			const updated = { currentStep: 'step1', steps: { step1: { a: 1 } } };
+			rerender({
+				data: updated,
+				defaultData: undefined,
+				steps,
+				onChange,
+				onComplete: vi.fn(),
+				sectionRef,
+				activeRef,
+				title: 'Test Wizard',
+				activeStep: undefined,
+			});
+
+			expect(result.current.getData()).toEqual(updated);
+			act(() => {
+				result.current.onSelection({ b: 2 }, false);
+			});
+			expect(onChange).toHaveBeenLastCalledWith({
+				currentStep: 'step1',
+				steps: { step1: { a: 1, b: 2 } },
+			});
+		});
 	});
 
 	describe('resetWizard', () => {
