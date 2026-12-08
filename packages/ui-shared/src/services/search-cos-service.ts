@@ -8,12 +8,10 @@ import { soapFetch } from '../network/fetch';
 
 export type GetCosListParams = {
 	searchKeyWord?: string;
-	/** Full LDAP query string; when set, replaces keyword-based `(|(cn=*…*))` building. */
 	query?: string;
 	limit?: number;
 	offset?: number;
 	sortBy?: string;
-	/** `'asc'` / `'1'` ascending, `'desc'` / `'0'` descending. Default ascending. */
 	sortAscending?: string;
 	attrs?: string;
 };
@@ -35,10 +33,6 @@ function resolveLdapQuery(params: GetCosListParams): string {
 	return '';
 }
 
-/**
- * SearchDirectory for COSes. Accepts either a keyword string (legacy positional
- * callers) or a params object. Keyword form builds `(|(cn=*keyword*))`.
- */
 export const getCosList = async <T = unknown>(
 	searchKeyWordOrParams: string | GetCosListParams = '',
 	limit?: number,

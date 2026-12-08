@@ -22,7 +22,6 @@ type CosListResponse = {
 
 type UseCosListOptions<TData = CosListResponse> = {
 	searchQuery?: string;
-	/** Full LDAP query; when set, replaces keyword-based searchQuery building. */
 	query?: string;
 	limit: number;
 	offset: number;

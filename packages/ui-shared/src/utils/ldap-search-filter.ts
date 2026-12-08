@@ -17,7 +17,6 @@ export const MAILBOX_SEARCH_ATTRIBUTES: Array<string> = [
 /** Default attributes for domain free-text SearchDirectory queries. */
 export const DOMAIN_SEARCH_ATTRIBUTES: Array<string> = ['zimbraDomainName'];
 
-/** Default attributes for COS free-text SearchDirectory queries. */
 export const COS_SEARCH_ATTRIBUTES: Array<string> = ['cn'];
 
 /**

@@ -9,7 +9,6 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 type UseQueryErrorSnackbarOptions = {
-	/** Custom label used when the error carries no message */
 	fallback?: string;
 };
 
@@ -34,10 +33,6 @@ function buildErrorSnackbarArgs(
 	};
 }
 
-/**
- * Shows an error snackbar whenever `error` becomes truthy, and closes it when the error clears
- * (e.g. the query recovers) or the component unmounts: error snackbars never auto-hide.
- */
 export function useQueryErrorSnackbar(
 	error: unknown,
 	options?: UseQueryErrorSnackbarOptions,

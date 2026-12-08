@@ -9,12 +9,9 @@ import { isEqual } from 'lodash-es';
 import { useState } from 'react';
 
 export type UseServerTableStateOptions = {
-  /** Change of this key resets ALL table state (e.g. a domain id on a kept-mounted route). */
   resetKey?: string;
-  /** Initial page size. Default: 25 */
   pageSize?: number;
   totalRowCount?: number;
-  /** Sorting applied on mount and restored after a resetKey change. */
   initialSorting?: SortingState;
 };
 
@@ -76,8 +73,6 @@ export function useServerTableState({
     }
   };
 
-  // #5b: reset everything when the reset key changes (e.g. switching
-  // entity on a kept-mounted route must not keep stale state).
   const [appliedResetKey, setAppliedResetKey] = useState(resetKey);
   if (appliedResetKey !== resetKey) {
     setAppliedResetKey(resetKey);

@@ -75,7 +75,6 @@ describe('CosDetailPanel', () => {
     await expect.element(page.getByText('secondCOS')).toBeVisible();
   });
   it('should show the unfiltered COS catalog count and result footer', async () => {
-    // List + catalog SearchDirectory calls on mount.
     void createBrowserSoapAPIInterceptor('SearchDirectory', mockApiResponse);
     createBrowserSoapAPIInterceptor('SearchDirectory', mockApiResponse);
     createBrowserSoapAPIInterceptor('GetAccount', {});
