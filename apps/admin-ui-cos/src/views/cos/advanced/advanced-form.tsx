@@ -8,7 +8,16 @@ import { useForm } from '@tanstack/react-form';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSelector } from '@tanstack/react-store';
 import { Container, FormPageLayout, useSnackbar } from '@zextras/ui-components';
-import { type GetCoreAttributesResponse, setCoreAttributes, useCosQuota } from '@zextras/ui-shared';
+import {
+  type GetCoreAttributesResponse,
+  type QuotaNotificationSaveResult,
+  setCoreAttributes,
+  useCosQuota,
+  useQuotaNotificationConfig,
+  useQuotaNotificationState,
+} from '@zextras/ui-shared';
+import type { TFunction } from 'i18next';
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 
@@ -24,6 +33,10 @@ import { cosQueryKeys } from '../../../services/cos-query-keys';
 import { ModifyCosBody } from '../../../services/modify-cos-service';
 import { useModifyCos } from '../../../services/use-modify-cos';
 import { useCosQuotaState } from './hooks/use-cos-quota-state';
+import {
+  CosQuotaNotification,
+  type QuotaNotificationHandle,
+} from './quota-notification/cos-quota-notification';
 import { cosAdvancedSchema } from './schema';
 import { COSEmailRetentionPolicy } from './sections/email-retention-policy';
 import { COSFailedLoginPolicy } from './sections/failed-login-policy';
@@ -89,6 +102,40 @@ function saveBackupAttributes(
   return setCoreAttributes(backupAttributes);
 }
 
+function getNotificationSaveErrorLabel(t: TFunction, result: QuotaNotificationSaveResult): string {
+  if (result.content === 'failed' && result.interval === 'failed') {
+    return t(
+      'cos.quota_notification.save_error_both',
+      'The quota notification message and frequency could not be saved. Please try again.',
+    );
+  }
+  if (result.content === 'failed') {
+    return t(
+      'cos.quota_notification.save_error_content',
+      'The quota notification message could not be saved. Please try again.',
+    );
+  }
+  return t(
+    'cos.quota_notification.save_error_interval',
+    'The quota notification frequency could not be saved. Please try again.',
+  );
+}
+
+function getNotificationForbiddenLabel(t: TFunction, othersSaved: boolean): string {
+  if (othersSaved) {
+    return t(
+      'cos.quota_notification.forbidden_others_saved',
+      'The other changes have been saved. You do not have permission to change the quota notification settings.',
+    );
+  }
+  return t(
+    'cos.quota_notification.forbidden',
+    'You do not have permission to change the quota notification settings.',
+  );
+}
+
+type NotificationSaveOutcome = 'continue' | 'forbidden' | 'stop';
+
 type CosAdvancedFormProps = {
   cosData: AccountType;
   cosName: string | undefined;
@@ -113,6 +160,18 @@ export const CosAdvancedForm = ({
   const { data: cosQuotaData } = useCosQuota(cosData?.zimbraId, isAdvanced);
   const quotaState = useCosQuotaState({ cosQuotaData });
 
+  const { data: notificationConfig } = useQuotaNotificationConfig(
+    'cos',
+    cosData?.zimbraId,
+    isAdvanced,
+  );
+  const notificationState = useQuotaNotificationState({
+    target: 'cos',
+    id: cosData?.zimbraId,
+    config: notificationConfig,
+  });
+  const notificationRef = useRef<QuotaNotificationHandle>(null);
+
   const timeItems: TimeItems = [
     { label: t('label.seconds', 'Seconds'), value: 's' },
     { label: t('label.minutes', 'Minutes'), value: 'm' },
@@ -134,6 +193,40 @@ export const CosAdvancedForm = ({
       !!coreAttributesData?.attributes?.[BACKUP_SELF_UNDELETE_ALLOWED]?.[0]?.value,
   };
 
+  function showErrorSnackbar(label: string): void {
+    createSnackbar({
+      severity: 'error',
+      label,
+    });
+  }
+
+  /**
+   * Content and frequency are separate calls. A failure stops the whole save, because nothing
+   * says the other changes will work either, except a 403: the admin has no right on the quota
+   * notification, which says nothing about the rest of the form. Then the rest is still saved and
+   * the notification stays modified.
+   */
+  async function saveNotificationSettings(
+    hadOtherChanges: boolean,
+  ): Promise<NotificationSaveOutcome> {
+    const result = await notificationState.save();
+    if (result.content !== 'failed' && result.interval !== 'failed') {
+      return 'continue';
+    }
+    if (!result.forbidden) {
+      if (result.focusField) {
+        notificationRef.current?.focusField(result.focusField);
+      }
+      showErrorSnackbar(getNotificationSaveErrorLabel(t, result));
+      return 'stop';
+    }
+    if (hadOtherChanges) {
+      return 'forbidden';
+    }
+    showErrorSnackbar(getNotificationForbiddenLabel(t, false));
+    return 'stop';
+  }
+
   const form = useForm({
     defaultValues: formDefaultValues,
     validators: {
@@ -142,6 +235,14 @@ export const CosAdvancedForm = ({
     },
     onSubmit: async ({ value }) => {
       const { zimbraId = '' } = cosData;
+      const hadOtherChanges = !form.state.isDefaultValue || quotaState.isDirty;
+
+      // Nothing is saved, not even the other sections, while the message is invalid.
+      const invalidNotificationField = notificationState.validate();
+      if (invalidNotificationField) {
+        notificationRef.current?.focusField(invalidNotificationField);
+        return;
+      }
 
       try {
         await saveBackupAttributes(value, cosName);
@@ -157,13 +258,15 @@ export const CosAdvancedForm = ({
           });
         }
       } catch {
-        createSnackbar({
-          severity: 'error',
-          label: errorMessage,
-        });
+        showErrorSnackbar(errorMessage);
         return;
       }
       await quotaState.save(zimbraId);
+
+      const notificationOutcome = await saveNotificationSettings(hadOtherChanges);
+      if (notificationOutcome === 'stop') {
+        return;
+      }
 
       const attributes = Object.keys(value)
         .filter(
@@ -184,13 +287,17 @@ export const CosAdvancedForm = ({
         onSuccess: () => {
           form.reset(value, { keepDefaultValues: true });
           quotaState.reset();
+          if (notificationOutcome === 'forbidden') {
+            // replaces the success snackbar: the form must not say everything was saved
+            showErrorSnackbar(getNotificationForbiddenLabel(t, true));
+          }
         },
       });
     },
   });
 
   const isFormDirty = useSelector(form.store, (state) => !state.isDefaultValue);
-  const isDirty = isFormDirty || quotaState.isDirty;
+  const isDirty = isFormDirty || quotaState.isDirty || notificationState.isDirty;
 
   return (
     <FormPageLayout
@@ -199,6 +306,7 @@ export const CosAdvancedForm = ({
       onCancel={() => {
         form.reset();
         quotaState.reset();
+        notificationState.reset();
       }}
       unsavedChanges={isDirty}
     >
@@ -207,6 +315,14 @@ export const CosAdvancedForm = ({
         <COSForwarding form={form} readonlyCOS={readonlyCOS} />
         {isAdvanced && cosQuotaData && (
           <COSQuotas form={form} quotaState={quotaState} readonlyCOS={readonlyCOS} />
+        )}
+        {isAdvanced && notificationConfig && (
+          <CosQuotaNotification
+            state={notificationState}
+            config={notificationConfig}
+            readonlyCOS={readonlyCOS}
+            ref={notificationRef}
+          />
         )}
         <COSPassword form={form} readonlyCOS={readonlyCOS} />
         <COSFailedLoginPolicy form={form} readonlyCOS={readonlyCOS} timeItems={timeItems} />

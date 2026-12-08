@@ -63,6 +63,10 @@ const defaultHandlers = [
 	soapFallbackHandler('GetCos'),
 	soapFallbackHandler('SearchDirectory'),
 	http.get('/services/catalog/services', () => HttpResponse.json({ items: [] })),
+	// Quota notification settings: tests that do not care get "not available", which hides the section.
+	http.all(/\/service\/extension\/zextras_admin\/quota\/notification\/configs\//, () =>
+		new HttpResponse(null, { status: 404 }),
+	),
 	http.get('/services/license/v1/info', () => HttpResponse.json({}, { status: 404 })),
 	http.get(
 		'/service/extension/zextras_admin/core/getAllServers',
@@ -92,10 +96,10 @@ type BrowserAPIInterceptor = {
 type WorkerStartOptions = NonNullable<Parameters<typeof worker.start>[0]>;
 
 export const startMockWorker = async (
-	options?: Pick<WorkerStartOptions, 'onUnhandledRequest'>,
+	options?: Pick<WorkerStartOptions, 'onUnhandledFrame'>,
 ) => {
 	await worker.start({
-		onUnhandledRequest: options?.onUnhandledRequest ?? 'warn',
+		onUnhandledFrame: options?.onUnhandledFrame ?? 'warn',
 		quiet: true,
 	});
 };
