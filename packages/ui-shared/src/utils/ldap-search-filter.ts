@@ -17,6 +17,8 @@ export const MAILBOX_SEARCH_ATTRIBUTES: Array<string> = [
 /** Default attributes for domain free-text SearchDirectory queries. */
 export const DOMAIN_SEARCH_ATTRIBUTES: Array<string> = ['zimbraDomainName'];
 
+export const COS_SEARCH_ATTRIBUTES: Array<string> = ['cn'];
+
 /**
  * Join LDAP filter fragments. A single fragment is returned as-is; two or more
  * are OR-wrapped: `(|frag1frag2…)`.
