@@ -20,7 +20,7 @@ export const useRenameDistributionList = (listId: string) => {
     mutationFn: (newName: string) => renameDistributionList(listId, newName),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: domainQueryKeys.distributionList(listId) });
-      void queryClient.invalidateQueries({ queryKey: domainQueryKeys.distributionLists() });
+      void queryClient.invalidateQueries({ queryKey: domainQueryKeys.distributionLists.base() });
     },
   });
 };

@@ -41,7 +41,7 @@ export function useCreateMailingListFlow(onClose: () => void) {
   }
 
   function invalidateLists(): void {
-    void queryClient.invalidateQueries({ queryKey: domainQueryKeys.distributionLists() });
+    void queryClient.invalidateQueries({ queryKey: domainQueryKeys.distributionLists.base() });
   }
 
   function callAllRequests(requests: Array<Promise<any>>): void {

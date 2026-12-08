@@ -23,7 +23,7 @@ export const useModifyDistributionList = (listId: string) => {
       modifyDistributionList(listId, attributes),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: domainQueryKeys.distributionList(listId) });
-      void queryClient.invalidateQueries({ queryKey: domainQueryKeys.distributionLists() });
+      void queryClient.invalidateQueries({ queryKey: domainQueryKeys.distributionLists.base() });
     },
   });
 };

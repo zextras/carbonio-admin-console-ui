@@ -34,7 +34,7 @@ export const useAddDistributionListMember = (accountId?: string, mutationScope?:
         queryKey: domainQueryKeys.distributionList(listId),
       });
       void queryClient.invalidateQueries({
-        queryKey: domainQueryKeys.distributionLists(),
+        queryKey: domainQueryKeys.distributionLists.base(),
       });
       void queryClient.invalidateQueries({
         queryKey: domainQueryKeys.distributionListMembership(listId),

@@ -98,7 +98,30 @@ export const domainQueryKeys = {
   quarantineAccount: () => [...domainQueryKeys.all, 'quarantine-account'] as const,
   quarantineMessages: () => [...domainQueryKeys.all, 'quarantine-messages'] as const,
   distributionList: (listId: string) => [...domainQueryKeys.all, 'distribution-list', listId] as const,
-  distributionLists: () => [...domainQueryKeys.all, 'distribution-lists'] as const,
+  distributionLists: {
+    base: () => [...domainQueryKeys.all, 'distribution-lists'] as const,
+    search: (params: {
+      attr: string;
+      type: string;
+      domainName?: string;
+      query: string;
+      offset: number;
+      limit: number;
+      sortBy?: string;
+      sortAscending?: string;
+    }) =>
+      [
+        ...domainQueryKeys.distributionLists.base(),
+        params.attr,
+        params.type,
+        params.domainName ?? '',
+        params.query,
+        params.offset,
+        params.limit,
+        params.sortBy ?? '',
+        params.sortAscending ?? '',
+      ] as const,
+  },
   distributionListGrants: (listId: string) =>
     [...domainQueryKeys.distributionList(listId), 'grants'] as const,
   distributionListMembership: (listId: string) =>

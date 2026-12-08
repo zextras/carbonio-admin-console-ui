@@ -34,7 +34,7 @@ export const useRemoveDistributionListMember = (accountId?: string, mutationScop
         queryKey: domainQueryKeys.distributionList(listId),
       });
       void queryClient.invalidateQueries({
-        queryKey: domainQueryKeys.distributionLists(),
+        queryKey: domainQueryKeys.distributionLists.base(),
       });
       void queryClient.invalidateQueries({
         queryKey: domainQueryKeys.distributionListMembership(listId),
