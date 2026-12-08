@@ -58,15 +58,11 @@ export const ServerListPanel = () => {
 
   const servers = serverListAll.filter((item) => item.name.includes(searchServer));
   const sortedServers = sortServersByName(servers, sorting);
-  const pagedServers = pageServers(sortedServers, pagination);
+  const clampedPagination = clampPageIndex(pagination, servers.length);
+  const pagedServers = pageServers(sortedServers, clampedPagination);
   const listLoading = serversLoading || (allServersList.length > 0 && summaryLoading);
   const tableStatus = resolveTableStatus(listLoading, isError, servers.length);
   const showPagination = servers.length > PAGE_SIZE;
-
-  const clampedPagination = clampPageIndex(pagination, servers.length);
-  if (clampedPagination.pageIndex !== pagination.pageIndex) {
-    setPagination(clampedPagination);
-  }
 
   const columns = buildServerListColumns(t, isAdvanced);
   const rowActions: Array<DataTableRowAction> = [
@@ -76,6 +72,16 @@ export const ServerListPanel = () => {
   function handleSearchChange(next: string): void {
     setSearchServer(next);
     setPagination((prev) => ({ ...prev, pageIndex: 0 }));
+  }
+
+  function handlePaginationChange(
+    updater: PaginationState | ((prev: PaginationState) => PaginationState),
+  ): void {
+    setPagination((prev) => {
+      const current = clampPageIndex(prev, servers.length);
+      const next = typeof updater === 'function' ? updater(current) : updater;
+      return clampPageIndex(next, servers.length);
+    });
   }
 
   function handleSortingChange(
@@ -108,9 +114,9 @@ export const ServerListPanel = () => {
             manualPagination
             manualFiltering
             rowCount={servers.length}
-            state={{ sorting, pagination }}
+            state={{ sorting, pagination: clampedPagination }}
             onSortingChange={handleSortingChange}
-            onPaginationChange={setPagination}
+            onPaginationChange={handlePaginationChange}
             rowActions={rowActions}
             rowActionsMode="direct"
             onRowAction={({ row }) => {
