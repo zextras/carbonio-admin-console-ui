@@ -249,6 +249,12 @@ describe('ds-text', () => {
       expect(computed.overflowWrap).toBe('break-word');
       expect(computed.whiteSpace).not.toBe('nowrap');
     });
+
+    it('should let an inline white-space on the host override the default ellipsis nowrap', async () => {
+      const el = await createDsText({ style: 'white-space: pre-line' }, 'First line');
+      const innerEl = el.shadowRoot!.querySelector(el.as!) as HTMLElement;
+      expect(globalThis.getComputedStyle(innerEl).whiteSpace).toBe('pre-line');
+    });
   });
 
   describe('disabled property', () => {

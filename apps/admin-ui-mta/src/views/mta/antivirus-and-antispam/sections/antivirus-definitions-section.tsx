@@ -244,7 +244,7 @@ export const AntivirusDefinitionsSection = ({
       >
         <Container crossAlignment="flex-start" padding={{ right: 'medium' }} width="70%">
           <TextInput
-            label={t('mta.definition_update_frequency', 'Definition Update Frenquency')}
+            label={t('mta.definition_update_frequency', 'Definition Update Frequency')}
             value={updateFrequncy}
             onChange={(e: React.ChangeEvent<HTMLInputElement>): void => {
               setUpdateFrequncy(e.target.value);
