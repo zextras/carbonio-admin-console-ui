@@ -5,7 +5,6 @@
  */
 import { type DataTableColumnDef, StatusBadge } from '@zextras/ui-components';
 import type { TFunction } from 'i18next';
-import { useTranslation } from 'react-i18next';
 
 import { type ServerVolumeSummaryItem } from '../../services/server-volume-summary-service';
 
@@ -37,19 +36,21 @@ const ServerIndexCell = ({ row }: ServerCellProps) => (
   <ServerCountCell value={row.original.indexes} />
 );
 
-const ServerHsmCell = ({ row }: ServerCellProps) => {
-  const { t } = useTranslation();
-  const scheduled = Boolean(row.original.hsmScheduled);
-  const label = scheduled ? t('label.scheduled', 'Scheduled') : t('label.disabled', 'Disabled');
-  return <StatusBadge tone={scheduled ? 'success' : 'neutral'} label={label} />;
-};
+function createServerHsmCell(t: TFunction) {
+  return function ServerHsmCell({ row }: ServerCellProps) {
+    const scheduled = Boolean(row.original.hsmScheduled);
+    const label = scheduled ? t('label.scheduled', 'Scheduled') : t('label.disabled', 'Disabled');
+    return <StatusBadge tone={scheduled ? 'success' : 'neutral'} label={label} />;
+  };
+}
 
-const ServerIndexerCell = ({ row }: ServerCellProps) => {
-  const { t } = useTranslation();
-  const running = Boolean(row.original.indexer?.running);
-  const label = running ? t('volume.running', 'Running') : t('volume.not_running', 'Not Running');
-  return <StatusBadge tone={running ? 'success' : 'neutral'} label={label} />;
-};
+function createServerIndexerCell(t: TFunction) {
+  return function ServerIndexerCell({ row }: ServerCellProps) {
+    const running = Boolean(row.original.indexer?.running);
+    const label = running ? t('volume.running', 'Running') : t('volume.not_running', 'Not Running');
+    return <StatusBadge tone={running ? 'success' : 'neutral'} label={label} />;
+  };
+}
 
 const ServerDescriptionCell = ({ row }: ServerCellProps) => (
   <ds-text as="span" size="small" color="gray0" weight="light">
@@ -118,7 +119,7 @@ export function buildServerListColumns(
       header: t('volume.server_list_header.hsm_schedule', 'HSM schedule'),
       enableSorting: false,
       meta: { width: '8.5rem' },
-      cell: ServerHsmCell,
+      cell: createServerHsmCell(t),
     },
     {
       id: 'indexer',
@@ -126,7 +127,7 @@ export function buildServerListColumns(
       header: t('volume.server_list_header.indexer', 'Indexer'),
       enableSorting: false,
       meta: { width: '8.5rem' },
-      cell: ServerIndexerCell,
+      cell: createServerIndexerCell(t),
     },
     descriptionColumn(t),
   ];

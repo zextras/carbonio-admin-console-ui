@@ -19,6 +19,22 @@ function readAccessor(
   return column.accessorFn(row, 0);
 }
 
+function readCellLabel(
+  column: ReturnType<typeof buildServerListColumns>[number] | undefined,
+  row: ServerVolumeSummaryItem,
+): string {
+  if (!column || typeof column.cell !== 'function') {
+    throw new Error('Expected a cell renderer');
+  }
+  const element = column.cell({ row: { original: row } } as never) as {
+    props?: { label?: string };
+  };
+  if (typeof element.props?.label !== 'string') {
+    throw new Error('Expected a badge label');
+  }
+  return element.props.label;
+}
+
 describe('buildServerListColumns', () => {
   it('returns the community column set', () => {
     const columns = buildServerListColumns(t, false);
@@ -56,5 +72,23 @@ describe('buildServerListColumns', () => {
 
     expect(readAccessor(columns.find((column) => column.id === 'hsm'), row)).toBe(true);
     expect(readAccessor(columns.find((column) => column.id === 'indexer'), row)).toBe(false);
+  });
+
+  it('renders HSM and indexer labels from the injected translator', () => {
+    const tagged = (((key: string) => `t:${key}`) as unknown) as TFunction;
+    const columns = buildServerListColumns(tagged, true);
+    const row: ServerVolumeSummaryItem = {
+      name: 'mailstore.test.com',
+      description: '',
+      hsmScheduled: true,
+      indexer: { running: false },
+    };
+
+    expect(readCellLabel(columns.find((column) => column.id === 'hsm'), row)).toBe(
+      't:label.scheduled',
+    );
+    expect(readCellLabel(columns.find((column) => column.id === 'indexer'), row)).toBe(
+      't:volume.not_running',
+    );
   });
 });
