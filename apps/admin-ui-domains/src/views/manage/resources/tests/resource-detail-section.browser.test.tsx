@@ -28,7 +28,7 @@ function setup(ui: ReactElement) {
 		name: DOMAIN_NAME,
 		a: [{ n: 'zimbraDomainName', _content: DOMAIN_NAME }],
 	});
-	queryClient.setQueryData(['cos', 'list', '', 0, 0], {
+	queryClient.setQueryData(['cos', 'list', '', null, 0, 0, null, null, null], {
 		cos: COS_LIST,
 		searchTotal: COS_LIST.length,
 		more: false,
