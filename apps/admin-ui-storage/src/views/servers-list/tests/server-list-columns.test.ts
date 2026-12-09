@@ -8,8 +8,7 @@ import type { TFunction } from 'i18next';
 import type { ServerVolumeSummaryItem } from '../../../services/server-volume-summary-service';
 import { buildServerListColumns } from '../server-list-columns';
 
-const t = ((key: string, fallback?: string) => fallback ?? key) as TFunction;
-
+const t = (((_key: string, fallback: string) => fallback) as unknown) as TFunction;
 function readAccessor(
   column: ReturnType<typeof buildServerListColumns>[number] | undefined,
   row: ServerVolumeSummaryItem,
