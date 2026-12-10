@@ -1,0 +1,177 @@
+const path = require('path');
+
+const baseUrl = (process.env.STAGING || process.env.BASE_URL || 'https://gb-dt-r8-srv2.demo.zextras.io/').replace(/\/?$/, '');
+const adminPort = process.env.ADMIN_PORT || '6071';
+const baseAdminUrl = process.env.BASE_ADMIN_URL || `${baseUrl.replace(/\/$/, '')}:${adminPort}`;
+
+let adminLogin = process.env.ADMIN_LOGIN;
+let adminPassword = process.env.ADMIN_PASSWORD;
+if (!adminLogin || !adminPassword) {
+  const config = require(path.join(__dirname, '..', 'TestData', 'PlaywrightProjectsData.json'));
+  const domain = process.env.DOMAIN || config.domain?.QA || 'demo.zextras.io';
+  adminLogin = (adminLogin || config.adminUsers?.zextras?.login || 'zextras') + (adminLogin && adminLogin.includes('@') ? '' : '@' + domain);
+  adminPassword = adminPassword || config.adminUsers?.zextras?.password || '';
+}
+
+const soapUrl = baseAdminUrl + '/service/admin/soap/';
+
+async function soapPost(requestName, body, authToken) {
+  const header = {
+    context: {
+      _jsns: 'urn:zimbra',
+      account: { by: 'name', _content: adminLogin.includes('@') ? adminLogin : adminLogin + '@' + (process.env.DOMAIN || 'demo.zextras.io') },
+      userAgent: { name: 'CarbonioWebClient', version: 'cleanup-domains' },
+    },
+  };
+  if (authToken) header.context.authToken = [{ _content: authToken }];
+  const res = await fetch(soapUrl + requestName, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ Body: body, Header: header }),
+  });
+  if (!res.ok) throw new Error(`${requestName} failed: ${res.status}`);
+  return res.json();
+}
+
+async function adminAuth() {
+  const body = {
+    AuthRequest: {
+      _jsns: 'urn:zimbraAdmin',
+      csrfTokenSecured: '1',
+      persistAuthTokenCookie: '1',
+      account: { by: 'name', _content: adminLogin },
+      password: { _content: adminPassword },
+    },
+  };
+  const data = await soapPost('AuthRequest', body);
+  const token = data?.Body?.AuthResponse?.authToken?.[0]?._content;
+  if (!token) throw new Error('Admin auth failed');
+  return token;
+}
+
+async function getAdminNames(authToken) {
+  const body = {
+    SearchDirectoryRequest: {
+      _jsns: 'urn:zimbraAdmin',
+      limit: 100,
+      offset: 0,
+      sortBy: 'zimbraDomainName',
+      sortAscending: '1',
+      applyCos: 'false',
+      applyConfig: 'false',
+      attrs: 'description,zimbraDomainName,zimbraDomainStatus,zimbraId,zimbraDomainType',
+      types: 'domains',
+      query: { _content: '' },
+    },
+  };
+  const data = await soapPost('SearchDirectoryRequest', body, authToken);
+  const domains = data?.Body?.SearchDirectoryResponse?.domain ?? [];
+  return domains.filter((d) => d.name !== 'demo.zextras.io');
+}
+
+async function getAccountIDs(authToken, domainName) {
+  const body = {
+    SearchDirectoryRequest: {
+      _jsns: 'urn:zimbraAdmin',
+      offset: 0,
+      limit: 100,
+      applyCos: 'false',
+      applyConfig: 'false',
+      attrs: 'displayName,zimbraId,mail',
+      types: 'accounts',
+      domain: domainName,
+      sortBy: 'name',
+      sortAscending: 1,
+    },
+  };
+  const data = await soapPost('SearchDirectoryRequest', body, authToken);
+  const accounts = data?.Body?.SearchDirectoryResponse?.account ?? [];
+  return Array.isArray(accounts) ? accounts.map((a) => a.id) : [];
+}
+
+async function deleteAccount(authToken, id) {
+  const body = {
+    DeleteAccountRequest: { _jsns: 'urn:zimbraAdmin', id },
+  };
+  await soapPost('DeleteAccountRequest', body, authToken);
+}
+
+async function deleteSystemAccounts(authToken, domainName) {
+  const systemAccounts = [
+    `__users_admins@${domainName}`,
+    `__domain_admins@${domainName}`,
+    `__groups_admins@${domainName}`,
+    `__helpdesk_admins@${domainName}`,
+  ];
+  for (const name of systemAccounts) {
+    try {
+      const body = { DeleteAccountRequest: { _jsns: 'urn:zimbraAdmin', name } };
+      await soapPost('DeleteAccountRequest', body, authToken);
+    } catch (_) {}
+  }
+}
+
+async function getAdminIDs(authToken) {
+  const body = {
+    SearchDirectoryRequest: {
+      _jsns: 'urn:zimbraAdmin',
+      limit: 50,
+      offset: 0,
+      sortBy: 'zimbraDomainName',
+      sortAscending: '1',
+      applyCos: 'false',
+      applyConfig: 'false',
+      attrs: 'description,zimbraDomainName,zimbraDomainStatus,zimbraId,zimbraDomainType',
+      types: 'domains',
+      query: { _content: '' },
+    },
+  };
+  const data = await soapPost('SearchDirectoryRequest', body, authToken);
+  const domains = data?.Body?.SearchDirectoryResponse?.domain ?? [];
+  const filtered = domains.filter((d) => d.name !== 'demo.zextras.io');
+  return filtered.map((d) => d.id);
+}
+
+async function deleteDomain(authToken, id) {
+  const body = {
+    DeleteDomainRequest: { _jsns: 'urn:zimbraAdmin', id, force: true },
+  };
+  await soapPost('DeleteDomainRequest', body, authToken);
+}
+
+async function run() {
+  try {
+    const authToken = await adminAuth();
+    const domainNames = await getAdminNames(authToken);
+    for (const domain of domainNames) {
+      const name = domain.name;
+      const accountIds = await getAccountIDs(authToken, name);
+      for (const id of accountIds) {
+        try {
+          await deleteAccount(authToken, id);
+        } catch (e) {
+          console.warn('cleanup-domains: delete account', id, e.message);
+        }
+      }
+      try {
+        await deleteSystemAccounts(authToken, name);
+      } catch (e) {
+        console.warn('cleanup-domains: delete system accounts', e.message);
+      }
+    }
+    await new Promise((r) => setTimeout(r, 2000));
+    const domainIds = await getAdminIDs(authToken);
+    for (const id of domainIds) {
+      try {
+        await deleteDomain(authToken, id);
+      } catch (e) {
+        console.warn('cleanup-domains: delete domain', id, e.message);
+      }
+    }
+  } catch (e) {
+    console.warn('cleanup-domains:', e.message);
+  }
+  process.exit(0);
+}
+
+run();

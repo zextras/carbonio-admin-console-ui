@@ -1,0 +1,42 @@
+import {BaseTest, test} from '../../BaseTest';
+import {expect} from '@playwright/test';
+import {runCleanupDomains} from '../../cleanupHelpers';
+
+test.describe('Admin. Class of Service tests. @AdminTests', async () => {
+  test.beforeEach(async ({adminPageManager}) => {
+    runCleanupDomains();
+    await expect(adminPageManager.home.Elements.Title).toBeVisible();
+  });
+
+  test.afterEach(async ({adminPageManager}) => {
+    runCleanupDomains();
+    await adminPageManager.page.close();
+  });
+
+  test.afterAll(async ({ adminApiManager }) => {
+    await adminApiManager.cosApi.DeleteAllCustomCos();
+  });
+  
+  test('ATC05-01-01. Verify COS List is visible after clicking on COS List tab @AdminTests', async ({adminPageManager}) => {
+    await adminPageManager.adminSideMenu.OpenMenuTab(adminPageManager.adminSideMenu.SideMenuTabs.ClassOfService);
+    await expect(adminPageManager.cosList.Containers.COSListTable, 'COS List table should be visible').toBeVisible();
+    await expect(adminPageManager.cosList.Elements.ColumnHeader("Cos Name"), 'Cos Name column should be visible').toBeVisible();
+    await expect(adminPageManager.cosList.Elements.ColumnHeader("Status"), 'Status column should be visible').toBeVisible();
+  });
+
+  test('ATC05-01-02. Verify Search in COS List is working  @AdminTests', async ({adminPageManager, adminApiManager}, testInfo) => { 
+    const cosName = BaseTest.getUniquePrefix(testInfo) + " Autotest COS"
+    const cosDescription = BaseTest.getUniquePrefix(testInfo) + " Autotest Description"
+    const cosNotes = BaseTest.getUniquePrefix(testInfo) + " Autotest Notes"
+  
+    await adminApiManager.cosApi.createCos(cosName, cosDescription, cosNotes);
+  
+    await adminPageManager.adminSideMenu.OpenMenuTab(adminPageManager.adminSideMenu.SideMenuTabs.ClassOfService);
+    await expect(adminPageManager.cosList.Containers.COSListTable, 'COS List table should be visible').toBeVisible();
+
+    await adminPageManager.cosList.searchFor(cosName);
+    const columnCellTexts = await adminPageManager.cosList.getColumnCellsTexts("Cos Name");
+    expect(columnCellTexts.every(text => text.includes(cosName.toLowerCase()))).toBeTruthy();
+  });
+});
+
