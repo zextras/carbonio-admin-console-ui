@@ -1,3 +1,9 @@
+## [0.41.0](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.40.0...v0.41.0) (2026-12-08)
+
+### Features
+
+* implement data table to COS list ([#1460](https://github.com/zextras/carbonio-admin-console-ui/issues/1460)) ([60d79f6](https://github.com/zextras/carbonio-admin-console-ui/commit/60d79f65490431b665b72d107253d1614e3b3c4c))
+
 ## [0.40.0](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.39.3...v0.40.0) (2026-12-03)
 
 ### Features

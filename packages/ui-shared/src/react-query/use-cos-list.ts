@@ -20,17 +20,52 @@ type CosListResponse = {
 	more?: boolean;
 };
 
-type UseCosListOptions = {
-	searchQuery: string;
+type UseCosListOptions<TData = CosListResponse> = {
+	searchQuery?: string;
+	query?: string;
 	limit: number;
 	offset: number;
+	sortBy?: string;
+	sortAscending?: string;
+	attrs?: string;
 	enabled?: boolean;
+	select?: (res: CosListResponse) => TData;
 };
 
-export const useCosList = ({ searchQuery, limit, offset, enabled = true }: UseCosListOptions) => {
+export const useCosList = <TData = CosListResponse>({
+	searchQuery = '',
+	query,
+	limit,
+	offset,
+	sortBy,
+	sortAscending,
+	attrs,
+	enabled = true,
+	select,
+}: UseCosListOptions<TData>) => {
 	return useQuery({
-		queryKey: ['cos', 'list', searchQuery, limit, offset],
-		queryFn: () => getCosList<CosListResponse>(searchQuery, limit, offset),
+		queryKey: [
+			'cos',
+			'list',
+			searchQuery,
+			query ?? null,
+			limit,
+			offset,
+			sortBy ?? null,
+			sortAscending ?? null,
+			attrs ?? null,
+		],
+		queryFn: () =>
+			getCosList<CosListResponse>({
+				searchKeyWord: searchQuery,
+				query,
+				limit,
+				offset,
+				sortBy,
+				sortAscending,
+				attrs,
+			}),
+		select,
 		enabled,
 		staleTime: 30_000,
 		retry: 1,

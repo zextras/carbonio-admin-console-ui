@@ -46,6 +46,7 @@ describe('CosDetailPanel', () => {
   });
 
   it('should render the COS detail panel with basic structure', async () => {
+    void createBrowserSoapAPIInterceptor('SearchDirectory', {});
     createBrowserSoapAPIInterceptor('SearchDirectory', {});
     createBrowserSoapAPIInterceptor('GetAccount', {});
 
@@ -59,6 +60,7 @@ describe('CosDetailPanel', () => {
     await expect.element(page.getByText('COS List')).toBeVisible();
   });
   it('should show the list of COS elements', async () => {
+    void createBrowserSoapAPIInterceptor('SearchDirectory', mockApiResponse);
     createBrowserSoapAPIInterceptor('SearchDirectory', mockApiResponse);
     createBrowserSoapAPIInterceptor('GetAccount', {});
 
@@ -72,7 +74,8 @@ describe('CosDetailPanel', () => {
     await expect.element(page.getByText('firstCOS')).toBeVisible();
     await expect.element(page.getByText('secondCOS')).toBeVisible();
   });
-  it('should change the number of visible COS', async () => {
+  it('should show the unfiltered COS catalog count and result footer', async () => {
+    void createBrowserSoapAPIInterceptor('SearchDirectory', mockApiResponse);
     createBrowserSoapAPIInterceptor('SearchDirectory', mockApiResponse);
     createBrowserSoapAPIInterceptor('GetAccount', {});
 
@@ -82,24 +85,10 @@ describe('CosDetailPanel', () => {
       </Routes>,
       { initialRouterEntry: '/cos/cos_list', grantRights: 'config' },
     );
-    await expect.element(page.getByText('Showing')).toBeVisible();
-    await expect.element(page.getByText('items per page')).toBeVisible();
-    await page.getByText('10').click();
-    await expect.element(page.getByText('15')).toBeVisible();
-    await expect.element(page.getByText('25')).toBeVisible();
-    await expect.element(page.getByText('50')).toBeVisible();
-    await expect.element(page.getByText('100')).toBeVisible();
 
-    await expect.element(page.getByText('10').nth(1)).toBeVisible();
-    const listOfElements = page.getByText('10').elements();
-    const dsText =
-      listOfElements[1].closest('ds-text') ??
-      listOfElements[1].querySelector('ds-text') ??
-      listOfElements[1];
-    expect(dsText.getAttribute('weight')).toBe('bold');
-
-    await page.getByText('15').click();
-    await expect.poll(() => page.getByText('10').elements().length).toBe(0);
-    await expect.poll(() => page.getByText('15').elements().length).toBe(1);
+    await expect.element(page.getByText('2 COS')).toBeVisible();
+    await expect.element(page.getByText('2 results')).toBeVisible();
+    await expect.element(page.getByText('firstCOS')).toBeVisible();
+    await expect.element(page.getByText('secondCOS')).toBeVisible();
   });
 });
