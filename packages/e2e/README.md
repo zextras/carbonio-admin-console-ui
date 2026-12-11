@@ -12,7 +12,7 @@ pnpm --filter @zextras/admin-ui-e2e e2e:browsers
 STAGING=https://localhost/ DOMAIN=demo.zextras.io pnpm --filter @zextras/admin-ui-e2e e2e --project=chromium
 ```
 
-Always run the suite through `pnpm --filter`, or from this folder with `npx playwright test`. It reads and writes `TestData/StorageStates/` and runs `scripts/cleanup-domains.js` relative to the working directory, so running it from the repository root in another way puts those files in the wrong place.
+Always run the suite through `pnpm --filter`, or from this folder with `npx playwright test`. It reads and writes `TestData/StorageStates/` and runs the scripts in `scripts/` relative to the working directory, so running it from the repository root in another way puts those files in the wrong place.
 
 - `STAGING` is the address of the web app. The admin console is the same address on port 6071.
 - `DOMAIN` is the mail domain of the test accounts.
@@ -44,4 +44,4 @@ The layout is the one of the root of the QA repository, so that the paths betwee
 ## What the package does not have
 
 - No `test`, `lint`, `type-check` or `build` script. `pnpm test` runs the `test` script of every package, and it must not start 308 tests that need a server. The lint work for this package is still to do.
-- `@playwright/test` is pinned to 1.65.2, the version `playwright` has in `pnpm-lock.yaml`. Keep the two equal when dependencies are upgraded, so that one Chromium serves both the unit tests in the browser and these tests.
+- `@playwright/test` is pinned to 1.65.2, the version `playwright` has in `pnpm-lock.yaml`. Keep the two equal when dependencies are upgraded, so that one Chromium serves both the unit tests in the browser and these tests. Some files import `playwright` or `playwright/test` directly; the package does not declare them, they resolve to the `playwright` of the repository root.
