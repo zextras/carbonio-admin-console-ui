@@ -9,6 +9,7 @@
   flex-direction: column;
   flex: 0 1 auto;
   align-self: flex-start;
+  box-sizing: border-box;
   width: 100%;
   max-height: 100%;
   min-width: 0;
@@ -1623,6 +1624,22 @@
 .rowActionItem:hover,
 .rowActionItem:focus-visible {
   background: var(--color-gray5-regular, #f6f8fa);
+}
+
+.rowActionItem:disabled {
+  color: var(--color-secondary-regular, #5b6672);
+  cursor: not-allowed;
+}
+
+.rowActionItem:disabled:hover,
+.rowActionItem:disabled:focus-visible {
+  background: none;
+}
+
+.rowActionTooltipTarget {
+  display: block;
+  width: 100%;
+  cursor: not-allowed;
 }
 
 .rowActionItemIcon {

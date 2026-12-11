@@ -24,6 +24,33 @@ function stripPrefix(value: string, prefix: string): string {
   return value.trim();
 }
 
+type ConnectorUsageSource = {
+  'usage in external backup'?: unknown;
+  'usage in powerstore volumes'?: unknown;
+  'usage in powerstore volume'?: unknown;
+  usage?: unknown;
+};
+
+function isUsageValueUnused(value: unknown): boolean {
+  if (Array.isArray(value)) {
+    return value.length === 0;
+  }
+  if (typeof value === 'string') {
+    return UNUSED_VALUES.has(value.trim().toLowerCase());
+  }
+  return !value;
+}
+
+export function isS3ConnectorUnused(connector: ConnectorUsageSource | undefined): boolean {
+  const usageCandidates = [
+    connector?.['usage in external backup'],
+    connector?.['usage in powerstore volumes'],
+    connector?.['usage in powerstore volume'],
+    connector?.usage,
+  ];
+  return usageCandidates.every((value) => isUsageValueUnused(value));
+}
+
 export function isUsageUnused(value: unknown): boolean {
   if (value === null || value === undefined) {
     return true;

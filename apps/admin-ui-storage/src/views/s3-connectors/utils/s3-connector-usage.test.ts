@@ -5,6 +5,7 @@
  */
 
 import {
+  isS3ConnectorUnused,
   isUsageUnused,
   parseBackupUsage,
   parseVolumeUsage,
@@ -28,6 +29,27 @@ describe('isUsageUnused', () => {
   it('should treat other strings as in use', () => {
     expect(isUsageUnused('2')).toBe(false);
     expect(isUsageUnused('in-use')).toBe(false);
+  });
+});
+
+describe('isS3ConnectorUnused', () => {
+  it('treats a connector with no usage as unused', () => {
+    expect(isS3ConnectorUnused(undefined)).toBe(true);
+    expect(
+      isS3ConnectorUnused({
+        usage: '',
+        'usage in external backup': 'unused',
+        'usage in powerstore volumes': [],
+        'usage in powerstore volume': '-',
+      }),
+    ).toBe(true);
+  });
+
+  it('treats a connector with volume usage as in use', () => {
+    expect(isS3ConnectorUnused({ usage: 'in-use' })).toBe(false);
+    expect(isS3ConnectorUnused({ 'usage in powerstore volumes': [{ server: 'mail' }] })).toBe(
+      false,
+    );
   });
 });
 

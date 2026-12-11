@@ -9,8 +9,7 @@ import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 
-import type { S3ConnectorRow } from '../../../../types';
-import { resolveSelectedS3Connector,S3ConnectorListPanel } from '../s3-connector-list-panel';
+import { S3ConnectorListPanel } from '../s3-connector-list-panel';
 
 type BucketEntry = {
   label: string;
@@ -23,6 +22,7 @@ type BucketEntry = {
   region?: string;
   url?: string;
   prefix?: string;
+  usage?: string;
 };
 
 function buildBucket(overrides: Partial<BucketEntry> = {}): BucketEntry {
@@ -158,6 +158,34 @@ function setupDeleteFlowInterceptors(options?: {
   };
 }
 
+function buildManyBuckets(count: number): Array<BucketEntry> {
+  return Array.from({ length: count }, (_, index) =>
+    buildBucket({
+      label: `Connector ${index + 1}`,
+      bucketName: `bucket-${index + 1}`,
+      uuid: `bucket-${index + 1}`,
+    }),
+  );
+}
+
+function outerFrame(table: HTMLElement): HTMLElement {
+  let node = table.parentElement;
+  while (node) {
+    const style = getComputedStyle(node);
+    const framed =
+      style.borderTopWidth === '1px' &&
+      style.borderRightWidth === '1px' &&
+      style.borderBottomWidth === '1px' &&
+      style.borderLeftWidth === '1px' &&
+      style.borderTopStyle === 'solid';
+    if (framed) {
+      return node;
+    }
+    node = node.parentElement;
+  }
+  throw new Error('DataTable frame not found');
+}
+
 function setupListErrorInterceptor(): void {
   worker.use(
     http.post('/service/admin/soap/zextras', async ({ request }) => {
@@ -209,10 +237,39 @@ describe('S3ConnectorDetailPanel (browser)', () => {
       await expect.element(page.getByRole('button', { name: /create a new s3/i })).toBeVisible();
     });
 
-    it('should render the filter input', async () => {
+    it('should render the search input', async () => {
       setupListS3ConnectorInterceptor();
       await setupBrowserTest(<S3ConnectorListPanel />);
-      await expect.element(page.getByLabelText('Filter S3 List')).toBeInTheDocument();
+      await expect
+        .element(page.getByRole('searchbox', { name: 'Search for a connector or bucket' }))
+        .toBeInTheDocument();
+    });
+
+    it('keeps the outer border on the right and under the pagination', async () => {
+      setupListS3ConnectorInterceptor(buildManyBuckets(11));
+      await setupBrowserTest(
+        <div style={{ display: 'flex', height: 480, overflow: 'hidden' }}>
+          <S3ConnectorListPanel />
+        </div>,
+      );
+
+      const pagination = page.getByRole('navigation', { name: 'Table pagination' });
+      await expect.element(pagination).toBeVisible();
+
+      const table = (await page.getByRole('table').element()) as HTMLElement;
+      const frame = outerFrame(table);
+      const host = frame.parentElement;
+      if (!host) {
+        throw new Error('table host missing');
+      }
+
+      const frameBox = frame.getBoundingClientRect();
+      const hostBox = host.getBoundingClientRect();
+      expect(frameBox.right).toBeLessThanOrEqual(hostBox.right + 0.5);
+      expect(frameBox.bottom).toBeLessThanOrEqual(hostBox.bottom + 0.5);
+
+      const paginationBox = ((await pagination.element()) as HTMLElement).getBoundingClientRect();
+      expect(paginationBox.bottom).toBeLessThan(frameBox.bottom);
     });
   });
 
@@ -223,10 +280,10 @@ describe('S3ConnectorDetailPanel (browser)', () => {
       await expect.element(page.getByText('ID', { exact: true })).toBeInTheDocument();
     });
 
-    it('should render the Descriptive Name column header', async () => {
+    it('should render the Descriptive name column header', async () => {
       setupListS3ConnectorInterceptor();
       await setupBrowserTest(<S3ConnectorListPanel />);
-      await expect.element(page.getByText('Descriptive Name', { exact: true })).toBeInTheDocument();
+      await expect.element(page.getByText('Descriptive name', { exact: true })).toBeInTheDocument();
     });
 
     it('should render the Bucket name column header', async () => {
@@ -274,7 +331,9 @@ describe('S3ConnectorDetailPanel (browser)', () => {
       setupListS3ConnectorInterceptor();
       await setupBrowserTest(<S3ConnectorListPanel />);
 
-      const filterInput = page.getByLabelText('Filter S3 List');
+      const filterInput = page.getByRole('searchbox', {
+        name: 'Search for a connector or bucket',
+      });
 
       await filterInput.fill('prod');
 
@@ -282,7 +341,7 @@ describe('S3ConnectorDetailPanel (browser)', () => {
       expect(page.getByText('Backup Ceph', { exact: true }).elements()).toHaveLength(0);
       expect(page.getByText('Archive Custom', { exact: true }).elements()).toHaveLength(0);
 
-      await filterInput.fill('');
+      await page.getByRole('button', { name: 'Clear search' }).click();
 
       await expect.element(page.getByText('Backup Ceph', { exact: true })).toBeVisible();
       await expect.element(page.getByText('Archive Custom', { exact: true })).toBeVisible();
@@ -293,59 +352,65 @@ describe('S3ConnectorDetailPanel (browser)', () => {
     it('should show empty state message when no buckets exist', async () => {
       setupListS3ConnectorInterceptor([]);
       await setupBrowserTest(<S3ConnectorListPanel />);
-      await expect.element(page.getByText(/haven't setup a bucket type/i)).toBeInTheDocument();
+      await expect.element(page.getByText('This list is empty.')).toBeInTheDocument();
     });
 
     it('should show the CREATE instruction in empty state', async () => {
       setupListS3ConnectorInterceptor([]);
       await setupBrowserTest(<S3ConnectorListPanel />);
-      await expect.element(page.getByText(/CREATE \+/i)).toBeInTheDocument();
+      await expect
+        .element(page.getByText('Create a connector with the CREATE A NEW S3 button.'))
+        .toBeInTheDocument();
     });
 
-    it('should disable filter input when bucket list is empty', async () => {
+    it('should keep search enabled when the bucket list is empty', async () => {
       setupListS3ConnectorInterceptor([]);
       await setupBrowserTest(<S3ConnectorListPanel />);
-      await expect.element(page.getByText(/haven't setup a bucket type/i)).toBeInTheDocument();
-      const filterInput = page.getByLabelText('Filter S3 List');
-      await expect.element(filterInput).toHaveAttribute('disabled');
+      await expect.element(page.getByText('This list is empty.')).toBeInTheDocument();
+      const filterInput = page.getByRole('searchbox', {
+        name: 'Search for a connector or bucket',
+      });
+      await expect.element(filterInput).toBeEnabled();
     });
   });
-});
 
-describe('resolveSelectedS3Connector', () => {
-  const connectorList: Array<S3ConnectorRow> = [
-    {
-      uuid: 'uuid-1',
-      id: 'uuid-1',
-      label: 'Main connector',
-      bucketName: 'main-bucket',
-    } as S3ConnectorRow,
-    {
-      uuid: 'uuid-2',
-      id: 'uuid-2',
-      label: 'Backup connector',
-      bucketName: 'backup-bucket',
-    } as S3ConnectorRow,
-  ];
+  describe('Row menu', () => {
+    it('should open details from View details', async () => {
+      setupListS3ConnectorInterceptor();
+      await setupBrowserTest(<S3ConnectorListPanel />);
 
-  it('should resolve the selected connector by uuid/id', () => {
-    const result = resolveSelectedS3Connector(connectorList, 'uuid-2');
-    expect(result?.uuid).toBe('uuid-2');
-  });
+      await page.getByRole('button', { name: 'Actions for Production S3' }).click();
+      await page.getByRole('menuitem', { name: 'View details' }).click();
 
-  it('should return undefined when the id does not match any connector', () => {
-    const result = resolveSelectedS3Connector(connectorList, 'missing');
-    expect(result).toBeUndefined();
-  });
+      await expect.element(page.getByText('S3 details', { exact: true })).toBeVisible();
+    });
 
-  it('should return undefined when selectedValue is undefined', () => {
-    const result = resolveSelectedS3Connector(connectorList, undefined);
-    expect(result).toBeUndefined();
-  });
+    it('should open the delete confirm modal from the row menu', async () => {
+      setupListS3ConnectorInterceptor();
+      await setupBrowserTest(<S3ConnectorListPanel />);
 
-  it('should resolve by numeric index when the value is a valid index', () => {
-    const result = resolveSelectedS3Connector(connectorList, '0');
-    expect(result?.uuid).toBe('uuid-1');
+      await page.getByRole('button', { name: 'Actions for Production S3' }).click();
+      await page.getByRole('menuitem', { name: 'Delete connector' }).click();
+
+      await expect.element(page.getByText('Delete connectors', { exact: true })).toBeVisible();
+    });
+
+    it('should disable Delete connector when the connector is in use', async () => {
+      setupListS3ConnectorInterceptor([
+        buildBucket({
+          label: 'Busy connector',
+          bucketName: 'busy-bucket',
+          uuid: 'busy-1',
+          usage: 'in-use',
+        }),
+      ]);
+      await setupBrowserTest(<S3ConnectorListPanel />);
+
+      await page.getByRole('button', { name: 'Actions for Busy connector' }).click();
+      await expect
+        .element(page.getByRole('menuitem', { name: 'Delete connector' }))
+        .toBeDisabled();
+    });
   });
 });
 
@@ -397,7 +462,7 @@ describe('Delete connector flow (browser)', () => {
 });
 
 describe('Loading state (browser)', () => {
-  it('should show page shimmer while loading', async () => {
+  it('should show the table loading state while connectors load', async () => {
     worker.use(
       http.post('/service/admin/soap/zextras', async ({ request }) => {
         const body = (await request.json()) as any;
@@ -419,9 +484,10 @@ describe('Loading state (browser)', () => {
     );
     await setupBrowserTest(<S3ConnectorListPanel />);
 
+    await expect.element(page.getByText('S3 connectors', { exact: true })).toBeVisible();
     await vi.waitFor(
       () => {
-        expect(document.querySelector('ds-page-shimmer')).not.toBeNull();
+        expect(document.querySelector('tbody[aria-busy="true"]')).not.toBeNull();
       },
       { timeout: 3000 },
     );
