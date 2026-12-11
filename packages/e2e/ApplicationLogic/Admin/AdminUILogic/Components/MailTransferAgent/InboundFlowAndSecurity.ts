@@ -1,45 +1,41 @@
-import { Page } from "playwright";
-import { BaseAdminPage } from "../../Pages/BaseAdminPage";
-import { expect } from "@playwright/test";
+import {type Page, expect} from '@playwright/test';
 
-export class InboundFlowAndSecurity extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
+export function inboundFlowAndSecurity(page: Page) {
+  const title = page.getByRole('heading', {name: 'Inbound Flow & Security', exact: true, level: 2});
+  const importantInfo = page.locator('"IMPORTANT: Any changes made on this page will require a reboot of the MTA"');
+
+  const addCommonlyBlockedExtensionsButton = page.getByRole('button', {name: 'Add commonly blocked extensions', exact: true});
+
+  const addBlockedExtensionInput = page.getByPlaceholder('Add here any Blocked Extension', {exact: true});
+
+  async function isEnabled(toggleName: string) {
+    await expect.soft(page.getByRole('switch', {name: toggleName, exact: true})).toBeChecked();
   }
 
-  Elements = {
-    Title: this.page.getByRole('heading', {name: 'Inbound Flow & Security', exact: true, level: 2}),
-    ImportantInfo: this.page.locator('"IMPORTANT: Any changes made on this page will require a reboot of the MTA"'),
-  };
-
-  Buttons = {
-    AddCommonlyBlockedExtensions: this.page.getByRole('button', {name: 'Add commonly blocked extensions', exact: true}),
-  };
-
-  Input = {
-    AddBlockedExtension: this.page.getByPlaceholder('Add here any Blocked Extension', {exact: true}),
-  };
-
-  async isEnabled(toggleName: string) {
-    await expect.soft(this.page.getByRole('switch', {name: toggleName, exact: true})).toBeChecked();
+  async function isDisabled(toggleName: string) {
+    await expect.soft(page.getByRole('switch', {name: toggleName, exact: true})).not.toBeChecked();
   }
 
-  async isDisabled(toggleName: string) {
-    await expect.soft(this.page.getByRole('switch', {name: toggleName, exact: true})).not.toBeChecked();
-  }
-
-  async checkDefaultToggleStates() {
-    await this.isEnabled('Notify admins about blocked extensions');
-    await this.isEnabled('Notify external recipients about blocked extensions');
-    await this.isEnabled('Reject unlisted Sender');
-    await this.isEnabled('Reject unlisted Recipient');
-    await this.isEnabled('Reject Sender login mismatch or empty');
-    await this.isEnabled('Hostname in greeting violates RFC');
+  async function checkDefaultToggleStates() {
+    await isEnabled('Notify admins about blocked extensions');
+    await isEnabled('Notify external recipients about blocked extensions');
+    await isEnabled('Reject unlisted Sender');
+    await isEnabled('Reject unlisted Recipient');
+    await isEnabled('Reject Sender login mismatch or empty');
+    await isEnabled('Hostname in greeting violates RFC');
     //await this.isEnabled("Sender's Domain");
-    await this.isEnabled('Sender address must be fully qualified');
+    await isEnabled('Sender address must be fully qualified');
     //await this.isDisabled("Client's IP address");
-    await this.isDisabled('Check Client Hostname');
-    await this.isDisabled('Client should have a qualified hostname');
-    await this.isDisabled('Client should have a resolving hostname');
+    await isDisabled('Check Client Hostname');
+    await isDisabled('Client should have a qualified hostname');
+    await isDisabled('Client should have a resolving hostname');
   }
+
+  return {
+    title,
+    importantInfo,
+    addCommonlyBlockedExtensionsButton,
+    addBlockedExtensionInput,
+    checkDefaultToggleStates,
+  };
 }

@@ -1,26 +1,27 @@
-import {Page} from '@playwright/test';
-import {BaseAdminPage} from '../../Pages/BaseAdminPage';
+import {type Page} from '@playwright/test';
 
-export class DomainsAdministratorsModal extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
-  }
+export function domainsAdministratorsModal(page: Page) {
+  const mainContainer = page.locator('[class*="overlayContainer"]');
 
-  Containers = {
-    MainContainer: this.page.locator('[class*="overlayContainer"]'),
+  const generalTab = mainContainer.locator('"GENERAL"');
+  const profileTab = mainContainer.locator('"PROFILE"');
+  const configurationTab = mainContainer.locator('"CONFIGURATION"');
+  const userPreferencesTab = mainContainer.locator('"USER PREFERENCES"');
+  const securityTab = mainContainer.locator('"SECURITY"');
+  const administrationTab = mainContainer.locator('"ADMINISTRATION"');
+  const delegatesTab = mainContainer.locator('"DELEGATES"');
+
+  const closeButton = mainContainer.locator('[data-testid*="CloseOutline"]');
+
+  return {
+    mainContainer,
+    generalTab,
+    profileTab,
+    configurationTab,
+    userPreferencesTab,
+    securityTab,
+    administrationTab,
+    delegatesTab,
+    closeButton,
   };
-
-  Tabs = {
-    General: this.Containers.MainContainer.locator('"GENERAL"'),
-    Profile: this.Containers.MainContainer.locator('"PROFILE"'),
-    Configuration: this.Containers.MainContainer.locator('"CONFIGURATION"'),
-    UserPreferences: this.Containers.MainContainer.locator('"USER PREFERENCES"'),
-    Security: this.Containers.MainContainer.locator('"SECURITY"'),
-    Administration: this.Containers.MainContainer.locator('"ADMINISTRATION"'),
-    Delegates: this.Containers.MainContainer.locator('"DELEGATES"'),
-  };
-
-  Buttons = {
-    Close: this.Containers.MainContainer.locator('[data-testid*="CloseOutline"]'),
-  };
-};
+}

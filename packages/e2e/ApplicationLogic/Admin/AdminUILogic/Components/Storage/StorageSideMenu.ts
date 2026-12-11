@@ -1,43 +1,34 @@
-import {Page} from '@playwright/test';
-import {BaseAdminPage} from '../../Pages/BaseAdminPage';
+import {type Page} from '@playwright/test';
 
-export class StorageSideMenu extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
-  };
+export function storageSideMenu(page: Page) {
+  const dropdownContainer = page.getByRole('listbox');
 
-  Containers = {
-    MainContainer: this.page.locator('_react=[path="/manage/storage"]'),
-    DropdownContainer: this.page.getByRole('listbox'),
-  };
+  const globalServersHeader = page.locator('"Global Servers"');
+  const serversListItem = page.locator('[class*="listItem"]:has-text("Servers List")');
+  const s3ConnectorsItem = page.locator('"S3 connectors"').nth(1);
+  const serverDetailsHeader = page.locator('"Server Details"');
+  const dataVolumesItem = page.locator('[class*="listItem"]').locator('"Data Volumes"');
+  const hsmSettingsItem = page.locator('[class*="listItem"]').locator('"HSM Settings"');
 
-  List = {
-    GlobalServers: {
-      Header: this.page.locator('"Global Servers"'),
-      ServersList: this.page.locator('[class*="listItem"]:has-text("Servers List")'),
-      S3Connectors: this.page.locator('"S3 connectors"').nth(1),
-    },
-    ServerDetails: {
-      Header: this.page.locator('"Server Details"'),
-      DataVolumes: this.page.locator('[class*="listItem"]').locator('"Data Volumes"'),
-      HSMSettings: this.page.locator('[class*="listItem"]').locator('"HSM Settings"'),
-    },
-  };
+  const selectAServerInput = page.getByRole('combobox', {name: 'Select a Server'});
 
-  Elements = {
-    ServerInDropdown: this.Containers.DropdownContainer.getByRole('option'),
-  };
+  const showServersButton = page.getByRole('button', {name: 'Toggle suggestions'});
 
-  Textboxes = {
-    SelectAServer: this.page.getByRole('combobox', {name: 'Select a Server'}),
-  };
+  async function selectServer(server: string) {
+    await selectAServerInput.fill(server);
+    await dropdownContainer.getByRole('option', {name: server, exact: true}).click();
+  }
 
-  Buttons = {
-    ShowServers: this.page.getByRole('button', {name: 'Toggle suggestions'}),
+  return {
+    dropdownContainer,
+    globalServersHeader,
+    serversListItem,
+    s3ConnectorsItem,
+    serverDetailsHeader,
+    dataVolumesItem,
+    hsmSettingsItem,
+    selectAServerInput,
+    showServersButton,
+    selectServer,
   };
-
-  async SelectServer(server: string) {
-    await this.Textboxes.SelectAServer.fill(server);
-    await this.Containers.DropdownContainer.getByRole('option', {name: server, exact: true}).click();
-  };
-};
+}

@@ -1,22 +1,17 @@
-import { Locator, Page } from "playwright";
-import { BaseAdminPage } from "../../Pages/BaseAdminPage";
+import {type Page} from '@playwright/test';
 
-export class Queue extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
-  }
+export function queue(page: Page) {
+  const title = page.locator('"Queue"').first();
 
-  Elements = {
-    Title: this.page.locator('"Queue"').first(),
-  };
+  const restartScanButton = page.locator('"Restart Scan"');
+  const flushQueuesButton = page.locator('"Flush queues"');
 
-  Buttons = {
-    RestartScan: this.page.locator('"Restart Scan"'),
-    FlushQueues: this.page.locator('"Flush queues"'),
-  };
+  const table = page.locator('[class*="_tableContainer"]');
 
-  TableContainer= {
-    Table: this.page.locator('[class*="_tableContainer"]'),    
+  return {
+    title,
+    restartScanButton,
+    flushQueuesButton,
+    table,
   };
 }
-

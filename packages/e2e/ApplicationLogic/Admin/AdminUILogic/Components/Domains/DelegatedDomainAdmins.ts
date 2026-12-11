@@ -1,20 +1,14 @@
-import {Page} from '@playwright/test';
-import {BaseAdminPage} from '../../Pages/BaseAdminPage';
+import {type Page} from '@playwright/test';
 
-export class DelegatedDomainAdmins extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
-  };
+export function delegatedDomainAdmins(page: Page) {
+  const tableContainer = page.locator('table');
 
-  Containers = {
-    TableContainer: this.page.locator('table'),
-  };
+  const initDomainButton = page.locator('button:has-text("INIT DOMAIN")');
 
-  Buttons = {
-    InitDomain: this.page.locator('button:has-text("INIT DOMAIN")'),
-  };
+  const accountRow = (accountName: string) => tableContainer.locator(`ds-text:has-text("${accountName}")`);
 
-  Elements = {
-    AccountRow: (accountName: string) => this.Containers.TableContainer.locator(`ds-text:has-text("${accountName}")`),
+  return {
+    initDomainButton,
+    accountRow,
   };
 }

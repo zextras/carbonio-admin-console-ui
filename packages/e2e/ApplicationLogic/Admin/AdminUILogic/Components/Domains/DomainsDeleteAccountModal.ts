@@ -1,16 +1,11 @@
-import {Page} from '@playwright/test';
-import {BaseAdminPage} from '../../Pages/BaseAdminPage';
+import {type Page} from '@playwright/test';
 
-export class DomainsDeleteAccountModal extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
-  }
+export function domainsDeleteAccountModal(page: Page) {
+  const mainContainer = page.locator('[data-testid="modal"]');
 
-  Containers = {
-    MainContainer: this.page.locator('[data-testid="modal"]'),
+  const deleteButton = mainContainer.locator('"Delete it"');
+
+  return {
+    deleteButton,
   };
-
-  Buttons = {
-    Delete: this.Containers.MainContainer.locator('"Delete it"'),
-  };
-};
+}

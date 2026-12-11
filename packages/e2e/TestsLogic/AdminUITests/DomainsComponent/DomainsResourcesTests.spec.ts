@@ -1,104 +1,151 @@
 import {expect} from '@playwright/test';
-import {BaseTest, test} from '../../BaseTest';
+import {openAdminTab} from '../../../ApplicationLogic/Admin/adminActions';
+import {accountApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/AccountAPI';
+import {deleteAdminApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/DeleteAdminAPI';
+import {domainsResourcesList} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsResourcesList';
+import {domainsSideMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsSideMenu';
+import {createResourceModal} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Modals/CreateResourceModal';
+import {adminSuite} from '../../allure';
+import {test as base} from '../../fixtures';
 
-test.describe('Admin. Domains. Resources tests. @AdminTests', async () => {
+const test = base.extend({
+  adminPage: async ({adminPage, server}, use) => {
+    await openAdminTab(adminPage, 'domains');
+    const menu = domainsSideMenu(adminPage);
+    await menu.selectDomain(server.domain);
+    await menu.resourcesItem.click();
+    await use(adminPage);
+  },
+});
+
+test.describe('Admin. Domains. Resources tests. @AdminTests', () => {
   let resourceName: string;
   let resourceEmail: string;
 
-  test.beforeEach(async ({adminPageManager}) => {
-    BaseTest.setAdminSuite.domains();
+  test.beforeEach(({server}) => {
+    adminSuite('domains');
     resourceName = 'res' + Date.now().toString().slice(-6);
-    resourceEmail = `${resourceName}@${BaseTest.domain}`;
-    await adminPageManager.adminSideMenu.OpenMenuTab(adminPageManager.adminSideMenu.SideMenuTabs.Domains);
-    await adminPageManager.domainsSideMenu.SelectDomain(BaseTest.domain);
-    await adminPageManager.domainsSideMenu.List.Manage.Resources.click();
+    resourceEmail = `${resourceName}@${server.domain}`;
   });
 
-  test.afterEach(async ({adminPage, adminApiManager}) => {
-    await adminApiManager.deleteAdminAPI.DeleteCalendarResource(await adminApiManager.accountAPI.getCalendarResourceId(resourceEmail));
-    await adminPage.close();
+  test.afterEach(async ({adminPage, server}) => {
+    const id = await accountApi(adminPage, server.domain).getCalendarResourceId(resourceEmail);
+    await deleteAdminApi(adminPage, server).deleteCalendarResource(id);
   });
 
-  test('ATC02-09-01. Open Resources tab. Resources title should be visible @AdminTests', async ({adminPageManager}) => {
-    await expect(adminPageManager.domainsResourcesList.Elements.Title, 'Resources title should be visible').toBeVisible();
+  test('ATC02-09-01. Open Resources tab. Resources title should be visible @AdminTests', async ({adminPage}) => {
+    await expect(domainsResourcesList(adminPage).title, 'Resources title should be visible').toBeVisible();
   });
 
-  test('ATC02-09-02. Open Resources tab. Search input and Resources table should be visible @AdminTests', async ({adminPageManager}) => {
-    await expect(adminPageManager.domainsResourcesList.Elements.SearchInput, 'Search input should be visible').toBeVisible();
-    await expect(adminPageManager.domainsResourcesList.Containers.TableContainer, 'Resources table should be visible').toBeVisible();
+  test('ATC02-09-02. Open Resources tab. Search input and Resources table should be visible @AdminTests', async ({
+    adminPage,
+  }) => {
+    const list = domainsResourcesList(adminPage);
+    await expect(list.searchInput, 'Search input should be visible').toBeVisible();
+    await expect(list.tableContainer, 'Resources table should be visible').toBeVisible();
   });
 
-  test('ATC02-09-03. Click Create Resource button. Create Resource modal should be visible @AdminTests', async ({adminPageManager}) => {
-    await adminPageManager.domainsResourcesList.Buttons.CreateResource.click();
-    await expect(adminPageManager.createResourceModal.Elements.Title, 'Create Resource modal should be visible').toBeVisible();
+  test('ATC02-09-03. Click Create Resource button. Create Resource modal should be visible @AdminTests', async ({
+    adminPage,
+  }) => {
+    await domainsResourcesList(adminPage).createResourceButton.click();
+    await expect(
+      createResourceModal(adminPage).title,
+      'Create Resource modal should be visible',
+    ).toBeVisible();
   });
 
-  test('ATC02-09-04. Click Cancel in Create Resource modal. Create Resource modal should not be visible @AdminTests', async ({adminPageManager}) => {
-    await adminPageManager.domainsResourcesList.Buttons.CreateResource.click();
-    await adminPageManager.createResourceModal.Buttons.Cancel.click();
-    await expect(adminPageManager.createResourceModal.Elements.Title, 'Create Resource modal should not be visible').not.toBeVisible();
+  test('ATC02-09-04. Click Cancel in Create Resource modal. Create Resource modal should not be visible @AdminTests', async ({
+    adminPage,
+  }) => {
+    await domainsResourcesList(adminPage).createResourceButton.click();
+    const modal = createResourceModal(adminPage);
+    await modal.cancelButton.click();
+    await expect(modal.title, 'Create Resource modal should not be visible').not.toBeVisible();
   });
 
-  test('ATC02-09-05. Click Close in Create Resource modal. Create Resource modal should not be visible @AdminTests', async ({adminPageManager}) => {
-    await adminPageManager.domainsResourcesList.Buttons.CreateResource.click();
-    await adminPageManager.createResourceModal.Buttons.Close.click();
-    await expect(adminPageManager.createResourceModal.Elements.Title, 'Create Resource modal should not be visible').not.toBeVisible();
+  test('ATC02-09-05. Click Close in Create Resource modal. Create Resource modal should not be visible @AdminTests', async ({
+    adminPage,
+  }) => {
+    await domainsResourcesList(adminPage).createResourceButton.click();
+    const modal = createResourceModal(adminPage);
+    await modal.closeButton.click();
+    await expect(modal.title, 'Create Resource modal should not be visible').not.toBeVisible();
   });
 
-  test('ATC02-09-06. Create a resource. The resource should be visible in the Resources table @AdminTests', async ({adminPageManager, adminApiManager}) => {
-    await adminPageManager.domainsResourcesList.Buttons.CreateResource.click();
-    await adminPageManager.createResourceModal.Elements.ResourceNameInput.fill(resourceName);
-    await adminPageManager.createResourceModal.Elements.NameInput.fill(resourceName);
-    await adminPageManager.createResourceModal.Buttons.Next.click();
-    await adminPageManager.createResourceModal.Buttons.Next.click();
-    await adminPageManager.createResourceModal.Buttons.Create.click();
-    await expect(adminPageManager.domainsResourcesList.Elements.ResourceRow(resourceEmail), 'Resource should be visible in the Resources table').toBeVisible();
-    await adminApiManager.deleteAdminAPI.DeleteCalendarResource(await adminApiManager.accountAPI.getCalendarResourceId(resourceEmail));
+  test('ATC02-09-06. Create a resource. The resource should be visible in the Resources table @AdminTests', async ({
+    adminPage,
+    server,
+  }) => {
+    const list = domainsResourcesList(adminPage);
+    await list.createResourceButton.click();
+    const modal = createResourceModal(adminPage);
+    await modal.resourceNameInput.fill(resourceName);
+    await modal.nameInput.fill(resourceName);
+    await modal.nextButton.click();
+    await modal.nextButton.click();
+    await modal.createButton.click();
+    await expect(list.resourceRow(resourceEmail), 'Resource should be visible in the Resources table').toBeVisible();
+    const id = await accountApi(adminPage, server.domain).getCalendarResourceId(resourceEmail);
+    await deleteAdminApi(adminPage, server).deleteCalendarResource(id);
   });
 
-  test('ATC02-09-07. Open Create Resource modal. Details, Sharing and Create tabs should be visible @AdminTests', async ({adminPageManager}) => {
-    await adminPageManager.domainsResourcesList.Buttons.CreateResource.click();
-    await expect(adminPageManager.createResourceModal.Tabs.Details, 'Details tab should be visible').toBeVisible();
-    await expect(adminPageManager.createResourceModal.Tabs.Sharing, 'Sharing tab should be visible').toBeVisible();
-    await expect(adminPageManager.createResourceModal.Tabs.Create, 'Create tab should be visible').toBeVisible();
+  test('ATC02-09-07. Open Create Resource modal. Details, Sharing and Create tabs should be visible @AdminTests', async ({
+    adminPage,
+  }) => {
+    await domainsResourcesList(adminPage).createResourceButton.click();
+    const modal = createResourceModal(adminPage);
+    await expect(modal.detailsTab, 'Details tab should be visible').toBeVisible();
+    await expect(modal.sharingTab, 'Sharing tab should be visible').toBeVisible();
+    await expect(modal.createTab, 'Create tab should be visible').toBeVisible();
   });
 
-  test('ATC02-09-08. Open Create Resource modal. Cancel, Back and Next buttons should be visible @AdminTests', async ({adminPageManager}) => {
-    await adminPageManager.domainsResourcesList.Buttons.CreateResource.click();
-    await expect(adminPageManager.createResourceModal.Buttons.Cancel, 'Cancel button should be visible').toBeVisible();
-    await expect(adminPageManager.createResourceModal.Buttons.Back, 'Back button should be visible').toBeVisible();
-    await expect(adminPageManager.createResourceModal.Buttons.Next, 'Next button should be visible').toBeVisible();
+  test('ATC02-09-08. Open Create Resource modal. Cancel, Back and Next buttons should be visible @AdminTests', async ({
+    adminPage,
+  }) => {
+    await domainsResourcesList(adminPage).createResourceButton.click();
+    const modal = createResourceModal(adminPage);
+    await expect(modal.cancelButton, 'Cancel button should be visible').toBeVisible();
+    await expect(modal.backButton, 'Back button should be visible').toBeVisible();
+    await expect(modal.nextButton, 'Next button should be visible').toBeVisible();
   });
 
-  test('ATC02-09-09. Details tab. Inputs should be visible @AdminTests', async ({adminPageManager}) => {
-    await adminPageManager.domainsResourcesList.Buttons.CreateResource.click();
-    await adminPageManager.createResourceModal.checkInputsAreVisible();
+  test('ATC02-09-09. Details tab. Inputs should be visible @AdminTests', async ({adminPage}) => {
+    await domainsResourcesList(adminPage).createResourceButton.click();
+    await createResourceModal(adminPage).checkInputsAreVisible();
   });
 
-  test('ATC02-09-10. Details tab. Dropdowns should be visible @AdminTests', async ({adminPageManager}) => {
-    await adminPageManager.domainsResourcesList.Buttons.CreateResource.click();
-    await adminPageManager.createResourceModal.checkDropdownsAreVisible();
+  test('ATC02-09-10. Details tab. Dropdowns should be visible @AdminTests', async ({adminPage}) => {
+    await domainsResourcesList(adminPage).createResourceButton.click();
+    await createResourceModal(adminPage).checkDropdownsAreVisible();
   });
 
-  test('ATC02-09-11. Sharing tab. Email input should be visible and Search for an account input should be disabled by default @AdminTests', async ({adminPageManager}) => {
-    await adminPageManager.domainsResourcesList.Buttons.CreateResource.click();
-    await adminPageManager.createResourceModal.Buttons.Next.click();
-    await expect(adminPageManager.createResourceModal.Elements.EmailInput, 'Email input should be visible').toBeVisible();
-    await expect(adminPageManager.createResourceModal.Elements.SearchAccountInput, 'Search for an account input should be disabled').toBeDisabled();
+  test('ATC02-09-11. Sharing tab. Email input should be visible and Search for an account input should be disabled by default @AdminTests', async ({
+    adminPage,
+  }) => {
+    await domainsResourcesList(adminPage).createResourceButton.click();
+    const modal = createResourceModal(adminPage);
+    await modal.nextButton.click();
+    await expect(modal.emailInput, 'Email input should be visible').toBeVisible();
+    await expect(modal.searchAccountInput, 'Search for an account input should be disabled').toBeDisabled();
   });
 
-  test('ATC02-09-12. Sharing tab. Add and Delete buttons should be disabled by default @AdminTests', async ({adminPageManager}) => {
-    await adminPageManager.domainsResourcesList.Buttons.CreateResource.click();
-    await adminPageManager.createResourceModal.Buttons.Next.click();
-    await expect(adminPageManager.createResourceModal.Buttons.Add, 'Add button should be disabled').toBeDisabled();
-    await expect(adminPageManager.createResourceModal.Buttons.Delete, 'Delete button should be disabled').toBeDisabled();
+  test('ATC02-09-12. Sharing tab. Add and Delete buttons should be disabled by default @AdminTests', async ({
+    adminPage,
+  }) => {
+    await domainsResourcesList(adminPage).createResourceButton.click();
+    const modal = createResourceModal(adminPage);
+    await modal.nextButton.click();
+    await expect(modal.addButton, 'Add button should be disabled').toBeDisabled();
+    await expect(modal.deleteButton, 'Delete button should be disabled').toBeDisabled();
   });
 
-  test('ATC02-09-13. Create tab. Default Type and Status should be displayed @AdminTests', async ({adminPageManager}) => {
-    await adminPageManager.domainsResourcesList.Buttons.CreateResource.click();
-    await adminPageManager.createResourceModal.Buttons.Next.click();
-    await adminPageManager.createResourceModal.Buttons.Next.click();
-    await expect(adminPageManager.createResourceModal.Elements.TypeValue, 'Type "Meeting Room" should be displayed').toBeVisible();
-    await expect(adminPageManager.createResourceModal.Elements.StatusValue, 'Status "Active" should be displayed').toBeVisible();
+  test('ATC02-09-13. Create tab. Default Type and Status should be displayed @AdminTests', async ({adminPage}) => {
+    await domainsResourcesList(adminPage).createResourceButton.click();
+    const modal = createResourceModal(adminPage);
+    await modal.nextButton.click();
+    await modal.nextButton.click();
+    await expect(modal.typeValue, 'Type "Meeting Room" should be displayed').toBeVisible();
+    await expect(modal.statusValue, 'Status "Active" should be displayed').toBeVisible();
   });
 });

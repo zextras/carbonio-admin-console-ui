@@ -1,31 +1,32 @@
-import {Page} from '@playwright/test';
-import {BaseAdminPage} from '../../Pages/BaseAdminPage';
+import {type Page} from '@playwright/test';
 
-export class DomainsUserNameModal extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
-  }
+export function domainsUserNameModal(page: Page) {
+  const mainContainer = page.locator('[class*="ModalOverlayContainer"], [class*="_subOverlayContainer"]');
 
-  Containers = {
-    MainContainer: this.page.locator('[class*="ModalOverlayContainer"], [class*="_subOverlayContainer"]'),
+  const generalTab = mainContainer.locator('"GENERAL"');
+  const profileTab = mainContainer.locator('"PROFILE"');
+  const configurationTab = mainContainer.locator('"CONFIGURATION"');
+  const userPreferencesTab = mainContainer.locator('"USER PREFERENCES"');
+  const administrationTab = mainContainer.locator('"ADMINISTRATION"');
+  const delegatesTab = mainContainer.locator('"DELEGATES"');
+
+  const deleteButton = mainContainer.locator('"Delete"');
+  // Formerly "VIEW MAIL". Shown only when the logged-in admin has the adminLoginAs right
+  // (admin console account-header-actions.tsx).
+  const loginAsUserButton = page.getByRole('button', {name: 'LOGIN AS USER', exact: true});
+  const saveButton = mainContainer.locator('"Save"');
+  const closeModalButton = mainContainer.locator('[data-testid*="CloseOutline"]');
+
+  return {
+    generalTab,
+    profileTab,
+    configurationTab,
+    userPreferencesTab,
+    administrationTab,
+    delegatesTab,
+    deleteButton,
+    loginAsUserButton,
+    saveButton,
+    closeModalButton,
   };
-
-  Tabs = {
-    General: this.Containers.MainContainer.locator('"GENERAL"'),
-    Profile: this.Containers.MainContainer.locator('"PROFILE"'),
-    Configuration: this.Containers.MainContainer.locator('"CONFIGURATION"'),
-    UserPreferences: this.Containers.MainContainer.locator('"USER PREFERENCES"'),
-    Security: this.Containers.MainContainer.locator('"SECURITY"'),
-    Administration: this.Containers.MainContainer.locator('"ADMINISTRATION"'),
-    Delegates: this.Containers.MainContainer.locator('"DELEGATES"'),
-  };
-
-  Buttons = {
-    Delete: this.Containers.MainContainer.locator('"Delete"'),
-    // Formerly "VIEW MAIL". Shown only when the logged-in admin has the adminLoginAs right
-    // (admin console account-header-actions.tsx).
-    LoginAsUser: this.page.getByRole('button', {name: 'LOGIN AS USER', exact: true}),
-    Save: this.Containers.MainContainer.locator('"Save"'),
-    CloseModal: this.Containers.MainContainer.locator('[data-testid*="CloseOutline"]'),
-  };
-};
+}

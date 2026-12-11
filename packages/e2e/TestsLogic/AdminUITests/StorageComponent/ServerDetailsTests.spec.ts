@@ -1,154 +1,177 @@
-import {test, BaseTest} from '../../BaseTest';
 import {expect} from '@playwright/test';
+import {openAdminTab} from '../../../ApplicationLogic/Admin/adminActions';
+import {baseAdminApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/BaseAdminAPI';
+import {dataVolumes} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Storage/DataVolumes';
+import {hsmSettings} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Storage/HSMSettings';
+import {storageSideMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Storage/StorageSideMenu';
+import {storageVolumeModal} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Storage/StorageVolumeModal';
+import {adminSuite, smokeSuite} from '../../allure';
+import {test as base} from '../../fixtures';
 
-test.describe('Admin. Server Details tests. @AdminTests', async () => {
-  test.beforeEach(async ({adminPageManager, adminApiManager}) => {
-    BaseTest.setAdminSuite.storage();
-    await adminPageManager.adminSideMenu.OpenMenuTab(adminPageManager.adminSideMenu.SideMenuTabs.Storage);
-    await adminPageManager.storageSideMenu.List.GlobalServers.ServersList.click();
-    await adminPageManager.storageSideMenu.SelectServer(await adminApiManager.baseAdminAPI.GetServerName());
+const test = base.extend({
+  adminPage: async ({adminPage, server}, use) => {
+    await openAdminTab(adminPage, 'storage');
+    const menu = storageSideMenu(adminPage);
+    await menu.serversListItem.click();
+    await menu.selectServer(await baseAdminApi(adminPage, server.domain).getServerName());
+    await use(adminPage);
+  },
+});
+
+test.describe('Admin. Server Details tests. @AdminTests', () => {
+  test.beforeEach(() => {
+    adminSuite('storage');
   });
 
-  test.afterEach(async ({adminPage}) => {
-    await adminPage.close();
+  test('ATC03-01-01. Select Server. Server details should be visible. @smoke @AdminTests', async ({adminPage}) => {
+    smokeSuite();
+    const menu = storageSideMenu(adminPage);
+    await expect(menu.dataVolumesItem, 'Data Volumes chapter should be visible').toBeVisible();
+    await expect(menu.hsmSettingsItem, 'HSM Settings chapter should be visible').toBeVisible();
   });
 
-  test('ATC03-01-01. Select Server. Server details should be visible. @smoke @AdminTests', async ({adminPageManager}) => {
-    BaseTest.setSuite.smoke();
-    await expect(adminPageManager.storageSideMenu.List.ServerDetails.DataVolumes, 'Data Volumes chapter should be visible').toBeVisible();
-    await expect(adminPageManager.storageSideMenu.List.ServerDetails.HSMSettings, 'HSM Settings chapter should be visible').toBeVisible();
+  test('ATC03-01-02. Open Data Volumes chapter. All volume tables should be visible. @smoke @AdminTests', async ({adminPage}) => {
+    smokeSuite();
+    await storageSideMenu(adminPage).dataVolumesItem.click();
+    const volumes = dataVolumes(adminPage);
+    await expect(volumes.volumesTableRow.first(), 'Volume table has at least one row').toBeVisible();
+    await expect(volumes.volumesTableRow.nth(1), 'Second volume table should be visible').toBeVisible();
   });
 
-  test('ATC03-01-02. Open Data Volumes chapter. All volume tables should be visible. @smoke @AdminTests', async ({adminPageManager}) => {
-    BaseTest.setSuite.smoke();
-    adminPageManager.storageSideMenu.List.ServerDetails.DataVolumes.click();
-    await expect(adminPageManager.dataVolumes.Elements.VolumesTableRow.first(), 'Volume table has at least one row').toBeVisible();
-    await expect(adminPageManager.dataVolumes.Elements.VolumesTableRow.nth(1), 'Second volume table should be visible').toBeVisible();
+  test('ATC03-01-03. Verify "Data Volumes" header title should be visible', async ({adminPage}) => {
+    await storageSideMenu(adminPage).dataVolumesItem.click();
+    await expect(dataVolumes(adminPage).headerTitle, '"Data Volumes" header title should be visible').toBeVisible();
   });
 
-  test('ATC03-01-03. Verify "Data Volumes" header title should be visible', async ({adminPageManager}) => {
-    await adminPageManager.storageSideMenu.List.ServerDetails.DataVolumes.click();
-    await expect(adminPageManager.dataVolumes.Title.HeaderTitle, '"Data Volumes" header title should be visible').toBeVisible();
+  test('ATC03-01-04. Verify "NEW VOLUME" button should be visible', async ({adminPage}) => {
+    await storageSideMenu(adminPage).dataVolumesItem.click();
+    await expect(dataVolumes(adminPage).newVolumeButton, '"NEW VOLUME" button should be visible').toBeVisible();
   });
 
-  test('ATC03-01-04. Verify "NEW VOLUME" button should be visible', async ({adminPageManager}) => {
-    await adminPageManager.storageSideMenu.List.ServerDetails.DataVolumes.click();
-    await expect(adminPageManager.dataVolumes.Buttons.NewVolume, '"NEW VOLUME" button should be visible').toBeVisible();
+  test('ATC03-01-05. Verify Storage Volume modal should be visible', async ({adminPage}) => {
+    await storageSideMenu(adminPage).dataVolumesItem.click();
+    await dataVolumes(adminPage).newVolumeButton.click();
+    await expect(storageVolumeModal(adminPage).mainContainer, 'Modal window should be visible').toBeVisible();
   });
 
-  test('ATC03-01-05. Verify Storage Volume modal should be visible', async ({adminPageManager}) => {
-    await adminPageManager.storageSideMenu.List.ServerDetails.DataVolumes.click();
-    await adminPageManager.dataVolumes.Buttons.NewVolume.click();
-    await expect(adminPageManager.storageVolumeModal.Containers.MainContainer, 'Modal window should be visible').toBeVisible();
+  test('ATC03-01-06. Verify modal header title should be visible', async ({adminPage, server}) => {
+    const serverName = await baseAdminApi(adminPage, server.domain).getServerName();
+    await storageSideMenu(adminPage).dataVolumesItem.click();
+    await dataVolumes(adminPage).newVolumeButton.click();
+    await expect(storageVolumeModal(adminPage).headerTitle(serverName), 'Header title should be visible').toBeVisible();
   });
 
-  test('ATC03-01-06. Verify modal header title should be visible', async ({adminPageManager, adminApiManager}) => {
-    const serverName = await adminApiManager.baseAdminAPI.GetServerName();
-    await adminPageManager.storageSideMenu.List.ServerDetails.DataVolumes.click();
-    await adminPageManager.dataVolumes.Buttons.NewVolume.click();
-    await expect(adminPageManager.storageVolumeModal.Elements.HeaderTitle(serverName), 'Header title should be visible').toBeVisible();
+  test('ATC03-01-07. Verify Storage Volume modal should close via Cancel button', async ({adminPage}) => {
+    await storageSideMenu(adminPage).dataVolumesItem.click();
+    await dataVolumes(adminPage).newVolumeButton.click();
+    const modal = storageVolumeModal(adminPage);
+    await modal.cancelButton.click();
+    await expect(modal.mainContainer, 'Modal window should not be visible').not.toBeVisible();
   });
 
-  test('ATC03-01-07. Verify Storage Volume modal should close via Cancel button', async ({adminPageManager}) => {
-    await adminPageManager.storageSideMenu.List.ServerDetails.DataVolumes.click();
-    await adminPageManager.dataVolumes.Buttons.NewVolume.click();
-    await adminPageManager.storageVolumeModal.Buttons.Cancel.click();
-    await expect(adminPageManager.storageVolumeModal.Containers.MainContainer, 'Modal window should not be visible').not.toBeVisible();
+  test('ATC03-01-08. Verify Storage Volume modal should close via Close button', async ({adminPage}) => {
+    await storageSideMenu(adminPage).dataVolumesItem.click();
+    await dataVolumes(adminPage).newVolumeButton.click();
+    const modal = storageVolumeModal(adminPage);
+    await modal.closeButton.click();
+    await expect(modal.mainContainer, 'Modal window should not be visible').not.toBeVisible();
   });
 
-  test('ATC03-01-08. Verify Storage Volume modal should close via Close button', async ({adminPageManager}) => {
-    await adminPageManager.storageSideMenu.List.ServerDetails.DataVolumes.click();
-    await adminPageManager.dataVolumes.Buttons.NewVolume.click();
-    await adminPageManager.storageVolumeModal.Buttons.Close.click();
-    await expect(adminPageManager.storageVolumeModal.Containers.MainContainer, 'Modal window should not be visible').not.toBeVisible();
+  test('ATC03-01-09. Verify HSM Settings header should be visible', async ({adminPage}) => {
+    await storageSideMenu(adminPage).hsmSettingsItem.click();
+    await expect(hsmSettings(adminPage).headerTitle, 'HSM Settings header should be visible').toBeVisible();
   });
 
-  test('ATC03-01-09. Verify HSM Settings header should be visible', async ({adminPageManager}) => {
-    await adminPageManager.storageSideMenu.List.ServerDetails.HSMSettings.click();
-    await expect(adminPageManager.hSMSettings.Title.HeaderTitle, 'HSM Settings header should be visible').toBeVisible();
+  test('ATC03-01-10. Verify default input values should be correct', async ({adminPage}) => {
+    await storageSideMenu(adminPage).hsmSettingsItem.click();
+    const hsm = hsmSettings(adminPage);
+    await expect(hsm.scheduleInput, 'Schedule input should have default value').toHaveValue('0 2 * * *');
+    await expect(hsm.minimumSpaceThresholdInput, 'Minimum space threshold should have default value').toHaveValue('1024');
   });
 
-  test('ATC03-01-10. Verify default input values should be correct', async ({adminPageManager}) => {
-    await adminPageManager.storageSideMenu.List.ServerDetails.HSMSettings.click();
-    await expect(adminPageManager.hSMSettings.Input.Schedule, 'Schedule input should have default value').toHaveValue('0 2 * * *');
-    await expect(adminPageManager.hSMSettings.Input.MinimumSpaceThreshold, 'Minimum space threshold should have default value').toHaveValue('1024');
+  test('ATC03-01-11. Verify policies list with "Policy Name" should be visible', async ({adminPage}) => {
+    await storageSideMenu(adminPage).hsmSettingsItem.click();
+    const hsm = hsmSettings(adminPage);
+    await expect(hsm.tableContainer, 'Policies list should be visible').toBeVisible();
+    await expect(hsm.policyName, '"Policy Name" column should be visible').toBeVisible();
   });
 
-  test('ATC03-01-11. Verify policies list with "Policy Name" should be visible', async ({adminPageManager}) => {
-    await adminPageManager.storageSideMenu.List.ServerDetails.HSMSettings.click();
-    await expect(adminPageManager.hSMSettings.Elements.TableContainer, 'Policies list should be visible').toBeVisible();
-    await expect(adminPageManager.hSMSettings.Title.PolicyName, '"Policy Name" column should be visible').toBeVisible();
+  test('ATC03-01-12. Verify "NEW" and "RUN ALL" buttons should be enabled by default', async ({adminPage}) => {
+    await storageSideMenu(adminPage).hsmSettingsItem.click();
+    const hsm = hsmSettings(adminPage);
+    await expect(hsm.newButton, '"NEW" button should be enabled').toBeEnabled();
+    await expect(hsm.runAllButton, '"RUN ALL" button should be enabled').toBeEnabled();
   });
 
-  test('ATC03-01-12. Verify "NEW" and "RUN ALL" buttons should be enabled by default', async ({adminPageManager}) => {
-    await adminPageManager.storageSideMenu.List.ServerDetails.HSMSettings.click();
-    await expect(adminPageManager.hSMSettings.Buttons.New, '"NEW" button should be enabled').toBeEnabled();
-    await expect(adminPageManager.hSMSettings.Buttons.RunAll, '"RUN ALL" button should be enabled').toBeEnabled();
+  test('ATC03-01-13. Verify "DELETE" button should be disabled by default', async ({adminPage}) => {
+    await storageSideMenu(adminPage).hsmSettingsItem.click();
+    await expect(hsmSettings(adminPage).deleteButton, '"DELETE" button should be disabled').toBeDisabled();
   });
 
-  test('ATC03-01-13. Verify "DELETE" button should be disabled by default', async ({adminPageManager}) => {
-    await adminPageManager.storageSideMenu.List.ServerDetails.HSMSettings.click();
-    await expect(adminPageManager.hSMSettings.Buttons.Delete, '"DELETE" button should be disabled').toBeDisabled();
+  test('ATC03-01-14. Verify Volume Name input on Definition tab in modal should be visible', async ({adminPage}) => {
+    await storageSideMenu(adminPage).dataVolumesItem.click();
+    await dataVolumes(adminPage).newVolumeButton.click();
+    await expect(storageVolumeModal(adminPage).definitionVolumeNameInput, 'Volume Name input should be visible').toBeVisible();
   });
 
-  test('ATC03-01-14. Verify Volume Name input on Definition tab in modal should be visible', async ({adminPageManager}) => {
-    await adminPageManager.storageSideMenu.List.ServerDetails.DataVolumes.click();
-    await adminPageManager.dataVolumes.Buttons.NewVolume.click();
-    await expect(adminPageManager.storageVolumeModal.Inputs.DefinitionVolumeName, 'Volume Name input should be visible').toBeVisible();
+  test('ATC03-01-15. Verify Storage Type dropdown on Definition tab in modal should be visible', async ({adminPage}) => {
+    await storageSideMenu(adminPage).dataVolumesItem.click();
+    await dataVolumes(adminPage).newVolumeButton.click();
+    await expect(storageVolumeModal(adminPage).definitionStorageTypeDropdown, 'Storage Type dropdown should be visible').toBeVisible();
   });
 
-  test('ATC03-01-15. Verify Storage Type dropdown on Definition tab in modal should be visible', async ({adminPageManager}) => {
-    await adminPageManager.storageSideMenu.List.ServerDetails.DataVolumes.click();
-    await adminPageManager.dataVolumes.Buttons.NewVolume.click();
-    await expect(adminPageManager.storageVolumeModal.Dropdowns.DefinitionStorageType, 'Storage Type dropdown should be visible').toBeVisible();
+  test('ATC03-01-16. Click Storage Type dropdown on Definition tab in modal. Dropdown options list should be visible', async ({adminPage}) => {
+    await storageSideMenu(adminPage).dataVolumesItem.click();
+    await dataVolumes(adminPage).newVolumeButton.click();
+    const modal = storageVolumeModal(adminPage);
+    await modal.definitionStorageTypeDropdown.click();
+    await expect(modal.dropdownContainer, 'Dropdown options list should be visible').toBeVisible();
   });
 
-  test('ATC03-01-16. Click Storage Type dropdown on Definition tab in modal. Dropdown options list should be visible', async ({adminPageManager}) => {
-    await adminPageManager.storageSideMenu.List.ServerDetails.DataVolumes.click();
-    await adminPageManager.dataVolumes.Buttons.NewVolume.click();
-    await adminPageManager.storageVolumeModal.Dropdowns.DefinitionStorageType.click();
-    await expect(adminPageManager.storageVolumeModal.Containers.DropdownContainer, 'Dropdown options list should be visible').toBeVisible();
+  test('ATC03-01-17. Click Config tab in modal. Config inputs should be visible', async ({adminPage}) => {
+    await storageSideMenu(adminPage).dataVolumesItem.click();
+    await dataVolumes(adminPage).newVolumeButton.click();
+    const modal = storageVolumeModal(adminPage);
+    await modal.configTab.click();
+    await expect(modal.configPathInput, 'Path input should be visible').toBeVisible();
+    await expect(modal.configCompressionThresholdInput, 'Compression Threshold input should be visible').toBeVisible();
   });
 
-  test('ATC03-01-17. Click Config tab in modal. Config inputs should be visible', async ({adminPageManager}) => {
-    await adminPageManager.storageSideMenu.List.ServerDetails.DataVolumes.click();
-    await adminPageManager.dataVolumes.Buttons.NewVolume.click();
-    await adminPageManager.storageVolumeModal.Tabs.Config.click();
-    await expect(adminPageManager.storageVolumeModal.Inputs.ConfigPath, 'Path input should be visible').toBeVisible();
-    await expect(adminPageManager.storageVolumeModal.Inputs.ConfigCompressionThreshold, 'Compression Threshold input should be visible').toBeVisible();
+  test('ATC03-01-18. Verify Volume type radio buttons on Config tab in modal should be visible', async ({adminPage}) => {
+    await storageSideMenu(adminPage).dataVolumesItem.click();
+    await dataVolumes(adminPage).newVolumeButton.click();
+    const modal = storageVolumeModal(adminPage);
+    await modal.configTab.click();
+    await expect(modal.primaryVolumeRadio, 'Primary Volume radio button should be visible').toBeVisible();
+    await expect(modal.secondaryVolumeRadio, 'Secondary Volume radio button should be visible').toBeVisible();
+    await expect(modal.indexVolumeRadio, 'Index Volume radio button should be visible').toBeVisible();
   });
 
-  test('ATC03-01-18. Verify Volume type radio buttons on Config tab in modal should be visible', async ({adminPageManager}) => {
-    await adminPageManager.storageSideMenu.List.ServerDetails.DataVolumes.click();
-    await adminPageManager.dataVolumes.Buttons.NewVolume.click();
-    await adminPageManager.storageVolumeModal.Tabs.Config.click();
-    await expect(adminPageManager.storageVolumeModal.RadioButtons.PrimaryVolume, 'Primary Volume radio button should be visible').toBeVisible();
-    await expect(adminPageManager.storageVolumeModal.RadioButtons.SecondaryVolume, 'Secondary Volume radio button should be visible').toBeVisible();
-    await expect(adminPageManager.storageVolumeModal.RadioButtons.IndexVolume, 'Index Volume radio button should be visible').toBeVisible();
+  test('ATC03-01-19. Verify Enable Compression and Set as Current toggles on Config tab in modal should be visible', async ({adminPage}) => {
+    await storageSideMenu(adminPage).dataVolumesItem.click();
+    await dataVolumes(adminPage).newVolumeButton.click();
+    const modal = storageVolumeModal(adminPage);
+    await modal.configTab.click();
+    await expect(modal.enableCompressionSwitch, 'Enable Compression toggle should be visible').toBeVisible();
+    await expect(modal.setAsCurrentSwitch, 'Set as сurrent toggle should be visible').toBeVisible();
   });
 
-  test('ATC03-01-19. Verify Enable Compression and Set as Current toggles on Config tab in modal should be visible', async ({adminPageManager}) => {
-    await adminPageManager.storageSideMenu.List.ServerDetails.DataVolumes.click();
-    await adminPageManager.dataVolumes.Buttons.NewVolume.click();
-    await adminPageManager.storageVolumeModal.Tabs.Config.click();
-    await expect(adminPageManager.storageVolumeModal.Toggles.EnableCompression, 'Enable Compression toggle should be visible').toBeVisible();
-    await expect(adminPageManager.storageVolumeModal.Toggles.SetAsCurrent, 'Set as сurrent toggle should be visible').toBeVisible();
+  test('ATC03-01-20. Click Create tab in modal. Review title should be visible', async ({adminPage}) => {
+    await storageSideMenu(adminPage).dataVolumesItem.click();
+    await dataVolumes(adminPage).newVolumeButton.click();
+    const modal = storageVolumeModal(adminPage);
+    await modal.configTab.click();
+    await modal.createTab.click();
+    await expect(modal.reviewTitle, 'Review title should be visible').toBeVisible();
   });
 
-  test('ATC03-01-20. Click Create tab in modal. Review title should be visible', async ({adminPageManager}) => {
-    await adminPageManager.storageSideMenu.List.ServerDetails.DataVolumes.click();
-    await adminPageManager.dataVolumes.Buttons.NewVolume.click();
-    await adminPageManager.storageVolumeModal.Tabs.Config.click();
-    await adminPageManager.storageVolumeModal.Tabs.Create.click();
-    await expect(adminPageManager.storageVolumeModal.Elements.ReviewTitle, 'Review title should be visible').toBeVisible();
-  });
-
-  test('ATC03-01-21. Click Create tab in modal. Definition and Configuration containers should be visible', async ({adminPageManager}) => {
-    await adminPageManager.storageSideMenu.List.ServerDetails.DataVolumes.click();
-    await adminPageManager.dataVolumes.Buttons.NewVolume.click();
-    await adminPageManager.storageVolumeModal.Tabs.Config.click();
-    await adminPageManager.storageVolumeModal.Tabs.Create.click();
-    await expect(adminPageManager.storageVolumeModal.Containers.DefinitionContainer, 'Definition container should be visible').toBeVisible();
-    await expect(adminPageManager.storageVolumeModal.Containers.ConfigurationContainer, 'Configuration container should be visible').toBeVisible();
+  test('ATC03-01-21. Click Create tab in modal. Definition and Configuration containers should be visible', async ({adminPage}) => {
+    await storageSideMenu(adminPage).dataVolumesItem.click();
+    await dataVolumes(adminPage).newVolumeButton.click();
+    const modal = storageVolumeModal(adminPage);
+    await modal.configTab.click();
+    await modal.createTab.click();
+    await expect(modal.definitionContainer, 'Definition container should be visible').toBeVisible();
+    await expect(modal.configurationContainer, 'Configuration container should be visible').toBeVisible();
   });
 });

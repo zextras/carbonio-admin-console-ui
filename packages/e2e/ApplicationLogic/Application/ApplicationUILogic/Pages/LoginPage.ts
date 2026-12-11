@@ -1,27 +1,17 @@
-import {BasePage} from '../../../BasePage';
+import type {Browser, Page} from '@playwright/test';
 
-export class LoginPage extends BasePage {
-  constructor(page) {
-    super(page);
-  };
+export function loginPage(page: Page) {
+  const mainContainer = page.locator('[data-testid="login-container"]');
+  const formContainer = page.locator('[data-testid="form-container"]');
 
-  Containers = {
-    MainContainer: this.page.locator('[data-testid="login-container"]'),
-    FormContainer: this.page.locator('[data-testid="form-container"]'),
+  return {
+    mainContainer,
+    formContainer,
   };
+}
 
-  TextBox = {
-    Login: this.page.locator('[name="Username"]'),
-    Password: this.page.locator('[name="Password"]'),
-  };
-
-  Buttons = {
-    Login: this.page.locator('button:has-text("Login")'),
-  };
-
-  async Login(login, password) {
-    await this.TextBox.Password.fill(password);
-    await this.TextBox.Login.fill(login);
-    await this.Buttons.Login.click({timeout: 3000});
-  };
-};
+export async function openEndUserLoginPage(browser: Browser): Promise<Page> {
+  const page = await browser.newPage();
+  await page.goto('/');
+  return page;
+}

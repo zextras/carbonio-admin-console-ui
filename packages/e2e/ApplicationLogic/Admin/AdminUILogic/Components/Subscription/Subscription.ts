@@ -1,26 +1,24 @@
-import { Page, expect } from '@playwright/test';
-import { BaseAdminPage } from '../../Pages/BaseAdminPage';
+import {type Page} from '@playwright/test';
 
-export class Subscription extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
-  }
+export function subscription(page: Page) {
+  // The current breadcrumb item is marked aria-current="page"; its "Show sections" menu repeats the same label
+  // (carbonio-admin-console-ui packages/ui-components/src/components/custom/breadcrumb-component.tsx:115,
+  // breadcrumb-menu.tsx:193).
+  const breadcrumbs = page.getByRole('navigation', {name: 'Breadcrumb'}).locator('[aria-current="page"]').filter({hasText: 'Subscriptions'});
+  const detailsTitle = page.getByRole('button', {name: 'Details', exact: true});
+  const activationTitle = page.getByRole('button', {name: 'Activation token', exact: true});
 
-  Elements = {
-    // The current breadcrumb item is marked aria-current="page"; its "Show sections" menu repeats the same label
-    // (carbonio-admin-console-ui packages/ui-components/src/components/custom/breadcrumb-component.tsx:115,
-    // breadcrumb-menu.tsx:193).
-    Breadcrumbs: this.page.getByRole('navigation', {name: 'Breadcrumb'}).locator('[aria-current="page"]').filter({hasText: 'Subscriptions'}),
-    DetailsTitle: this.page.getByRole('button', {name: 'Details', exact: true}),
-    ActivationTitle: this.page.getByRole('button', {name: 'Activation token', exact: true}),
+  const deactivateButton = page.locator('"Deactivate"');
+  const renewButton = page.locator('"RENEW"');
+
+  const tokenInput = page.locator('label:has-text("Token") + div input');
+
+  return {
+    breadcrumbs,
+    detailsTitle,
+    activationTitle,
+    deactivateButton,
+    renewButton,
+    tokenInput,
   };
-
-  Buttons = {
-    Deactivate: this.page.locator('"Deactivate"'),
-    Renew: this.page.locator('"RENEW"'),
-  };
-
-  Inputs = {
-    Token: this.page.locator('label:has-text("Token") + div input'),
-  };
-};
+}

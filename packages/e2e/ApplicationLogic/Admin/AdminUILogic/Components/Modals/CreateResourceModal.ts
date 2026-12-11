@@ -1,62 +1,71 @@
-import {expect, Page} from '@playwright/test';
-import {BaseAdminPage} from '../../Pages/BaseAdminPage';
+import {type Page, expect} from '@playwright/test';
 
-export class CreateResourceModal extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
-  };
+export function createResourceModal(page: Page) {
+  const title = page.locator('ds-text:text-is("Create Resource")');
+  const resourceNameInput = page.locator('[name="displayName"]');
+  const nameInput = page.locator('[name="name"]');
+  const maximumConflictInput = page.locator('[name="zimbraCalResMaxNumConflictsAllowed"]');
+  const percentMaximumConflictInput = page.locator('[name="zimbraCalResMaxPercentConflictsAllowed"]');
+  const descriptionInput = page.locator('[name="zimbraNotes"]');
+  const emailInput = page.getByRole('combobox', {name: 'Enter E-mail address', exact: true});
+  const searchAccountInput = page.getByRole('textbox', {name: 'Search for an account', exact: true});
+  const typeValue = page.locator('"Meeting Room"');
+  const statusValue = page.locator('"Active"');
 
-  Elements = {
-    Title: this.page.locator('ds-text:text-is("Create Resource")'),
-    ResourceNameInput: this.page.locator('[name="displayName"]'),
-    NameInput: this.page.locator('[name="name"]'),
-    MaximumConflictInput: this.page.locator('[name="zimbraCalResMaxNumConflictsAllowed"]'),
-    PercentMaximumConflictInput: this.page.locator('[name="zimbraCalResMaxPercentConflictsAllowed"]'),
-    DescriptionInput: this.page.locator('[name="zimbraNotes"]'),
-    EmailInput: this.page.getByRole('combobox', {name: 'Enter E-mail address', exact: true}),
-    SearchAccountInput: this.page.getByRole('textbox', {name: 'Search for an account', exact: true}),
-    TypeValue: this.page.locator('"Meeting Room"'),
-    StatusValue: this.page.locator('"Active"'),
-  };
+  const detailsTab = page.locator('ds-text:text-is("Details")').nth(1);
+  const sharingTab = page.locator('ds-text:text-is("SHARING")');
+  const createTab = page.locator('ds-text:text-is("Create")').last();
 
-  Tabs = {
-    Details: this.page.locator('ds-text:text-is("Details")').nth(1),
-    Sharing: this.page.locator('ds-text:text-is("SHARING")'),
-    Create: this.page.locator('ds-text:text-is("Create")').last(),
-  };
+  const typeDropdown = page.getByRole('button', {name: 'Type', exact: true});
+  // The list's "Status" column header is also a button with this name, and the panel has no dialog role to scope by.
+  const statusDropdown = page.getByRole('button', {name: 'Status', exact: true}).last();
+  const classOfServiceDropdown = page.getByRole('button', {name: 'Class of Service', exact: true});
+  const autoDeclineRecurrenceDropdown = page.getByRole('button', {name: 'Auto Decline Recurrence', exact: true});
+  const setPolicyDropdown = page.getByRole('button', {name: 'Set Policy', exact: true});
 
-  Dropdowns = {
-    Type: this.page.getByRole('button', {name: 'Type', exact: true}),
-    // The list's "Status" column header is also a button with this name, and the panel has no dialog role to scope by.
-    Status: this.page.getByRole('button', {name: 'Status', exact: true}).last(),
-    ClassOfService: this.page.getByRole('button', {name: 'Class of Service', exact: true}),
-    AutoDeclineRecurrence: this.page.getByRole('button', {name: 'Auto Decline Recurrence', exact: true}),
-    SetPolicy: this.page.getByRole('button', {name: 'Set Policy', exact: true}),
-  };
+  const closeButton = page.getByRole('button', {name: 'Close', exact: true});
+  const cancelButton = page.locator('"CANCEL"');
+  const backButton = page.locator('"BACK"');
+  const nextButton = page.locator('"NEXT"');
+  const addButton = page.locator('"Add"');
+  const deleteButton = page.locator('"Delete"');
+  const createButton = page.locator('button:has-text("Create")').last();
 
-  Buttons = {
-    Close: this.page.getByRole('button', {name: 'Close', exact: true}),
-    Cancel: this.page.locator('"CANCEL"'),
-    Back: this.page.locator('"BACK"'),
-    Next: this.page.locator('"NEXT"'),
-    Add: this.page.locator('"Add"'),
-    Delete: this.page.locator('"Delete"'),
-    Create: this.page.locator('button:has-text("Create")').last(),
-  };
+  async function checkInputsAreVisible() {
+    await expect(resourceNameInput, 'Resource Name input should be visible').toBeVisible();
+    await expect(nameInput, 'Name input should be visible').toBeVisible();
+    await expect(maximumConflictInput, 'Maximum Conflict input should be visible').toBeVisible();
+    await expect(percentMaximumConflictInput, '% Maximum Conflict input should be visible').toBeVisible();
+    await expect(descriptionInput, 'Description input should be visible').toBeVisible();
+  }
 
-  async checkInputsAreVisible() {
-    await expect(this.Elements.ResourceNameInput, 'Resource Name input should be visible').toBeVisible();
-    await expect(this.Elements.NameInput, 'Name input should be visible').toBeVisible();
-    await expect(this.Elements.MaximumConflictInput, 'Maximum Conflict input should be visible').toBeVisible();
-    await expect(this.Elements.PercentMaximumConflictInput, '% Maximum Conflict input should be visible').toBeVisible();
-    await expect(this.Elements.DescriptionInput, 'Description input should be visible').toBeVisible();
-  };
+  async function checkDropdownsAreVisible() {
+    await expect(typeDropdown, 'Type dropdown should be visible').toBeVisible();
+    await expect(statusDropdown, 'Status dropdown should be visible').toBeVisible();
+    await expect(classOfServiceDropdown, 'Class of Service dropdown should be visible').toBeVisible();
+    await expect(autoDeclineRecurrenceDropdown, 'Auto Decline Recurrence dropdown should be visible').toBeVisible();
+    await expect(setPolicyDropdown, 'Set Policy dropdown should be visible').toBeVisible();
+  }
 
-  async checkDropdownsAreVisible() {
-    await expect(this.Dropdowns.Type, 'Type dropdown should be visible').toBeVisible();
-    await expect(this.Dropdowns.Status, 'Status dropdown should be visible').toBeVisible();
-    await expect(this.Dropdowns.ClassOfService, 'Class of Service dropdown should be visible').toBeVisible();
-    await expect(this.Dropdowns.AutoDeclineRecurrence, 'Auto Decline Recurrence dropdown should be visible').toBeVisible();
-    await expect(this.Dropdowns.SetPolicy, 'Set Policy dropdown should be visible').toBeVisible();
+  return {
+    title,
+    resourceNameInput,
+    nameInput,
+    emailInput,
+    searchAccountInput,
+    typeValue,
+    statusValue,
+    detailsTab,
+    sharingTab,
+    createTab,
+    closeButton,
+    cancelButton,
+    backButton,
+    nextButton,
+    addButton,
+    deleteButton,
+    createButton,
+    checkInputsAreVisible,
+    checkDropdownsAreVisible,
   };
-};
+}

@@ -1,73 +1,67 @@
-import { BaseAdminPage } from '../../Pages/BaseAdminPage';
-import { expect, Locator, Page } from '@playwright/test';
+import {type Locator, type Page, expect} from '@playwright/test';
 
-export class SpecificServerConfiguration extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
-  }
-      
-  Elements = {
-    Title: (serverName: string) => this.page.getByRole('heading', {name: `${serverName} backup configuration`, exact: true, level: 2}),
-  };
+export function specificServerConfiguration(page: Page) {
+  const title = (serverName: string) => page.getByRole('heading', {name: `${serverName} backup configuration`, exact: true, level: 2});
 
-  Buttons = {
-    InitializeBackup: this.page.getByRole('button', {name: 'Initialize Backup'}),
-    SetExternalVolume: this.page.getByRole('button', {name: 'Set external volume'}),
-    ForceStartSmartscanNow: this.page.getByRole('button', {name: 'Force start smartscan now'}),
-    ForceBackupPurgeNow: this.page.getByRole('button', {name: 'Force backup purge now'}),
-    StopService: this.page.getByRole('button', {name: 'Stop Service'}),
-  };
+  const initializeBackupButton = page.getByRole('button', {name: 'Initialize Backup'});
+  const setExternalVolumeButton = page.getByRole('button', {name: 'Set external volume'});
+  const forceStartSmartscanNowButton = page.getByRole('button', {name: 'Force start smartscan now'});
+  const forceBackupPurgeNowButton = page.getByRole('button', {name: 'Force backup purge now'});
+  const stopServiceButton = page.getByRole('button', {name: 'Stop Service'});
 
-  Toggles = {
-    BackupEnabledAtStartup: this.page.getByRole('switch', {name: 'Backup is enabled at startup', exact: true}),
-    EnableRealtimeScanner: this.page.getByRole('switch', {name: /^Enable Real[Tt]ime Scanner$/}),
-    RunSmartscanAtStartup: this.page.getByRole('switch', {name: 'Run the Smartscan at startup', exact: true}),
-    ScheduleSmartscan: this.page.getByRole('switch', {name: 'Schedule Smartscan', exact: true}),
-    ScheduleAutomaticRetentionPolicies: this.page.getByRole('switch', {name: 'Schedule automatic retention policies', exact: true}),
-  };
+  const backupEnabledAtStartupSwitch = page.getByRole('switch', {name: 'Backup is enabled at startup', exact: true});
+  const enableRealtimeScannerSwitch = page.getByRole('switch', {name: /^Enable Real[Tt]ime Scanner$/});
+  const runSmartscanAtStartupSwitch = page.getByRole('switch', {name: 'Run the Smartscan at startup', exact: true});
+  const scheduleSmartscanSwitch = page.getByRole('switch', {name: 'Schedule Smartscan', exact: true});
+  const scheduleAutomaticRetentionPoliciesSwitch = page.getByRole('switch', {name: 'Schedule automatic retention policies', exact: true});
 
-  Inputs = {
-    LocalVolume: this.page.getByRole('textbox', {name: 'Local Volume (reload if you changed this value)', exact: true}),
-    SpaceThreshold: this.page.getByRole('textbox', {name: 'Space Threshold (MB)', exact: true}),
-    // Accessibility gap: both "Schedule" inputs have the same name and no named section to scope them
-    // (carbonio-admin-console-ui apps/admin-ui-backup/src/views/backup/configuration/sections/smart-scan-config.tsx:72,
-    // data-retention.tsx:76).
-    SmartscanSchedule: this.page.getByRole('textbox', {name: 'Schedule', exact: true}).nth(0),
-    RetentionSchedule: this.page.getByRole('textbox', {name: 'Schedule', exact: true}).nth(1),
-    KeepDeletedItems: this.page.getByRole('textbox', {name: 'Keep deleted items in the backup (Days)', exact: true}),
-    KeepDeletedAccount: this.page.getByRole('textbox', {name: 'Keep deleted account in the backup (Days)', exact: true}),
-  };
+  const localVolumeInput = page.getByRole('textbox', {name: 'Local Volume (reload if you changed this value)', exact: true});
+  const spaceThresholdInput = page.getByRole('textbox', {name: 'Space Threshold (MB)', exact: true});
+  // Accessibility gap: both "Schedule" inputs have the same name and no named section to scope them
+  // (carbonio-admin-console-ui apps/admin-ui-backup/src/views/backup/configuration/sections/smart-scan-config.tsx:72,
+  // data-retention.tsx:76).
+  const smartscanScheduleInput = page.getByRole('textbox', {name: 'Schedule', exact: true}).nth(0);
+  const retentionScheduleInput = page.getByRole('textbox', {name: 'Schedule', exact: true}).nth(1);
+  const keepDeletedItemsInput = page.getByRole('textbox', {name: 'Keep deleted items in the backup (Days)', exact: true});
+  const keepDeletedAccountInput = page.getByRole('textbox', {name: 'Keep deleted account in the backup (Days)', exact: true});
 
-  async isEnabled(toggle: Locator) {
+  async function isEnabled(toggle: Locator) {
     await expect.soft(toggle).toBeChecked();
   }
 
-  async isDisabled(toggle: Locator) {
+  async function isDisabled(toggle: Locator) {
     await expect.soft(toggle).not.toBeChecked();
   }
 
-  async checkDefaultToggleStates() {
-    await this.isEnabled(this.Toggles.BackupEnabledAtStartup);
-    await this.isEnabled(this.Toggles.EnableRealtimeScanner);
-    await this.isDisabled(this.Toggles.RunSmartscanAtStartup);
-    await this.isEnabled(this.Toggles.ScheduleSmartscan);
-    await this.isEnabled(this.Toggles.ScheduleAutomaticRetentionPolicies);
+  async function checkDefaultToggleStates() {
+    await isEnabled(backupEnabledAtStartupSwitch);
+    await isEnabled(enableRealtimeScannerSwitch);
+    await isDisabled(runSmartscanAtStartupSwitch);
+    await isEnabled(scheduleSmartscanSwitch);
+    await isEnabled(scheduleAutomaticRetentionPoliciesSwitch);
   }
 
-  async checkInputsNotEmpty() {
-    await expect.soft(this.Inputs.LocalVolume).not.toBeEmpty();
-    await expect.soft(this.Inputs.SpaceThreshold).not.toBeEmpty();
-    await expect.soft(this.Inputs.SmartscanSchedule).not.toBeEmpty();
-    await expect.soft(this.Inputs.RetentionSchedule).not.toBeEmpty();
-    await expect.soft(this.Inputs.KeepDeletedItems).not.toBeEmpty();
-    await expect.soft(this.Inputs.KeepDeletedAccount).not.toBeEmpty();
+  async function checkInputsNotEmpty() {
+    await expect.soft(localVolumeInput).not.toBeEmpty();
+    await expect.soft(spaceThresholdInput).not.toBeEmpty();
+    await expect.soft(smartscanScheduleInput).not.toBeEmpty();
+    await expect.soft(retentionScheduleInput).not.toBeEmpty();
+    await expect.soft(keepDeletedItemsInput).not.toBeEmpty();
+    await expect.soft(keepDeletedAccountInput).not.toBeEmpty();
   }
 
-  async checkButtonsVisible() {
-    await expect.soft(this.Buttons.InitializeBackup).toBeVisible();
-    await expect.soft(this.Buttons.SetExternalVolume).toBeVisible();
-    await expect.soft(this.Buttons.ForceStartSmartscanNow).toBeVisible();
-    await expect.soft(this.Buttons.ForceBackupPurgeNow).toBeVisible();
-    await expect.soft(this.Buttons.StopService).toBeVisible();
+  async function checkButtonsVisible() {
+    await expect.soft(initializeBackupButton).toBeVisible();
+    await expect.soft(setExternalVolumeButton).toBeVisible();
+    await expect.soft(forceStartSmartscanNowButton).toBeVisible();
+    await expect.soft(forceBackupPurgeNowButton).toBeVisible();
+    await expect.soft(stopServiceButton).toBeVisible();
   }
+
+  return {
+    title,
+    checkDefaultToggleStates,
+    checkInputsNotEmpty,
+    checkButtonsVisible,
+  };
 }

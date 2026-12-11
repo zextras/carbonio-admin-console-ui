@@ -1,30 +1,28 @@
-import { Page } from 'playwright';
-import { BaseAdminPage } from '../../Pages/BaseAdminPage';
-import { expect } from '@playwright/test';
+import {type Page} from '@playwright/test';
 
-export class Operations extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
-  }
+export function operations(page: Page) {
+  const operationsTable = page.locator('[class*="_tableContainer_"]');
 
-  Containers  = {
-    OperationsTable: this.page.locator('[class*="_tableContainer_"]'),
-  };
+  const homeTitle = page.locator('"Operations"').first();
+  const runningTitle = page.locator('"Running Operations"').first();
+  const queuedTitle = page.locator('"Queued Operations"').first();
+  const doneTitle = page.locator('"Operations Done"').first();
 
-  Elements = {
-    HomeTitle: this.page.locator('"Operations"').first(),
-    RunningTitle: this.page.locator('"Running Operations"').first(),
-    QueuedTitle: this.page.locator('"Queued Operations"').first(),
-    DoneTitle: this.page.locator('"Operations Done"').first(),
-  };
+  const runningTab = page.locator('[class*="listItem"]').locator('"Running"');
+  const queuedTab = page.locator('"Queued"').nth(1);
+  const doneTab = page.locator('"Done"').nth(1);
 
-  Tabs = {
-    Running: this.page.locator('[class*="listItem"]').locator('"Running"'),
-    Queued: this.page.locator('"Queued"').nth(1),
-    Done: this.page.locator('"Done"').nth(1),
-  }; 
+  const searchInput = page.locator('[name="Search for a completed operation"]');
 
-  Inputs = {
-    SearchInput: this.page.locator('[name="Search for a completed operation"]'),
+  return {
+    operationsTable,
+    homeTitle,
+    runningTitle,
+    queuedTitle,
+    doneTitle,
+    runningTab,
+    queuedTab,
+    doneTab,
+    searchInput,
   };
 }

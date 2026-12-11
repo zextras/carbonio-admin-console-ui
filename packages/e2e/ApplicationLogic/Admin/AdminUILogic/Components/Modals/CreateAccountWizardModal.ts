@@ -1,21 +1,24 @@
-import {Page} from '@playwright/test';
-import {BaseAdminPage} from '../../Pages/BaseAdminPage';
+import {type Page} from '@playwright/test';
 
-export class CreateAccountWizardModal extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
+export function createAccountWizardModal(page: Page) {
+  const surnameInput = page.getByRole('textbox', {name: 'Surname', exact: true});
+  const nameInput = page.getByRole('textbox', {name: 'Name', exact: true});
+  const displayNameInput = page.getByRole('textbox', {name: 'Display Name (Auto-fill)', exact: true});
+  const passwordInput = page.getByRole('textbox', {name: 'Password', exact: true});
+  const repeatPasswordInput = page.getByRole('textbox', {name: 'Repeat Password', exact: true});
+  const errorMessage = page.locator('"Auto fill user is disabled"');
+
+  const createWithTheseDataButton = page.getByRole('button', {name: 'CREATE WITH THESE DATA', exact: true});
+  const closeButton = page.getByRole('button', {name: 'CLOSE', exact: true});
+
+  return {
+    surnameInput,
+    nameInput,
+    displayNameInput,
+    passwordInput,
+    repeatPasswordInput,
+    errorMessage,
+    createWithTheseDataButton,
+    closeButton,
   };
-
-  Elements = {
-    SurnameInput: this.page.getByRole('textbox', {name: 'Surname', exact: true}),
-    NameInput: this.page.getByRole('textbox', {name: 'Name', exact: true}),
-    DisplayNameInput: this.page.getByRole('textbox', {name: 'Display Name (Auto-fill)', exact: true}),
-    PasswordInput: this.page.getByRole('textbox', {name: 'Password', exact: true}),
-    RepeatPasswordInput: this.page.getByRole('textbox', {name: 'Repeat Password', exact: true}),
-    ErrorMessage: this.page.locator('"Auto fill user is disabled"'),  };
-
-  Buttons = {
-    CreateWithTheseData: this.page.getByRole('button', {name: 'CREATE WITH THESE DATA', exact: true}),
-    Close: this.page.getByRole('button', {name: 'CLOSE', exact: true}),
-  };
-};
+}

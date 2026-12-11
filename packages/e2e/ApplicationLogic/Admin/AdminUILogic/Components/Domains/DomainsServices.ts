@@ -1,25 +1,23 @@
-import { Page, expect, Locator } from '@playwright/test';
-import { BaseAdminPage } from '../../Pages/BaseAdminPage';
+import {type Page, expect} from '@playwright/test';
 
-export class DomainsServices extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
+export function domainsServices(page: Page) {
+  const title = page.locator('ds-text', { hasText: 'Services' }).nth(2);
+  const ldapStatus = page.locator('xpath=//*[contains(., "ldap-address-book is")]').first();
+  const serviceDescription = page.getByText('Exposed address book folders are reachable');
+  const portInfo = page.getByText('Listening on port 8636');
+
+  const stopServiceButton = page.locator('button', { hasText: 'STOP SERVICE' });
+
+  async function checkServiceIsRunning() {
+    await expect.soft(ldapStatus).toContainText('Running');
+    await expect.soft(stopServiceButton).toBeVisible();
   }
 
-  Elements = {
-    Title: this.page.locator('ds-text', { hasText: 'Services' }).nth(2),
-    LdapStatus: this.page.locator('xpath=//*[contains(., "ldap-address-book is")]').first(),
-    ServiceDescription: this.page.getByText('Exposed address book folders are reachable'),
-    PortInfo: this.page.getByText('Listening on port 8636'),
+  return {
+    title,
+    serviceDescription,
+    portInfo,
+    stopServiceButton,
+    checkServiceIsRunning,
   };
-
-  Buttons = {
-    StopService: this.page.locator('button', { hasText: 'STOP SERVICE' }),
-    //StartService: this.page.locator('button', { hasText: 'START SERVICE' }),
-  };
-
-  async checkServiceIsRunning() {
-    await expect.soft(this.Elements.LdapStatus).toContainText('Running');
-    await expect.soft(this.Buttons.StopService).toBeVisible();
-  }
 }

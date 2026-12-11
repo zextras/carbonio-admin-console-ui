@@ -14,14 +14,15 @@ pnpm e2e
 
 `pnpm e2e` runs every test in Chromium, against the local k3d, without browser windows. The arguments after it go to Playwright: a file, `--grep=@smoke`, `--max-failures=1` to stop at the first failure, `--headed` to watch the browsers, `--ui`, `--workers=N`, `--retries=1`. Other browsers: `pnpm --filter @zextras/admin-ui-e2e e2e --project=firefox`.
 
-Always run the suite through `pnpm e2e` or `pnpm --filter`, or from this folder with `npx playwright test`. It reads and writes `TestData/StorageStates/` and runs the scripts in `scripts/` relative to the working directory, so running it from the repository root in another way puts those files in the wrong place.
+Always run the suite through `pnpm e2e` or `pnpm --filter`, or from this folder with `npx playwright test`. It runs the scripts in `scripts/` relative to the working directory, so running it from the repository root in another way will not find them.
 
 The defaults are in `playwright.config.ts`; each can be set in the environment instead:
 
 - `STAGING`, the address of the web app: `https://localhost/`. The admin console is the same address on port 6071.
 - `DOMAIN`, the mail domain of the test accounts: `demo.zextras.io`.
 - The k3d server certificate is signed by the team CA, so on `localhost` the suite passes `<carbonio-k3d>/certs/zextras-dev-ca.crt` to Node. It looks for the `carbonio-k3d` checkout in `CARBONIO_K3D_DIR`, then next to this repository; if neither has the certificate the run stops and says where it looked. `NODE_EXTRA_CA_CERTS` set by hand wins.
-- Workers: half of the machine's cores, at most 17. Each worker logs in with four test accounts of its own (`TestsLogic/testAccounts.ts`), and the accounts in `TestData/PlaywrightProjectsData.json` that no test uses by name are enough for 17. More workers fail with a message.
+- Workers: half of the machine's cores, at most 22. Each worker logs in with three test accounts of its own (`TestsLogic/testAccounts.ts`), and the accounts in `TestData/PlaywrightProjectsData.json` that no test uses by name are enough for 22. More workers fail with a message.
+- Login state is built in memory (`TestsLogic/sessions.ts`); nothing is written to disk.
 - No retries: a failure shows at once.
 - Traces of failed tests go to `test-results/`, Allure results to `allure-results/`.
 
@@ -63,7 +64,36 @@ Tags: `@AdminTests` on every test, `@smoke` on nine tests for a quick check.
 
 `TestData/PlaywrightProjectsData.json` holds the domain, the admin account, the test accounts and their passwords. A few more accounts are listed in `TestsLogic/specialUsers.ts`. The server must know them all. On k3d, `QA_DIR=<this folder> scripts/prepare_qa.sh` in the carbonio-k3d repository creates the missing ones.
 
+## Structure
+
+A test calls the functions of the screen it drives directly: there are no page objects, managers or base test classes.
+
+```ts
+const test = base.extend({
+  // Opens the Legal Hold tab before each test of this file.
+  adminPage: async ({adminPage}, use) => {
+    await openAdminTab(adminPage, 'legalHold');
+    await use(adminPage);
+  },
+});
+
+test('ATC13-01-01. Check Legal Hold tab to be opened', async ({adminPage}) => {
+  await expect(legalHold(adminPage).title, 'Title Legal Hold should be visible').toBeVisible();
+});
+```
+
+- `TestsLogic/fixtures.ts` — the fixtures a test can ask for: `server` (addresses and mail domain), `admin`, `accounts` (`user`, `second`, `third`), `adminPage` (the admin console, logged in), `userPage` and `secondUserPage` (the end-user app, logged in as `accounts.user` and `accounts.second`). Every page closes its browser context after the test. A file that needs other accounts or an already opened tab extends `test` with `base.extend`, as above.
+- `TestsLogic/sessions.ts` — in-memory login state (`adminToken`, `userTokens`, `adminStorageState`, `userStorageState`, `signInAs`); nothing is written to disk.
+- `TestsLogic/allure.ts`, `uniquePrefix.ts`, `testAccounts.ts`, `cleanupHelpers.ts`, `uiHelpers/` — plain helpers.
+- `ApplicationLogic/Admin/AdminUILogic/` — 75 screens. Each is a function of `page` that returns its locators and actions under flat camelCase names: `domainsSideMenu(adminPage).selectDomain(server.domain)`, `legalHold(adminPage).title`. `domainsSettings` also takes the domain.
+- `ApplicationLogic/Admin/AdminApiLogic/` — SOAP calls of the admin console, functions of `page` (`accountApi(adminPage, server.domain).getAccountId(login)`). Their URLs are relative to the admin console.
+- `ApplicationLogic/Admin/adminActions.ts` — helpers shared by admin screens and specs: `openAdminTab`, `clickAndAwaitNotification`, `waitForNotificationHidden`, `reloadIfHidden`, `repeatIfHidden`, `adminNotifications`.
+- `ApplicationLogic/Application/` — the same for the end-user app: the screens (`ApplicationUILogic/`) and SOAP calls (`ApplicationAPILogic/`) of the checks the admin tests make there.
+- A helper that several specs need and that drives one screen lives next to that screen: `createDomain`, `setDomainTheme`, `setGlobalTheme` in `Components/Domains/`, `openEndUserLoginPage` in `ApplicationUILogic/Pages/LoginPage.ts`.
+
+A screen has only the members a spec or another member uses. `pnpm --filter @zextras/admin-ui-e2e type-check` checks the whole package with `strict` and `noUnusedLocals`.
+
 ## What the package does not have
 
-- No `test`, `lint`, `type-check` or `build` script. `pnpm test` runs the `test` script of every package, and it must not start 307 tests that need a server. The only lint is `pnpm lint:e2e`, which forbids fixed waits (`waitForTimeout`); it is called `lint:e2e` so that `pnpm lint` and `pnpm type-lint` keep skipping this package.
-- `@playwright/test` is pinned to 1.65.2, the version `playwright` has in `pnpm-lock.yaml`. Keep the two equal when dependencies are upgraded, so that one Chromium serves both the unit tests in the browser and these tests. Some files import `playwright` or `playwright/test` directly; the package does not declare them, they resolve to the `playwright` of the repository root.
+- No `test`, `lint` or `build` script. `pnpm test` runs the `test` script of every package, and it must not start 307 tests that need a server. The only lint is `pnpm lint:e2e`, which forbids fixed waits (`waitForTimeout`); it is called `lint:e2e` so that `pnpm lint` and `pnpm type-lint` keep skipping this package. `pnpm type-check` at the root includes this package (`packages/e2e/tsconfig.json`).
+- `@playwright/test` is pinned to 1.65.2, the version `playwright` has in `pnpm-lock.yaml`. Keep the two equal when dependencies are upgraded, so that one Chromium serves both the unit tests in the browser and these tests.

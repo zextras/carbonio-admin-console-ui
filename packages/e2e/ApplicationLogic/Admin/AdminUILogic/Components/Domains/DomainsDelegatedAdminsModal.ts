@@ -1,29 +1,9 @@
-import {Page} from '@playwright/test';
-import {BaseAdminPage} from '../../Pages/BaseAdminPage';
+import {type Page} from '@playwright/test';
 
-export class DomainsDelegatedAdminsModal extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
-  }
+export function domainsDelegatedAdminsModal(page: Page) {
+  const mainContainer = page.locator('[class*="overlayContainer"]');
 
-  Containers = {
-    MainContainer: this.page.locator('[class*="overlayContainer"]'),
+  return {
+    mainContainer,
   };
-
-  Tabs = {
-    General: this.Containers.MainContainer.locator('"GENERAL"'),
-    Profile: this.Containers.MainContainer.locator('"PROFILE"'),
-    Configuration: this.Containers.MainContainer.locator('"CONFIGURATION"'),
-    UserPreferences: this.Containers.MainContainer.locator('"USER PREFERENCES"'),
-    Security: this.Containers.MainContainer.locator('"SECURITY"'),
-    Administration: this.Containers.MainContainer.locator('"ADMINISTRATION"'),
-    Delegates: this.Containers.MainContainer.locator('"DELEGATES"'),
-  };
-
-  Buttons = {
-    Delete: this.Containers.MainContainer.locator('"Delete"'),
-    // Formerly "VIEW MAIL". Shown only when the logged-in admin has the adminLoginAs right
-    // (admin console account-header-actions.tsx).
-    LoginAsUser: this.page.getByRole('button', {name: 'LOGIN AS USER', exact: true}),
-  };
-};
+}

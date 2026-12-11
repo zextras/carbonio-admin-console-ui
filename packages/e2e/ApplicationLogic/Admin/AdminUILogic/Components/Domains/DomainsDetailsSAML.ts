@@ -1,46 +1,46 @@
-import { Locator, Page, expect } from '@playwright/test';
-import { BaseAdminPage } from '../../Pages/BaseAdminPage';
+import {type Locator, type Page, expect} from '@playwright/test';
 
-export class DomainsDetailsSAML extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
-  }
+export function domainsDetailsSaml(page: Page) {
+  const importButton = page.locator('button >> text="IMPORT"');
+  const generateSpCertificateButton = page.locator('button >> text="GENERATE SP CERTIFICATE"');
+  const exportConfigurationButton = page.locator('button >> text="EXPORT CONFIGURATION"');
+  const deleteConfigurationButton = page.locator('button >> text="DELETE CONFIGURATION"');
+  const addButton = page.locator('button >> text="Add"');
+  const updateButton = page.locator('button >> text="Update"');
+  const removeButton = page.locator('button >> text="remove"');
 
-  Buttons = {
-    Import: this.page.locator('button >> text="IMPORT"'),
-    GenerateSpCertificate: this.page.locator('button >> text="GENERATE SP CERTIFICATE"'),
-    ExportConfiguration: this.page.locator('button >> text="EXPORT CONFIGURATION"'),
-    DeleteConfiguration: this.page.locator('button >> text="DELETE CONFIGURATION"'),
-    Add: this.page.locator('button >> text="Add"'),
-    Update: this.page.locator('button >> text="Update"'),
-    Remove: this.page.locator('button >> text="remove"'),
-  };
+  const importMetadataInput = page.getByRole('textbox', {name: 'Import the SAML Metadata from the IDP', exact: true});
+  const selectAttributeInput = page.getByRole('textbox', {name: 'Select an Attribute to show its value', exact: true});
+  const attributeValueInput = page.getByRole('textbox', {name: 'The Attribute Value will be displayed here', exact: true});
 
-  Inputs = {
-    ImportMetadata: this.page.getByRole('textbox', {name: 'Import the SAML Metadata from the IDP', exact: true}),
-    SelectAttribute: this.page.getByRole('textbox', {name: 'Select an Attribute to show its value', exact: true}),
-    AttributeValue: this.page.getByRole('textbox', {name: 'The Attribute Value will be displayed here', exact: true}),
-  };
+  const allowUnsecureSwitch = page.getByRole('switch', {name: 'Allow Unsecure'});
 
-  Toggles = {
-    AllowUnsecure: this.page.getByRole('switch', {name: 'Allow Unsecure'}),
-  };
+  const samlTable = page.locator('[class*="_tableContainer"]').first();
 
-  Tables = {
-    SamlTable: this.page.locator('[class*="_tableContainer"]').first(),
-  };
-
-  async isDisabled(toggle: Locator) {
+  async function isDisabled(toggle: Locator) {
     await expect.soft(toggle).not.toBeChecked();
   }
 
-   async checkDefaultToggleStates() {
-    await this.isDisabled(this.Toggles.AllowUnsecure);
+  async function checkDefaultToggleStates() {
+    await isDisabled(allowUnsecureSwitch);
   }
 
-  async checkInputsVisibility() {
-    await expect(this.Inputs.ImportMetadata).toBeVisible();
-    await expect(this.Inputs.SelectAttribute).toBeVisible();
-    await expect(this.Inputs.AttributeValue).toBeVisible();
+  async function checkInputsVisibility() {
+    await expect(importMetadataInput).toBeVisible();
+    await expect(selectAttributeInput).toBeVisible();
+    await expect(attributeValueInput).toBeVisible();
   }
+
+  return {
+    importButton,
+    generateSpCertificateButton,
+    exportConfigurationButton,
+    deleteConfigurationButton,
+    addButton,
+    updateButton,
+    removeButton,
+    samlTable,
+    checkDefaultToggleStates,
+    checkInputsVisibility,
+  };
 }

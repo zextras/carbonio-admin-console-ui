@@ -1,17 +1,13 @@
-import {Page} from '@playwright/test';
-import {BaseAdminPage} from '../../Pages/BaseAdminPage';
+import {type Page} from '@playwright/test';
 
-export class ServersList extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
-  };
-
+export function serversList(page: Page) {
   // The storage servers list is a data table (apps/admin-ui-storage/src/views/servers-list/server-list-panel.tsx).
-  Containers = {
-    TableContainer: this.page.getByRole('table', {name: 'Servers List', exact: true}),
-  };
+  const tableContainer = page.getByRole('table', {name: 'Servers List', exact: true});
 
-  Elements = {
-    SearchField: this.page.getByRole('searchbox', {name: 'Search a server', exact: true}),
+  const searchField = page.getByRole('searchbox', {name: 'Search a server', exact: true});
+
+  return {
+    tableContainer,
+    searchField,
   };
-};
+}

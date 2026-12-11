@@ -1,20 +1,15 @@
-import {Page} from '@playwright/test';
-import {BaseAdminPage} from '../../Pages/BaseAdminPage';
+import {type Page} from '@playwright/test';
 
-export class DomainsGlobalGeneralSettings extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
-  };
+export function domainsGlobalGeneralSettings(page: Page) {
+  const title = page.locator('"General Settings"').nth(1);
 
-  Elements = {
-    Title: this.page.locator('"General Settings"').nth(1),
-  };
+  const maxQuotaPerAccountInput = page.getByRole('spinbutton', {name: 'Max quota per account in this domain (GB)', exact: true});
 
-  Input = {
-    MaxQuotaPerAccount: this.page.getByRole('spinbutton', {name: 'Max quota per account in this domain (GB)', exact: true}),
-  };
+  const saveButton = page.getByRole('button', {name: 'Save', exact: true});
 
-  Buttons = {
-    Save: this.page.getByRole('button', {name: 'Save', exact: true}),
+  return {
+    title,
+    maxQuotaPerAccountInput,
+    saveButton,
   };
-};
+}

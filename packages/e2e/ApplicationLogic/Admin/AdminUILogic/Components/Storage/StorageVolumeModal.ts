@@ -1,53 +1,52 @@
-import { Page, Locator } from '@playwright/test';
-import { BaseAdminPage } from '../../Pages/BaseAdminPage';
+import {type Page} from '@playwright/test';
 
-export class StorageVolumeModal extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
-  }
+export function storageVolumeModal(page: Page) {
+  const mainContainer = page.locator('[class*="overlayContainer"]');
+  const dropdownContainer = page.getByRole('listbox');
+  const definitionContainer = page.locator('[class*="_reviewCard_"]').nth(0);
+  const configurationContainer = page.locator('[class*="_reviewCard_"]').nth(1);
 
-  Containers = {
-    MainContainer: this.page.locator('[class*="overlayContainer"]'),
-    DropdownContainer: this.page.getByRole('listbox'),
-    DefinitionContainer: this.page.locator('[class*="_reviewCard_"]').nth(0),
-    ConfigurationContainer: this.page.locator('[class*="_reviewCard_"]').nth(1),
-  };
+  const headerTitle = (serverName: string) => mainContainer.locator(`ds-text:has-text("${serverName} | Create Storage Volume")`);
+  const reviewTitle = mainContainer.locator('[class*="reviewTitle"]:has-text("Review your selections")');
 
-  Elements = {
-    HeaderTitle: (serverName: string) => this.Containers.MainContainer.locator(`ds-text:has-text("${serverName} | Create Storage Volume")`),
-    ReviewTitle: this.Containers.MainContainer.locator('[class*="reviewTitle"]:has-text("Review your selections")'),
-  };
+  const closeButton = page.getByRole('button', {name: 'Close', exact: true});
+  const cancelButton = page.locator('button:has-text("Cancel")');
 
-  Buttons = {
-    Close: this.page.getByRole('button', {name: 'Close', exact: true}),
-    Cancel: this.page.locator('button:has-text("Cancel")'),
-    NextStep: this.page.locator('button:has-text("NEXT STEP")'),
-  };
+  const configTab = mainContainer.locator('ds-text:has-text("CONFIG")');
+  const createTab = mainContainer.locator('ds-text:text-is("CREATE")');
 
-  Tabs = {
-    Definition: this.Containers.MainContainer.locator('ds-text:has-text("DEFINITION")'),
-    Config: this.Containers.MainContainer.locator('ds-text:has-text("CONFIG")'),
-    Create: this.Containers.MainContainer.locator('ds-text:text-is("CREATE")'),
-  };
+  const definitionVolumeNameInput = mainContainer.locator('[name="volumeName"]');
+  const configPathInput = mainContainer.locator('[name="path"]');
+  const configCompressionThresholdInput = mainContainer.locator('[name="compressionThreshold"]');
 
-  Inputs = {
-    DefinitionVolumeName: this.Containers.MainContainer.locator('[name="volumeName"]'),
-    ConfigPath: this.Containers.MainContainer.locator('[name="path"]'),
-    ConfigCompressionThreshold: this.Containers.MainContainer.locator('[name="compressionThreshold"]'),
-  };
+  const definitionStorageTypeDropdown = page.getByRole('button', {name: 'Storage Type', exact: true});
 
-  Dropdowns = {
-    DefinitionStorageType: this.page.getByRole('button', {name: 'Storage Type', exact: true}),
-  };
+  const primaryVolumeRadio = mainContainer.getByLabel('Primary Volume');
+  const secondaryVolumeRadio = mainContainer.getByLabel('Secondary Volume');
+  const indexVolumeRadio = mainContainer.getByLabel('Index Volume');
 
-  RadioButtons = {
-    PrimaryVolume: this.Containers.MainContainer.getByLabel('Primary Volume'),
-    SecondaryVolume: this.Containers.MainContainer.getByLabel('Secondary Volume'),
-    IndexVolume: this.Containers.MainContainer.getByLabel('Index Volume'),
-  };
+  const enableCompressionSwitch = page.getByRole('switch', {name: 'Enable Compression', exact: true});
+  const setAsCurrentSwitch = page.getByRole('switch', {name: 'Set as current', exact: true});
 
-  Toggles = {
-    EnableCompression: this.page.getByRole('switch', {name: 'Enable Compression', exact: true}),
-    SetAsCurrent: this.page.getByRole('switch', {name: 'Set as current', exact: true}),
+  return {
+    mainContainer,
+    dropdownContainer,
+    definitionContainer,
+    configurationContainer,
+    headerTitle,
+    reviewTitle,
+    closeButton,
+    cancelButton,
+    configTab,
+    createTab,
+    definitionVolumeNameInput,
+    configPathInput,
+    configCompressionThresholdInput,
+    definitionStorageTypeDropdown,
+    primaryVolumeRadio,
+    secondaryVolumeRadio,
+    indexVolumeRadio,
+    enableCompressionSwitch,
+    setAsCurrentSwitch,
   };
 }

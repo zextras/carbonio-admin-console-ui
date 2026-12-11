@@ -1,60 +1,52 @@
-import { Locator, Page, expect } from '@playwright/test';
-import { BaseAdminPage } from '../../Pages/BaseAdminPage';
+import {type Locator, type Page, expect} from '@playwright/test';
 
-export class DomainsAuth extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
-  }
+export function domainsAuth(page: Page) {
+  const title = page.locator('"Authentication"').nth(2);
 
-  Elements = {
-    Title: this.page.locator('"Authentication"').nth(2),
-  };
+  const dropdownContainer = page.getByRole('listbox');
 
-  Containers = {
-    DropdownContainer: this.page.getByRole('listbox'),
-  };
+  const authMethodDropdown = page.getByRole('button', {name: 'Your Auth Method is', exact: true});
 
-  Dropdowns = {
-    AuthMethod: this.page.getByRole('button', {name: 'Your Auth Method is', exact: true}),
-  };
+  const urlInput = page.getByRole('textbox', {name: 'URL', exact: true});
+  const filterInput = page.getByRole('textbox', {name: 'Filter', exact: true});
+  const basicSearchInput = page.getByRole('textbox', {name: 'Basic Search', exact: true});
+  const searchBindUserInput = page.getByRole('textbox', {name: 'Search Bind User', exact: true});
+  const searchBindPasswordInput = page.getByRole('textbox', {name: 'Search Bind Password', exact: true});
+  const userNameInput = page.getByRole('textbox', {name: 'User Name', exact: true});
+  const passwordInput = page.getByRole('textbox', {name: 'Password', exact: true});
+  const endpointPasswordChangeInput = page.getByRole('textbox', {name: 'Endpoint to be used for password change', exact: true});
 
-  Inputs = {
-    Url: this.page.getByRole('textbox', {name: 'URL', exact: true}),
-    Filter: this.page.getByRole('textbox', {name: 'Filter', exact: true}),
-    BasicSearch: this.page.getByRole('textbox', {name: 'Basic Search', exact: true}),
-    SearchBindUser: this.page.getByRole('textbox', {name: 'Search Bind User', exact: true}),
-    SearchBindPassword: this.page.getByRole('textbox', {name: 'Search Bind Password', exact: true}),
-    UserName: this.page.getByRole('textbox', {name: 'User Name', exact: true}),
-    Password: this.page.getByRole('textbox', {name: 'Password', exact: true}),
-    EndpointPasswordChange: this.page.getByRole('textbox', {name: 'Endpoint to be used for password change', exact: true}),
-  };
+  const loginAndVerifyButton = page.getByRole('button', {name: 'LOGIN AND VERIFY', exact: true});
 
-  Buttons = {
-    LoginAndVerify: this.page.getByRole('button', {name: 'LOGIN AND VERIFY', exact: true}),
-  };
+  const showForgotPasswordLinkSwitch = page.getByRole('switch', {name: 'Show "Forget Password" link in the login page'});
+  const enableSecureConnectionSwitch = page.getByRole('switch', {name: 'Enable Secure Connection (StartTLS/SSL)'});
 
-  Toggles = {
-    ShowForgotPasswordLink: this.page.getByRole('switch', {name: 'Show "Forget Password" link in the login page'}),
-    EnableSecureConnection: this.page.getByRole('switch', {name: 'Enable Secure Connection (StartTLS/SSL)'}),
-  };
-  
-  async isDisabled(toggle: Locator) {
+  async function isDisabled(toggle: Locator) {
     await expect.soft(toggle).not.toBeChecked();
   }
 
-  async checkDefaultToggleStates() {
-    await this.isDisabled(this.Toggles.ShowForgotPasswordLink);
-    await this.isDisabled(this.Toggles.EnableSecureConnection);
+  async function checkDefaultToggleStates() {
+    await isDisabled(showForgotPasswordLinkSwitch);
+    await isDisabled(enableSecureConnectionSwitch);
   }
 
-  async checkInputsVisibility() {
-    await expect(this.Inputs.Url).toBeVisible();
-    await expect(this.Inputs.Filter).toBeVisible();
-    await expect(this.Inputs.BasicSearch).toBeVisible();
-    await expect(this.Inputs.SearchBindUser).toBeVisible();
-    await expect(this.Inputs.SearchBindPassword).toBeVisible();
-    await expect(this.Inputs.UserName).toBeVisible();
-    await expect(this.Inputs.Password).toBeVisible();
-    await expect(this.Inputs.EndpointPasswordChange).toBeVisible();
+  async function checkInputsVisibility() {
+    await expect(urlInput).toBeVisible();
+    await expect(filterInput).toBeVisible();
+    await expect(basicSearchInput).toBeVisible();
+    await expect(searchBindUserInput).toBeVisible();
+    await expect(searchBindPasswordInput).toBeVisible();
+    await expect(userNameInput).toBeVisible();
+    await expect(passwordInput).toBeVisible();
+    await expect(endpointPasswordChangeInput).toBeVisible();
   }
-} 
+
+  return {
+    title,
+    dropdownContainer,
+    authMethodDropdown,
+    loginAndVerifyButton,
+    checkDefaultToggleStates,
+    checkInputsVisibility,
+  };
+}

@@ -1,22 +1,19 @@
-import {Page} from '@playwright/test';
-import {BaseAdminPage} from '../../Pages/BaseAdminPage';
+import {type Page} from '@playwright/test';
 
-export class DomainsResourcesList extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
-  };
+export function domainsResourcesList(page: Page) {
+  const tableContainer = page.locator('[class*="_tableContainer_"]');
 
-  Containers = {
-    TableContainer: this.page.locator('[class*="_tableContainer_"]'),
-  };
+  const createResourceButton = page.getByRole('button', {name: 'Create Resource'});
 
-  Buttons = {
-    CreateResource: this.page.getByRole('button', {name: 'Create Resource'}),
-  };
+  const title = page.locator('ds-text:text-is("Resources")').last();
+  const searchInput = page.locator('input[name="Search…"]');
+  const resourceRow = (email: string) => tableContainer.locator(`tr:has-text("${email}")`);
 
-  Elements = {
-    Title: this.page.locator('ds-text:text-is("Resources")').last(),
-    SearchInput: this.page.locator('input[name="Search…"]'),
-    ResourceRow: (email: string) => this.Containers.TableContainer.locator(`tr:has-text("${email}")`),
+  return {
+    tableContainer,
+    createResourceButton,
+    title,
+    searchInput,
+    resourceRow,
   };
-};
+}

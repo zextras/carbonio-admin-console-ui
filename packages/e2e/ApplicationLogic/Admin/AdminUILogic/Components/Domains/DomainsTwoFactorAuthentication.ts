@@ -1,48 +1,35 @@
-import { Page, expect, Locator } from '@playwright/test';
-import { BaseAdminPage } from '../../Pages/BaseAdminPage';
+import {type Page, expect} from '@playwright/test';
 
-export class DomainsTwoFactorAuthentication extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
+export function domainsTwoFactorAuthentication(page: Page) {
+  const title = page.locator('text="2-Factor-Authentication"').nth(2);
+  const configurationTitle = page.locator('text="Configuration"');
+  const servicesListAdminApi = page.locator('text="Admin API"');
+  const servicesListWebUI = page.locator('text="WebUI"');
+  const servicesListMobileApps = page.locator('text="Mobile Apps"');
+  const servicesListActiveSync = page.locator('text="ActiveSync"').last();
+  const servicesListDesktopSync = page.locator('text="DesktopSync"');
+  const servicesListDav = page.locator('text="DAV"');
+  const servicesListPop = page.locator('text="POP"');
+
+  const applyToAllServicesButton = page.locator('button', { hasText: 'APPLY TO ALL SERVICES' });
+
+  const globalTrustedNetworksInput = page.locator('[name="Trusted Networks (IP ranges)"]').nth(0);
+
+  async function checkAllServicesVisible() {
+    await expect.soft(servicesListAdminApi).toBeVisible();
+    await expect.soft(servicesListWebUI).toBeVisible();
+    await expect.soft(servicesListMobileApps).toBeVisible();
+    await expect.soft(servicesListActiveSync).toBeVisible();
+    await expect.soft(servicesListDesktopSync).toBeVisible();
+    await expect.soft(servicesListDav).toBeVisible();
+    await expect.soft(servicesListPop).toBeVisible();
   }
 
-  Containers = {
-    DropdownContainer: this.page.locator(this.mainLocators.dropdownLocator),
+  return {
+    title,
+    configurationTitle,
+    applyToAllServicesButton,
+    globalTrustedNetworksInput,
+    checkAllServicesVisible,
   };
-
-  Elements = {
-    Title: this.page.locator('text="2-Factor-Authentication"').nth(2),
-    ConfigurationTitle: this.page.locator('text="Configuration"'),
-    ServicesList: {
-      AdminApi: this.page.locator('text="Admin API"'),
-      WebUI: this.page.locator('text="WebUI"'),
-      MobileApps: this.page.locator('text="Mobile Apps"'),
-      ActiveSync: this.page.locator('text="ActiveSync"').last(),
-      DesktopSync: this.page.locator('text="DesktopSync"'),
-      DAV: this.page.locator('text="DAV"'),
-      POP: this.page.locator('text="POP"'),
-    },
-  };
-
-  Buttons = {
-    ApplyToAllServices: this.page.locator('button', { hasText: 'APPLY TO ALL SERVICES' }),
-  };
-
-  Dropdowns = {
-    GlobalWhatToTrust: this.page.locator('[class*="_tabContainer_"]').nth(0),
-  };
-
-  Inputs = {
-    GlobalTrustedNetworks: this.page.locator('[name="Trusted Networks (IP ranges)"]').nth(0),
-  };
-
-  async checkAllServicesVisible() {
-    await expect.soft(this.Elements.ServicesList.AdminApi).toBeVisible();
-    await expect.soft(this.Elements.ServicesList.WebUI).toBeVisible();
-    await expect.soft(this.Elements.ServicesList.MobileApps).toBeVisible();
-    await expect.soft(this.Elements.ServicesList.ActiveSync).toBeVisible();
-    await expect.soft(this.Elements.ServicesList.DesktopSync).toBeVisible();
-    await expect.soft(this.Elements.ServicesList.DAV).toBeVisible();
-    await expect.soft(this.Elements.ServicesList.POP).toBeVisible();
-  }
 }

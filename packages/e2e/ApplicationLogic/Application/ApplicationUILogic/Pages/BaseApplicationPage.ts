@@ -1,75 +1,43 @@
-import { Locator } from "playwright";
-import { BasePage } from "../../../BasePage";
+import {expect, type Locator, type Page} from '@playwright/test';
 
-export class BaseApplicationPage extends BasePage {
-  constructor(page) {
-    super(page);
-  }
+export const appLocators = {
+  modalWindowLocator: '[data-testid*="modal"]',
+  dropdownLocator: '[data-testid="dropdown-popper-list"]',
+  sideSecondaryBarLocator: '[data-testid="SideSecondaryBarContainer"]',
+  newItemBoardLocator: '[data-testid="NewItemContainer"]',
+  expandFoldersLocator: '[data-testid="ExpandMoreIcon"]',
+  chevronDown: '[data-testid*="ChevronDown"]:not([data-testid*="Placeholder"])',
+} as const;
 
-  InheritedFields = {
-    SideSecondaryBarLocator: '[data-testid="SideSecondaryBarContainer"]',
-    WorkspaceContainerLocator: '[class*="BoardsRouterContainer"], [class*="Container__ContainerEl"]',
-    ListContainerLocator: '[class*="List"][orientation="column"]',
-    ListItemLocator: '[class*="List"]:has([class^="Avatar"])',
-    ContactBubbleLocator: '[class*="ChipContainer"]',
-    DropdownItemReactLocator: "_react=[key]",
-    NewItemBoardLocator: '[data-testid="NewItemContainer"]',
-    NewItemBodyIframeLocator: ".tox-edit-area__iframe",
-    NewItemBodyLocator: ".mce-content-body",
-    ExpandFoldersLocator: '[data-testid="ExpandMoreIcon"]',
-    ChatInfoContainerLocator: '[class*="InfoPanelContainer"]',
-    SearchedContactLocator: '[class*="SearchedContact"]',
-    ChevronDown: '[data-testid*="ChevronDown"]:not([data-testid*="Placeholder"])',
-    ChevronUp: '[data-testid*="ChevronUp"]:not([data-testid*="Placeholder"])',
-    ChevronLeft: '[data-testid*="ChevronLeft"]',
-    Tooltip: '[data-testid="tooltip"]',
-  };
+export async function waitForNotificationWithTextHidden(page: Page, text: string): Promise<void> {
+  const notification = page.locator(`[data-testid="snackbar"]:has-text("${text}")`);
+  await expect(notification).toBeVisible();
+  await expect(notification).toBeHidden();
+}
 
-  async DoAnActionIfElementIsHidden(elementToCheck: Locator, action: Function): Promise<void> {
-    // workaround for AJAX issue
-    const timesToRepeat = 5;
-    let counter = 0;
-    while (counter < timesToRepeat) {
-      try {
-        await elementToCheck.waitFor({ timeout: 3000 });
-        return;
-      } catch (error) {
-        await action();
-      }
-      counter++;
+export async function repeatIfHidden(
+  elementToCheck: Locator,
+  action: () => Promise<unknown> | unknown,
+): Promise<void> {
+  const timesToRepeat = 5;
+  for (let counter = 0; counter < timesToRepeat; counter++) {
+    try {
+      await elementToCheck.waitFor({timeout: 3000});
+      return;
+    } catch {
+      await action();
     }
   }
+}
 
-  async DoReloadIfElementIsHidden(elementToCheck: Locator): Promise<void> {
-    // workaround for AJAX issue
-    const timesToRepeat = 3;
-    let counter = 0;
-    //const targetTimeInMillis = new Date().getTime() + 10000;
-    while (counter < timesToRepeat) {
-      try {
-        await elementToCheck.waitFor({ timeout: 5000 });
-        return;
-      } catch (error) {
-        await this.page.reload();
-      }
-      counter++;
-    }
-  }
-
-  async DoAnActionAfterReloadIfElementIsHidden(elementToCheck: Locator, action: Function): Promise<void> {
-    // workaround for AJAX issue
-    const timesToRepeat = 3;
-    let counter = 0;
-
-    while (counter < timesToRepeat) {
-      try {
-        await elementToCheck.waitFor({ timeout: 5000 });
-        return;
-      } catch (error) {
-        await this.page.reload();
-        await action();
-      }
-      counter++;
+export async function reloadIfHidden(page: Page, elementToCheck: Locator): Promise<void> {
+  const timesToRepeat = 3;
+  for (let counter = 0; counter < timesToRepeat; counter++) {
+    try {
+      await elementToCheck.waitFor({timeout: 5000});
+      return;
+    } catch {
+      await page.reload();
     }
   }
 }

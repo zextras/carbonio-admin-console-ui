@@ -1,43 +1,44 @@
-import { Page, expect, Locator } from '@playwright/test';
-import { BaseAdminPage } from '../../Pages/BaseAdminPage';
+import {type Page, expect} from '@playwright/test';
 
-export class DomainsVirtualHostsAndCertificates extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
+export function domainsVirtualHostsAndCertificates(page: Page) {
+  const virtualHosts = page.locator('ds-text:has-text("Virtual Hosts")').nth(3);
+  const certificate = page.locator('ds-text:has-text("Certificate")').nth(2);
+
+  const subjectNameLabel = page.locator('[class*="_label_"]:has-text("Subject Name (Canonical Name record - CNAME)")');
+  const subjectAltNameLabel = page.locator('[class*="_label_"]:has-text("Subject Alt Name (Fully Qualified Domain Name - FQDN)")');
+  const issuerLabel = page.locator('[class*="_label_"]:has-text("Issuer")');
+  const validFromLabel = page.locator('[class*="_label_"]:has-text("Valid from (not before)")');
+  const validUntilLabel = page.locator('[class*="_label_"]:has-text("Valid until (not after)")');
+  const virtualHostNameHeader = page.locator('ds-text:has-text("Virtual Host Name")');
+  const virtualHostListItem = (hostName: string) => page.locator(`"${hostName}"`);
+
+  const virtualHostNameInput = page.getByRole('textbox', {name: 'Type a new Virtual Host Name and click on “Add +” to add it to the list'});
+
+  const addVirtualHostButton = page.getByRole('button', {name: 'Add', exact: true});
+  const uploadCertificateButton = page.locator('button:has-text("UPLOAD CERTIFICATE")');
+  const generateCertificateButton = page.locator('button:has-text("GENERATE CERTIFICATE")');
+  const downloadCertificateButton = page.locator('button:has-text("DOWNLOAD")');
+  const removeCertificateButton = page.locator('button:has-text("remove")');
+
+  async function checkCertificateLabelsVisible() {
+    await expect.soft(subjectNameLabel).toBeVisible();
+    await expect.soft(subjectAltNameLabel).toBeVisible();
+    await expect.soft(issuerLabel).toBeVisible();
+    await expect.soft(validFromLabel).toBeVisible();
+    await expect.soft(validUntilLabel).toBeVisible();
   }
 
-  Titles = {
-    VirtualHosts: this.page.locator('ds-text:has-text("Virtual Hosts")').nth(3),
-    Certificate: this.page.locator('ds-text:has-text("Certificate")').nth(2),
+  return {
+    virtualHosts,
+    certificate,
+    virtualHostNameHeader,
+    virtualHostListItem,
+    virtualHostNameInput,
+    addVirtualHostButton,
+    uploadCertificateButton,
+    generateCertificateButton,
+    downloadCertificateButton,
+    removeCertificateButton,
+    checkCertificateLabelsVisible,
   };
-
-  Elements = {
-    SubjectNameLabel: this.page.locator('[class*="_label_"]:has-text("Subject Name (Canonical Name record - CNAME)")'),
-    SubjectAltNameLabel: this.page.locator('[class*="_label_"]:has-text("Subject Alt Name (Fully Qualified Domain Name - FQDN)")'),
-    IssuerLabel: this.page.locator('[class*="_label_"]:has-text("Issuer")'),
-    ValidFromLabel: this.page.locator('[class*="_label_"]:has-text("Valid from (not before)")'),
-    ValidUntilLabel: this.page.locator('[class*="_label_"]:has-text("Valid until (not after)")'),
-    VirtualHostNameHeader: this.page.locator('ds-text:has-text("Virtual Host Name")'),
-    VirtualHostListItem: (hostName: string) => this.page.locator(`"${hostName}"`),
-  };
-
-  Inputs = {
-    VirtualHostName: this.page.getByRole('textbox', {name: 'Type a new Virtual Host Name and click on “Add +” to add it to the list'}),
-  };
-
-  Buttons = {
-    AddVirtualHost: this.page.getByRole('button', {name: 'Add', exact: true}),
-    UploadCertificate: this.page.locator('button:has-text("UPLOAD CERTIFICATE")'),
-    GenerateCertificate: this.page.locator('button:has-text("GENERATE CERTIFICATE")'),
-    DownloadCertificate: this.page.locator('button:has-text("DOWNLOAD")'),
-    RemoveCertificate: this.page.locator('button:has-text("remove")'),
-  };
-
-  async checkCertificateLabelsVisible() {
-    await expect.soft(this.Elements.SubjectNameLabel).toBeVisible();
-    await expect.soft(this.Elements.SubjectAltNameLabel).toBeVisible();
-    await expect.soft(this.Elements.IssuerLabel).toBeVisible();
-    await expect.soft(this.Elements.ValidFromLabel).toBeVisible();
-    await expect.soft(this.Elements.ValidUntilLabel).toBeVisible();
-  }
 }

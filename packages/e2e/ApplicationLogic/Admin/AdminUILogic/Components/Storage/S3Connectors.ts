@@ -1,20 +1,15 @@
-import {Page} from '@playwright/test';
-import { BaseAdminPage } from '../../Pages/BaseAdminPage';
+import {type Page} from '@playwright/test';
 
-export class s3Connectors extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
-  };
+export function s3Connectors(page: Page) {
+  const tableContainer = page.locator('[class*="_tableContainer_"]');
 
-  Containers = {
-    TableContainer: this.page.locator('[class*="_tableContainer_"]'),
-  };
+  const input = page.locator('[name="Filter S3 List"]');
 
-  Elements = {
-    Input: this.page.locator('[name="Filter S3 List"]'),
-  };
+  const createButton = page.locator('"CREATE A NEW S3"');
 
-  Buttons = {
-    Create: this.page.locator('"CREATE A NEW S3"'),
+  return {
+    tableContainer,
+    input,
+    createButton,
   };
-};
+}

@@ -1,40 +1,38 @@
-import {Locator, Page} from 'playwright';
-import {expect} from '@playwright/test';
-import {BaseAdminPage} from '../../Pages/BaseAdminPage';
+import {type Locator, type Page, expect} from '@playwright/test';
 
-export class UserNamePreferencesTab extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
-  };
+export function userNamePreferencesTab(page: Page) {
+  const saveToSentSwitch = page.getByRole('switch', {name: 'Save to sent', exact: true});
 
-  Toggles = {
-    saveToSent: this.page.getByRole('switch', {name: 'Save to sent', exact: true}),
-  };
-
-  async clickToggle(toggle: Locator) {
+  async function clickToggle(toggle: Locator) {
     await toggle.waitFor({state: 'visible'});
     await toggle.click();
   }
 
-  async expectToggleEnabled(toggle: Locator) {
+  async function expectToggleEnabled(toggle: Locator) {
     await expect(toggle).toBeChecked();
   }
 
-  async expectToggleDisabled(toggle: Locator) {
+  async function expectToggleDisabled(toggle: Locator) {
     await expect(toggle).not.toBeChecked();
   }
 
-  async disableToggle(toggle: Locator) {
+  async function disableToggle(toggle: Locator) {
     if (await toggle.isChecked()) {
-      await this.clickToggle(toggle);
+      await clickToggle(toggle);
     }
-    await this.expectToggleDisabled(toggle);
+    await expectToggleDisabled(toggle);
   }
 
-  async enableToggle(toggle: Locator) {
+  async function enableToggle(toggle: Locator) {
     if (!(await toggle.isChecked())) {
-      await this.clickToggle(toggle);
+      await clickToggle(toggle);
     }
-    await this.expectToggleEnabled(toggle);
+    await expectToggleEnabled(toggle);
   }
-};
+
+  return {
+    saveToSentSwitch,
+    disableToggle,
+    enableToggle,
+  };
+}

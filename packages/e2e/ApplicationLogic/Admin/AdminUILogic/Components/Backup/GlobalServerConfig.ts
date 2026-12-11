@@ -1,58 +1,53 @@
-import { Page, expect, Locator } from '@playwright/test';
-import { BaseAdminPage } from '../../Pages/BaseAdminPage';
+import {type Locator, type Page, expect} from '@playwright/test';
 
-export class GlobalServerConfig extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
-  }
+export function globalServerConfig(page: Page) {
+  const title = page.getByRole('heading', {name: 'Server Config', exact: true, level: 2});
 
-  Elements = {
-    Title: this.page.getByRole('heading', {name: 'Server Config', exact: true, level: 2}),
-  };
+  const enableRealtimeScannerSwitch = page.getByRole('switch', {name: 'Enable Realtime Scanner', exact: true});
+  const backupEnabledAtStartupSwitch = page.getByRole('switch', {name: 'Backup is enabled at the startup', exact: true});
+  const runSmartscanAtStartupSwitch = page.getByRole('switch', {name: 'Run the Smartscan at the startup', exact: true});
+  const scheduleSmartscanSwitch = page.getByRole('switch', {name: 'Schedule Smartscan', exact: true});
+  const scheduleBackupPurgeSwitch = page.getByRole('switch', {name: 'Schedule Backup Purge', exact: true});
 
-  Toggles = {
-    EnableRealtimeScanner: this.page.getByRole('switch', {name: 'Enable Realtime Scanner', exact: true}),
-    BackupEnabledAtStartup: this.page.getByRole('switch', {name: 'Backup is enabled at the startup', exact: true}),
-    RunSmartscanAtStartup: this.page.getByRole('switch', {name: 'Run the Smartscan at the startup', exact: true}),
-    ScheduleSmartscan: this.page.getByRole('switch', {name: 'Schedule Smartscan', exact: true}),
-    ScheduleBackupPurge: this.page.getByRole('switch', {name: 'Schedule Backup Purge', exact: true}),
-  };
+  const backupPathInput = page.getByRole('textbox', {name: 'Backup Path', exact: true});
+  const minimumSpaceThresholdInput = page.getByRole('textbox', {name: 'Minimum Space Threshold (MB)', exact: true});
+  const localMetadataThresholdInput = page.getByRole('textbox', {name: 'Local Metadata Threshold (MB)', exact: true});
+  // Accessibility gap: both "Schedule" inputs have the same name and no named section to scope them
+  // (carbonio-admin-console-ui apps/admin-ui-backup/src/views/backup/default-setting/backup-server-config.tsx:200,237).
+  const smartscanScheduleInput = page.getByRole('textbox', {name: 'Schedule', exact: true}).nth(0);
+  const backupPurgeScheduleInput = page.getByRole('textbox', {name: 'Schedule', exact: true}).nth(1);
+  const keepDeletedItemsInput = page.getByRole('textbox', {name: 'Keep deleted items in the backup (Days)', exact: true});
+  const keepDeletedAccountsInput = page.getByRole('textbox', {name: 'Keep deleted accounts in the backup (Days)', exact: true});
 
-  Inputs = {
-    BackupPath: this.page.getByRole('textbox', {name: 'Backup Path', exact: true}),
-    MinimumSpaceThreshold: this.page.getByRole('textbox', {name: 'Minimum Space Threshold (MB)', exact: true}),
-    LocalMetadataThreshold: this.page.getByRole('textbox', {name: 'Local Metadata Threshold (MB)', exact: true}),
-    // Accessibility gap: both "Schedule" inputs have the same name and no named section to scope them
-    // (carbonio-admin-console-ui apps/admin-ui-backup/src/views/backup/default-setting/backup-server-config.tsx:200,237).
-    SmartscanSchedule: this.page.getByRole('textbox', {name: 'Schedule', exact: true}).nth(0),
-    BackupPurgeSchedule: this.page.getByRole('textbox', {name: 'Schedule', exact: true}).nth(1),
-    KeepDeletedItems: this.page.getByRole('textbox', {name: 'Keep deleted items in the backup (Days)', exact: true}),
-    KeepDeletedAccounts: this.page.getByRole('textbox', {name: 'Keep deleted accounts in the backup (Days)', exact: true}),
-  };
-
-  async isEnabled(toggle: Locator) {
+  async function isEnabled(toggle: Locator) {
     await expect.soft(toggle).toBeChecked();
   }
 
-  async isDisabled(toggle: Locator) {
+  async function isDisabled(toggle: Locator) {
     await expect.soft(toggle).not.toBeChecked();
   }
 
-  async checkDefaultToggleStates() {
-    await this.isEnabled(this.Toggles.EnableRealtimeScanner);
-    await this.isEnabled(this.Toggles.BackupEnabledAtStartup);
-    await this.isDisabled(this.Toggles.RunSmartscanAtStartup);
-    await this.isEnabled(this.Toggles.ScheduleSmartscan);
-    await this.isEnabled(this.Toggles.ScheduleBackupPurge);
+  async function checkDefaultToggleStates() {
+    await isEnabled(enableRealtimeScannerSwitch);
+    await isEnabled(backupEnabledAtStartupSwitch);
+    await isDisabled(runSmartscanAtStartupSwitch);
+    await isEnabled(scheduleSmartscanSwitch);
+    await isEnabled(scheduleBackupPurgeSwitch);
   }
 
-  async checkInputsNotEmpty() {
-    await expect.soft(this.Inputs.BackupPath).not.toBeEmpty();
-    await expect.soft(this.Inputs.MinimumSpaceThreshold).not.toBeEmpty();
-    await expect.soft(this.Inputs.LocalMetadataThreshold).not.toBeEmpty();
-    await expect.soft(this.Inputs.SmartscanSchedule).not.toBeEmpty();
-    await expect.soft(this.Inputs.BackupPurgeSchedule).not.toBeEmpty();
-    await expect.soft(this.Inputs.KeepDeletedItems).not.toBeEmpty();
-    await expect.soft(this.Inputs.KeepDeletedAccounts).not.toBeEmpty();
+  async function checkInputsNotEmpty() {
+    await expect.soft(backupPathInput).not.toBeEmpty();
+    await expect.soft(minimumSpaceThresholdInput).not.toBeEmpty();
+    await expect.soft(localMetadataThresholdInput).not.toBeEmpty();
+    await expect.soft(smartscanScheduleInput).not.toBeEmpty();
+    await expect.soft(backupPurgeScheduleInput).not.toBeEmpty();
+    await expect.soft(keepDeletedItemsInput).not.toBeEmpty();
+    await expect.soft(keepDeletedAccountsInput).not.toBeEmpty();
   }
+
+  return {
+    title,
+    checkDefaultToggleStates,
+    checkInputsNotEmpty,
+  };
 }

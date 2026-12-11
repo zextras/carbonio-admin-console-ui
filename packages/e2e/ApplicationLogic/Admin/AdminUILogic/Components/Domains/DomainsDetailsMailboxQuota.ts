@@ -1,21 +1,12 @@
-import {Page} from '@playwright/test';
-import {BaseAdminPage} from '../../Pages/BaseAdminPage';
+import {type Page} from '@playwright/test';
 
-export class DomainsDetailsMailboxQuota extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
-  };
-  Containers = {
-    DropdownContainer: this.page.locator(this.mainLocators.dropdownLocator),
-  };
+export function domainsDetailsMailboxQuota(page: Page) {
+  const saveButton = page.locator('"Save"');
 
-  Snackbars = {
-    Successful: this.page.locator('"The change has been saved successfully"'),
+  const maxMailboxQuotaForTheMailsGbInput = page.locator('[name="Max mailbox quota for the Mails (GB)"]');
+
+  return {
+    saveButton,
+    maxMailboxQuotaForTheMailsGbInput,
   };
-  Buttons = {
-    Save: this.page.locator('"Save"'),
-  };
-  Textboxes = {
-    MaxMailboxQuotaForTheMailsGB: this.page.locator('[name="Max mailbox quota for the Mails (GB)"]'),
-  };
-};
+}

@@ -1,39 +1,64 @@
-import { test as baseTest, BaseTest } from '../../BaseTest';
-import { expect } from '@playwright/test';
-import { specialUsers } from '../../specialUsers';
-import { PageManager } from '../../../ApplicationLogic/Application/ApplicationUILogic/Pages/PageManager';
-import { notifications } from '../../../ApplicationLogic/Application/appData/appConstants';
-import { ensureMailTabReady } from '../../uiHelpers/mailTabHelpers';
-import { LoginAsUserUnavailable } from '../knownIssues';
+import {expect} from '@playwright/test';
+import {
+  clickAndAwaitNotification,
+  openAdminTab,
+  waitForNotificationHidden,
+} from '../../../ApplicationLogic/Admin/adminActions';
+import {accountApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/AccountAPI';
+import {cosApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/CosApi';
+import {delegatesApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/DelegatesAPI';
+import {deleteAdminApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/DeleteAdminAPI';
+import {domainsAccountsList} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsAccountsList';
+import {createDomain} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsCreateTab';
+import {domainsDeleteAccountModal} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsDeleteAccountModal';
+import {domainsGlobalAddressList} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsGlobalAddressList';
+import {domainsGlobalGeneralSettings} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsGlobalGeneralSettings';
+import {domainsList} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsList';
+import {domainsRestoreAccountList} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsRestoreAccountList';
+import {domainsSideMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsSideMenu';
+import {domainsUserNameModal} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsUserNameModal';
+import {userNameDelegatesTab} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/UserNameDelegatesTab';
+import {notifications} from '../../../ApplicationLogic/Application/appData/appConstants';
+import {mailsApi} from '../../../ApplicationLogic/Application/ApplicationAPILogic/Mails/MailsAPI';
+import {headerMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/HeaderMenu';
+import {mailDetails} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Mails/MailDetails';
+import {mailsList} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Mails/MailsList';
+import {newMail} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Mails/NewMail';
+import {sideSecondaryMailMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Mails/SideSecondaryMailMenu';
+import {settingsStorage} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Settings/SettingsStorage';
+import {sideSecondarySettingsMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Settings/SideSecondarySettingsMenu';
+import {sideMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/SideMenu';
+import {
+  reloadIfHidden,
+  repeatIfHidden,
+  waitForNotificationWithTextHidden,
+} from '../../../ApplicationLogic/Application/ApplicationUILogic/Pages/BaseApplicationPage';
+import {smokeSuite} from '../../allure';
+import {test as base} from '../../fixtures';
+import {specialUsers} from '../../specialUsers';
+import {accountsForWorker} from '../../testAccounts';
+import {ensureMailTabReady} from '../../uiHelpers/mailTabHelpers';
+import {uniquePrefix} from '../../uniquePrefix';
+import {LoginAsUserUnavailable} from '../knownIssues';
 
-const test = baseTest.extend<{ pageManager: PageManager; secondPageManager: PageManager }>({
-  page: async ({ browser, domain, baseURL }, use) => {
-    const credentials = { login: specialUsers.delegateUser, password: specialUsers.password };
-    BaseTest.userForLogin = credentials;
-    BaseTest.baseUrl = baseURL;
-    BaseTest.domain = domain;
-    
-    const storagePath = await BaseTest.ApiLogin(credentials, "userForLoginStorageState");
-    const page = await browser.newPage({ storageState: storagePath, strictSelectors: false });
-    await use(page);
-    await page.close();
+// The delegation tests use two fixed accounts: test198 delegates its mailbox to test199.
+const test = base.extend({
+  accounts: async ({domain}, use, workerInfo) => {
+    const fixed = (login: string) => ({login, password: specialUsers.password});
+    await use({
+      ...accountsForWorker(workerInfo.parallelIndex, domain),
+      user: fixed(specialUsers.delegateUser),
+      second: fixed(specialUsers.delegatedUser),
+    });
   },
 
-  secondPage: async ({ browser }, use) => {
-    const credentials = { login: specialUsers.delegatedUser, password: specialUsers.password };
-    BaseTest.secondUser = credentials;
-    
-    const storagePath = await BaseTest.ApiLogin(credentials, "userForLoginStorageState");
-    const page = await browser.newPage({ storageState: storagePath, strictSelectors: false });
-    await use(page);
-    await page.close();
+  adminPage: async ({adminPage}, use) => {
+    await openAdminTab(adminPage, 'domains');
+    await use(adminPage);
   },
-
-  pageManager: async ({ page }, use) => { await use(new PageManager(page)); },
-  secondPageManager: async ({ secondPage }, use) => { await use(new PageManager(secondPage)); }
 });
 
-test.describe('Admin. Domains tests. @AdminTests', async () => {
+test.describe('Admin. Domains tests. @AdminTests', () => {
   let mailSubject: string;
   let mailBody: string;
   let testUser: string;
@@ -43,210 +68,244 @@ test.describe('Admin. Domains tests. @AdminTests', async () => {
   const delegatingUser = specialUsers.delegateUser;
   const delegatedUser = specialUsers.delegatedUser;
 
-  test.beforeEach(async ({ adminPageManager }, testInfo) => {
-    mailSubject = BaseTest.getUniquePrefix(testInfo) + ' Autotest Mail Subject';
-    mailBody = BaseTest.getUniquePrefix(testInfo) + ' Autotest Mail Body';
-    dateTimePrefix = BaseTest.getUniquePrefix(testInfo);
+  test.beforeEach(({}, testInfo) => {
+    mailSubject = uniquePrefix(testInfo) + ' Autotest Mail Subject';
+    mailBody = uniquePrefix(testInfo) + ' Autotest Mail Body';
+    dateTimePrefix = uniquePrefix(testInfo);
     testDomainName = dateTimePrefix + 'test-domain.com';
     testUser = specialUsers.deleteAndRestoreUser;
-
-    await adminPageManager.adminSideMenu.OpenMenuTab(adminPageManager.adminSideMenu.SideMenuTabs.Domains);
   });
 
-  test.afterEach(async ({ adminPage }) => {
-    await adminPage.close();
+  test('ATC02-04-01. Open Domains Tab. All lists should be visible. @smoke @AdminTests', async ({adminPage}) => {
+    smokeSuite();
+    const menu = domainsSideMenu(adminPage);
+    await expect(menu.globalHeader, 'Global list header should be visible').toBeVisible();
+    await expect(menu.detailsHeader, 'Details list header should be visible').toBeVisible();
+    await expect(menu.manageHeader, 'Manage list header should be visible').toBeVisible();
   });
 
-  test('ATC02-04-01. Open Domains Tab. All lists should be visible. @smoke @AdminTests', async ({ adminPageManager }) => {
-    BaseTest.setSuite.smoke();
-    await expect(adminPageManager.domainsSideMenu.List.Global.Header, 'Global list header should be visible').toBeVisible();
-    await expect(adminPageManager.domainsSideMenu.List.Details.Header, 'Details list header should be visible').toBeVisible();
-    await expect(adminPageManager.domainsSideMenu.List.Manage.Header, 'Manage list header should be visible').toBeVisible();
+  test('ATC02-04-02. Click on Show Domains Button. Domains list dropdown should be visible @AdminTests', async ({
+    adminPage,
+  }) => {
+    const menu = domainsSideMenu(adminPage);
+    await menu.showDomainsButton.click();
+    await expect(menu.domainInDropdown.first(), 'Domains list dropdown should be visible').toBeVisible();
   });
 
-  test('ATC02-04-02. Click on Show Domains Button. Domains list dropdown should be visible @AdminTests', async ({ adminPageManager }) => {
-    await adminPageManager.domainsSideMenu.Buttons.ShowDomains.click();
-    await expect(adminPageManager.domainsSideMenu.Elements.DomainInDropdown.first(), 'Domains list dropdown should be visible').toBeVisible();
+  test('ATC02-04-03. Select first domain from dropdown. Domain general settings should be visible @smoke @AdminTests', async ({
+    adminPage,
+    server,
+  }) => {
+    smokeSuite();
+    await domainsSideMenu(adminPage).selectDomain(server.domain);
+    await expect(
+      domainsGlobalGeneralSettings(adminPage).title,
+      'Domains general settings should be visible',
+    ).toBeVisible();
   });
 
-  test('ATC02-04-03. Select first domain from dropdown. Domain general settings should be visible @smoke @AdminTests', async ({ adminPageManager }) => {
-    BaseTest.setSuite.smoke();
-    await adminPageManager.domainsSideMenu.SelectDomain(BaseTest.domain);
-    await expect(adminPageManager.domainsGlobalGeneralSettings.Elements.Title, 'Domains general settings should be visible').toBeVisible();
+  test('ATC02-04-04. Click on Domains tab. Domain list should be visible @smoke @AdminTests', async ({adminPage}) => {
+    smokeSuite();
+    await domainsSideMenu(adminPage).domainsItem.click();
+    await expect(domainsList(adminPage).domainsListTable, 'Domains list should be visible').toBeVisible();
   });
 
-  test('ATC02-04-04. Click on Domains tab. Domain list should be visible @smoke @AdminTests', async ({ adminPageManager }) => {
-    BaseTest.setSuite.smoke();
-    await adminPageManager.domainsSideMenu.List.Global.Domains.click();
-    await expect(adminPageManager.domainsList.Containers.DomainsListTable, 'Domains list should be visible').toBeVisible();
-  });
-
-  test('ATC02-04-05. Delete and restore user account in domain', async ({ adminPageManager }) => {
-    test.fail(true, "No Restore option in sidemenu");
-    await adminPageManager.domainsSideMenu.SelectDomain(BaseTest.domain);
-    await adminPageManager.domainsSideMenu.List.Manage.Accounts.click();
+  test('ATC02-04-05. Delete and restore user account in domain', async ({adminPage, server}) => {
+    test.fail(true, 'No Restore option in sidemenu');
+    const menu = domainsSideMenu(adminPage);
+    await menu.selectDomain(server.domain);
+    await menu.accountsItem.click();
+    const accountsList = domainsAccountsList(adminPage);
     // A run where the restore fails leaves the account deleted: then fail in 5 s, before deleting anything.
-    await adminPageManager.domainsAccountsList.Elements.SearchInput.fill(testUser);
-    await expect(adminPageManager.domainsAccountsList.Elements.AccountRow(testUser), `Account ${testUser} should exist`).toBeVisible({timeout: 5_000});
-    await adminPageManager.domainsAccountsList.ChooseAccountName(testUser);
-    await adminPageManager.domainsUserNameModal.Buttons.Delete.click();
-    await adminPageManager.domainsDeleteAccountModal.Buttons.Delete.click();
-    await adminPageManager.baseAdminPage.WaitForNotificationHiding();
-    await adminPageManager.domainsSideMenu.List.Manage.RestoreAccount.click();
-    await adminPageManager.domainsRestoreAccountList.SelectDeletedAccount(testUser);
-    await adminPageManager.domainsRestoreAccountList.Buttons.Next.click();
-    await adminPageManager.domainsRestoreAccountList.SelectEmailAddressAndDomain(testUser.split('@')[0], BaseTest.domain);
-    await adminPageManager.domainsRestoreAccountList.Buttons.Next.click();
-    await adminPageManager.domainsRestoreAccountList.Buttons.RestoreAccount.click();
-    await adminPageManager.baseAdminPage.WaitForNotificationHiding();
-    await adminPageManager.domainsSideMenu.List.Manage.Accounts.click();
-    await adminPageManager.domainsAccountsList.Elements.SearchInput.click();
-    await adminPageManager.domainsAccountsList.Elements.SearchInput.fill(testUser);
-    await expect(adminPageManager.domainsAccountsList.Elements.AccountRow(testUser)).toBeVisible();
+    await accountsList.searchInput.fill(testUser);
+    await expect(accountsList.accountRow(testUser), `Account ${testUser} should exist`).toBeVisible({
+      timeout: 5_000,
+    });
+    await accountsList.chooseAccountName(testUser);
+    await domainsUserNameModal(adminPage).deleteButton.click();
+    await domainsDeleteAccountModal(adminPage).deleteButton.click();
+    await waitForNotificationHidden(adminPage);
+    await menu.restoreAccountItem.click();
+    const restoreList = domainsRestoreAccountList(adminPage);
+    await restoreList.selectDeletedAccount(testUser);
+    await restoreList.nextButton.click();
+    await restoreList.selectEmailAddressAndDomain(testUser.split('@')[0], server.domain);
+    await restoreList.nextButton.click();
+    await restoreList.restoreAccountButton.click();
+    await waitForNotificationHidden(adminPage);
+    await menu.accountsItem.click();
+    await accountsList.searchInput.click();
+    await accountsList.searchInput.fill(testUser);
+    await expect(accountsList.accountRow(testUser)).toBeVisible();
   });
 
-  test('ATC02-04-06. Create LDAP domain and open account on this domain', async ({adminPageManager}) => {
+  test('ATC02-04-06. Create LDAP domain and open account on this domain', async ({adminPage}) => {
     test.fixme(true, LoginAsUserUnavailable);
-    BaseTest.doubleTimeout();
-    await adminPageManager.domainsSideMenu.Buttons.CreateButton.click();
-    await adminPageManager.domainsSideMenu.Buttons.CreateNewDomainButton.click();
-    await adminPageManager.domainsCreateTab.Textboxes.DomainName.fill(testDomainName);
-     await adminPageManager.domainsCreateTab.Buttons.Next.click();
-    await adminPageManager.domainsCreateTab.Textboxes.GALFolderName.waitFor();
-    await adminPageManager.domainsCreateTab.Buttons.Next.click();
-    await adminPageManager.baseAdminPage.ClickAndAwaitNotification(adminPageManager.domainsCreateTab.Buttons.Create, notifications.itemCreated(testDomainName));
-    await expect(adminPageManager.domainsSideMenu.Textboxes.TypeTheExactDomainName).toHaveValue(testDomainName);
-    await adminPageManager.domainsSideMenu.List.Manage.Accounts.click();
-    await adminPageManager.domainsAccountsList.ChooseAccountNamePartial(galsyncAccountName);
+    test.setTimeout(400_000);
+    await createDomain(adminPage, testDomainName);
+    const menu = domainsSideMenu(adminPage);
+    await expect(menu.typeTheExactDomainNameInput).toHaveValue(testDomainName);
+    await menu.accountsItem.click();
+    await domainsAccountsList(adminPage).chooseAccountNamePartial(galsyncAccountName);
     const [mailPage] = await Promise.all([
-      adminPageManager.page.context().waitForEvent('page'),
-      adminPageManager.domainsUserNameModal.Buttons.LoginAsUser.click(),
+      adminPage.context().waitForEvent('page'),
+      domainsUserNameModal(adminPage).loginAsUserButton.click(),
     ]);
     await mailPage.waitForLoadState('domcontentloaded');
-    const mailPageManager = new PageManager(mailPage);
-    await expect(mailPageManager.sideSecondaryMailMenu.MailFolders.Inbox, 'Mail page should be opened').toBeVisible({timeout: 60000});
+    await expect(sideSecondaryMailMenu(mailPage).inboxFolder, 'Mail page should be opened').toBeVisible({
+      timeout: 60000,
+    });
     await mailPage.close();
   });
 
-
   // The delegation tests use the fixed users test198 and test199.
   test.describe('Mailbox Delegation tests', {lock: 'delegate-users'}, () => {
-    test.beforeEach(async ({ apiManager, secondApiManager, adminApiManager }) => {
-        await apiManager.mailsAPI.DeleteMailsViaAPI(delegatingUser);
-        await secondApiManager.mailsAPI.DeleteMailsViaAPI(delegatedUser);
+    test.beforeEach(async ({userPage, secondUserPage}) => {
+      await mailsApi(userPage).deleteMailsViaApi(delegatingUser);
+      await mailsApi(secondUserPage).deleteMailsViaApi(delegatedUser);
     });
 
-    test.afterEach(async ({ adminApiManager, apiManager, secondApiManager }) => {
-        await apiManager.mailsAPI.DeleteMailsViaAPI(delegatingUser);
-        await secondApiManager.mailsAPI.DeleteMailsViaAPI(delegatedUser);
-        await adminApiManager.delegatesAPI.clearDelegateRights(delegatingUser, delegatedUser, await adminApiManager.accountAPI.getAccountId(delegatedUser));
+    test.afterEach(async ({adminPage, userPage, secondUserPage, server}) => {
+      await mailsApi(userPage).deleteMailsViaApi(delegatingUser);
+      await mailsApi(secondUserPage).deleteMailsViaApi(delegatedUser);
+      const delegatedId = await accountApi(adminPage, server.domain).getAccountId(delegatedUser);
+      await delegatesApi(adminPage).clearDelegateRights(delegatingUser, delegatedUser, delegatedId);
     });
 
     // The sent mail is looked for in Sent, so Save to sent must be on in the default COS.
-    test('ATC02-04-07. Delegate mailbox access and verify mail sending', {lock: 'default-cos-save-to-sent'}, async ({ adminPageManager, adminApiManager, pageManager, secondPageManager }) => {
-      BaseTest.doubleTimeout();
-      await adminApiManager.cosApi.enableCosToggle('default', adminApiManager.cosApi.CosToggles.SaveToSent);
-      await adminApiManager.delegatesAPI.setDelegateReadAndSendAs(delegatingUser, delegatedUser);
-      await adminPageManager.domainsSideMenu.SelectDomain(BaseTest.domain);
-      await adminPageManager.domainsSideMenu.List.Manage.Accounts.click();
-      await adminPageManager.domainsAccountsList.ChooseAccountNamePartial(delegatingUser);
-      await adminPageManager.domainsUserNameModal.Tabs.Delegates.click();
-      await expect(adminPageManager.userNameDelegatesTab.Elements.ReadWriteSection(delegatedUser)).toBeVisible();
-      await expect(adminPageManager.userNameDelegatesTab.Elements.SendSection(delegatedUser)).toBeVisible();
-    
-      await pageManager.page.goto('/');
-      await ensureMailTabReady(pageManager);
-      await pageManager.headerMenu.Buttons.NewItem.click();
-      await pageManager.newMail.fill(delegatingUser, mailSubject, mailBody);
-      await pageManager.newMail.Buttons.Send.click();
-      await pageManager.baseApplicationPage.WaitForNotificationWithTextHiding(notifications.sendingMessage);
-      await pageManager.baseApplicationPage.WaitForNotificationWithTextHiding(notifications.messageSent);
-      await pageManager.sideSecondaryMailMenu.MailFolders.Sent.click();
-      await pageManager.baseApplicationPage.DoAnActionIfElementIsHidden(
-        pageManager.mailsList.Elements.Letter.locator(`"${mailSubject}"`),
-        async () => { await pageManager.sideSecondaryMailMenu.OpenMailFolder.Sent(); },
-      );
-      await expect(pageManager.mailsList.Elements.Letter.locator(`"${mailSubject}"`), 'Sent mail should be visible').toBeVisible();
+    test(
+      'ATC02-04-07. Delegate mailbox access and verify mail sending',
+      {lock: 'default-cos-save-to-sent'},
+      async ({adminPage, userPage, secondUserPage, server}) => {
+        test.setTimeout(400_000);
+        const cos = cosApi(adminPage, server.domain);
+        await cos.enableCosToggle('default', cos.saveToSentToggle);
+        await delegatesApi(adminPage).setDelegateReadAndSendAs(delegatingUser, delegatedUser);
+        const menu = domainsSideMenu(adminPage);
+        await menu.selectDomain(server.domain);
+        await menu.accountsItem.click();
+        await domainsAccountsList(adminPage).chooseAccountNamePartial(delegatingUser);
+        await domainsUserNameModal(adminPage).delegatesTab.click();
+        const delegatesTab = userNameDelegatesTab(adminPage);
+        await expect(delegatesTab.readWriteSection(delegatedUser)).toBeVisible();
+        await expect(delegatesTab.sendSection(delegatedUser)).toBeVisible();
 
-      await secondPageManager.page.goto('/');
-      await ensureMailTabReady(secondPageManager);
-      await expect(secondPageManager.sideSecondaryMailMenu.Elements.UserNameDelegatedSection(delegatingUser)).toBeVisible();
-      await secondPageManager.sideSecondaryMailMenu.Buttons.ExpandFolder.nth(1).click();
-      await secondPageManager.sideSecondaryMailMenu.MailFolders.Inbox.nth(1).click();
-      const delegatedMail = secondPageManager.mailsList.Elements.Letter.locator(`"${mailSubject}"`);
-      await secondPageManager.baseApplicationPage.DoAnActionIfElementIsHidden(
-        delegatedMail,
-        async () => {
-          await secondPageManager.sideSecondaryMailMenu.MailFolders.Inbox.nth(1).click();
-        },
-      );
-      await delegatedMail.click();
-      await expect(secondPageManager.mailDetails.Containers.MainContainer, 'Delegated mail should be opened').toBeVisible();
-    });
+        await userPage.goto('/');
+        await ensureMailTabReady(userPage);
+        await headerMenu(userPage).newItemButton.click();
+        const compose = newMail(userPage);
+        await compose.fill(delegatingUser, mailSubject, mailBody);
+        await compose.sendButton.click();
+        await waitForNotificationWithTextHidden(userPage, notifications.sendingMessage);
+        await waitForNotificationWithTextHidden(userPage, notifications.messageSent);
+        const senderMailMenu = sideSecondaryMailMenu(userPage);
+        await senderMailMenu.sentFolder.click();
+        const sentMail = mailsList(userPage).letter.locator(`"${mailSubject}"`);
+        await repeatIfHidden(sentMail, async () => {
+          await senderMailMenu.openSentFolder();
+        });
+        await expect(sentMail, 'Sent mail should be visible').toBeVisible();
+
+        await secondUserPage.goto('/');
+        await ensureMailTabReady(secondUserPage);
+        const delegateMailMenu = sideSecondaryMailMenu(secondUserPage);
+        await expect(delegateMailMenu.userNameDelegatedSection(delegatingUser)).toBeVisible();
+        await delegateMailMenu.expandFolderButton.nth(1).click();
+        await delegateMailMenu.inboxFolder.nth(1).click();
+        const delegatedMail = mailsList(secondUserPage).letter.locator(`"${mailSubject}"`);
+        await repeatIfHidden(delegatedMail, async () => {
+          await delegateMailMenu.inboxFolder.nth(1).click();
+        });
+        await delegatedMail.click();
+        await expect(mailDetails(secondUserPage).mainContainer, 'Delegated mail should be opened').toBeVisible();
+      },
+    );
   });
 
   // The quota tests change the quota of the test domain itself.
   test.describe('Domain Storage Quota tests', {lock: 'domain-quota'}, () => {
-    test.beforeEach(async ({ adminApiManager }) => {
-      await adminApiManager.deleteAdminAPI.DeleteDomainQuota(BaseTest.domain);
+    test.beforeEach(async ({adminPage, server}) => {
+      await deleteAdminApi(adminPage, server).deleteDomainQuota(server.domain);
     });
 
-    test.afterEach(async ({ adminApiManager }) => {
-      await adminApiManager.deleteAdminAPI.DeleteDomainQuota(BaseTest.domain);
+    test.afterEach(async ({adminPage, server}) => {
+      await deleteAdminApi(adminPage, server).deleteDomainQuota(server.domain);
     });
 
-    test('ATC02-04-08. Verify storage quota formatting with 1 GB limit', async ({ adminPageManager, pageManager }) => {
-      test.fail(true, "No notification on saving a new quota value: the admin console shows a snackbar only when SetDomainQuota fails (apps/admin-ui-domains/src/services/use-set-domain-quota.ts).");
-      await adminPageManager.domainsSideMenu.SelectDomain(BaseTest.domain);
-      await adminPageManager.domainsSideMenu.List.Details.GeneralSettings.click();
-      await adminPageManager.domainsGlobalGeneralSettings.Input.MaxQuotaPerAccount.fill('1');
-      await adminPageManager.baseAdminPage.ClickAndAwaitNotification(adminPageManager.domainsGlobalGeneralSettings.Buttons.Save, notifications.changeSaved);
-      await pageManager.page.goto('/');
-      await ensureMailTabReady(pageManager);
-      await pageManager.sideMenu.OpenMenuTab(pageManager.sideMenu.SideMenuTabs.Settings);
-      await pageManager.sideSecondarySettingsMenu.Tabs.Storage.click();//fails here
-      await pageManager.baseApplicationPage.DoReloadIfElementIsHidden(pageManager.settingsStorage.Elements.Usage('1 GB'));
-      await expect(pageManager.settingsStorage.Elements.Usage('1 GB')).toBeVisible();
+    test('ATC02-04-08. Verify storage quota formatting with 1 GB limit', async ({adminPage, userPage, server}) => {
+      test.fail(
+        true,
+        'No notification on saving a new quota value: the admin console shows a snackbar only when SetDomainQuota fails (apps/admin-ui-domains/src/services/use-set-domain-quota.ts).',
+      );
+      const menu = domainsSideMenu(adminPage);
+      await menu.selectDomain(server.domain);
+      await menu.generalSettingsItem.click();
+      const general = domainsGlobalGeneralSettings(adminPage);
+      await general.maxQuotaPerAccountInput.fill('1');
+      await clickAndAwaitNotification(adminPage, general.saveButton, notifications.changeSaved);
+      await userPage.goto('/');
+      await ensureMailTabReady(userPage);
+      const nav = sideMenu(userPage);
+      await nav.openMenuTab(nav.settingsTab);
+      await sideSecondarySettingsMenu(userPage).storageTab.click();
+      const usage = settingsStorage(userPage).usage('1 GB');
+      await reloadIfHidden(userPage, usage);
+      await expect(usage).toBeVisible();
     });
   });
 
-  test('ATC02-04-09. Verify "Global Address List" header title should be visible', async ({ adminPageManager }) => {
-    await adminPageManager.domainsSideMenu.SelectDomain(BaseTest.domain);
-    await adminPageManager.domainsSideMenu.List.Details.GlobalAddressList.click();
-    await expect(adminPageManager.domainsGlobalAddressList.Elements.Title, '"Global Address List" header title should be visible').toBeVisible();
+  test('ATC02-04-09. Verify "Global Address List" header title should be visible', async ({adminPage, server}) => {
+    const menu = domainsSideMenu(adminPage);
+    await menu.selectDomain(server.domain);
+    await menu.globalAddressListItem.click();
+    await expect(
+      domainsGlobalAddressList(adminPage).title,
+      '"Global Address List" header title should be visible',
+    ).toBeVisible();
   });
 
-  test('ATC02-04-10. Verify GAL action buttons should be visible', async ({ adminPageManager }) => {
-    await adminPageManager.domainsSideMenu.SelectDomain(BaseTest.domain);
-    await adminPageManager.domainsSideMenu.List.Details.GlobalAddressList.click();
-    await expect(adminPageManager.domainsGlobalAddressList.Buttons.Create, 'Create button should be visible').toBeVisible();
-    await expect(adminPageManager.domainsGlobalAddressList.Buttons.ReSync, 'Re-Sync button should be visible').toBeVisible();
-    await expect(adminPageManager.domainsGlobalAddressList.Buttons.Delete, 'Delete button should be visible').toBeVisible();
+  test('ATC02-04-10. Verify GAL action buttons should be visible', async ({adminPage, server}) => {
+    const menu = domainsSideMenu(adminPage);
+    await menu.selectDomain(server.domain);
+    await menu.globalAddressListItem.click();
+    const gal = domainsGlobalAddressList(adminPage);
+    await expect(gal.createButton, 'Create button should be visible').toBeVisible();
+    await expect(gal.reSyncButton, 'Re-Sync button should be visible').toBeVisible();
+    await expect(gal.deleteButton, 'Delete button should be visible').toBeVisible();
   });
 
-  test('ATC02-04-11. Verify GAL Sync Accounts table should be visible', async ({ adminPageManager }) => {
-    await adminPageManager.domainsSideMenu.SelectDomain(BaseTest.domain);
-    await adminPageManager.domainsSideMenu.List.Details.GlobalAddressList.click();
-    await expect(adminPageManager.domainsGlobalAddressList.Tables.GalSyncAccountsTable, 'GAL Sync Accounts table should be visible').toBeVisible();
+  test('ATC02-04-11. Verify GAL Sync Accounts table should be visible', async ({adminPage, server}) => {
+    const menu = domainsSideMenu(adminPage);
+    await menu.selectDomain(server.domain);
+    await menu.globalAddressListItem.click();
+    await expect(
+      domainsGlobalAddressList(adminPage).galSyncAccountsTable,
+      'GAL Sync Accounts table should be visible',
+    ).toBeVisible();
   });
 
-  test('ATC02-04-12. Verify all inputs are populated with default values', async ({ adminPageManager }) => {
-    await adminPageManager.domainsSideMenu.SelectDomain(BaseTest.domain);
-    await adminPageManager.domainsSideMenu.List.Details.GlobalAddressList.click();
-    await adminPageManager.domainsGlobalAddressList.checkDefaultInputValues();
+  test('ATC02-04-12. Verify all inputs are populated with default values', async ({adminPage, server}) => {
+    const menu = domainsSideMenu(adminPage);
+    await menu.selectDomain(server.domain);
+    await menu.globalAddressListItem.click();
+    await domainsGlobalAddressList(adminPage).checkDefaultInputValues();
   });
 
-  test('ATC02-04-13. Verify "CHANGE TO" dropdown list should be visible', async ({ adminPageManager }) => {
-    await adminPageManager.domainsSideMenu.SelectDomain(BaseTest.domain);
-    await adminPageManager.domainsSideMenu.List.Details.GlobalAddressList.click();
-    await adminPageManager.domainsGlobalAddressList.Dropdowns.ChangeTo.click();
-    await expect(adminPageManager.domainsGlobalAddressList.Containers.ChangeToMenu, 'Dropdown list should be visible').toBeVisible();
+  test('ATC02-04-13. Verify "CHANGE TO" dropdown list should be visible', async ({adminPage, server}) => {
+    const menu = domainsSideMenu(adminPage);
+    await menu.selectDomain(server.domain);
+    await menu.globalAddressListItem.click();
+    const gal = domainsGlobalAddressList(adminPage);
+    await gal.changeToDropdown.click();
+    await expect(gal.changeToMenu, 'Dropdown list should be visible').toBeVisible();
   });
 
-  test('ATC02-04-14. Verify "Interval" dropdown list should be visible', async ({ adminPageManager }) => {
-    await adminPageManager.domainsSideMenu.SelectDomain(BaseTest.domain);
-    await adminPageManager.domainsSideMenu.List.Details.GlobalAddressList.click();
-    await adminPageManager.domainsGlobalAddressList.Dropdowns.Interval.click();
-    await expect(adminPageManager.domainsGlobalAddressList.Containers.DropdownContainer, 'Dropdown list should be visible').toBeVisible();
+  test('ATC02-04-14. Verify "Interval" dropdown list should be visible', async ({adminPage, server}) => {
+    const menu = domainsSideMenu(adminPage);
+    await menu.selectDomain(server.domain);
+    await menu.globalAddressListItem.click();
+    const gal = domainsGlobalAddressList(adminPage);
+    await gal.intervalDropdown.click();
+    await expect(gal.dropdownContainer, 'Dropdown list should be visible').toBeVisible();
   });
 });

@@ -1,42 +1,40 @@
-import { Page, Locator, expect } from '@playwright/test';
-import { BaseAdminPage } from '../../Pages/BaseAdminPage';
-import { BaseTest } from '../../../../../TestsLogic/BaseTest';
+import {expect, type Locator, type Page} from '@playwright/test';
 
-export class DomainsSettings extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
-  }
+export function domainsSettings(page: Page, domain: string) {
+  const title = page.locator('[class*="_header_"]:has-text("Settings")');
 
-  Elements = {
-    Title: this.page.locator('[class*="_header_"]:has-text("Settings")'),
-  };
+  const notificationSenderInput = page.locator('[name="carbonioNotificationFrom"]');
+  // Recipient chips have no role or name; match the recipient address that
+  // the environment provisions. Not the admin address: that one is also
+  // shown in the header account menu.
+  const sendNotificationsToInput = page.getByText(`postmaster@${domain}`, {exact: true});
 
-  Inputs = {
-    NotificationSender: this.page.locator('[name="carbonioNotificationFrom"]'),
-    // Recipient chips have no role or name; match the recipient address that
-    // the environment provisions. Not the admin address: that one is also
-    // shown in the header account menu.
-    SendNotificationsTo: this.page.getByText(`postmaster@${BaseTest.domain}`, {exact: true}),
-  };
+  const mandatoryDisclaimerForAllDomainsSwitch = page.getByRole('switch', {name: 'Mandatory disclaimer for all domains'});
+  const attachDisclaimerOnlyToOutboundEmailsSwitch = page.getByRole('switch', {
+      name: 'Attach disclaimer only to outbound emails',
+    });
+  const allowSearchingUsersInformationInAllDomainsSwitch = page.getByRole('switch', {
+      name: `Allow searching users' information in all domains`,
+    });
 
-  Toggles = {
-    MandatoryDisclaimerForAllDomains: this.page.getByRole('switch', {name: 'Mandatory disclaimer for all domains'}),
-    AttachDisclaimerOnlyToOutboundEmails: this.page.getByRole('switch', {name: 'Attach disclaimer only to outbound emails'}),
-    AllowSearchingUsersInformationInAllDomains: this.page.getByRole('switch', {name: `Allow searching users' information in all domains`}),
-  };
-
-  async isDisabled(toggle: Locator) {
+  async function isDisabled(toggle: Locator) {
     await expect.soft(toggle).not.toBeChecked();
   }
 
-  async checkDefaultToggleStates() {
-    await this.isDisabled(this.Toggles.MandatoryDisclaimerForAllDomains);
-    await this.isDisabled(this.Toggles.AttachDisclaimerOnlyToOutboundEmails);
-    await this.isDisabled(this.Toggles.AllowSearchingUsersInformationInAllDomains);
+  async function checkDefaultToggleStates() {
+    await isDisabled(mandatoryDisclaimerForAllDomainsSwitch);
+    await isDisabled(attachDisclaimerOnlyToOutboundEmailsSwitch);
+    await isDisabled(allowSearchingUsersInformationInAllDomainsSwitch);
   }
 
-  async checkInputsNotEmpty() {
-    await expect.soft(this.Inputs.NotificationSender).not.toBeEmpty();
-    await expect.soft(this.Inputs.SendNotificationsTo).toBeVisible();
+  async function checkInputsNotEmpty() {
+    await expect.soft(notificationSenderInput).not.toBeEmpty();
+    await expect.soft(sendNotificationsToInput).toBeVisible();
   }
-};
+
+  return {
+    title,
+    checkDefaultToggleStates,
+    checkInputsNotEmpty,
+  };
+}

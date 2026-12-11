@@ -1,33 +1,28 @@
-import { Page, expect, Locator } from '@playwright/test';
-import { BaseAdminPage } from '../../Pages/BaseAdminPage';
+import {type Page, expect} from '@playwright/test';
 
-export class DomainsQuarantine extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
+export function domainsQuarantine(page: Page) {
+  const title = page.locator('text="Quarantine"').nth(2);
+
+  const quarantineAccountInput = page.locator('[class*="_outerWrapper_"]').nth(0);
+  const retentionPeriodInput = page.locator('[class*="_outerWrapper_"]').nth(1);
+  const intervalInput = page.locator('[class*="_outerWrapper_"]').nth(2);
+
+  const deleteAndRecreateQuarantineAccountButton = page.locator('button', { hasText: 'DELETE AND RE-CREATE QUARANTINE ACCOUNT' });
+  const refreshListButton = page.locator('button', { hasText: 'REFRESH LIST' });
+
+  const messagesTable = page.locator('table');
+
+  async function checkInputsNotEmpty() {
+    await expect.soft(quarantineAccountInput).not.toBeEmpty();
+    await expect.soft(retentionPeriodInput).not.toBeEmpty();
+    await expect.soft(intervalInput).not.toBeEmpty();
   }
 
-  Elements = {
-    Title: this.page.locator('text="Quarantine"').nth(2),
+  return {
+    title,
+    deleteAndRecreateQuarantineAccountButton,
+    refreshListButton,
+    messagesTable,
+    checkInputsNotEmpty,
   };
-
-  Inputs = {
-    QuarantineAccount: this.page.locator('[class*="_outerWrapper_"]').nth(0),
-    RetentionPeriod: this.page.locator('[class*="_outerWrapper_"]').nth(1),
-    Interval: this.page.locator('[class*="_outerWrapper_"]').nth(2),
-  };
-
-  Buttons = {
-    DeleteAndRecreateQuarantineAccount: this.page.locator('button', { hasText: 'DELETE AND RE-CREATE QUARANTINE ACCOUNT' }),
-    RefreshList: this.page.locator('button', { hasText: 'REFRESH LIST' }),
-  };
-
-  Tables = {
-    MessagesTable: this.page.locator('table'),
-  };
-
-  async checkInputsNotEmpty() {
-    await expect.soft(this.Inputs.QuarantineAccount).not.toBeEmpty();
-    await expect.soft(this.Inputs.RetentionPeriod).not.toBeEmpty();
-    await expect.soft(this.Inputs.Interval).not.toBeEmpty();
-  }
 }

@@ -5,7 +5,8 @@
   "scripts": {
     "e2e": "playwright test",
     "e2e:browsers": "playwright install chromium",
-    "lint:e2e": "eslint TestsLogic ApplicationLogic/Admin"
+    "lint:e2e": "eslint TestsLogic ApplicationLogic/Admin",
+    "type-check": "tsc --noEmit -p tsconfig.json"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",

@@ -1,118 +1,43 @@
-import {Page} from '@playwright/test';
-import {BaseAdminAPI} from './BaseAdminAPI';
+import type {Page} from '@playwright/test';
+import {SOAP_REQUESTS, SOAP_URL, adminAccount} from './BaseAdminAPI';
 
-export class ToggleAPI extends BaseAdminAPI {
-  constructor(page: Page) {
-    super(page);
-  }
+export function toggleApi(page: Page, domain: string) {
+  const admin = adminAccount(domain);
 
-  async enableToggle(toggleName: string) {
-    await this.page.request.post(`${this.baseAdminUrl}${this.soapServiceUrl}${this.ModifyConfigRequest}`, {
+  async function enableToggle(toggleName: string) {
+    await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.ModifyConfigRequest}`, {
       data: {
-        "Body": {
-          "ModifyConfigRequest": {
-            "_jsns": "urn:zimbraAdmin",
-            "a": [
-              {
-                "n": toggleName,
-                "_content": "TRUE",
-              },
-            ],
+        Body: {
+          ModifyConfigRequest: {
+            _jsns: 'urn:zimbraAdmin',
+            a: [{n: toggleName, _content: 'TRUE'}],
           },
         },
-        "Header": {
-          "context": {
-            "_jsns": "urn:zimbra",
-            "account": {
-              "by": "name",
-              "_content": this.getAdminAccount(),
-            },
-          },
+        Header: {
+          context: {_jsns: 'urn:zimbra', account: {by: 'name', _content: admin}},
         },
       },
     });
   }
 
-  async disableToggle(toggleName: string) {
-    await this.page.request.post(`${this.baseAdminUrl}${this.soapServiceUrl}${this.ModifyConfigRequest}`, {
+  async function disableToggle(toggleName: string) {
+    await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.ModifyConfigRequest}`, {
       data: {
-        "Body": {
-          "ModifyConfigRequest": {
-            "_jsns": "urn:zimbraAdmin",
-            "a": [
-              {
-                "n": toggleName,
-                "_content": "FALSE",
-              },
-            ],
+        Body: {
+          ModifyConfigRequest: {
+            _jsns: 'urn:zimbraAdmin',
+            a: [{n: toggleName, _content: 'FALSE'}],
           },
         },
-        "Header": {
-          "context": {
-            "_jsns": "urn:zimbra",
-            "account": {
-              "by": "name",
-              "_content": this.getAdminAccount(),
-            },
-          },
+        Header: {
+          context: {_jsns: 'urn:zimbra', account: {by: 'name', _content: admin}},
         },
       },
     });
   }
 
-  async disableAdministration(toggleName: string, userId: string) {
-    await this.page.request.post(`${this.baseAdminUrl}${this.soapServiceUrl}${this.ModifyAccountRequest}`, {
-      data: {
-        "Body": {
-          "ModifyAccountRequest": {
-            "_jsns": "urn:zimbraAdmin",
-            "id": `${userId}`,
-            "a": [
-              {
-                "n": toggleName,
-                "_content": "FALSE",
-              },
-            ],
-          },
-        },
-        "Header": {
-          "context": {
-            "_jsns": "urn:zimbra",
-            "account": {
-              "by": "name",
-              "_content": this.getAdminAccount(),
-            },
-          },
-        },
-      },
-    });
-  }
-
-  async enableAdministration(toggleName: string, userId: string) {
-    await this.page.request.post(`${this.baseAdminUrl}${this.soapServiceUrl}${this.ModifyAccountRequest}`, {
-      data: {
-        "Body": {
-          "ModifyAccountRequest": {
-            "_jsns": "urn:zimbraAdmin",
-            "id": `${userId}`,
-            "a": [
-              {
-                "n": toggleName,
-                "_content": "TRUE",
-              },
-            ],
-          },
-        },
-        "Header": {
-          "context": {
-            "_jsns": "urn:zimbra",
-            "account": {
-              "by": "name",
-              "_content": this.getAdminAccount(),
-            },
-          },
-        },
-      },
-    });
-  }
-};
+  return {
+    enableToggle,
+    disableToggle,
+  };
+}

@@ -1,36 +1,40 @@
-import {Locator, Page} from '@playwright/test';
-import {BaseAdminPage} from '../Pages/BaseAdminPage';
+import {type Locator, type Page} from '@playwright/test';
 
-export class AdminSideMenu extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
-  };
+export function adminSideMenu(page: Page) {
+  const mainContainer = page.locator('[role="menu"]');
 
-  Containers = {
-    MainContainer: this.page.locator('[role="menu"]'),
-  };
+  const dashboardTab = mainContainer.locator('[data-testid$="HomeOutline"]');
+  const domainsTab = mainContainer.locator('[data-testid$="AtOutline"]');
+  const storageTab = mainContainer.locator('[data-testid$="HardDriveOutline"]');
+  const classOfServiceTab = mainContainer.locator('[icon="SettingsModOutline"]').first();
+  const mailTransferAgentTab = mainContainer.locator('[data-testid*="MailFolderOutline"]');
+  const subscriptionTab = mainContainer.locator('[data-testid$="AwardOutline"]');
+  const privacyTab = mainContainer.locator('[data-testid$="ShieldOutline"]');
+  const notificationsTab = mainContainer.locator('[data-testid$="BellOutline"]');
+  const backupTab = mainContainer.locator('[data-testid*="icon: BackupOutline"]');
+  const legalHoldTab = mainContainer.locator('[data-testid="icon: LockOutline"]');
+  const operationsTab = mainContainer.locator('[icon="ListOutline"]');
 
-  SideMenuTabs = {
-    Dashboard: this.Containers.MainContainer.locator('[data-testid$="HomeOutline"]'),
-    Domains: this.Containers.MainContainer.locator('[data-testid$="AtOutline"]'),
-    Storage: this.Containers.MainContainer.locator('[data-testid$="HardDriveOutline"]'),
-    MessageSquareOutline: this.Containers.MainContainer.locator('[data-testid*="MessageSquareOutline"]'),
-    ClassOfService: this.Containers.MainContainer.locator('[icon="SettingsModOutline"]').first(),
-    MailTransferAgent: this.Containers.MainContainer.locator('[data-testid*="MailFolderOutline"]'),
-    Subscription: this.Containers.MainContainer.locator('[data-testid$="AwardOutline"]'),
-    Privacy: this.Containers.MainContainer.locator('[data-testid$="ShieldOutline"]'),
-    Notifications: this.Containers.MainContainer.locator('[data-testid$="BellOutline"]'),
-    Backup: this.Containers.MainContainer.locator('[data-testid*="icon: BackupOutline"]'),
-    LegalHold: this.Containers.MainContainer.locator('[data-testid="icon: LockOutline"]'),
-    Operations: this.Containers.MainContainer.locator('[icon="ListOutline"]'),
-  };
+  const domainsLabel = mainContainer.locator('[class*="primaryBarRow"] ds-text:has-text("Domains")');
 
-  SideMenuLabels = {
-    Domains: this.Containers.MainContainer.locator('[class*="primaryBarRow"] ds-text:has-text("Domains")'),
+  async function openMenuTab(tab: Locator) {
+    await tab.click();
+    await page.mouse.click(0, 0); //to close info popup shown when playwright clicks on side menu button
   }
 
-  async OpenMenuTab(tab: Locator) {
-    await tab.click();
-    await this.page.mouse.click(0, 0); //to close info popup shown when playwright clicks on side menu button
+  return {
+    dashboardTab,
+    domainsTab,
+    storageTab,
+    classOfServiceTab,
+    mailTransferAgentTab,
+    subscriptionTab,
+    privacyTab,
+    notificationsTab,
+    backupTab,
+    legalHoldTab,
+    operationsTab,
+    domainsLabel,
+    openMenuTab,
   };
-};
+}

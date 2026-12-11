@@ -1,77 +1,80 @@
-import {APIResponse, Page, request, expect} from '@playwright/test';
-import {BaseTest} from '../../../TestsLogic/BaseTest';
+import type {APIResponse, Page} from '@playwright/test';
+import projectsData from '../../../TestData/PlaywrightProjectsData.json';
 
-export async function AdminApiLoginMethod(login: string, password: string) {
-  const apiContext = await request.newContext({baseURL: BaseTest.baseAdminUrl});
-  const response = await apiContext.post('/service/admin/soap/AuthRequest', {
-    data: {"Body": {"AuthRequest": {"_jsns": "urn:zimbraAdmin", "csrfTokenSecured": "1", "persistAuthTokenCookie": "1", "account": {"by": "name", "_content": login}, "password": {"_content": password}}},
-    },
-  });
-  expect(response.ok(), `API login request doesn't bring success response: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy();
-  const body = await JSON.parse((await response.body()).toString());
+export const SOAP_URL = '/service/admin/soap/';
 
-  return body.Body.AuthResponse.authToken[0]._content;
-};
+export const SOAP_REQUESTS = {
+  ModifyConfigRequest: 'ModifyConfigRequest',
+  ModifyDomainRequest: 'ModifyDomainRequest',
+  ModifyAccountRequest: 'ModifyAccountRequest',
+  GetDomainRequest: 'GetDomainRequest',
+  DeleteDomainRequest: 'DeleteDomainRequest',
+  DeleteAccountRequest: 'DeleteAccountRequest',
+  GetAccountRequest: 'GetAccountRequest',
+  CreateAccountRequest: 'CreateAccountRequest',
+  BatchRequest: 'BatchRequest',
+  SearchDirectoryRequest: 'SearchDirectoryRequest',
+  DeleteCosRequest: 'DeleteCosRequest',
+  UpdateCosRequest: 'ModifyCosRequest',
+  CreateCosRequest: 'CreateCosRequest',
+  GetCosRequest: 'GetCosRequest',
+  GetCalendarResourceRequest: 'GetCalendarResourceRequest',
+  DeleteCalendarResourceRequest: 'DeleteCalendarResourceRequest',
+  GetDistributionListRequest: 'GetDistributionListRequest',
+  DeleteDistributionListRequest: 'DeleteDistributionListRequest',
+  zextras: 'zextras',
+} as const;
 
-export class BaseAdminAPI {
-  readonly page: Page;
-  readonly baseAdminUrl = BaseTest.baseAdminUrl;
-  readonly soapServiceUrl = '/service/admin/soap/';
-  // endpoints
-  readonly ModifyConfigRequest = 'ModifyConfigRequest';
-  readonly ModifyDomainRequest = 'ModifyDomainRequest';
-  readonly ModifyAccountRequest = 'ModifyAccountRequest';
-  readonly GetDomainRequest = 'GetDomainRequest';
-  readonly DeleteDomainRequest = 'DeleteDomainRequest';
-  readonly DeleteAccountRequest = 'DeleteAccountRequest';
-  readonly GetAccountRequest = 'GetAccountRequest';
-  readonly CreateAccountRequest = 'CreateAccountRequest';
-  readonly BatchRequest = 'BatchRequest';
-  readonly SearchDirectoryRequest = 'SearchDirectoryRequest';
-  readonly DeleteCosRequest = 'DeleteCosRequest';
-  readonly UpdateCosRequest = 'ModifyCosRequest';
-  readonly CreateCosRequest = 'CreateCosRequest';
-  readonly GetCosRequest = 'GetCosRequest';
-  readonly GetCalendarResourceRequest = 'GetCalendarResourceRequest';
-  readonly DeleteCalendarResourceRequest = 'DeleteCalendarResourceRequest';
-  readonly GetDistributionListRequest = 'GetDistributionListRequest';
-  readonly DeleteDistributionListRequest = 'DeleteDistributionListRequest';
-  readonly zextras = 'zextras';
+export function adminAccount(domain: string): string {
+  return `${projectsData.adminUsers.zextras.login}@${domain}`;
+}
 
-  readonly domainNames = {
-    demoZextrasIo: 'demo.zextras.io',
-  };
+export async function getResponseBody(response: APIResponse) {
+  return JSON.parse((await response.body()).toString());
+}
 
-  async GetResponseBody(response: APIResponse) {
-    const body = await JSON.parse((await response.body()).toString());
-    return body;
-  };
+export function baseAdminApi(page: Page, domain: string) {
+  const getAdminAccount = () => adminAccount(domain);
 
-  async GetDomainId(name = this.domainNames.demoZextrasIo) {
-    const response = await this.page.request.post(`${this.baseAdminUrl}${this.soapServiceUrl}${this.GetDomainRequest}`, {
-      data: {"Body": {"GetDomainRequest": {"_jsns": "urn:zimbraAdmin", "domain": {"by": "name", "_content": name}}}, "Header": {"context": {"_jsns": "urn:zimbra", "account": {"by": "name", "_content": this.getAdminAccount()}, "authToken": [{}]}}},
+  async function getDomainId(name = domain): Promise<string> {
+    const response = await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.GetDomainRequest}`, {
+      data: {
+        Body: {
+          GetDomainRequest: {_jsns: 'urn:zimbraAdmin', domain: {by: 'name', _content: name}},
+        },
+        Header: {
+          context: {_jsns: 'urn:zimbra', account: {by: 'name', _content: getAdminAccount()}, authToken: [{}]},
+        },
+      },
     });
 
-    const body = await this.GetResponseBody(response);
+    const body = await getResponseBody(response);
     return body.Body.GetDomainResponse.domain[0].id;
-  };
+  }
 
-  async GetServerName() {
-    const response = await this.page.request.post(`${this.baseAdminUrl}${this.soapServiceUrl}${this.zextras}`, {
-      data: {"Body": {"zextras": {"_jsns": "urn:zimbraAdmin", "module": "ZxPowerstore", "action": "getAllVolumes", "targetServers": "all_servers"}}, "Header": {"context": {"_jsns": "urn:zimbra", "account": {"by": "name", "_content": this.getAdminAccount()}}}},
+  async function getServerName(): Promise<string> {
+    const response = await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.zextras}`, {
+      data: {
+        Body: {
+          zextras: {
+            _jsns: 'urn:zimbraAdmin',
+            module: 'ZxPowerstore',
+            action: 'getAllVolumes',
+            targetServers: 'all_servers',
+          },
+        },
+        Header: {
+          context: {_jsns: 'urn:zimbra', account: {by: 'name', _content: getAdminAccount()}},
+        },
+      },
     });
 
-    const body = await this.GetResponseBody(response);
-    return Object.keys((JSON.parse(body.Body.response.content)).response)[0];
-  };
-
-  constructor(page: Page) {
-    this.page = page;
-  };
-
-  getAdminAccount(): string {
-    const domain = BaseTest.domain;
-    const adminLogin = BaseTest.playwrightProjectsData.adminUsers.zextras.login;
-    return `${adminLogin}@${domain}`;
+    const body = await getResponseBody(response);
+    return Object.keys(JSON.parse(body.Body.response.content).response)[0];
   }
-};
+
+  return {
+    getDomainId,
+    getServerName,
+  };
+}

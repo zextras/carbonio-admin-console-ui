@@ -1,20 +1,15 @@
-import {Page} from '@playwright/test';
-import {BaseAdminPage} from '../../Pages/BaseAdminPage';
+import {type Page} from '@playwright/test';
 
-export class DataVolumes extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
+export function dataVolumes(page: Page) {
+  const headerTitle = page.locator('"Data Volumes"').first();
+
+  const volumesTableRow = page.locator('[class*="_tableContainer_"]');
+
+  const newVolumeButton = page.locator('"NEW VOLUME"');
+
+  return {
+    headerTitle,
+    volumesTableRow,
+    newVolumeButton,
   };
-
-  Title = {
-    HeaderTitle: this.page.locator('"Data Volumes"').first(),
-  }
-
-  Elements = {
-    VolumesTableRow: this.page.locator('[class*="_tableContainer_"]'),
-  };
-
-  Buttons = { 
-    NewVolume: this.page.locator('"NEW VOLUME"'),
-  };
-};
+}

@@ -59,10 +59,6 @@ node_modules/
 /packages/e2e/allure-results/
 /packages/e2e/test-results/
 /packages/e2e/playwright-report/
-/packages/e2e/TestData/StorageStates/*
-!/packages/e2e/TestData/StorageStates/userForLoginStorageState.json
-!/packages/e2e/TestData/StorageStates/secondUserStorageState.json
-!/packages/e2e/TestData/StorageStates/adminUserForLoginStorageState.json
 .turbo
 apps/*/coverage
 apps/*/junit.xml

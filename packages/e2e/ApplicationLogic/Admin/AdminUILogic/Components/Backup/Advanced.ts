@@ -1,68 +1,59 @@
-import { Page, expect, Locator } from '@playwright/test';
-import { BaseAdminPage } from '../../Pages/BaseAdminPage';
+import {type Locator, type Page, expect} from '@playwright/test';
 
-export class Advanced extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
-  }
+export function advanced(page: Page) {
+  const dropdownContainer = page.getByRole('listbox');
 
-  Containers = {
-    DropdownContainer: this.page.getByRole('listbox'),
-  };
+  const compressionLevelDropdown = page.getByRole('button', {name: 'Compression Level', exact: true});
 
-  Elements = {
-    Title: this.page.getByRole('heading', {name: 'Advanced', exact: true, level: 2}),
-  };
+  const ldapDumpSwitch = page.getByRole('switch', {name: 'LDAP Dump', exact: true});
+  const storeServerConfigurationSwitch = page.getByRole('switch', {name: 'Store Server Configuration in the backup', exact: true});
+  const purgeOldConfigurationsSwitch = page.getByRole('switch', {name: 'Purge Old Configurations', exact: true});
+  const saveIndexSwitch = page.getByRole('switch', {name: 'Save Index', exact: true});
+  const flashMetadataInDiskSwitch = page.getByRole('switch', {name: 'Flash metadata in the disk at every save', exact: true});
+  const archiveUserMetadataFolderSwitch = page.getByRole('switch', {name: 'Archive user metadata folder in the remote backup', exact: true});
 
-  Dropdowns = {
-    CompressionLevel: this.page.getByRole('button', {name: 'Compression Level', exact: true}),
-  };
+  const latencyHighThresholdInput = page.getByRole('textbox', {name: 'Latency High Threshold (ms)', exact: true});
+  const latencyLowThresholdInput = page.getByRole('textbox', {name: 'Latency Low Threshold (ms)', exact: true});
+  const metadataSizeInput = page.getByRole('textbox', {name: 'Metadata Size', exact: true});
+  const maxOperationsAccountInput = page.getByRole('textbox', {name: 'Max Operations / Account', exact: true});
+  const threadsForItemsInput = page.getByRole('textbox', {name: 'Threads For Items', exact: true});
+  const threadsForAccountInput = page.getByRole('textbox', {name: 'Threads For Account', exact: true});
 
-  Toggles = {
-    LdapDump: this.page.getByRole('switch', {name: 'LDAP Dump', exact: true}),
-    StoreServerConfiguration: this.page.getByRole('switch', {name: 'Store Server Configuration in the backup', exact: true}),
-    PurgeOldConfigurations: this.page.getByRole('switch', {name: 'Purge Old Configurations', exact: true}),
-    SaveIndex: this.page.getByRole('switch', {name: 'Save Index', exact: true}),
-    FlashMetadataInDisk: this.page.getByRole('switch', {name: 'Flash metadata in the disk at every save', exact: true}),
-    ArchiveUserMetadataFolder: this.page.getByRole('switch', {name: 'Archive user metadata folder in the remote backup', exact: true}),
-  };
-
-  Inputs = {
-    LatencyHighThreshold: this.page.getByRole('textbox', {name: 'Latency High Threshold (ms)', exact: true}),
-    LatencyLowThreshold: this.page.getByRole('textbox', {name: 'Latency Low Threshold (ms)', exact: true}),
-    MetadataSize: this.page.getByRole('textbox', {name: 'Metadata Size', exact: true}),
-    MaxOperationsAccount: this.page.getByRole('textbox', {name: 'Max Operations / Account', exact: true}),
-    ThreadsForItems: this.page.getByRole('textbox', {name: 'Threads For Items', exact: true}),
-    ThreadsForAccount: this.page.getByRole('textbox', {name: 'Threads For Account', exact: true}),
-  };
-
-  async isEnabled(toggle: Locator) {
+  async function isEnabled(toggle: Locator) {
     await expect.soft(toggle).toBeChecked();
   }
 
-  async isDisabled(toggle: Locator) {
+  async function isDisabled(toggle: Locator) {
     await expect.soft(toggle).not.toBeChecked();
   }
 
-  async checkDefaultToggleStates() {
-    await this.isEnabled(this.Toggles.LdapDump);
-    await this.isEnabled(this.Toggles.StoreServerConfiguration);
-    await this.isEnabled(this.Toggles.PurgeOldConfigurations);
-    await this.isDisabled(this.Toggles.SaveIndex);
-    await this.isDisabled(this.Toggles.FlashMetadataInDisk);
-    await this.isEnabled(this.Toggles.ArchiveUserMetadataFolder);
+  async function checkDefaultToggleStates() {
+    await isEnabled(ldapDumpSwitch);
+    await isEnabled(storeServerConfigurationSwitch);
+    await isEnabled(purgeOldConfigurationsSwitch);
+    await isDisabled(saveIndexSwitch);
+    await isDisabled(flashMetadataInDiskSwitch);
+    await isEnabled(archiveUserMetadataFolderSwitch);
   }
 
-  async checkInputsNotEmpty() {
-    await expect.soft(this.Inputs.LatencyHighThreshold).not.toBeEmpty();
-    await expect.soft(this.Inputs.LatencyLowThreshold).not.toBeEmpty();
-    await expect.soft(this.Inputs.MetadataSize).not.toBeEmpty();
-    await expect.soft(this.Inputs.MaxOperationsAccount).not.toBeEmpty();
-    await expect.soft(this.Inputs.ThreadsForItems).not.toBeEmpty();
-    await expect.soft(this.Inputs.ThreadsForAccount).not.toBeEmpty();
+  async function checkInputsNotEmpty() {
+    await expect.soft(latencyHighThresholdInput).not.toBeEmpty();
+    await expect.soft(latencyLowThresholdInput).not.toBeEmpty();
+    await expect.soft(metadataSizeInput).not.toBeEmpty();
+    await expect.soft(maxOperationsAccountInput).not.toBeEmpty();
+    await expect.soft(threadsForItemsInput).not.toBeEmpty();
+    await expect.soft(threadsForAccountInput).not.toBeEmpty();
   }
 
-  async checkDropdownsVisible() {
-    await expect.soft(this.Dropdowns.CompressionLevel).toBeVisible();
+  async function checkDropdownsVisible() {
+    await expect.soft(compressionLevelDropdown).toBeVisible();
   }
+
+  return {
+    dropdownContainer,
+    compressionLevelDropdown,
+    checkDefaultToggleStates,
+    checkInputsNotEmpty,
+    checkDropdownsVisible,
+  };
 }

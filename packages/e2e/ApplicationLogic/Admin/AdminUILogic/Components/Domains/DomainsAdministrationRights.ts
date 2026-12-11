@@ -1,16 +1,12 @@
-import {Page} from '@playwright/test';
-import {BaseAdminPage} from '../../Pages/BaseAdminPage';
+import {type Page} from '@playwright/test';
 
-export class DomainsAdministrationRights extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
-  }
+export function domainsAdministrationRights(page: Page) {
+  const administrationTable = page.locator('table');
 
-  Containers = {
-    AdministrationTable: this.page.locator('table'),
+  const account = administrationTable.locator('tbody tr');
+
+  return {
+    administrationTable,
+    account,
   };
-
-  Elements = {
-    Account: this.Containers.AdministrationTable.locator('tbody tr'),
-  };
-};
+}

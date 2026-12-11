@@ -1,67 +1,100 @@
-import { Locator, Page } from 'playwright';
-import {BaseAdminPage} from '../../Pages/BaseAdminPage';
-import { notifications } from '../../../../Application/appData/appConstants';
+import {type Locator, type Page} from '@playwright/test';
+import {clickAndAwaitNotification} from '../../../adminActions';
+import {notifications} from '../../../../Application/appData/appConstants';
+import {domainsDetailsWhitelabelSettings} from './DomainsDetailsWhitelabelSettings';
+import {domainsSideMenu} from './DomainsSideMenu';
 
-export class DomainsGlobalWhitelabelSettings extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
+export type GlobalThemeOption =
+  | 'darkModeEnabled'
+  | 'darkModeDisabled'
+  | 'title'
+  | 'copyrightsInformation'
+  | 'lightLoginLogo'
+  | 'lightWebAppLogo'
+  | 'darkLoginLogo'
+  | 'darkWebAppLogo'
+  | 'lightLoginBackground'
+  | 'darkLoginBackground'
+  | 'primaryColorForLightMode';
+
+export async function setGlobalTheme(
+  page: Page,
+  domain: string,
+  option: GlobalThemeOption,
+  value?: string,
+): Promise<void> {
+  const menu = domainsSideMenu(page);
+  const globalWhitelabel = domainsGlobalWhitelabelSettings(page);
+  await menu.globalWhitelabelSettingItem.click();
+  await globalWhitelabel.endUserTab.click();
+  if (option === 'darkWebAppLogo' || option === 'darkLoginLogo' || option === 'darkLoginBackground') {
+    await menu.selectDomain(domain);
+    await menu.detailsWhitelabelSettingItem.click();
+    const detailsWhitelabel = domainsDetailsWhitelabelSettings(page);
+    await detailsWhitelabel.endUserTab.click();
+    await detailsWhitelabel.darkModeDropdown.click();
+    await detailsWhitelabel.enabledOption.click();
+    await clickAndAwaitNotification(page, detailsWhitelabel.saveButton, notifications.changeSaved);
+    await menu.globalWhitelabelSettingItem.click();
+    await globalWhitelabel.endUserTab.click();
+  }
+  const setters: Record<GlobalThemeOption, (val?: string) => Promise<void>> = {
+    darkModeEnabled: globalWhitelabel.setDarkModeEnabled,
+    darkModeDisabled: globalWhitelabel.setDarkModeDisabled,
+    title: globalWhitelabel.setTitle,
+    copyrightsInformation: globalWhitelabel.setCopyrightsInformation,
+    lightLoginLogo: globalWhitelabel.setLightLoginLogo,
+    lightWebAppLogo: globalWhitelabel.setLightWebAppLogo,
+    darkLoginLogo: globalWhitelabel.setDarkLoginLogo,
+    darkWebAppLogo: globalWhitelabel.setDarkWebAppLogo,
+    lightLoginBackground: globalWhitelabel.setLightLoginBackground,
+    darkLoginBackground: globalWhitelabel.setDarkLoginBackground,
+    primaryColorForLightMode: globalWhitelabel.setPrimaryColorForLightMode,
   };
+  await setters[option](value);
+}
 
-  Containers = {
-    DropdownContainer: this.page.getByRole('listbox'),
-  };
+export function domainsGlobalWhitelabelSettings(page: Page) {
+  const dropdownContainer = page.getByRole('listbox');
 
-  Tabs = {
-    EndUser: this.page.locator('[class*="tabItem"]:has-text("END USER")'),
-    AdminPanel: this.page.locator('[class*="tabItem"]:has-text("ADMIN PANEL")'),
-  };
+  const endUserTab = page.locator('[class*="tabItem"]:has-text("END USER")');
 
-  Textboxes = {
-    Title: this.page.locator('[name="carbonioWebUiTitle"]'),
-    CopyrightsInformation: this.page.locator('[name="carbonioWebUiDescription"]'),
-    LightLoginLogo: this.page.locator('[name="carbonioWebUiLoginLogo"]'),
-    LightWebAppLogo: this.page.locator('[name="carbonioWebUiAppLogo"]'),
-    DarkLoginLogo: this.page.locator('[name="carbonioWebUiDarkLoginLogo"]'),
-    DarkWebAppLogo: this.page.locator('[name="carbonioWebUiDarkAppLogo"]'),
-    LightLoginBackground: this.page.locator('[name="carbonioWebUiLoginBackground"]'),
-    DarkLoginBackground: this.page.locator('[name="carbonioWebUiDarkLoginBackground"]'),
-    PrimaryColorForLightMode: this.page.locator('[name="carbonioWebUiPrimaryColor"]'),
-  };
+  const titleInput = page.locator('[name="carbonioWebUiTitle"]');
+  const copyrightsInformationInput = page.locator('[name="carbonioWebUiDescription"]');
+  const lightLoginLogoInput = page.locator('[name="carbonioWebUiLoginLogo"]');
+  const lightWebAppLogoInput = page.locator('[name="carbonioWebUiAppLogo"]');
+  const darkLoginLogoInput = page.locator('[name="carbonioWebUiDarkLoginLogo"]');
+  const darkWebAppLogoInput = page.locator('[name="carbonioWebUiDarkAppLogo"]');
+  const lightLoginBackgroundInput = page.locator('[name="carbonioWebUiLoginBackground"]');
+  const darkLoginBackgroundInput = page.locator('[name="carbonioWebUiDarkLoginBackground"]');
+  const primaryColorForLightModeInput = page.locator('[name="carbonioWebUiPrimaryColor"]');
 
-  Buttons = {
-    Save: this.page.locator('"Save"'),
-  };
+  const saveButton = page.locator('"Save"');
 
-  Dropdowns = {
-    DarkMode: this.page.getByRole('button', {name: 'Dark Mode', exact: true}),
-  };
+  const darkModeDropdown = page.getByRole('button', {name: 'Dark Mode', exact: true});
 
-  DarkModeOptions = {
-    Enabled: this.Containers.DropdownContainer.getByRole('option', {name: 'Enabled', exact: true}),
-    Disabled: this.Containers.DropdownContainer.getByRole('option', {name: 'Disabled', exact: true}),
-  };
+  const enabledOption = dropdownContainer.getByRole('option', {name: 'Enabled', exact: true});
+  const disabledOption = dropdownContainer.getByRole('option', {name: 'Disabled', exact: true});
 
-  SetThemeOption = {
-    DarkModeEnabled: async () => await this.SetTheme(this.DarkModeOptions.Enabled),
-    DarkModeDisabled: async () => await this.SetTheme(this.DarkModeOptions.Disabled),
-    Title: async (value?: string) => await this.SetTheme(this.Textboxes.Title, value),
-    CopyrightsInformation: async (value?: string) => await this.SetTheme(this.Textboxes.CopyrightsInformation, value),
-    LightLoginLogo: async (value?: string) => await this.SetTheme(this.Textboxes.LightLoginLogo, value),
-    LightWebAppLogo: async (value?: string) => await this.SetTheme(this.Textboxes.LightWebAppLogo, value),
-    DarkLoginLogo: async (value?: string) => await this.SetTheme(this.Textboxes.DarkLoginLogo, value),
-    DarkWebAppLogo: async (value?: string) => await this.SetTheme(this.Textboxes.DarkWebAppLogo, value),
-    LightLoginBackground: async (value?: string) => await this.SetTheme(this.Textboxes.LightLoginBackground, value),
-    DarkLoginBackground: async (value?: string) => await this.SetTheme(this.Textboxes.DarkLoginBackground, value),
-    PrimaryColorForLightMode: async (value?: string) => await this.SetTheme(this.Textboxes.PrimaryColorForLightMode, value),
-  };
+  const setDarkModeEnabled = async () => await setTheme(enabledOption);
+  const setDarkModeDisabled = async () => await setTheme(disabledOption);
+  const setTitle = async (value?: string) => await setTheme(titleInput, value);
+  const setCopyrightsInformation = async (value?: string) => await setTheme(copyrightsInformationInput, value);
+  const setLightLoginLogo = async (value?: string) => await setTheme(lightLoginLogoInput, value);
+  const setLightWebAppLogo = async (value?: string) => await setTheme(lightWebAppLogoInput, value);
+  const setDarkLoginLogo = async (value?: string) => await setTheme(darkLoginLogoInput, value);
+  const setDarkWebAppLogo = async (value?: string) => await setTheme(darkWebAppLogoInput, value);
+  const setLightLoginBackground = async (value?: string) => await setTheme(lightLoginBackgroundInput, value);
+  const setDarkLoginBackground = async (value?: string) => await setTheme(darkLoginBackgroundInput, value);
+  const setPrimaryColorForLightMode = async (value?: string) => await setTheme(primaryColorForLightModeInput, value);
 
-  async SetTheme(option: Locator, value?: string) {
+  async function setTheme(option: Locator, value?: string) {
     if (!value) {
-      await this.Dropdowns.DarkMode.click();
-      if (option === this.DarkModeOptions.Disabled) {
-        await this.DarkModeOptions.Enabled.click();
-        await this.ClickAndAwaitNotification(this.Buttons.Save, notifications.changeSaved);
-        await this.Dropdowns.DarkMode.click();
+      await darkModeDropdown.click();
+      if (option === disabledOption) {
+        await enabledOption.click();
+        await clickAndAwaitNotification(page, saveButton, notifications.changeSaved);
+        await darkModeDropdown.click();
       };
       await option.click();
     } else {
@@ -69,6 +102,21 @@ export class DomainsGlobalWhitelabelSettings extends BaseAdminPage {
       await option.clear();
       await option.fill(value);
     };
-    await this.ClickAndAwaitNotification(this.Buttons.Save, notifications.changeSaved);
+    await clickAndAwaitNotification(page, saveButton, notifications.changeSaved);
+  }
+
+  return {
+    endUserTab,
+    setDarkModeEnabled,
+    setDarkModeDisabled,
+    setTitle,
+    setCopyrightsInformation,
+    setLightLoginLogo,
+    setLightWebAppLogo,
+    setDarkLoginLogo,
+    setDarkWebAppLogo,
+    setLightLoginBackground,
+    setDarkLoginBackground,
+    setPrimaryColorForLightMode,
   };
-};
+}

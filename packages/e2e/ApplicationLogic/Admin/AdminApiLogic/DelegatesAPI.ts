@@ -1,104 +1,83 @@
-import { BaseAdminAPI } from './BaseAdminAPI';
+import type {Page} from '@playwright/test';
+import {SOAP_REQUESTS, SOAP_URL} from './BaseAdminAPI';
 
-export class DelegatesAPI extends BaseAdminAPI {
-  
-  async setDelegateReadAndSendAs(targetAccount: string, granteeAccount: string) {
-    await this.page.request.post(`${this.baseAdminUrl}${this.soapServiceUrl}${this.BatchRequest}`, {
+export function delegatesApi(page: Page) {
+  async function setDelegateReadAndSendAs(targetAccount: string, granteeAccount: string) {
+    await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.BatchRequest}`, {
       data: {
-        "Body": {
-          "BatchRequest": {
-            "_jsns": "urn:zimbra",
-            "FolderActionRequest": [
+        Body: {
+          BatchRequest: {
+            _jsns: 'urn:zimbra',
+            FolderActionRequest: [
               {
-                "_jsns": "urn:zimbraMail",
-                "action": {
-                  "op": "grant",
-                  "id": "1",
-                  "grant": {
-                    "perm": "rwidxa",
-                    "gt": "usr",
-                    "d": granteeAccount
-                  }
-                }
-              }
+                _jsns: 'urn:zimbraMail',
+                action: {
+                  op: 'grant',
+                  id: '1',
+                  grant: {
+                    perm: 'rwidxa',
+                    gt: 'usr',
+                    d: granteeAccount,
+                  },
+                },
+              },
             ],
-            "GrantRightRequest": [
+            GrantRightRequest: [
               {
-                "_jsns": "urn:zimbraAdmin",
-                "target": {
-                  "type": "account",
-                  "by": "name",
-                  "_content": targetAccount
-                },
-                "grantee": {
-                  "type": "usr",
-                  "by": "name",
-                  "_content": granteeAccount
-                },
-                "right": {
-                  "_content": "sendAs"
-                }
-              }
-            ]
-          }
+                _jsns: 'urn:zimbraAdmin',
+                target: {type: 'account', by: 'name', _content: targetAccount},
+                grantee: {type: 'usr', by: 'name', _content: granteeAccount},
+                right: {_content: 'sendAs'},
+              },
+            ],
+          },
         },
-        "Header": {
-          "context": {
-            "_jsns": "urn:zimbra",
-            "account": {
-              "by": "name",
-              "_content": targetAccount
-            },
-            "userAgent": {
-              "name": "CarbonioWebClient - Chrome 148.0.0.0 (Windows)",
-              "version": ""
-            }
-          }
-        }
-      }
+        Header: {
+          context: {
+            _jsns: 'urn:zimbra',
+            account: {by: 'name', _content: targetAccount},
+            userAgent: {name: 'CarbonioWebClient - Chrome 148.0.0.0 (Windows)', version: ''},
+          },
+        },
+      },
     });
   }
 
-  async clearDelegateRights(targetAccount: string, granteeAccount: string, granteeId: string) {
-    await this.page.request.post(`${this.baseAdminUrl}${this.soapServiceUrl}${this.BatchRequest}`, {
+  async function clearDelegateRights(targetAccount: string, granteeAccount: string, granteeId: string) {
+    await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.BatchRequest}`, {
       data: {
-        "Body": {
-          "BatchRequest": {
-            "_jsns": "urn:zimbra",
-            "FolderActionRequest": [
+        Body: {
+          BatchRequest: {
+            _jsns: 'urn:zimbra',
+            FolderActionRequest: [
               {
-                "_jsns": "urn:zimbraMail",
-                "action": {
-                  "op": "!grant",
-                  "id": "1",
-                  "zid": granteeId
-                }
-              }
+                _jsns: 'urn:zimbraMail',
+                action: {op: '!grant', id: '1', zid: granteeId},
+              },
             ],
-            "RevokeRightRequest": [
+            RevokeRightRequest: [
               {
-                "_jsns": "urn:zimbraAdmin",
-                "target": { "type": "account", "by": "name", "_content": targetAccount },
-                "grantee": { "type": "usr", "by": "name", "_content": granteeAccount },
-                "right": { "_content": "sendAs" }
-              }
-            ]
-          }
+                _jsns: 'urn:zimbraAdmin',
+                target: {type: 'account', by: 'name', _content: targetAccount},
+                grantee: {type: 'usr', by: 'name', _content: granteeAccount},
+                right: {_content: 'sendAs'},
+              },
+            ],
+          },
         },
-        "Header": {
-          "context": {
-            "_jsns": "urn:zimbra",
-            "account": {
-              "by": "name",
-              "_content": targetAccount
-            },
-            "userAgent": {
-              "name": "CarbonioWebClient - Chrome 148.0.0.0 (Windows)",
-              "version": ""
-            }
-          }
-        }
-      }
+        Header: {
+          context: {
+            _jsns: 'urn:zimbra',
+            account: {by: 'name', _content: targetAccount},
+            userAgent: {name: 'CarbonioWebClient - Chrome 148.0.0.0 (Windows)', version: ''},
+          },
+        },
+      },
     });
   }
+
+  return {
+    setDelegateReadAndSendAs,
+    clearDelegateRights,
+  };
 }

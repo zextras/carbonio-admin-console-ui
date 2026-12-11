@@ -1,38 +1,35 @@
-import { Page, expect, Locator } from '@playwright/test';
-import { BaseAdminPage } from '../../Pages/BaseAdminPage';
+import {type Locator, type Page, expect} from '@playwright/test';
 
-export class DomainsActiveSync extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
-  }
+export function domainsActiveSync(page: Page) {
+  const title = page.locator('text="ActiveSync"').nth(2);
+  const mobileDosProtectionTitle = page.locator('text="Mobile DOS Protection"');
 
-  Elements = {
-    Title: this.page.locator('text="ActiveSync"').nth(2),
-    MobileDosProtectionTitle: this.page.locator('text="Mobile DOS Protection"'),
-  };
+  const restartJailButton = page.locator('button', { hasText: 'Restart Jail' });
+  const purgeActiveSyncButton = page.locator('button', { hasText: 'Purge ActiveSync' });
 
-  Buttons = {
-    RestartJail: this.page.locator('button', { hasText: 'Restart Jail' }),
-    PurgeActiveSync: this.page.locator('button', { hasText: 'Purge ActiveSync' }),
-  };
+  const enableMobileDosProtectionServiceSwitch = page.getByRole('switch', {name: 'Enable the Mobile DOS Protection Service'});
 
-  Toggles = {
-    EnableMobileDosProtectionService: this.page.getByRole('switch', {name: 'Enable the Mobile DOS Protection Service'}),
-  };
+  const jailDurationMsInput = page.getByRole('spinbutton', {name: 'Jail Duration (ms)', exact: true});
+  const maxNumberOfRequestsAllowedInput = page.getByRole('spinbutton', {name: 'Maximum number of Requests Allowed', exact: true});
+  const timeWindowForAllowedRequestsMsInput = page.getByRole('spinbutton', {name: 'Time Window for Allowed Requests (ms)', exact: true});
 
-  Inputs = {
-    JailDurationMs: this.page.getByRole('spinbutton', {name: 'Jail Duration (ms)', exact: true}),
-    MaxNumberOfRequestsAllowed: this.page.getByRole('spinbutton', {name: 'Maximum number of Requests Allowed', exact: true}),
-    TimeWindowForAllowedRequestsMs: this.page.getByRole('spinbutton', {name: 'Time Window for Allowed Requests (ms)', exact: true}),
-  };
-
-  async isToggleDisable(toggle: Locator) {
+  async function expectToggleDisabled(toggle: Locator) {
     await expect.soft(toggle).not.toBeChecked();
   }
 
-  async checkInputsNotEmpty() {
-    await expect.soft(this.Inputs.JailDurationMs).not.toBeEmpty();
-    await expect.soft(this.Inputs.MaxNumberOfRequestsAllowed).not.toBeEmpty();
-    await expect.soft(this.Inputs.TimeWindowForAllowedRequestsMs).not.toBeEmpty();
+  async function checkInputsNotEmpty() {
+    await expect.soft(jailDurationMsInput).not.toBeEmpty();
+    await expect.soft(maxNumberOfRequestsAllowedInput).not.toBeEmpty();
+    await expect.soft(timeWindowForAllowedRequestsMsInput).not.toBeEmpty();
   }
+
+  return {
+    title,
+    mobileDosProtectionTitle,
+    restartJailButton,
+    purgeActiveSyncButton,
+    enableMobileDosProtectionServiceSwitch,
+    expectToggleDisabled,
+    checkInputsNotEmpty,
+  };
 }

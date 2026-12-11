@@ -5,7 +5,7 @@ import {devices} from '@playwright/test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {TestOptions} from './TestsLogic/BaseTest';
+import {TestOptions} from './TestsLogic/fixtures';
 import {MAX_WORKERS} from './TestsLogic/testAccounts';
 
 // Defaults for a run on this machine against a local k3d (the carbonio-k3d repository); each can

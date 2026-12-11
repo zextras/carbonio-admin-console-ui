@@ -1,34 +1,33 @@
-import { Page } from 'playwright';
-import { BaseAdminPage } from '../../Pages/BaseAdminPage';
+import {type Page} from '@playwright/test';
 
-export class COSList extends BaseAdminPage {
-  constructor(page:Page) {
-    super(page);
-  }
+export function cosList(page: Page) {
+  // By name: the page the test comes from can still show other tables (the Dashboard has two).
+  const cosListTable = page.getByRole('table', {name: 'COS List', exact: true});
 
-  Containers  = {
-    // By name: the page the test comes from can still show other tables (the Dashboard has two).
-    COSListTable: this.page.getByRole('table', {name: 'COS List', exact: true}),
-  };
+  const searchInput = page.getByRole('searchbox', {name: "I'm looking for this Cos…", exact: true});
+  const columnHeader = (columnName: string) => cosListTable.getByRole('columnheader', {name: columnName, exact: true});
+  // The Cos Name cell of a COS: the one with its "Copy <name>" button. Matching the cell by name alone
+  // also hits the actions cell ("General Information for <name>"). Case-insensitive: the list shows
+  // names in lowercase.
+  const columnCell = (cosName: string) => cosListTable.getByRole('cell')
+      .filter({has: page.getByRole('button', {name: `Copy ${cosName}`})});
 
-  Elements = {
-    SearchInput: this.page.getByRole('searchbox', {name: "I'm looking for this Cos…", exact: true}),
-    ColumnHeader: (columnName: string) => this.Containers.COSListTable.getByRole('columnheader', {name: columnName, exact: true}),
-    // The Cos Name cell of a COS: the one with its "Copy <name>" button. Matching the cell by name alone
-    // also hits the actions cell ("General Information for <name>"). Case-insensitive: the list shows
-    // names in lowercase.
-    ColumnCell: (cosName: string) => this.Containers.COSListTable.getByRole('cell')
-      .filter({has: this.page.getByRole('button', {name: `Copy ${cosName}`})}),
-  };
-
-  async getColumnCellsTexts(columnName: string) {
-      const columnNames = await this.Containers.COSListTable.getByRole('columnheader').allInnerTexts();
+  async function getColumnCellsTexts(columnName: string) {
+      const columnNames = await cosListTable.getByRole('columnheader').allInnerTexts();
       const columnIndex = columnNames.indexOf(columnName);
-      const rows = await this.Containers.COSListTable.getByRole('row').filter({has: this.page.getByRole('cell')}).all();
+      const rows = await cosListTable.getByRole('row').filter({has: page.getByRole('cell')}).all();
       return Promise.all(rows.map((row) => row.getByRole('cell').nth(columnIndex).innerText()));
   }
 
-  async searchFor(searchText: string) {
-    await this.Elements.SearchInput.pressSequentially(searchText);
+  async function searchFor(searchText: string) {
+    await searchInput.pressSequentially(searchText);
   }
+
+  return {
+    cosListTable,
+    columnHeader,
+    columnCell,
+    getColumnCellsTexts,
+    searchFor,
+  };
 }

@@ -1,23 +1,19 @@
-import {BaseAdminPage} from '../../Pages/BaseAdminPage';
-import {Page} from '@playwright/test';
+import {type Page} from '@playwright/test';
 
-export class Notifications extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
-  }
+export function notifications(page: Page) {
+  const notificationsTable = page.locator('table');
 
-  Containers = {
-    NotificationsTable: this.page.locator('table'),
+  const notificationsList = page.locator('"Notifications List"');
+
+  const informationButton = page.locator('[data-testid*="InfoOutlin"]');
+  const warningButton = page.locator('[data-testid*="AlertTriangleOutline"]');
+  const errorButton = page.locator('[data-testid*="CloseCircleOutline"]');
+
+  return {
+    notificationsTable,
+    notificationsList,
+    informationButton,
+    warningButton,
+    errorButton,
   };
-
-  Elements = {
-    NotifictionsList: this.page.locator('"Notifications List"'),
-  };
-
-  Buttons = {
-    All: this.page.locator('[data-testid*="KeypadOutline"]'),
-    Information: this.page.locator('[data-testid*="InfoOutlin"]'),
-    Warning: this.page.locator('[data-testid*="AlertTriangleOutline"]'),
-    Error: this.page.locator('[data-testid*="CloseCircleOutline"]'),
-  };
-};
+}

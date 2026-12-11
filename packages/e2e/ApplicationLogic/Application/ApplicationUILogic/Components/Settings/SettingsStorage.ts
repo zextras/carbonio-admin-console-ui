@@ -1,20 +1,11 @@
-import {BaseApplicationPage} from '../../Pages/BaseApplicationPage';
-import { expect, Page } from "@playwright/test";
-import { Locator } from "playwright";
+import type {Page} from '@playwright/test';
 
-export class SettingsStorage extends BaseApplicationPage {
-  constructor(page: Page) {
-    super(page);
-  }
+export function settingsStorage(page: Page) {
+  const mainContainer = page.locator('[data-testid="accounts-storage-container"]');
 
-  Containers  = {
-    MainContainer: this.page.locator('[data-testid="accounts-storage-container"]'),
-  };
+  const usage = (limit: string) => mainContainer.getByText(new RegExp(`of ${limit}.*used`));
 
-  Elements = {
-    HeaderTitle: this.page.locator('[data-testid="settings-header"]').locator('"Storage"'),
-    SectionTitle: this.Containers.MainContainer.locator('"Storage"').first(),
-    Usage: (limit: string) => this.Containers.MainContainer.getByText(new RegExp(`of ${limit}.*used`)),
-    User: (user: string) => this.Containers.MainContainer.locator(`[data-component="Text"] >> "${user}"`),
+  return {
+    usage,
   };
 }

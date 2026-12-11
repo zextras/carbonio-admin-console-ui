@@ -1,130 +1,143 @@
-import { Page, expect } from '@playwright/test';
-import { BaseAdminPage } from '../../Pages/BaseAdminPage';
+import {type Page, expect} from '@playwright/test';
 
-export class PreferencesCOS extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
-  }
-
-  Containers = {
-    DropdownList: this.page.getByRole('listbox'),
-  };
+export function preferencesCos(page: Page) {
+  const dropdownList = page.getByRole('listbox');
 
   // Accessibility gap: section titles are <strong> text, not headings (carbonio-admin-console-ui
   // apps/admin-ui-cos/src/views/cos/preferences/sections/general-options.tsx:27 and the other sections).
-  Elements = {
-    Title: this.page.getByRole('heading', {name: 'Preferences', exact: true, level: 2}),
-    GeneralOptionsTitle: this.page.getByText('General Options', {exact: true}),
-    MailOptionsTitle: this.page.getByText('Mail Options', {exact: true}),
-    ReceivingMailsTitle: this.page.getByText('Receiving Mails', {exact: true}),
-    ForwardingTitle: this.page.getByText('Forwarding', {exact: true}),
-    SendingMailsTitle: this.page.getByText('Sending Mails', {exact: true}),
-    ContactOptionsTitle: this.page.getByText('Contact Options', {exact: true}),
-    CalendarOptionsTitle: this.page.getByText('Calendar Options', {exact: true}),
-    DropdownOption: (option: string) => this.Containers.DropdownList.getByRole('option', {name: option, exact: true}),
-  };
+  const title = page.getByRole('heading', {name: 'Preferences', exact: true, level: 2});
+  const generalOptionsTitle = page.getByText('General Options', {exact: true});
+  const mailOptionsTitle = page.getByText('Mail Options', {exact: true});
+  const receivingMailsTitle = page.getByText('Receiving Mails', {exact: true});
+  const forwardingTitle = page.getByText('Forwarding', {exact: true});
+  const sendingMailsTitle = page.getByText('Sending Mails', {exact: true});
+  const contactOptionsTitle = page.getByText('Contact Options', {exact: true});
+  const calendarOptionsTitle = page.getByText('Calendar Options', {exact: true});
+  const dropdownOption = (option: string) => dropdownList.getByRole('option', {name: option, exact: true});
 
-  Dropdowns = {
-    Language: this.page.getByRole('button', {name: 'Language', exact: true}),
-    DisplayBy: this.page.getByRole('button', {name: 'Display by', exact: true}),
-    DefaultCharset: this.page.getByRole('button', {name: 'Default Charset', exact: true}),
-    PollingIntervalUnit: this.page.getByRole('button', {name: 'Days / Hours / Minutes / Sec', exact: true}),
-    PollingInterval: this.page.getByRole('button', {name: 'Polling interval (time after which to check for new mail)', exact: true}),
-    ReadReceiptSettings: this.page.getByRole('button', {name: 'Read Receipt settings', exact: true}),
-    TimeZone: this.page.getByRole('button', {name: 'Time Zone', exact: true}),
-    AppointmentDefaultDuration: this.page.getByRole('button', {name: 'Appointment’s Default Duration', exact: true}),
-    AppointmentReminder: this.page.getByRole('button', {name: 'Appointment Reminder (minutes before)', exact: true}),
-    DefaultCalendarView: this.page.getByRole('button', {name: 'Default Calendar View', exact: true}),
-    WeekStartsOn: this.page.getByRole('button', {name: 'The Week starts on', exact: true}),
-    DefaultAppointmentVisibility: this.page.getByRole('button', {name: 'Default appointment visibility', exact: true}),
-  };
+  const languageDropdown = page.getByRole('button', {name: 'Language', exact: true});
+  const displayByDropdown = page.getByRole('button', {name: 'Display by', exact: true});
+  const defaultCharsetDropdown = page.getByRole('button', {name: 'Default Charset', exact: true});
+  const pollingIntervalUnitDropdown = page.getByRole('button', {name: 'Days / Hours / Minutes / Sec', exact: true});
+  const pollingIntervalDropdown = page.getByRole('button', {name: 'Polling interval (time after which to check for new mail)', exact: true});
+  const readReceiptSettingsDropdown = page.getByRole('button', {name: 'Read Receipt settings', exact: true});
+  const timeZoneDropdown = page.getByRole('button', {name: 'Time Zone', exact: true});
+  const appointmentDefaultDurationDropdown = page.getByRole('button', {name: 'Appointment’s Default Duration', exact: true});
+  const appointmentReminderDropdown = page.getByRole('button', {name: 'Appointment Reminder (minutes before)', exact: true});
+  const defaultCalendarViewDropdown = page.getByRole('button', {name: 'Default Calendar View', exact: true});
+  const weekStartsOnDropdown = page.getByRole('button', {name: 'The Week starts on', exact: true});
+  const defaultAppointmentVisibilityDropdown = page.getByRole('button', {name: 'Default appointment visibility', exact: true});
 
-  Inputs = {
-    MaxAttachmentSize: this.page.getByRole('spinbutton', {name: 'Maximum size (bytes) allowed for each attachment', exact: true}),
-    MinMailPollingInterval: this.page.getByRole('spinbutton', {name: 'Minimum mail polling interval', exact: true}),
-  };
+  const maxAttachmentSizeInput = page.getByRole('spinbutton', {name: 'Maximum size (bytes) allowed for each attachment', exact: true});
+  const minMailPollingIntervalInput = page.getByRole('spinbutton', {name: 'Minimum mail polling interval', exact: true});
 
-  Buttons = {
-    Save: this.page.getByRole('button', {name: 'Save', exact: true}),
-    Cancel: this.page.getByRole('button', {name: 'Cancel', exact: true}),
-  };
+  const saveButton = page.getByRole('button', {name: 'Save', exact: true});
+  const cancelButton = page.getByRole('button', {name: 'Cancel', exact: true});
 
-  Toggles = {
-    ViewMailAsHtml: this.page.getByRole('switch', {name: 'View mail as HTML (when possible)', exact: true}),
-    AutoDeleteDuplicateMessages: this.page.getByRole('switch', {name: 'Auto-Delete duplicate messages', exact: true}),
-    NewMailToastNotification: this.page.getByRole('switch', {name: 'Enable New Mail Toast Notification', exact: true}),
-    UserCanSpecifyForwardingAddress: this.page.getByRole('switch', {name: 'User can specify forwarding address', exact: true}),
-    UserCanSpecifyForwardingFilter: this.page.getByRole('switch', {name: 'User can specify mail forwarding filter', exact: true}),
-    SaveToSent: this.page.getByRole('switch', {name: 'Save to sent', exact: true}),
-    AllowAskForReadReceipt: this.page.getByRole('switch', {name: 'Allow the user to ask for a read receipt', exact: true}),
-    AutoAddContacts: this.page.getByRole('switch', {name: 'Enable auto-add contacts', exact: true}),
-    UseGalToAutoFill: this.page.getByRole('switch', {name: 'Use GAL to auto-fill', exact: true}),
-    RemindersOfPastAppointments: this.page.getByRole('switch', {name: 'Enable reminders of appointments in the past', exact: true}),
-    AllowSendingCancellationMail: this.page.getByRole('switch', {name: 'Allow sending cancellation mail', exact: true}),
-    AutoAddForwardedAppointments: this.page.getByRole('switch', {name: 'Automatically add forwarded appointments to the calendar', exact: true}),
-    AddInvitesWithPublishMethod: this.page.getByRole('switch', {name: 'Add invites with PUBLISH method', exact: true}),
-    AutoAddAppointmentsWhenInvited: this.page.getByRole('switch', {name: 'Automatically add appointments when the user is invited', exact: true}),
-    AutoDeclineIfSenderBlacklisted: this.page.getByRole('switch', {name: 'Auto-decline if the sender is blacklisted', exact: true}),
-    NotifyChangesByDelegatedAccounts: this.page.getByRole('switch', {name: 'Notify changes made by delegated accounts', exact: true}),
-    UseICalDelegationModel: this.page.getByRole('switch', {name: 'Use iCal delegation model for shared calendars', exact: true}),
-  };
+  const viewMailAsHtmlSwitch = page.getByRole('switch', {name: 'View mail as HTML (when possible)', exact: true});
+  const autoDeleteDuplicateMessagesSwitch = page.getByRole('switch', {name: 'Auto-Delete duplicate messages', exact: true});
+  const newMailToastNotificationSwitch = page.getByRole('switch', {name: 'Enable New Mail Toast Notification', exact: true});
+  const userCanSpecifyForwardingAddressSwitch = page.getByRole('switch', {name: 'User can specify forwarding address', exact: true});
+  const userCanSpecifyForwardingFilterSwitch = page.getByRole('switch', {name: 'User can specify mail forwarding filter', exact: true});
+  const saveToSentSwitch = page.getByRole('switch', {name: 'Save to sent', exact: true});
+  const allowAskForReadReceiptSwitch = page.getByRole('switch', {name: 'Allow the user to ask for a read receipt', exact: true});
+  const autoAddContactsSwitch = page.getByRole('switch', {name: 'Enable auto-add contacts', exact: true});
+  const useGalToAutoFillSwitch = page.getByRole('switch', {name: 'Use GAL to auto-fill', exact: true});
+  const remindersOfPastAppointmentsSwitch = page.getByRole('switch', {name: 'Enable reminders of appointments in the past', exact: true});
+  const allowSendingCancellationMailSwitch = page.getByRole('switch', {name: 'Allow sending cancellation mail', exact: true});
+  const autoAddForwardedAppointmentsSwitch = page.getByRole('switch', {name: 'Automatically add forwarded appointments to the calendar', exact: true});
+  const addInvitesWithPublishMethodSwitch = page.getByRole('switch', {name: 'Add invites with PUBLISH method', exact: true});
+  const autoAddAppointmentsWhenInvitedSwitch = page.getByRole('switch', {name: 'Automatically add appointments when the user is invited', exact: true});
+  const autoDeclineIfSenderBlacklistedSwitch = page.getByRole('switch', {name: 'Auto-decline if the sender is blacklisted', exact: true});
+  const notifyChangesByDelegatedAccountsSwitch = page.getByRole('switch', {name: 'Notify changes made by delegated accounts', exact: true});
+  const useICalDelegationModelSwitch = page.getByRole('switch', {name: 'Use iCal delegation model for shared calendars', exact: true});
 
-
-  async checkDropdownListsOpen() {
-    for (const dropdown of Object.values(this.Dropdowns)) {
+  async function checkDropdownListsOpen() {
+    const dropdowns = [
+      languageDropdown,
+      displayByDropdown,
+      defaultCharsetDropdown,
+      pollingIntervalUnitDropdown,
+      pollingIntervalDropdown,
+      readReceiptSettingsDropdown,
+      timeZoneDropdown,
+      appointmentDefaultDurationDropdown,
+      appointmentReminderDropdown,
+      defaultCalendarViewDropdown,
+      weekStartsOnDropdown,
+      defaultAppointmentVisibilityDropdown,
+    ];
+    for (const dropdown of dropdowns) {
       await dropdown.click();
-      await expect.soft(this.Containers.DropdownList, `Dropdown list should be visible for ${dropdown}`).toBeVisible();
+      await expect.soft(dropdownList, `Dropdown list should be visible for ${dropdown}`).toBeVisible();
       await dropdown.click();
-      await expect(this.Containers.DropdownList).toBeHidden();
+      await expect(dropdownList).toBeHidden();
     }
   }
 
-  async checkSectionTitlesVisibility() {
-    await expect.soft(this.Elements.GeneralOptionsTitle).toBeVisible();
-    await expect.soft(this.Elements.MailOptionsTitle).toBeVisible();
-    await expect.soft(this.Elements.ReceivingMailsTitle).toBeVisible();
-    await expect.soft(this.Elements.ForwardingTitle).toBeVisible();
-    await expect.soft(this.Elements.SendingMailsTitle).toBeVisible();
-    await expect.soft(this.Elements.ContactOptionsTitle).toBeVisible();
-    await expect.soft(this.Elements.CalendarOptionsTitle).toBeVisible();
+  async function checkSectionTitlesVisibility() {
+    await expect.soft(generalOptionsTitle).toBeVisible();
+    await expect.soft(mailOptionsTitle).toBeVisible();
+    await expect.soft(receivingMailsTitle).toBeVisible();
+    await expect.soft(forwardingTitle).toBeVisible();
+    await expect.soft(sendingMailsTitle).toBeVisible();
+    await expect.soft(contactOptionsTitle).toBeVisible();
+    await expect.soft(calendarOptionsTitle).toBeVisible();
   }
 
-  async checkDefaultToggleStates() {
-    await expect.soft(this.Toggles.ViewMailAsHtml).toBeChecked();
-    await expect.soft(this.Toggles.AutoDeleteDuplicateMessages).toBeChecked();
-    await expect.soft(this.Toggles.NewMailToastNotification).not.toBeChecked();
-    await expect.soft(this.Toggles.UserCanSpecifyForwardingAddress).toBeChecked();
-    await expect.soft(this.Toggles.UserCanSpecifyForwardingFilter).toBeChecked();
-    await expect.soft(this.Toggles.SaveToSent).toBeChecked();
-    await expect.soft(this.Toggles.AllowAskForReadReceipt).toBeChecked();
-    await expect.soft(this.Toggles.AutoAddContacts).toBeChecked();
-    await expect.soft(this.Toggles.UseGalToAutoFill).toBeChecked();
-    await expect.soft(this.Toggles.RemindersOfPastAppointments).toBeChecked();
-    await expect.soft(this.Toggles.AllowSendingCancellationMail).not.toBeChecked();
-    await expect.soft(this.Toggles.AutoAddForwardedAppointments).toBeChecked();
-    await expect.soft(this.Toggles.AddInvitesWithPublishMethod).not.toBeChecked();
-    await expect.soft(this.Toggles.AutoAddAppointmentsWhenInvited).toBeChecked();
-    await expect.soft(this.Toggles.AutoDeclineIfSenderBlacklisted).not.toBeChecked();
-    await expect.soft(this.Toggles.NotifyChangesByDelegatedAccounts).not.toBeChecked();
-    await expect.soft(this.Toggles.UseICalDelegationModel).not.toBeChecked();
+  async function checkDefaultToggleStates() {
+    await expect.soft(viewMailAsHtmlSwitch).toBeChecked();
+    await expect.soft(autoDeleteDuplicateMessagesSwitch).toBeChecked();
+    await expect.soft(newMailToastNotificationSwitch).not.toBeChecked();
+    await expect.soft(userCanSpecifyForwardingAddressSwitch).toBeChecked();
+    await expect.soft(userCanSpecifyForwardingFilterSwitch).toBeChecked();
+    await expect.soft(saveToSentSwitch).toBeChecked();
+    await expect.soft(allowAskForReadReceiptSwitch).toBeChecked();
+    await expect.soft(autoAddContactsSwitch).toBeChecked();
+    await expect.soft(useGalToAutoFillSwitch).toBeChecked();
+    await expect.soft(remindersOfPastAppointmentsSwitch).toBeChecked();
+    await expect.soft(allowSendingCancellationMailSwitch).not.toBeChecked();
+    await expect.soft(autoAddForwardedAppointmentsSwitch).toBeChecked();
+    await expect.soft(addInvitesWithPublishMethodSwitch).not.toBeChecked();
+    await expect.soft(autoAddAppointmentsWhenInvitedSwitch).toBeChecked();
+    await expect.soft(autoDeclineIfSenderBlacklistedSwitch).not.toBeChecked();
+    await expect.soft(notifyChangesByDelegatedAccountsSwitch).not.toBeChecked();
+    await expect.soft(useICalDelegationModelSwitch).not.toBeChecked();
   }
 
-  async checkDefaultDropdownValues() {
-    await expect.soft(this.Dropdowns.Language).toHaveText('English - English');
-    await expect.soft(this.Dropdowns.DisplayBy).toHaveText('Conversation');
-    await expect.soft(this.Dropdowns.PollingIntervalUnit).toHaveText('Minutes');
-    await expect.soft(this.Dropdowns.PollingInterval).toHaveText('As New Mail Arrives');
-    await expect.soft(this.Dropdowns.ReadReceiptSettings).toHaveText('Ask me');
-    await expect.soft(this.Dropdowns.TimeZone).toHaveText('GMT/UTC Coordinated Universal Time');
-    await expect.soft(this.Dropdowns.AppointmentDefaultDuration).toHaveText('60 Minutes');
-    await expect.soft(this.Dropdowns.AppointmentReminder).toHaveText('5');
-    await expect.soft(this.Dropdowns.DefaultCalendarView).toHaveText('Work Week View');
-    await expect.soft(this.Dropdowns.WeekStartsOn).toHaveText('Sunday');
-    await expect.soft(this.Dropdowns.DefaultAppointmentVisibility).toHaveText('Public');
+  async function checkDefaultDropdownValues() {
+    await expect.soft(languageDropdown).toHaveText('English - English');
+    await expect.soft(displayByDropdown).toHaveText('Conversation');
+    await expect.soft(pollingIntervalUnitDropdown).toHaveText('Minutes');
+    await expect.soft(pollingIntervalDropdown).toHaveText('As New Mail Arrives');
+    await expect.soft(readReceiptSettingsDropdown).toHaveText('Ask me');
+    await expect.soft(timeZoneDropdown).toHaveText('GMT/UTC Coordinated Universal Time');
+    await expect.soft(appointmentDefaultDurationDropdown).toHaveText('60 Minutes');
+    await expect.soft(appointmentReminderDropdown).toHaveText('5');
+    await expect.soft(defaultCalendarViewDropdown).toHaveText('Work Week View');
+    await expect.soft(weekStartsOnDropdown).toHaveText('Sunday');
+    await expect.soft(defaultAppointmentVisibilityDropdown).toHaveText('Public');
   }
 
-  async checkDefaultInputValues() {
-    await expect.soft(this.Inputs.MaxAttachmentSize).toHaveValue('2147483648');
-    await expect.soft(this.Inputs.MinMailPollingInterval).toHaveValue('2');
+  async function checkDefaultInputValues() {
+    await expect.soft(maxAttachmentSizeInput).toHaveValue('2147483648');
+    await expect.soft(minMailPollingIntervalInput).toHaveValue('2');
   }
+
+  return {
+    title,
+    dropdownOption,
+    displayByDropdown,
+    maxAttachmentSizeInput,
+    saveButton,
+    cancelButton,
+    viewMailAsHtmlSwitch,
+    saveToSentSwitch,
+    autoAddContactsSwitch,
+    checkDropdownListsOpen,
+    checkSectionTitlesVisibility,
+    checkDefaultToggleStates,
+    checkDefaultDropdownValues,
+    checkDefaultInputValues,
+  };
 }

@@ -1,18 +1,21 @@
-import {Page} from '@playwright/test';
-import {BaseAdminPage} from '../../Pages/BaseAdminPage';
+import {type Page} from '@playwright/test';
 
-export class UserNameProfileTab extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
-  };
+export function userNameProfileTab(page: Page) {
+  const phone = page.locator('[name="telephoneNumber"]');
+  const mobile = page.locator('[name="mobile"]');
+  const company = page.locator('[name="company"]');
+  const jobTitle = page.locator('[name="title"]');
+  const country = page.locator('[name="co"]');
+  const city = page.locator('[name="l"]');
+  const address = page.locator('[name="street"]');
 
-  Elements = {
-    Phone: this.page.locator('[name="telephoneNumber"]'),
-    Mobile: this.page.locator('[name="mobile"]'),
-    Company: this.page.locator('[name="company"]'),
-    JobTitle: this.page.locator('[name="title"]'),
-    Country: this.page.locator('[name="co"]'),
-    City: this.page.locator('[name="l"]'),
-    Address: this.page.locator('[name="street"]'),
+  return {
+    phone,
+    mobile,
+    company,
+    jobTitle,
+    country,
+    city,
+    address,
   };
-};
+}

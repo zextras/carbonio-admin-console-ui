@@ -1,12 +1,9 @@
-import { Page } from 'playwright';
-import {BaseAdminPage} from '../../Pages/BaseAdminPage';
+import {type Page} from '@playwright/test';
 
-export class Home extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
-  }
+export function home(page: Page) {
+  const title = page.locator('"Carbonio Admin"');
 
-  Elements = {
-    Title: this.page.locator('"Carbonio Admin"'),
-  }
-};
+  return {
+    title,
+  };
+}

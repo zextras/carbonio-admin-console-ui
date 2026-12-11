@@ -1,12 +1,12 @@
-import { Page } from 'playwright';
-import {ModalWindowBase} from '../Modals/ModalWindowBase';
+import type {Page} from '@playwright/test';
+import {mainLocators} from '../../../adminActions';
 
-export class DeleteCosModal extends ModalWindowBase {
-  constructor(page: Page) {
-    super(page);
-  };
+export function deleteCosModal(page: Page) {
+  const mainContainer = page.locator(mainLocators.modalWindowLocator);
 
-  Buttons = {
-    Confirm: this.Containers.MainContainer.locator('"Yes, Delete"'),
+  const confirmButton = mainContainer.locator('"Yes, Delete"');
+
+  return {
+    confirmButton,
   };
-};
+}

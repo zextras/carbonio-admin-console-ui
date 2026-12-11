@@ -1,12 +1,9 @@
-import {Page} from '@playwright/test';
-import { BaseAdminPage } from '../../Pages/BaseAdminPage';
+import {type Page} from '@playwright/test';
 
-export class ConnectNewS3Modal extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
-  };
+export function connectNewS3Modal(page: Page) {
+  const mainContainer = page.locator('[class*="_overlayContainer"]');
 
-  Containers = {
-    MainContainer: this.page.locator('[class*="_overlayContainer"]'),
+  return {
+    mainContainer,
   };
-};
+}

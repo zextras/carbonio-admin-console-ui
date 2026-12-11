@@ -1,36 +1,24 @@
-import {Page} from '@playwright/test';
-import {BaseAdminPage} from '../../Pages/BaseAdminPage';
+import {type Page} from '@playwright/test';
 
-export class UserNameGeneralTab extends BaseAdminPage {
-  constructor(page: Page) {
-    super(page);
-  };
+export function userNameGeneralTab(page: Page) {
+  const mainContainer = page.locator('[class*="overlayContainer"]');
 
-  Containers = {
-    MainContainer: this.page.locator('[class*="overlayContainer"]'),
-  };
+  const password = mainContainer.locator('[name="password"]');
+  const reapeatPassword = mainContainer.locator('[name="repeatPassword"]');
+  const languageDropdown = page.getByRole('button', {name: 'Language', exact: true});
 
-  Elements = {
-    Password: this.Containers.MainContainer.locator('[name="password"]'),
-    ReapeatPassword: this.Containers.MainContainer.locator('[name="repeatPassword"]'),
-    LanguageDropdown: this.page.getByRole('button', {name: 'Language', exact: true}),
-  };
-
-  async EnterPassword(password: string) {
-    await this.Elements.Password.click();
-    await this.Elements.Password.fill(password);
-    await this.Elements.ReapeatPassword.click();
-    await this.Elements.ReapeatPassword.fill(password);
+  async function enterPassword(newPassword: string) {
+    await password.click();
+    await password.fill(newPassword);
+    await reapeatPassword.click();
+    await reapeatPassword.fill(newPassword);
   }
 
-  DropdownsFields = {
-    AccountStatus: {
-      Active: this.page.locator('"Active"').nth(1),
-      Closed: this.page.locator('"Closed (Soft-deleted)"'),
-    },
-    Language: {
-      English: this.page.locator('"English - English"'),
-      German: this.page.locator('"German - Deutsch"'),
-    },
-  }
+  const languageGermanOption = page.locator('"German - Deutsch"');
+
+  return {
+    languageDropdown,
+    enterPassword,
+    languageGermanOption,
+  };
 }
