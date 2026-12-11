@@ -1,15 +1,12 @@
 import { BaseTest, test } from '../../BaseTest';
 import { expect } from '@playwright/test';
-import {runCleanupDomains} from '../../cleanupHelpers';
 
 test.describe('Admin. Legal Hold tests. @AdminTests', () => {
   test.beforeEach(async ({adminPageManager}) => {
-    runCleanupDomains();
     await adminPageManager.adminSideMenu.OpenMenuTab(adminPageManager.adminSideMenu.SideMenuTabs.LegalHold);
   });
 
   test.afterEach(async ({adminPage}) => {
-    runCleanupDomains();
     await adminPage.close();
   });
 

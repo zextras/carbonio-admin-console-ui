@@ -1,16 +1,13 @@
 import {expect} from '@playwright/test';
 import {BaseTest, test} from '../../BaseTest';
-import {runCleanupDomains} from '../../cleanupHelpers';
 import {notifications} from '../../../ApplicationLogic/Application/appData/appConstants';
 
 test.describe('Admin. Domains tests. @AdminTests', async () => {
   test.beforeEach(async () => {
-    runCleanupDomains();
     BaseTest.setAdminSuite.domains();
   });
 
   test.afterEach(async ({page, adminApiManager}) => {
-    runCleanupDomains();
     await adminApiManager.accountAPI.ResetAccountQuota(await adminApiManager.accountAPI.getAccountId(BaseTest.userForLogin.login));
     await page.close();
   });

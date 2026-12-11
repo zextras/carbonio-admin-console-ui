@@ -1,15 +1,12 @@
 import {BaseTest, test} from '../../BaseTest';
 import {expect} from '@playwright/test';
-import {runCleanupDomains} from '../../cleanupHelpers';
 
 test.describe('Admin. Class of Service tests. @AdminTests', async () => {
   test.beforeEach(async ({adminPageManager}) => {
-    runCleanupDomains();
     await expect(adminPageManager.home.Elements.Title).toBeVisible();
   });
 
   test.afterEach(async ({adminPageManager}) => {
-    runCleanupDomains();
     await adminPageManager.page.close();
   });
 

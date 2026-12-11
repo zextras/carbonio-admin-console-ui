@@ -1,16 +1,13 @@
 import {test} from '../BaseTest';
 import {expect} from '@playwright/test';
-import {runCleanupDomains} from '../cleanupHelpers';
 import {AddonsNotActive, LegacySubscriptionPageRemoved, TrialLicenseRequired, UpdateDataButtonRemoved} from './knownIssues';
 
 test.describe('Admin. Subscription. @AdminTests', async () => {
   test.beforeEach(async ({adminPageManager}) => {
-    runCleanupDomains();
     await adminPageManager.adminSideMenu.OpenMenuTab(adminPageManager.adminSideMenu.SideMenuTabs.Subscription);
   });
 
   test.afterEach(async ({adminPage}) => {
-    runCleanupDomains();
     await adminPage.close();
   });
 
@@ -49,14 +46,12 @@ test.describe('Admin. Subscription. New UI (new_subscription_feature_flag). @Adm
   };
 
   test.beforeEach(async ({ adminPage, adminPageManager }) => {
-    runCleanupDomains();
     await adminPage.evaluate(() => localStorage.setItem('new_subscription_feature_flag', 'true'));
     await adminPage.reload();
     await adminPageManager.adminSideMenu.OpenMenuTab(adminPageManager.adminSideMenu.SideMenuTabs.Subscription);
   });
 
   test.afterEach(async ({adminPage}) => {
-    runCleanupDomains();
     await adminPage.evaluate(() => localStorage.setItem('new_subscription_feature_flag', 'false'));
     await adminPage.close();
   });

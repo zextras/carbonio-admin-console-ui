@@ -1,18 +1,15 @@
 import {test, BaseTest} from '../../BaseTest';
 import {expect} from '@playwright/test';
-import {runCleanupDomains} from '../../cleanupHelpers';
 
 test.describe('Admin. Dashboard tests. @AdminTests', async () => {
   const surname = 'kushwaha';
   const name = 'vikas$';
   test.beforeEach(async ({adminPageManager}) => {
-    runCleanupDomains();
     BaseTest.setAdminSuite.dashboard();
     await adminPageManager.adminSideMenu.OpenMenuTab(adminPageManager.adminSideMenu.SideMenuTabs.Dashboard);
   });
 
   test.afterEach(async ({adminPage}) => {
-    runCleanupDomains();
     await adminPage.close();
   });
 

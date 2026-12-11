@@ -1,6 +1,5 @@
 import {test} from '../BaseTest';
 import {expect} from '@playwright/test';
-import {runCleanupDomains} from '../cleanupHelpers';
 import { notifications } from '../../ApplicationLogic/Application/appData/appConstants';
 
 test.describe('Admin. Privacy Settings. @AdminTests', async () => {
@@ -11,12 +10,10 @@ test.describe('Admin. Privacy Settings. @AdminTests', async () => {
   };
 
   test.beforeEach(async ({adminPageManager}) => {
-    runCleanupDomains();
     await adminPageManager.adminSideMenu.OpenMenuTab(adminPageManager.adminSideMenu.SideMenuTabs.Privacy);
   });
 
   test.afterEach(async ({adminPage}) => {
-    runCleanupDomains();
     await adminPage.close();
   });
 

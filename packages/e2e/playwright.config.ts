@@ -61,8 +61,20 @@ const config: PlaywrightTestConfig<TestOptions> = {
 
   /* Configure projects for major browsers */
   projects: [
+    /* Removes the domains left by earlier runs once before the browser projects, and
+       the ones this run left once after them, instead of before and after every test. */
+    {
+      name: 'setup',
+      testMatch: /cleanup\.setup\.ts/,
+      teardown: 'cleanup',
+    },
+    {
+      name: 'cleanup',
+      testMatch: /cleanup\.teardown\.ts/,
+    },
     {
       name: 'chromium',
+      dependencies: ['setup'],
       use: {
         ...devices['Desktop Chrome'],
         viewport: {height: 816, width: 1536},
@@ -77,6 +89,7 @@ const config: PlaywrightTestConfig<TestOptions> = {
     },
     {
       name: 'firefox',
+      dependencies: ['setup'],
       use: {
         ...devices['Desktop Firefox'],
         viewport: {height: 816, width: 1536},
@@ -97,6 +110,7 @@ const config: PlaywrightTestConfig<TestOptions> = {
     },
     {
       name: 'webkit',
+      dependencies: ['setup'],
       use: {
         ...devices['Desktop Safari'],
         viewport: {height: 816, width: 1536},

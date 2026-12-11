@@ -1,6 +1,6 @@
 # Admin console end-to-end tests
 
-Playwright tests of the admin console against a real Carbonio server. The suite has 25 spec files with 308 tests, and every test runs in three browser projects (Chromium, Firefox, WebKit). Nothing is mocked, so the tests need a server that knows the test accounts: a k3d cluster or a QA server.
+Playwright tests of the admin console against a real Carbonio server. The suite has 24 spec files with 307 tests, and every test runs in three browser projects (Chromium, Firefox, WebKit). Nothing is mocked, so the tests need a server that knows the test accounts: a k3d cluster or a QA server.
 
 ## Run
 
@@ -29,6 +29,8 @@ STAGING=https://localhost/ DOMAIN=demo.zextras.io pnpm --filter @zextras/admin-u
 STAGING=https://localhost/ DOMAIN=demo.zextras.io pnpm --filter @zextras/admin-ui-e2e e2e --project=chromium --grep='@serial' --workers=1 --output test-results/serial
 ```
 
+Each pass also runs two steps of its own: the `setup` project deletes the domains left by earlier runs before the first test, and the `cleanup` project deletes the ones the pass left after the last test. They run whatever `--grep` you pass, so the listed totals are the tests plus 2. Except for `demo.zextras.io`, every domain on the server is deleted (`scripts/cleanup-domains.js`). The only test that creates a domain, ATC02-06-07, deletes it at the end.
+
 Tags: `@AdminTests` on every test, `@smoke` on nine tests for a quick check, `@serial` on the fifteen above.
 
 ## Accounts
@@ -43,5 +45,5 @@ The layout is the one of the root of the QA repository, so that the paths betwee
 
 ## What the package does not have
 
-- No `test`, `lint`, `type-check` or `build` script. `pnpm test` runs the `test` script of every package, and it must not start 308 tests that need a server. The lint work for this package is still to do.
+- No `test`, `lint`, `type-check` or `build` script. `pnpm test` runs the `test` script of every package, and it must not start 307 tests that need a server. The only lint is `pnpm lint:e2e`, which forbids fixed waits (`waitForTimeout`); it is called `lint:e2e` so that `pnpm lint` and `pnpm type-lint` keep skipping this package.
 - `@playwright/test` is pinned to 1.65.2, the version `playwright` has in `pnpm-lock.yaml`. Keep the two equal when dependencies are upgraded, so that one Chromium serves both the unit tests in the browser and these tests. Some files import `playwright` or `playwright/test` directly; the package does not declare them, they resolve to the `playwright` of the repository root.

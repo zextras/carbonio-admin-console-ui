@@ -1,17 +1,14 @@
 import {test, BaseTest} from '../../BaseTest';
 import {expect} from '@playwright/test';
-import {runCleanupDomains} from '../../cleanupHelpers';
 
 test.describe('Admin. Storage tests. @AdminTests', async () => {
   test.beforeEach(async ({adminPageManager}) => {
-    runCleanupDomains();
     BaseTest.setAdminSuite.storage();
     await adminPageManager.adminSideMenu.OpenMenuTab(adminPageManager.adminSideMenu.SideMenuTabs.Storage);
     await adminPageManager.storageSideMenu.List.GlobalServers.ServersList.click();
   });
 
   test.afterEach(async ({adminPage}) => {
-    runCleanupDomains();
     await adminPage.close();
   });
 

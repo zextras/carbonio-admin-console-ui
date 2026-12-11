@@ -5,7 +5,7 @@ import {test as baseTest, BaseTest} from '../../BaseTest';
 import {expect} from '@playwright/test';
 import {Page} from '@playwright/test';
 import {APIManager} from '../../../ApplicationLogic/Application/ApplicationAPILogic/APIManager';
-import {runCleanupWsc, runCleanupDomains} from '../../cleanupHelpers';
+import { runCleanupWsc } from '../../cleanupHelpers';
 import { specialUsers } from '../../specialUsers';
 import { notifications } from '../../../ApplicationLogic/Application/appData/appConstants';
 import { ensureMailTabReady } from '../../uiHelpers/mailTabHelpers';
@@ -70,7 +70,6 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', async
   test.beforeEach(async ({adminPageManager, adminApiManager}, testInfo) => {
     setDomainAccountSettingsUsers();
     runCleanupWsc();
-    runCleanupDomains();
     BaseTest.setAdminSuite.domains();
     dateTimePrefix = BaseTest.getUniquePrefix(testInfo);
     groupTitle = dateTimePrefix + ' Autotest Group Topic';
@@ -83,7 +82,6 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', async
 
   test.afterEach(async ({adminPageManager}) => {
     runCleanupWsc();
-    runCleanupDomains();
     await adminPageManager.page.close();
   });
 

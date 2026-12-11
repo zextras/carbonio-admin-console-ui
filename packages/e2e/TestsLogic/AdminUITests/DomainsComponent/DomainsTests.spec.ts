@@ -1,6 +1,5 @@
 import { test as baseTest, BaseTest } from '../../BaseTest';
 import { expect } from '@playwright/test';
-import { runCleanupWsc, runCleanupDomains } from '../../cleanupHelpers';
 import { specialUsers } from '../../specialUsers';
 import { PageManager } from '../../../ApplicationLogic/Application/ApplicationUILogic/Pages/PageManager';
 import { notifications } from '../../../ApplicationLogic/Application/appData/appConstants';
@@ -45,8 +44,6 @@ test.describe('Admin. Domains tests. @AdminTests', async () => {
   const delegatedUser = specialUsers.delegatedUser;
 
   test.beforeEach(async ({ adminPageManager }, testInfo) => {
-    runCleanupWsc();
-    runCleanupDomains();
     mailSubject = BaseTest.getUniquePrefix(testInfo) + ' Autotest Mail Subject';
     mailBody = BaseTest.getUniquePrefix(testInfo) + ' Autotest Mail Body';
     dateTimePrefix = BaseTest.getUniquePrefix(testInfo);
@@ -57,8 +54,6 @@ test.describe('Admin. Domains tests. @AdminTests', async () => {
   });
 
   test.afterEach(async ({ adminPage }) => {
-    runCleanupWsc();
-    runCleanupDomains();
     await adminPage.close();
   });
 

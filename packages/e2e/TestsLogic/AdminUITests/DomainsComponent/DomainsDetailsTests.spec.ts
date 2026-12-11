@@ -1,7 +1,6 @@
 import { test, BaseTest } from "../../BaseTest";
 import { Browser, expect } from "@playwright/test";
 import { PageManager } from "../../../ApplicationLogic/Application/ApplicationUILogic/Pages/PageManager";
-import { runCleanupDomains } from "../../cleanupHelpers";
 import { AdminPageManager } from "../../../ApplicationLogic/Admin/AdminUILogic/Pages/AdminPageManager";
 
 test.describe("Admin. Domains Details tests. @AdminTests", async () => {
@@ -10,7 +9,6 @@ test.describe("Admin. Domains Details tests. @AdminTests", async () => {
   const GBNumber = "10";
 
   test.beforeEach(async ({ adminPageManager, adminApiManager }, testInfo) => {
-    runCleanupDomains();
     BaseTest.setAdminSuite.domains();
     text = BaseTest.getUniquePrefix(testInfo) + " Autotest Text";
     virtualHostName = "vh" + BaseTest.getUniquePrefix(testInfo) + "." + BaseTest.domain;
@@ -20,7 +18,6 @@ test.describe("Admin. Domains Details tests. @AdminTests", async () => {
   });
 
   test.afterEach(async ({ adminApiManager, adminPage }) => {
-    runCleanupDomains();
     await adminApiManager.resetAPI.ResetDomainTheme();
     await adminPage.close();
   });

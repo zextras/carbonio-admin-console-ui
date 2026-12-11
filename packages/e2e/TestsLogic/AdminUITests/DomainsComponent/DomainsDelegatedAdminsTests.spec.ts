@@ -1,6 +1,5 @@
 import { test, BaseTest } from "../../BaseTest";
 import { expect } from "@playwright/test";
-import { runCleanupDomains, runCleanupWsc } from "../../cleanupHelpers";
 import { notifications } from "../../../ApplicationLogic/Application/appData/appConstants";
 import { specialUsers } from "../../specialUsers";
 import { AdminPageManager } from "../../../ApplicationLogic/Admin/AdminUILogic/Pages/AdminPageManager";
@@ -28,8 +27,6 @@ test.describe("Admin. Domains tests. @AdminTests", async () => {
   };
 
   test.beforeEach(async ({ adminPageManager, adminApiManager}, testInfo) => {
-    runCleanupWsc();
-    runCleanupDomains();
     dateTimePrefix = BaseTest.getUniquePrefix(testInfo);
     testDomainName = dateTimePrefix + "test-domain.com";
     testDomainNameForLogin = "galsync@" + dateTimePrefix + "test-domain.com";
@@ -37,8 +34,11 @@ test.describe("Admin. Domains tests. @AdminTests", async () => {
     await adminPageManager.adminSideMenu.OpenMenuTab(adminPageManager.adminSideMenu.SideMenuTabs.Domains);
   });
 
-  test.afterEach(async ({ adminPage, adminApiManager, apiManager }) => {
-    runCleanupDomains();
+  test.afterEach(async ({ adminPage, adminApiManager }, testInfo) => {
+    // ATC02-06-07 is the only test here that creates a domain; it deletes it here.
+    if (testInfo.title.startsWith('ATC02-06-07.')) {
+      await adminApiManager.deleteAdminAPI.DeleteTestDomain(testDomainName);
+    }
     await adminPage.close();
   });
 

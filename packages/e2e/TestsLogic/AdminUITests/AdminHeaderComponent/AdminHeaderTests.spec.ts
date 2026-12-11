@@ -1,15 +1,12 @@
 import {test, BaseTest} from '../../BaseTest';
 import {expect} from '@playwright/test';
-import {runCleanupDomains} from '../../cleanupHelpers';
 
 test.describe('Admin. Header tests. @AdminTests', async () => {
   test.beforeEach(async ({adminPage}) => {
-    runCleanupDomains();
     await adminPage.goto(BaseTest.baseAdminUrl);
   });
 
   test.afterEach(async ({adminPage}) => {
-    runCleanupDomains();
     await adminPage.close();
   });
 

@@ -1,7 +1,6 @@
 import { BasePage } from "../../../ApplicationLogic/BasePage";
 import { BaseTest, test } from "../../BaseTest";
 import { expect } from "@playwright/test";
-import { runCleanupDomains } from "../../cleanupHelpers";
 import { notifications } from "../../../ApplicationLogic/Application/appData/appConstants";
 import { CosPreferenceDefaultsDiffer } from "../knownIssues";
 
@@ -13,13 +12,11 @@ test.describe("Admin. Class of Service tests. @AdminTests", async () => {
   });
 
   test.beforeEach(async ({ adminPageManager }) => {
-    runCleanupDomains();
     await expect(adminPageManager.home.Elements.Title).toBeVisible();
   });
 
   test.afterEach(async ({adminPageManager, adminApiManager}) => {
     await adminApiManager.cosApi.enableCosToggle(defaultCos, adminApiManager.cosApi.CosToggles.SaveToSent);
-    runCleanupDomains();
     await adminPageManager.page.close();
   });
 

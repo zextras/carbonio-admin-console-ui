@@ -1,15 +1,12 @@
 import {test} from '../BaseTest';
 import {expect} from '@playwright/test';
-import {runCleanupDomains} from '../cleanupHelpers';
 
 test.describe('Admin. Notifications tests. @AdminTests', async () => {
   test.beforeEach(async ({adminPageManager}) => {
-    runCleanupDomains();
     await adminPageManager.adminSideMenu.OpenMenuTab(adminPageManager.adminSideMenu.SideMenuTabs.Notifications);
   });
 
   test.afterEach(async ({adminPage}) => {
-    runCleanupDomains();
     await adminPage.close();
   });
 

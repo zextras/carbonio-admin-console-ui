@@ -1,17 +1,14 @@
 import { BaseTest, test } from '../../BaseTest';
 import { expect } from '@playwright/test';
-import { runCleanupDomains } from '../../cleanupHelpers';
 import {MtaMyOriginNotSet} from '../knownIssues';
 
 test.describe('Admin. Mail Transfer Agent Test. @AdminTests', async () => {
   test.beforeEach(async ({adminPageManager}) => {
-    runCleanupDomains();
     BaseTest.setAdminSuite.mailTransferAgent();
     await adminPageManager.adminSideMenu.OpenMenuTab(adminPageManager.adminSideMenu.SideMenuTabs.MailTransferAgent);
   });
 
   test.afterEach(async ({adminPage}) => {
-    runCleanupDomains();
     await adminPage.close();
   });
 
