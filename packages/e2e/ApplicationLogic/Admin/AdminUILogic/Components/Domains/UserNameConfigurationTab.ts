@@ -15,31 +15,39 @@ export class UserNameConfigurationTab extends BaseAdminPage {
     showOnlineStatus: this.page.locator('[data-testid="inherited-carbonioWscShowUsersPresence"]'),
   };
 
-  private toggleControl = (toggle: Locator) =>
-    toggle.locator('ds-icon[icon="ToggleRight"], ds-icon[icon="ToggleLeftOutline"]');
+  // Each toggle is an InheritedSwitch (ui-components inherited-switch.tsx): a switch inside the
+  // `inherited-<attribute>` wrapper, followed by a reset button when the value is overridden.
+  private toggleControl = (toggle: Locator) => toggle.getByRole('switch');
 
   async clickToggle(toggle: Locator) {
-    await toggle.waitFor({state: 'visible'});
     await this.toggleControl(toggle).click();
   }
 
   async expectToggleEnabled(toggle: Locator) {
-    await expect(toggle.locator('ds-icon[icon="ToggleRight"]')).toBeVisible();
+    await expect(this.toggleControl(toggle)).toBeChecked();
   }
 
   async expectToggleDisabled(toggle: Locator) {
-    await expect(toggle.locator('ds-icon[icon="ToggleLeftOutline"]')).toBeVisible();
+    await expect(this.toggleControl(toggle)).not.toBeChecked();
+  }
+
+  // The state is read without waiting, so first wait for the switch. A short wait: a missing
+  // switch (a known failure) makes the test fail in 5 s instead of 20 s.
+  async waitForToggle(toggle: Locator) {
+    await expect(this.toggleControl(toggle), 'The switch should be shown on the Configuration tab').toBeVisible({timeout: 5_000});
   }
 
   async disableToggle(toggle: Locator) {
-    if (await toggle.locator('ds-icon[icon="ToggleRight"]').isVisible()) {
+    await this.waitForToggle(toggle);
+    if (await this.toggleControl(toggle).isChecked()) {
       await this.clickToggle(toggle);
     }
     await this.expectToggleDisabled(toggle);
   }
 
   async enableToggle(toggle: Locator) {
-    if (await toggle.locator('ds-icon[icon="ToggleLeftOutline"]').isVisible()) {
+    await this.waitForToggle(toggle);
+    if (!(await this.toggleControl(toggle).isChecked())) {
       await this.clickToggle(toggle);
     }
     await this.expectToggleEnabled(toggle);

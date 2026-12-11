@@ -14,10 +14,12 @@ export class AdvancedConfiguration extends BaseAdminPage {
     CheckLdap: this.page.getByRole('button', {name: 'Check ldap', exact: true}),
   };
 
+  // Labels with a plural or a different case come from the deployed translations; the console's
+  // own fallback text is singular (server-advanced/sections), so the locators accept both.
   Toggles = {
     LdapDump: this.page.getByRole('switch', {name: 'LDAP Dump', exact: true}),
     IncludeServerConfiguration: this.page.getByRole('switch', {name: 'Include server configuration', exact: true}),
-    PurgeOldConfigurations: this.page.getByRole('switch', {name: 'Purge old configuration', exact: true}),
+    PurgeOldConfigurations: this.page.getByRole('switch', {name: /^Purge old configurations?$/}),
     IncludeIndex: this.page.getByRole('switch', {name: 'Include index', exact: true}),
     AppendMetadataInsteadOfRewrite: this.page.getByRole('switch', {name: 'Append metadata instead of rewrite (faster but dangerous)', exact: true}),
     ArchiveUserMetadataFolder: this.page.getByRole('switch', {name: 'Archive user metadata folder in the remote backup', exact: true}),
@@ -27,10 +29,10 @@ export class AdvancedConfiguration extends BaseAdminPage {
     LatencyHighThreshold: this.page.getByRole('textbox', {name: 'Latency High Threshold (ms)', exact: true}),
     LatencyLowThreshold: this.page.getByRole('textbox', {name: 'Latency Low Threshold (ms)', exact: true}),
     MaximumMetadataSize: this.page.getByRole('textbox', {name: 'Maximum Metadata Size (MB)', exact: true}),
-    MaxOperationsPerAccount: this.page.getByRole('textbox', {name: 'Maximum Operation per Account', exact: true}),
+    MaxOperationsPerAccount: this.page.getByRole('textbox', {name: /^Maximum Operations? per Account$/}),
     CompressionLevel: this.page.getByRole('textbox', {name: 'Compression Level', exact: true}),
-    ThreadNumbersForItems: this.page.getByRole('textbox', {name: 'Thread number for items', exact: true}),
-    ThreadNumbersForAccounts: this.page.getByRole('textbox', {name: 'Thread number for accounts', exact: true}),
+    ThreadNumbersForItems: this.page.getByRole('textbox', {name: /^Thread numbers? for items$/}),
+    ThreadNumbersForAccounts: this.page.getByRole('textbox', {name: /^Thread numbers? for accounts$/}),
   };
 
   async isEnabled(toggle: Locator) {

@@ -34,12 +34,3 @@ export const LegacySubscriptionPageRemoved =
 
 export const UpdateDataButtonRemoved =
   'The "Update data" button no longer exists on the Subscriptions page.';
-
-// Admin console bugs
-
-export const BackupServerInheritedValuesIgnored =
-  'The server-specific Backup pages read only the server value of each attribute and ignore ' +
-  'inheritedValue, so settings left at their default show as off, 0 or empty although the ' +
-  'server inherits RealTimeScanner=true, PurgeCustomizations=true, MaxOperationPerAccount=50 ' +
-  '(admin console apps/admin-ui-backup/src/views/backup/server-advanced/server-advanced.tsx, ' +
-  'configuration/backup-configuration.tsx).';

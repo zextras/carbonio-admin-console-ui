@@ -20,7 +20,7 @@ export class SpecificServerConfiguration extends BaseAdminPage {
 
   Toggles = {
     BackupEnabledAtStartup: this.page.getByRole('switch', {name: 'Backup is enabled at startup', exact: true}),
-    EnableRealtimeScanner: this.page.getByRole('switch', {name: 'Enable RealTime Scanner', exact: true}),
+    EnableRealtimeScanner: this.page.getByRole('switch', {name: /^Enable Real[Tt]ime Scanner$/}),
     RunSmartscanAtStartup: this.page.getByRole('switch', {name: 'Run the Smartscan at startup', exact: true}),
     ScheduleSmartscan: this.page.getByRole('switch', {name: 'Schedule Smartscan', exact: true}),
     ScheduleAutomaticRetentionPolicies: this.page.getByRole('switch', {name: 'Schedule automatic retention policies', exact: true}),

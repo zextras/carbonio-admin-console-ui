@@ -21,7 +21,9 @@ test.describe('Admin. Domains tests. @AdminTests', async () => {
     await pageManager.sideMenu.OpenMenuTab(pageManager.sideMenu.SideMenuTabs.Settings);
     await pageManager.sideSecondarySettingsMenu.Chevrons.GeneralSettingsShevronDown.click();
     await pageManager.sideSecondarySettingsMenu.Chevrons.MailsShevronDown.click();
-    await pageManager.sideSecondarySettingsMenu.ParagraphMails.UserQuota.click();// fails here
+    // Known failure: the entry is missing, so fail in 5 s instead of waiting 20 s for the click.
+    await expect(pageManager.sideSecondarySettingsMenu.ParagraphMails.UserQuota, "User's quota should be in the Mails settings").toBeVisible({timeout: 5_000});
+    await pageManager.sideSecondarySettingsMenu.ParagraphMails.UserQuota.click();
     await expect(pageManager.sideSecondarySettingsMenu.Containers.UserQuotaSection).toHaveText(/User's quota\d+\.\d{2} K?B of 1.00 GB used/);
   });
 

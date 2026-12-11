@@ -27,6 +27,7 @@ export class PageManager {
   mailDetails;
   calendar;
   sideSecondaryChatsWscMenu;
+  newChatsWscModal;
   chatsWscInfo;
   sideSecondarySettingsMenu;
   settingsTab;
@@ -44,6 +45,7 @@ export class PageManager {
     this.mailDetails = new MailDetails(page);
     this.calendar = new Calendar(page);
     this.sideSecondaryChatsWscMenu = new SideSecondaryChatsWscMenu(page);
+    this.newChatsWscModal = new NewChatsWscModal(page);
     this.chatsWscInfo = new ChatWscInfo(page);
     this.sideSecondarySettingsMenu = new SideSecondarySettingsMenu(page);
     this.settingsTab = new SettingsTab(page);

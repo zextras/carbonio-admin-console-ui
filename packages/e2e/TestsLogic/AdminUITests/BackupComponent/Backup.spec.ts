@@ -1,6 +1,5 @@
 import {test} from '../../BaseTest';
 import {expect} from '@playwright/test';
-import {BackupServerInheritedValuesIgnored} from '../knownIssues';
 
 test.describe('Admin. Backup tests. @AdminTests', async () => {
   test.beforeEach(async ({adminPageManager}) => {
@@ -47,7 +46,6 @@ test.describe('Admin. Backup tests. @AdminTests', async () => {
   });
 
   test('ATC08-01-08. Check Server Specific Advanced Backup toggles default states', async ({adminPageManager, adminApiManager}) => {
-    test.fail(true, BackupServerInheritedValuesIgnored);
     const backupServerName = await adminApiManager.baseAdminAPI.GetServerName();
     await adminPageManager.backupSideMenu.SelectServer(backupServerName);
     await adminPageManager.backupSideMenu.SideMenu.AdvancedConfiguration.click();
@@ -55,7 +53,6 @@ test.describe('Admin. Backup tests. @AdminTests', async () => {
   });
 
   test('ATC08-01-09. Check Server Specific Advanced Backup default input values are not empty', async ({adminPageManager, adminApiManager}) => {
-    test.fail(true, BackupServerInheritedValuesIgnored);
     const backupServerName = await adminApiManager.baseAdminAPI.GetServerName();
     await adminPageManager.backupSideMenu.SelectServer(backupServerName);
     await adminPageManager.backupSideMenu.SideMenu.AdvancedConfiguration.click();
@@ -85,7 +82,6 @@ test.describe('Admin. Backup tests. @AdminTests', async () => {
   });
 
   test('ATC08-01-14. Check Specific Server Configuration toggles default states', async ({adminPageManager, adminApiManager}) => {
-    test.fail(true, BackupServerInheritedValuesIgnored);
     const backupServerName = await adminApiManager.baseAdminAPI.GetServerName();
     await adminPageManager.backupSideMenu.SelectServer(backupServerName);
     await adminPageManager.specificServerConfiguration.checkDefaultToggleStates();

@@ -11,6 +11,8 @@ export class BackupServersList extends BaseAdminPage {
   };
 
   Containers  = {
-    ServersListTable: this.page.locator('table'),
+    // The table has no name, and the Dashboard's notifications table can still be on the page
+    // while Backup opens, so it is picked by a column only it has.
+    ServersListTable: this.page.getByRole('table').filter({has: this.page.getByRole('columnheader', {name: 'Backup at Startup', exact: true})}),
   };
 }

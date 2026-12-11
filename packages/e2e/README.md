@@ -9,10 +9,12 @@ From the repository root:
 ```bash
 pnpm install
 pnpm --filter @zextras/admin-ui-e2e e2e:browsers
-STAGING=https://localhost/ DOMAIN=demo.zextras.io pnpm --filter @zextras/admin-ui-e2e e2e --project=chromium
+STAGING=https://localhost/ DOMAIN=demo.zextras.io pnpm e2e --project=chromium
 ```
 
-Always run the suite through `pnpm --filter`, or from this folder with `npx playwright test`. It reads and writes `TestData/StorageStates/` and runs the scripts in `scripts/` relative to the working directory, so running it from the repository root in another way puts those files in the wrong place.
+`pnpm e2e` runs Playwright in this folder, and the arguments after it go to Playwright: a file, `--grep=@smoke`, `--max-failures=1` to stop at the first failure, `--ui`.
+
+Always run the suite through `pnpm e2e` or `pnpm --filter`, or from this folder with `npx playwright test`. It reads and writes `TestData/StorageStates/` and runs the scripts in `scripts/` relative to the working directory, so running it from the repository root in another way puts those files in the wrong place.
 
 - `STAGING` is the address of the web app. The admin console is the same address on port 6071.
 - `DOMAIN` is the mail domain of the test accounts.
@@ -25,7 +27,7 @@ Always run the suite through `pnpm --filter`, or from this folder with `npx play
 All the tests run in one command:
 
 ```bash
-STAGING=https://localhost/ DOMAIN=demo.zextras.io pnpm --filter @zextras/admin-ui-e2e e2e --project=chromium
+STAGING=https://localhost/ DOMAIN=demo.zextras.io pnpm e2e --project=chromium
 ```
 
 The white-label tests change the theme shared by the whole server and the test domain (dark mode, logos, backgrounds, browser tab title, copyright). They no longer need a second pass with one worker: the `white-label` lock (below) runs them one at a time while the other tests keep running, and each resets the theme before and after itself.
@@ -57,12 +59,6 @@ Tags: `@AdminTests` on every test, `@smoke` on nine tests for a quick check.
 ## Accounts
 
 `TestData/PlaywrightProjectsData.json` holds the domain, the admin account, the test accounts and their passwords. A few more accounts are listed in `TestsLogic/specialUsers.ts`. The server must know them all. On k3d, `QA_DIR=<this folder> scripts/prepare_qa.sh` in the carbonio-podman-k3s repository creates the missing ones.
-
-## Where the suite comes from
-
-This is a copy of the admin console suite of the QA repository (`qa-automation-testing`), branch `perf-improvements`, commit `cfb8ba21`. The QA repository keeps its own copy: until one of the two is chosen, a new test or a fix has to be written in both. The older history of the tests is in the QA repository: `git log cfb8ba21 -- TestsLogic/AdminUITests ApplicationLogic/Admin`.
-
-The layout is the one of the root of the QA repository, so that the paths between the files stay the same. Only `PageManager.ts` and `APIManager.ts` differ: they keep only the names that the admin tests use.
 
 ## What the package does not have
 

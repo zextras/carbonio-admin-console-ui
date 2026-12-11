@@ -115,7 +115,6 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', async
   }
 
   test('ATC02-07-01. [Configuration Tab] Verify user cannot create a group chat when the feature is disabled', async ({adminPageManager, pageManager}) => {
-    test.fail(true, "No chat settings in account configuration");
     BaseTest.doubleTimeout();
     const configTab = adminPageManager.userNameConfigurationTab;
     await adminPageManager.domainsSideMenu.List.Manage.Accounts.click();
@@ -137,7 +136,6 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', async
   });
 
   test('ATC02-07-02. [Configuration Tab] Verify Create a group chat feature can be reenabled for user', async ({adminApiManager, adminPageManager, pageManager}) => {
-    test.fail(true, "No chat settings in account configuration");
     BaseTest.doubleTimeout();
     await adminApiManager.accountAPI.disableAccountConfigurationToggle(BaseTest.userForLogin.login, "carbonioWscGroupChatCreation");
     await adminPageManager.domainsSideMenu.List.Manage.Accounts.click();
@@ -156,7 +154,6 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', async
   });
 
   test('ATC02-07-03. [Configuration Tab] Verify ChatsWsc tab is not visible for user when "Enable Chat" toggle is off', async ({adminPageManager, pageManager}) => {
-    test.fail(true, "No chat settings in account configuration");
     BaseTest.doubleTimeout();
     await adminPageManager.domainsSideMenu.List.Manage.Accounts.click();
     await adminPageManager.domainsAccountsList.ChooseAccountName(BaseTest.userForLogin.login);
@@ -171,7 +168,6 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', async
   });
 
   test('ATC02-07-04. [Configuration Tab] Verify "Enable Chat" feature can be reenabled for user', async ({adminApiManager, adminPageManager, pageManager}) => {
-    test.fail(true, "No chat settings in account configuration");
     BaseTest.doubleTimeout();
     await adminApiManager.accountAPI.disableAccountConfigurationToggle(BaseTest.userForLogin.login, "carbonioFeatureWscEnabled");
     await adminPageManager.domainsSideMenu.List.Manage.Accounts.click();
@@ -254,7 +250,6 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', async
   });
 
   test('ATC02-07-08. [Configuration Tab] Verify user cannot create a private chat when the feature is disabled', async ({adminPageManager, pageManager}) => {
-    test.fail(true, "No chat settings in account configuration");
     BaseTest.doubleTimeout();
     await adminPageManager.domainsSideMenu.List.Manage.Accounts.click();
     await adminPageManager.domainsAccountsList.ChooseAccountName(BaseTest.userForLogin.login);
@@ -271,7 +266,6 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', async
   });
 
   test('ATC02-07-09. [Configuration Tab] Verify "Create a private chat" feature can be reenabled for user', async ({adminApiManager, pageManager, adminPageManager}) => {
-    test.fail(true, "No chat settings in account configuration");
     BaseTest.doubleTimeout();
     await adminApiManager.accountAPI.disableAccountConfigurationToggle(BaseTest.userForLogin.login, "carbonioWscPrivateChatCreation");
     await adminPageManager.domainsSideMenu.List.Manage.Accounts.click();
@@ -292,7 +286,6 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', async
   });
 
   test('ATC02-07-10. [Configuration Tab] Verify user cant  enable video call if "Enable video calls" toggle is off', async ({adminPageManager, pageManager}) => {
-    test.fail(true, "No chat settings in account configuration");
     BaseTest.doubleTimeout();
     await adminPageManager.domainsSideMenu.List.Manage.Accounts.click();
     await adminPageManager.domainsAccountsList.ChooseAccountName(BaseTest.userForLogin.login);
@@ -311,7 +304,6 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', async
   });
 
   test('ATC02-07-11. [Configuration Tab] Verify "Enable video calls" feature can be reenabled for user', async ({adminApiManager, adminPageManager, pageManager}) => {
-    test.fail(true, "No chat settings in account configuration");
     BaseTest.doubleTimeout();
     await adminApiManager.accountAPI.disableAccountConfigurationToggle(BaseTest.userForLogin.login, "carbonioWscVideoCallEnabled");
     await adminPageManager.domainsSideMenu.List.Manage.Accounts.click();
@@ -331,7 +323,6 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', async
   });
 
   test('ATC02-07-12. [Configuration Tab] Verify user online status is not visible in chat when "Show users online status" toggle is off', async ({adminPageManager, pageManager}) => {
-    test.fail(true, "No chat settings in account configuration");
     BaseTest.doubleTimeout();
     await adminPageManager.domainsSideMenu.List.Manage.Accounts.click();
     await adminPageManager.domainsAccountsList.ChooseAccountName(BaseTest.userForLogin.login);
@@ -351,7 +342,6 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', async
   });
 
   test('ATC02-07-13. [Configuration Tab]  Verify "Show users online status" feature can be reenabled for user', async ({adminApiManager, adminPageManager, pageManager}) => {
-    test.fail(true, "No chat settings in account configuration");
     BaseTest.doubleTimeout();
     await adminApiManager.accountAPI.disableAccountConfigurationToggle(BaseTest.userForLogin.login, "carbonioWscShowUsersPresence");
     await adminPageManager.domainsSideMenu.List.Manage.Accounts.click();

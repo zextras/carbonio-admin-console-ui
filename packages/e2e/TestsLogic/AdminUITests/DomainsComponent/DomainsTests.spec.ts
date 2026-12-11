@@ -85,6 +85,9 @@ test.describe('Admin. Domains tests. @AdminTests', async () => {
     test.fail(true, "No Restore option in sidemenu");
     await adminPageManager.domainsSideMenu.SelectDomain(BaseTest.domain);
     await adminPageManager.domainsSideMenu.List.Manage.Accounts.click();
+    // A run where the restore fails leaves the account deleted: then fail in 5 s, before deleting anything.
+    await adminPageManager.domainsAccountsList.Elements.SearchInput.fill(testUser);
+    await expect(adminPageManager.domainsAccountsList.Elements.AccountRow(testUser), `Account ${testUser} should exist`).toBeVisible({timeout: 5_000});
     await adminPageManager.domainsAccountsList.ChooseAccountName(testUser);
     await adminPageManager.domainsUserNameModal.Buttons.Delete.click();
     await adminPageManager.domainsDeleteAccountModal.Buttons.Delete.click();

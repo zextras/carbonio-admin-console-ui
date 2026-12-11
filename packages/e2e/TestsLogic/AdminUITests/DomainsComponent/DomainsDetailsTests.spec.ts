@@ -105,7 +105,9 @@ test.describe("Admin. Domains Details tests. @AdminTests", async () => {
 
   test("ATC02-02-10. Details: Set Max mailbox quota for the Mails in GB. @AdminTests", async ({ adminPageManager }) => {
     test.fail(true, "No Mailbox Quota in Details list in Domain side menu");
-    await adminPageManager.domainsSideMenu.List.Details.MailboxQuota.click(); //fail here
+    // Known failure: the entry is missing, so fail in 5 s instead of waiting 20 s for the click.
+    await expect(adminPageManager.domainsSideMenu.List.Details.MailboxQuota, 'Mailbox Quota should be in the Details list').toBeVisible({timeout: 5_000});
+    await adminPageManager.domainsSideMenu.List.Details.MailboxQuota.click();
     await adminPageManager.domainsDetailsMailboxQuota.Textboxes.MaxMailboxQuotaForTheMailsGB.fill(GBNumber);
     await adminPageManager.domainsDetailsMailboxQuota.Buttons.Save.click();
     await adminPageManager.baseAdminPage.WaitForNotificationHiding();
