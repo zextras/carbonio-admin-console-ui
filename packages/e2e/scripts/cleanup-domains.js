@@ -56,7 +56,23 @@ async function adminAuth() {
   return token;
 }
 
-async function getAdminNames(authToken) {
+// Only the domains the tests create (`<BaseTest.getUniquePrefix>test-domain.com`) are deleted.
+// Any other domain may belong to the server: deleting the default domain (on k3d
+// carbonio.localhost) clears zimbraDefaultDomainName, and the mailbox health check then
+// fails until Kubernetes restarts the mailbox in a loop.
+const TEST_DOMAIN = /^\w+test-domain\.com$/;
+
+function isTestDomain(name, defaultDomain) {
+  return TEST_DOMAIN.test(name) && name !== defaultDomain && name !== 'demo.zextras.io';
+}
+
+async function getDefaultDomain(authToken) {
+  const body = { GetConfigRequest: { _jsns: 'urn:zimbraAdmin', a: { n: 'zimbraDefaultDomainName' } } };
+  const data = await soapPost('GetConfigRequest', body, authToken);
+  return data?.Body?.GetConfigResponse?.a?.[0]?._content;
+}
+
+async function getAdminNames(authToken, defaultDomain) {
   const body = {
     SearchDirectoryRequest: {
       _jsns: 'urn:zimbraAdmin',
@@ -73,7 +89,7 @@ async function getAdminNames(authToken) {
   };
   const data = await soapPost('SearchDirectoryRequest', body, authToken);
   const domains = data?.Body?.SearchDirectoryResponse?.domain ?? [];
-  return domains.filter((d) => d.name !== 'demo.zextras.io');
+  return domains.filter((d) => isTestDomain(d.name, defaultDomain));
 }
 
 async function getAccountIDs(authToken, domainName) {
@@ -118,7 +134,7 @@ async function deleteSystemAccounts(authToken, domainName) {
   }
 }
 
-async function getAdminIDs(authToken) {
+async function getAdminIDs(authToken, defaultDomain) {
   const body = {
     SearchDirectoryRequest: {
       _jsns: 'urn:zimbraAdmin',
@@ -135,8 +151,7 @@ async function getAdminIDs(authToken) {
   };
   const data = await soapPost('SearchDirectoryRequest', body, authToken);
   const domains = data?.Body?.SearchDirectoryResponse?.domain ?? [];
-  const filtered = domains.filter((d) => d.name !== 'demo.zextras.io');
-  return filtered.map((d) => d.id);
+  return domains.filter((d) => isTestDomain(d.name, defaultDomain)).map((d) => d.id);
 }
 
 async function deleteDomain(authToken, id) {
@@ -149,10 +164,12 @@ async function deleteDomain(authToken, id) {
 async function run() {
   // Without a login or a domain list nothing can be cleaned: fail, so that it is noticed.
   let authToken;
+  let defaultDomain;
   let domainNames;
   try {
     authToken = await adminAuth();
-    domainNames = await getAdminNames(authToken);
+    defaultDomain = await getDefaultDomain(authToken);
+    domainNames = await getAdminNames(authToken, defaultDomain);
   } catch (e) {
     console.error('cleanup-domains:', e.message);
     process.exit(1);
@@ -176,7 +193,7 @@ async function run() {
         console.warn('cleanup-domains: delete system accounts', e.message);
       }
     }
-    const domainIds = await getAdminIDs(authToken);
+    const domainIds = await getAdminIDs(authToken, defaultDomain);
     for (const id of domainIds) {
       try {
         await deleteDomain(authToken, id);

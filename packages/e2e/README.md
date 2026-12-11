@@ -29,7 +29,7 @@ STAGING=https://localhost/ DOMAIN=demo.zextras.io pnpm --filter @zextras/admin-u
 STAGING=https://localhost/ DOMAIN=demo.zextras.io pnpm --filter @zextras/admin-ui-e2e e2e --project=chromium --grep='@serial' --workers=1 --output test-results/serial
 ```
 
-Each pass also runs two steps of its own: the `setup` project deletes the domains left by earlier runs before the first test, and the `cleanup` project deletes the ones the pass left after the last test. They run whatever `--grep` you pass, so the listed totals are the tests plus 2. Except for `demo.zextras.io`, every domain on the server is deleted (`scripts/cleanup-domains.js`). The only test that creates a domain, ATC02-06-07, deletes it at the end.
+Each pass also runs two steps of its own: the `setup` project deletes the domains left by earlier runs before the first test, and the `cleanup` project deletes the ones the pass left after the last test. They run whatever `--grep` you pass, so the listed totals are the tests plus 2. Only the domains the tests create, named `<prefix>test-domain.com`, are deleted (`scripts/cleanup-domains.js`); the server's own domains, and its default domain whatever its name, are kept. Deleting the default domain (`carbonio.localhost` on k3d) would make the mailbox health check fail, and Kubernetes would restart the mailbox every few minutes. The only test that creates a domain, ATC02-06-07, deletes it at the end.
 
 ### Parallel tests, groups and locks
 
