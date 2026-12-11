@@ -4,10 +4,14 @@
   "description": "End-to-end tests of the admin console against a real Carbonio server",
   "scripts": {
     "e2e": "playwright test",
-    "e2e:browsers": "playwright install chromium"
+    "e2e:browsers": "playwright install chromium",
+    "lint:e2e": "eslint TestsLogic ApplicationLogic/Admin"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",
-    "allure-playwright": "2.15.1"
+    "allure-playwright": "2.15.1",
+    "eslint": "^9.39.5",
+    "eslint-plugin-playwright": "^2.12.2",
+    "typescript-eslint": "^8.74.0"
   }
 }
