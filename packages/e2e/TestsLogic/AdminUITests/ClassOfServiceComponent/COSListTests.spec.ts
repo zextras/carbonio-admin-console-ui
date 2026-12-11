@@ -35,8 +35,11 @@ test.describe('Admin. Class of Service tests. @AdminTests', async () => {
     await expect(adminPageManager.cosList.Containers.COSListTable, 'COS List table should be visible').toBeVisible();
 
     await adminPageManager.cosList.searchFor(cosName);
-    const columnCellTexts = await adminPageManager.cosList.getColumnCellsTexts("Cos Name");
-    expect(columnCellTexts.every(text => text.includes(cosName.toLowerCase()))).toBeTruthy();
+    // The list redraws after the search; poll until it shows only matching rows.
+    await expect.poll(async () => {
+      const columnCellTexts = await adminPageManager.cosList.getColumnCellsTexts("Cos Name");
+      return columnCellTexts.length > 0 && columnCellTexts.every(text => text.includes(cosName.toLowerCase()));
+    }, {message: 'COS List should show only COSes matching the search'}).toBe(true);
   });
 });
 

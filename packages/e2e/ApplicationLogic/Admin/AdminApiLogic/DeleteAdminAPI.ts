@@ -74,62 +74,6 @@ export class DeleteAdminAPI extends BaseAdminAPI {
     });
   };
 
-  async ClearAllTestDomains() {
-    console.log('API: Starting cleanup of all test domains');
-
-    try {
-      // Получаем список всех доменов
-      const domainNames = await this.accountAPI.GetAdminNames();
-      console.log('API: Found domains to clean:', domainNames);
-      console.log('API: Number of domains found:', domainNames ? domainNames.length : 0);
-
-      // Сначала удаляем все аккаунты во всех доменах (включая системные)
-      for (const domainName of domainNames) {
-        console.log(`API: Processing domain: ${domainName.name}`);
-
-        // Удаляем обычные аккаунты
-        const accountIds = await this.accountAPI.GetAccountIDs(domainName.name);
-        console.log(`API: Found ${accountIds ? accountIds.length : 0} accounts in domain: ${domainName.name}`);
-
-        if (accountIds && accountIds.length > 0) {
-          console.log(`API: Deleting ${accountIds.length} accounts from domain: ${domainName.name}`);
-          await this.DeleteAccount(accountIds);
-        }
-
-        // Удаляем системные аккаунты домена
-        console.log(`API: Deleting system accounts for domain: ${domainName.name}`);
-        await this.DeleteSystemAccounts(domainName.name);
-      }
-
-      // Ждем немного, чтобы системные аккаунты полностью удалились
-      console.log('API: Waiting for system accounts to be fully deleted...');
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-
-      // Затем удаляем сами домены
-      const domainIds = await this.accountAPI.GetAdminIDs();
-      console.log('API: Found domain IDs to delete:', domainIds);
-      console.log('API: Number of domain IDs found:', domainIds ? domainIds.length : 0);
-
-      if (domainIds && domainIds.length > 0) {
-        await Promise.all(domainIds.map(async (domainId: string) => {
-          console.log('API: Deleting domain with ID:', domainId);
-          try {
-            await this.DeleteDomain(domainId);
-            console.log('API: Successfully deleted domain:', domainId);
-          } catch (error) {
-            console.error('API: Error deleting domain:', domainId, error);
-          }
-        }));
-      } else {
-        console.log('API: No domain IDs found to delete');
-      }
-
-      console.log('API: Cleanup of test domains completed');
-    } catch (error) {
-      console.error('API: Error during cleanup of test domains:', error);
-    }
-  };
-
   async RevokeDelegationByEmail(delegatingUser: string, delegatedUserEmail: string) {
     const responseGetId = await this.page.request.post(`${this.baseAdminUrl}${this.soapServiceUrl}GetAccountRequest`, {
       data: {

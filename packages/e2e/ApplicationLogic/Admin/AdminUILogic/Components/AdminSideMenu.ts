@@ -31,7 +31,6 @@ export class AdminSideMenu extends BaseAdminPage {
 
   async OpenMenuTab(tab: Locator) {
     await tab.click();
-    await this.page.waitForTimeout(500);
     await this.page.mouse.click(0, 0); //to close info popup shown when playwright clicks on side menu button
   };
 };

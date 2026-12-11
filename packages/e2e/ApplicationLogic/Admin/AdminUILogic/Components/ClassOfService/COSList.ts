@@ -25,6 +25,5 @@ export class COSList extends BaseAdminPage {
 
   async searchFor(searchText: string) {
     await this.Elements.SearchInput.pressSequentially(searchText);
-    await this.page.waitForTimeout(2000); // there is no other way to detect that page is redrawn to show search results
   }
 }

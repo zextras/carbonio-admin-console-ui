@@ -25,7 +25,6 @@ export class DomainsRestoreAccountList extends BaseAdminPage {
   };
 
   async SelectDeletedAccount(name: string) {
-    await this.page.waitForTimeout(1000);
     await this.Elements.FilterAccountList.click();
     await this.Elements.FilterAccountList.fill(name);
     await this.Elements.AccountRow(name).click();
