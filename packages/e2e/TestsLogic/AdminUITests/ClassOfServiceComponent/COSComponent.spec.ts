@@ -58,8 +58,7 @@ test.describe("Admin. Class of Service tests. @AdminTests", async () => {
     await adminPageManager.newCos.Inputs.description.fill(cosDescription);
     await adminPageManager.newCos.Inputs.notes.fill(cosNotes);
     await adminPageManager.newCos.Buttons.Next.click();
-    await adminPageManager.newCos.Buttons.Create.click();
-    await adminPageManager.baseAdminPage.WaitForNotificationWithTextHiding(notifications.itemCreated(cosName));
+    await adminPageManager.baseAdminPage.ClickAndAwaitNotification(adminPageManager.newCos.Buttons.Create, notifications.itemCreated(cosName));
 
     await expect(adminPageManager.generalInformation.Elements.Title).toBeVisible();
     await expect(adminPageManager.generalInformation.Elements.Name).toHaveValue(cosName.toLowerCase());
@@ -101,9 +100,7 @@ test.describe("Admin. Class of Service tests. @AdminTests", async () => {
     await expect(adminPageManager.generalInformation.Elements.Title, "General Information page should be opened").toBeVisible();
 
     await adminPageManager.generalInformation.Buttons.Delete.click();//fails here
-    await adminPageManager.deleteCosModal.Buttons.Confirm.click();
-
-    await adminPageManager.baseAdminPage.WaitForNotificationWithTextHiding(notifications.itemDeleted(cosName));
+    await adminPageManager.baseAdminPage.ClickAndAwaitNotification(adminPageManager.deleteCosModal.Buttons.Confirm, notifications.itemDeleted(cosName));
     await expect(adminPageManager.cosList.Containers.COSListTable, 'COS List page should be opened').toBeVisible();
     await expect(adminPageManager.cosList.Elements.ColumnCell(cosName)).not.toBeVisible();
   });
@@ -146,8 +143,7 @@ test.describe("Admin. Class of Service tests. @AdminTests", async () => {
     await expect(adminPageManager.features.Elements.Title,"Feature page should be opened").toBeVisible();
     
     await adminPageManager.features.changeToggleStates();
-    await adminPageManager.features.Buttons.Save.click();
-    await adminPageManager.baseAdminPage.WaitForNotificationWithTextHiding(notifications.changesSavedSucessfully);
+    await adminPageManager.baseAdminPage.ClickAndAwaitNotification(adminPageManager.features.Buttons.Save, notifications.changesSavedSucessfully);
 
     await adminPageManager.features.checkToggleStatesAfterChange();
   });
@@ -285,8 +281,7 @@ test.describe("Admin. Class of Service tests. @AdminTests", async () => {
     await adminPageManager.classOfServiceSideMenu.SelectCOS(defaultCos);
     await adminPageManager.classOfServiceSideMenu.SideMenu.Preferences.click();
     await adminPageManager.preferencesCOS.Toggles.SaveToSent.click();
-    await adminPageManager.preferencesCOS.Buttons.Save.click();
-    await adminPageManager.baseAdminPage.WaitForNotificationWithTextHiding(notifications.changesSavedSucessfully);
+    await adminPageManager.baseAdminPage.ClickAndAwaitNotification(adminPageManager.preferencesCOS.Buttons.Save, notifications.changesSavedSucessfully);
     await expect(adminPageManager.preferencesCOS.Toggles.SaveToSent, "Toggle should be off").not.toBeChecked();
     await adminApiManager.cosApi.enableCosToggle(defaultCos, adminApiManager.cosApi.CosToggles.SaveToSent);
   });

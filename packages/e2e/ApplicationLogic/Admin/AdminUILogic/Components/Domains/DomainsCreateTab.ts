@@ -64,8 +64,7 @@ export class DomainsCreateTab extends BaseAdminPage {
       await this.Textboxes.Notes.fill(notes);
     }
 
-    await this.Buttons.Create.click();
-    await this.WaitForNotificationWithTextHiding(notifications.itemCreated(domainName));
+    await this.ClickAndAwaitNotification(this.Buttons.Create, notifications.itemCreated(domainName));
   }
 
   async SetMailServer(mailServer: string) {

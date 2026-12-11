@@ -30,8 +30,7 @@ test.describe('Admin. Privacy Settings. @AdminTests', async () => {
     await adminPageManager.baseAdminPage.DoReloadIfElementIsHidden(adminPageManager.privacy.ToggleButtons.Disabled(ToggleNames.sendFullErrorData));
     await adminPageManager.privacy.ToggleButtons.Disabled(ToggleNames.sendFullErrorData).click();
     await expect(adminPageManager.privacy.ToggleButtons.Enabled(ToggleNames.sendFullErrorData)).toBeVisible();
-    await adminPageManager.privacy.Buttons.Save.click();
-    await adminPageManager.baseAdminPage.WaitForNotificationWithTextHiding(notifications.changeSaved);
+    await adminPageManager.baseAdminPage.ClickAndAwaitNotification(adminPageManager.privacy.Buttons.Save, notifications.changeSaved);
   });
 
   test('ATC07-01-03. Enable "Allow data analytics" toggle button and verify it is enabled @AdminTests', async ({adminApiManager, adminPageManager, page}) => {
@@ -39,8 +38,7 @@ test.describe('Admin. Privacy Settings. @AdminTests', async () => {
     await adminPageManager.baseAdminPage.DoReloadIfElementIsHidden(adminPageManager.privacy.ToggleButtons.Disabled(ToggleNames.allowDataAnalytics));
     await adminPageManager.privacy.ToggleButtons.Disabled(ToggleNames.allowDataAnalytics).click();
     await expect(adminPageManager.privacy.ToggleButtons.Enabled(ToggleNames.allowDataAnalytics)).toBeVisible();
-    await adminPageManager.privacy.Buttons.Save.click();
-    await adminPageManager.baseAdminPage.WaitForNotificationWithTextHiding(notifications.changeSaved);
+    await adminPageManager.baseAdminPage.ClickAndAwaitNotification(adminPageManager.privacy.Buttons.Save, notifications.changeSaved);
   });
 
   test('ATC07-01-04. Enable "Allow surveys for feedback" toggle button and verify it is enabled @AdminTests', async ({adminApiManager, adminPageManager, page}) => {
@@ -48,8 +46,7 @@ test.describe('Admin. Privacy Settings. @AdminTests', async () => {
     await adminPageManager.baseAdminPage.DoReloadIfElementIsHidden(adminPageManager.privacy.ToggleButtons.Disabled(ToggleNames.allowSurveysForFeedback));
     await adminPageManager.privacy.ToggleButtons.Disabled(ToggleNames.allowSurveysForFeedback).click();
     await expect(adminPageManager.privacy.ToggleButtons.Enabled(ToggleNames.allowSurveysForFeedback)).toBeVisible();
-    await adminPageManager.privacy.Buttons.Save.click();
-    await adminPageManager.baseAdminPage.WaitForNotificationWithTextHiding(notifications.changeSaved);
+    await adminPageManager.baseAdminPage.ClickAndAwaitNotification(adminPageManager.privacy.Buttons.Save, notifications.changeSaved);
   });
 
   test('ATC07-01-05. Disable "Send full error data" toggle button and verify it is disabled @AdminTests', async ({adminApiManager, adminPageManager, page}) => {
@@ -57,8 +54,7 @@ test.describe('Admin. Privacy Settings. @AdminTests', async () => {
     await adminPageManager.baseAdminPage.DoReloadIfElementIsHidden(adminPageManager.privacy.ToggleButtons.Enabled(ToggleNames.sendFullErrorData));
     await adminPageManager.privacy.ToggleButtons.Enabled(ToggleNames.sendFullErrorData).click();
     await expect(adminPageManager.privacy.ToggleButtons.Disabled(ToggleNames.sendFullErrorData)).toBeVisible();
-    await adminPageManager.privacy.Buttons.Save.click();
-    await adminPageManager.baseAdminPage.WaitForNotificationWithTextHiding(notifications.changeSaved);
+    await adminPageManager.baseAdminPage.ClickAndAwaitNotification(adminPageManager.privacy.Buttons.Save, notifications.changeSaved);
   });
 
   test('ATC07-01-06. Disable "Allow data analytics" toggle button and verify it is disabled @AdminTests', async ({adminApiManager, adminPageManager, page}) => {
@@ -66,8 +62,7 @@ test.describe('Admin. Privacy Settings. @AdminTests', async () => {
     await adminPageManager.baseAdminPage.DoReloadIfElementIsHidden(adminPageManager.privacy.ToggleButtons.Enabled(ToggleNames.allowDataAnalytics));
     await adminPageManager.privacy.ToggleButtons.Enabled(ToggleNames.allowDataAnalytics).click();
     await expect(adminPageManager.privacy.ToggleButtons.Disabled(ToggleNames.allowDataAnalytics)).toBeVisible();
-    await adminPageManager.privacy.Buttons.Save.click();
-    await adminPageManager.baseAdminPage.WaitForNotificationWithTextHiding(notifications.changeSaved);
+    await adminPageManager.baseAdminPage.ClickAndAwaitNotification(adminPageManager.privacy.Buttons.Save, notifications.changeSaved);
   });
 
   test('ATC07-01-07. Disable "Allow surveys for feedback" toggle button and verify it is disabled @AdminTests', async ({adminApiManager, adminPageManager, page}) => {
@@ -75,7 +70,6 @@ test.describe('Admin. Privacy Settings. @AdminTests', async () => {
     await adminPageManager.baseAdminPage.DoReloadIfElementIsHidden(adminPageManager.privacy.ToggleButtons.Enabled(ToggleNames.allowSurveysForFeedback));
     await adminPageManager.privacy.ToggleButtons.Enabled(ToggleNames.allowSurveysForFeedback).click();
     await expect(adminPageManager.privacy.ToggleButtons.Disabled(ToggleNames.allowSurveysForFeedback)).toBeVisible();
-    await adminPageManager.privacy.Buttons.Save.click();
-    await adminPageManager.baseAdminPage.WaitForNotificationWithTextHiding(notifications.changeSaved);
+    await adminPageManager.baseAdminPage.ClickAndAwaitNotification(adminPageManager.privacy.Buttons.Save, notifications.changeSaved);
   });
 });

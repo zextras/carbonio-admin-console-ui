@@ -119,8 +119,7 @@ test.describe('Admin. Domains. Distribution Lists tests. @AdminTests', async () 
     await adminPageManager.domainsDistributionList.Buttons.Add.click();
     await adminPageManager.domainsDistributionList.Buttons.Next.click();
     await adminPageManager.domainsDistributionList.Buttons.Next.click();
-    await adminPageManager.domainsDistributionList.Buttons.Create.click();
-    await adminPageManager.baseAdminPage.WaitForNotificationWithTextHiding(notifications.itemCreated(listEmail));
+    await adminPageManager.baseAdminPage.ClickAndAwaitNotification(adminPageManager.domainsDistributionList.Buttons.Create, notifications.itemCreated(listEmail));
     await expect(adminPageManager.domainsDistributionList.Elements.DistributionListInTable(listEmail), 'List should be visible').toBeVisible();
   });
 });

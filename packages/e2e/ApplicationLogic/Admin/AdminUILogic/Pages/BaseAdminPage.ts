@@ -24,9 +24,14 @@ export class BaseAdminPage extends BasePage {
     await expect(this.AdminNotifications.Any).toBeHidden();
   }
 
-  async WaitForNotificationWithTextHiding(text: string) {
-    await expect(this.AdminNotifications.WithText(text)).toBeVisible();
+  // Success snackbars have no close button and hide by themselves after 5 seconds, so
+  // waiting for them to disappear costs 5 seconds per call. Wait for the message to
+  // appear instead. The first wait makes sure an identical message from an earlier
+  // action is gone, so the message found belongs to this click.
+  async ClickAndAwaitNotification(trigger: Locator, text: string): Promise<void> {
     await expect(this.AdminNotifications.WithText(text)).toBeHidden();
+    await trigger.click();
+    await expect(this.AdminNotifications.WithText(text)).toBeVisible();
   }
 
   async DoAnActionIfElementIsHidden(elementToCheck: Locator, action: Function): Promise<void> {

@@ -28,7 +28,6 @@ export class GeneralInformation extends BaseAdminPage {
     await this.Elements.Name.fill(name);
     await this.Elements.Description.fill(description);
     await this.Elements.Notes.fill(notes);
-    await this.Buttons.Save.click();
-    await this.WaitForNotificationWithTextHiding(notifications.changesSavedSucessfully);
+    await this.ClickAndAwaitNotification(this.Buttons.Save, notifications.changesSavedSucessfully);
   }
 }

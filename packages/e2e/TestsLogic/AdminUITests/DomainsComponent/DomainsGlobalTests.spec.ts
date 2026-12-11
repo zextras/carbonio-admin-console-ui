@@ -224,8 +224,7 @@ test.describe('Admin. Domains Global tests. @AdminTests', async () => {
       await adminPageManager.domainsDetailsWhitelabelSettings.Tabs.EndUser.click();
       await adminPageManager.domainsDetailsWhitelabelSettings.Dropdowns.DarkMode.click();
       await adminPageManager.domainsDetailsWhitelabelSettings.DarkModeOptions.Enabled.click();
-      await adminPageManager.domainsDetailsWhitelabelSettings.Buttons.Save.click();
-      await adminPageManager.baseAdminPage.WaitForNotificationWithTextHiding(notifications.changeSaved);
+      await adminPageManager.baseAdminPage.ClickAndAwaitNotification(adminPageManager.domainsDetailsWhitelabelSettings.Buttons.Save, notifications.changeSaved);
       await adminPageManager.domainsSideMenu.List.Global.WhitelabelSetting.click();
       await adminPageManager.domainsGlobalWhitelabelSettings.Tabs.EndUser.click();
     }

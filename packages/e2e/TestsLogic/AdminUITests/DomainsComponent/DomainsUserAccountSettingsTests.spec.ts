@@ -109,8 +109,7 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', async
   }
 
   async function saveAccountConfigurationChanges(adminPageManager: AdminPageManager) {
-    await adminPageManager.domainsUserNameModal.Buttons.Save.click();
-    await adminPageManager.baseAdminPage.WaitForNotificationWithTextHiding(notifications.changesSavedSucessfully);
+    await adminPageManager.baseAdminPage.ClickAndAwaitNotification(adminPageManager.domainsUserNameModal.Buttons.Save, notifications.changesSavedSucessfully);
     await adminPageManager.domainsUserNameModal.Buttons.CloseModal.click();
   }
 
@@ -198,8 +197,7 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', async
     await adminPageManager.userNameProfileTab.Elements.Country.fill(profileData.country);
     await adminPageManager.userNameProfileTab.Elements.City.fill(profileData.city);
     await adminPageManager.userNameProfileTab.Elements.Address.fill(profileData.address);
-    await adminPageManager.domainsUserNameModal.Buttons.Save.click();
-    await adminPageManager.baseAdminPage.WaitForNotificationWithTextHiding(notifications.changesSavedSucessfully);
+    await adminPageManager.baseAdminPage.ClickAndAwaitNotification(adminPageManager.domainsUserNameModal.Buttons.Save, notifications.changesSavedSucessfully);
     await adminPageManager.domainsUserNameModal.Buttons.CloseModal.click();
 
     await adminPageManager.page.reload();
@@ -379,8 +377,7 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', async
     await adminPageManager.domainsUserNameModal.Tabs.General.click();
     await adminPageManager.userNameGeneralTab.Elements.LanguageDropdown.click();
     await adminPageManager.userNameGeneralTab.DropdownsFields.Language.German.click();
-    await adminPageManager.domainsUserNameModal.Buttons.Save.click();
-    await adminPageManager.baseAdminPage.WaitForNotificationWithTextHiding(notifications.changesSavedSucessfully);
+    await adminPageManager.baseAdminPage.ClickAndAwaitNotification(adminPageManager.domainsUserNameModal.Buttons.Save, notifications.changesSavedSucessfully);
 
     await adminPageManager.page.reload();
     await adminPageManager.domainsSideMenu.List.Manage.Accounts.click();

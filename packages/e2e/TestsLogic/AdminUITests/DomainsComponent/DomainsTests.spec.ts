@@ -116,8 +116,7 @@ test.describe('Admin. Domains tests. @AdminTests', async () => {
      await adminPageManager.domainsCreateTab.Buttons.Next.click();
     await adminPageManager.domainsCreateTab.Textboxes.GALFolderName.waitFor();
     await adminPageManager.domainsCreateTab.Buttons.Next.click();
-    await adminPageManager.domainsCreateTab.Buttons.Create.click();
-    await adminPageManager.baseAdminPage.WaitForNotificationWithTextHiding(notifications.itemCreated(testDomainName));
+    await adminPageManager.baseAdminPage.ClickAndAwaitNotification(adminPageManager.domainsCreateTab.Buttons.Create, notifications.itemCreated(testDomainName));
     await expect(adminPageManager.domainsSideMenu.Textboxes.TypeTheExactDomainName).toHaveValue(testDomainName);
     await adminPageManager.domainsSideMenu.List.Manage.Accounts.click();
     await adminPageManager.domainsAccountsList.ChooseAccountNamePartial(galsyncAccountName);
@@ -199,8 +198,7 @@ test.describe('Admin. Domains tests. @AdminTests', async () => {
       await adminPageManager.domainsSideMenu.SelectDomain(BaseTest.domain);
       await adminPageManager.domainsSideMenu.List.Details.GeneralSettings.click();
       await adminPageManager.domainsGlobalGeneralSettings.Input.MaxQuotaPerAccount.fill('1');
-      await adminPageManager.domainsGlobalGeneralSettings.Buttons.Save.click();
-      await adminPageManager.baseAdminPage.WaitForNotificationWithTextHiding(notifications.changeSaved);
+      await adminPageManager.baseAdminPage.ClickAndAwaitNotification(adminPageManager.domainsGlobalGeneralSettings.Buttons.Save, notifications.changeSaved);
       await pageManager.page.goto('/');
       await ensureMailTabReady(pageManager);
       await pageManager.sideMenu.OpenMenuTab(pageManager.sideMenu.SideMenuTabs.Settings);

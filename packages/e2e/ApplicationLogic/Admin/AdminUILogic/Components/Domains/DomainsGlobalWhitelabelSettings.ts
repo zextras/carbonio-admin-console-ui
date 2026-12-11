@@ -60,8 +60,7 @@ export class DomainsGlobalWhitelabelSettings extends BaseAdminPage {
       await this.Dropdowns.DarkMode.click();
       if (option === this.DarkModeOptions.Disabled) {
         await this.DarkModeOptions.Enabled.click();
-        await this.Buttons.Save.click();
-        await this.WaitForNotificationWithTextHiding(notifications.changeSaved);
+        await this.ClickAndAwaitNotification(this.Buttons.Save, notifications.changeSaved);
         await this.Dropdowns.DarkMode.click();
       };
       await option.click();
@@ -70,7 +69,6 @@ export class DomainsGlobalWhitelabelSettings extends BaseAdminPage {
       await option.clear();
       await option.fill(value);
     };
-    await this.Buttons.Save.click();
-    await this.WaitForNotificationWithTextHiding(notifications.changeSaved);
+    await this.ClickAndAwaitNotification(this.Buttons.Save, notifications.changeSaved);
   };
 };
