@@ -48,27 +48,23 @@ export class DeleteAdminAPI extends BaseAdminAPI {
     });
   };
 
-  async DeleteSystemAccounts(domainName: string) {
-    const systemAccounts = [
-      `__users_admins@${domainName}`,
-      `__domain_admins@${domainName}`,
-      `__groups_admins@${domainName}`,
-      `__helpdesk_admins@${domainName}`,
-    ];
-    for (const accountEmail of systemAccounts) {
-      try {
-        console.log('Deleting system account:', accountEmail);
-        await this.page.request.post(`${this.baseAdminUrl}${this.soapServiceUrl}${this.DeleteAccountRequest}`, {
-          data: {"Body": {"DeleteAccountRequest": {"_jsns": "urn:zimbraAdmin", "name": accountEmail}}, "Header": {"context": {"_jsns": "urn:zimbra", "session": {"type": "admin", "id": "34004", "_content": "34004"}, "account": {"by": "name", "_content": this.getAdminAccount()}, "userAgent": {"name": "CarbonioWebClient - Chrome 140.0.0.0 (Windows)", "version": "25.12.0_ZEXTRAS_202509 carbonio 202509 FOSS"}}}},
-        });
-        console.log('Successfully deleted system account:', accountEmail);
-      } catch (error) {
-        console.log('System account not found or already deleted:', accountEmail);
-      }
+  // Initialising a domain for delegated admins creates distribution lists in it (__domain_admins,
+  // __users_admins, __delegated_admins, ...). A domain that still has any cannot be deleted
+  // ("domain not empty"), so every list of the test domain is deleted first.
+  async DeleteDistributionLists(domainName: string) {
+    const response = await this.page.request.post(`${this.baseAdminUrl}${this.soapServiceUrl}${this.SearchDirectoryRequest}`, {
+      data: {"Body": {"SearchDirectoryRequest": {"_jsns": "urn:zimbraAdmin", "domain": domainName, "types": "distributionlists", "limit": 100, "offset": 0, "attrs": "zimbraId"}},
+        "Header": {"context": {"_jsns": "urn:zimbra", "account": {"by": "name", "_content": this.getAdminAccount()}}}},
+    });
+    expect(response.ok(), `Listing the distribution lists of ${domainName} should succeed: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy();
+    const lists: Array<{id: string, name: string}> = (await response.json()).Body.SearchDirectoryResponse?.dl ?? [];
+    for (const list of lists) {
+      await this.DeleteDistributionList(list.id);
     }
+    console.log(`Deleted ${lists.length} distribution lists of ${domainName}`);
   };
 
-  // Deletes a domain that a test created: its accounts, its system accounts, then the
+  // Deletes a domain that a test created: its accounts, its distribution lists, then the
   // domain, and waits until the domain list no longer has it. Does nothing if the
   // domain does not exist (the test failed before creating it).
   async DeleteTestDomain(domainName: string): Promise<void> {
@@ -82,16 +78,19 @@ export class DeleteAdminAPI extends BaseAdminAPI {
     if (accountIds.length > 0) {
       await this.DeleteAccount(accountIds);
     }
-    await this.DeleteSystemAccounts(domainName);
+    await this.DeleteDistributionLists(domainName);
     await this.DeleteDomain(domain.id);
     await expect.poll(hasDomain, {message: `Domain ${domainName} should be deleted`, timeout: 15_000}).toBe(false);
   };
 
-  // The API calls use the page's admin cookie. A test can replace it by logging in as
-  // another account (ATC02-06-07 logs in as a delegated admin), so log in again as the
-  // full admin and put its cookie back.
+  // The API calls use the page's cookies. A test can change them by logging in as another
+  // account (ATC02-06-07 logs in as a delegated admin), so log in again as the full admin and
+  // put its cookie back. The login page also sets ZX_AUTH_TOKEN, which the server uses before
+  // ZM_ADMIN_AUTH_TOKEN: left in place, the calls run as the delegated admin, who can see its
+  // own domain but whose token dies when its account is deleted ("auth credentials have expired").
   async RestoreAdminSession(): Promise<void> {
     const authToken = await AdminApiLoginMethod(this.getAdminAccount(), BaseTest.playwrightProjectsData.adminUsers.zextras.password);
+    await this.page.context().clearCookies({name: /^(ZM_ADMIN_AUTH_TOKEN|ZX_AUTH_TOKEN)$/});
     await this.page.context().addCookies([
       {name: 'ZM_ADMIN_AUTH_TOKEN', value: authToken, url: this.baseAdminUrl, secure: true, httpOnly: true},
     ]);

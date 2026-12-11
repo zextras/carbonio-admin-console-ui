@@ -119,18 +119,16 @@ async function deleteAccount(authToken, id) {
   await soapPost('DeleteAccountRequest', body, authToken);
 }
 
-async function deleteSystemAccounts(authToken, domainName) {
-  const systemAccounts = [
-    `__users_admins@${domainName}`,
-    `__domain_admins@${domainName}`,
-    `__groups_admins@${domainName}`,
-    `__helpdesk_admins@${domainName}`,
-  ];
-  for (const name of systemAccounts) {
-    try {
-      const body = { DeleteAccountRequest: { _jsns: 'urn:zimbraAdmin', name } };
-      await soapPost('DeleteAccountRequest', body, authToken);
-    } catch (_) {}
+// Initialising a domain for delegated admins creates distribution lists in it (__domain_admins,
+// __users_admins, __delegated_admins, ...). A domain that still has any cannot be deleted
+// ("domain not empty"), so every list of the test domain is deleted first.
+async function deleteDistributionLists(authToken, domainName) {
+  const body = {
+    SearchDirectoryRequest: { _jsns: 'urn:zimbraAdmin', domain: domainName, types: 'distributionlists', limit: 100, offset: 0, attrs: 'zimbraId' },
+  };
+  const data = await soapPost('SearchDirectoryRequest', body, authToken);
+  for (const list of data?.Body?.SearchDirectoryResponse?.dl ?? []) {
+    await soapPost('DeleteDistributionListRequest', { DeleteDistributionListRequest: { _jsns: 'urn:zimbraAdmin', id: list.id } }, authToken);
   }
 }
 
@@ -188,9 +186,9 @@ async function run() {
         }
       }
       try {
-        await deleteSystemAccounts(authToken, name);
+        await deleteDistributionLists(authToken, name);
       } catch (e) {
-        console.warn('cleanup-domains: delete system accounts', e.message);
+        console.warn('cleanup-domains: delete distribution lists', name, e.message);
       }
     }
     const domainIds = await getAdminIDs(authToken, defaultDomain);

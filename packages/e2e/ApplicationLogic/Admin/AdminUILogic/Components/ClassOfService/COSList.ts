@@ -7,13 +7,18 @@ export class COSList extends BaseAdminPage {
   }
 
   Containers  = {
-    COSListTable: this.page.getByRole('table'),
+    // By name: the page the test comes from can still show other tables (the Dashboard has two).
+    COSListTable: this.page.getByRole('table', {name: 'COS List', exact: true}),
   };
 
   Elements = {
-    SearchInput: this.page.getByRole('textbox', {name: "I'm looking for this Cos…", exact: true}),
+    SearchInput: this.page.getByRole('searchbox', {name: "I'm looking for this Cos…", exact: true}),
     ColumnHeader: (columnName: string) => this.Containers.COSListTable.getByRole('columnheader', {name: columnName, exact: true}),
-    ColumnCell: (cellText: string) => this.Containers.COSListTable.getByRole('cell', {name: cellText}),
+    // The Cos Name cell of a COS: the one with its "Copy <name>" button. Matching the cell by name alone
+    // also hits the actions cell ("General Information for <name>"). Case-insensitive: the list shows
+    // names in lowercase.
+    ColumnCell: (cosName: string) => this.Containers.COSListTable.getByRole('cell')
+      .filter({has: this.page.getByRole('button', {name: `Copy ${cosName}`})}),
   };
 
   async getColumnCellsTexts(columnName: string) {

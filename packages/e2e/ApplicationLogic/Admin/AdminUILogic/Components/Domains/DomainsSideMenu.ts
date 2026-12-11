@@ -1,4 +1,4 @@
-import {Page} from '@playwright/test';
+import {expect, Page} from '@playwright/test';
 import {BaseAdminPage} from '../../Pages/BaseAdminPage';
 
 export class DomainsSideMenu extends BaseAdminPage {
@@ -62,8 +62,12 @@ export class DomainsSideMenu extends BaseAdminPage {
     CreateButton: this.page.locator('"Create"'),
   };
 
+  // Right after the Domains page opens, the field can re-render while it loads and lose what was
+  // typed, so no suggestion ever shows. Type and pick again until the pick succeeds.
   async SelectDomain(domain: string) {
-    await this.Textboxes.TypeTheExactDomainName.fill(domain);
-    await this.Containers.DropdownContainer.getByRole('option', {name: domain, exact: true}).click();
+    await expect(async () => {
+      await this.Textboxes.TypeTheExactDomainName.fill(domain);
+      await this.Containers.DropdownContainer.getByRole('option', {name: domain, exact: true}).click({timeout: 5_000});
+    }, `Domain ${domain} should be selected`).toPass({timeout: 30_000});
   };
 };

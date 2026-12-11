@@ -139,8 +139,10 @@ test.describe('Admin. Domains tests. @AdminTests', async () => {
         await adminApiManager.delegatesAPI.clearDelegateRights(delegatingUser, delegatedUser, await adminApiManager.accountAPI.getAccountId(delegatedUser));
     });
 
-    test('ATC02-04-07. Delegate mailbox access and verify mail sending', async ({ adminPageManager, adminApiManager, pageManager, secondPageManager }) => {
+    // The sent mail is looked for in Sent, so Save to sent must be on in the default COS.
+    test('ATC02-04-07. Delegate mailbox access and verify mail sending', {lock: 'default-cos-save-to-sent'}, async ({ adminPageManager, adminApiManager, pageManager, secondPageManager }) => {
       BaseTest.doubleTimeout();
+      await adminApiManager.cosApi.enableCosToggle('default', adminApiManager.cosApi.CosToggles.SaveToSent);
       await adminApiManager.delegatesAPI.setDelegateReadAndSendAs(delegatingUser, delegatedUser);
       await adminPageManager.domainsSideMenu.SelectDomain(BaseTest.domain);
       await adminPageManager.domainsSideMenu.List.Manage.Accounts.click();

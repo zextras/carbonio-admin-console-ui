@@ -2,8 +2,10 @@ import {test, BaseTest} from '../../BaseTest';
 import {expect} from '@playwright/test';
 
 test.describe('Admin. Header tests. @AdminTests', async () => {
-  test.beforeEach(async ({adminPage}) => {
-    await adminPage.goto(BaseTest.baseAdminUrl);
+  // The adminPage fixture has already opened the console. Opening it again at the bare address
+  // made the console redirect and re-render while a test had a header menu open, closing it.
+  test.beforeEach(async ({adminPageManager}) => {
+    await expect(adminPageManager.home.Elements.Title).toBeVisible();
   });
 
   test.afterEach(async ({adminPage}) => {

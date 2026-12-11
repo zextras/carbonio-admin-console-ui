@@ -7,7 +7,7 @@ export async function AdminApiLoginMethod(login: string, password: string) {
     data: {"Body": {"AuthRequest": {"_jsns": "urn:zimbraAdmin", "csrfTokenSecured": "1", "persistAuthTokenCookie": "1", "account": {"by": "name", "_content": login}, "password": {"_content": password}}},
     },
   });
-  expect(response.ok(), 'API login request doesn`t bring success response').toBeTruthy();
+  expect(response.ok(), `API login request doesn't bring success response: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy();
   const body = await JSON.parse((await response.body()).toString());
 
   return body.Body.AuthResponse.authToken[0]._content;

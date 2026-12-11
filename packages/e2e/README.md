@@ -46,6 +46,7 @@ Each pass also runs two steps of its own: the `setup` project deletes the domain
 | `spam-prefix` | `MTAComponentFirst` | the spam subject prefix |
 | `delegate-users` | `Mailbox Delegation tests` in `DomainsTests` | accounts test198 and test199 |
 | `domain-quota` | `Domain Storage Quota tests` in `DomainsTests` | the quota of the test domain |
+| `default-cos-save-to-sent` | ATC05-02-24 in `COSComponent` and ATC02-04-07 in `DomainsTests` | Save to sent in the default COS |
 
 A new test that changes something other tests read needs a lock named after that state, or a place in one of the groups above. A test that fails only in a full run, and passes alone, usually lacks one.
 

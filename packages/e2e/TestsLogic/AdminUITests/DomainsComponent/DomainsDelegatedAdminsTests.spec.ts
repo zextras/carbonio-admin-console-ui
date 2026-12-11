@@ -35,8 +35,11 @@ test.describe("Admin. Domains tests. @AdminTests", async () => {
   });
 
   test.afterEach(async ({ adminPage, adminApiManager }, testInfo) => {
-    // ATC02-06-07 is the only test here that creates a domain; it deletes it here.
+    // ATC02-06-07 is the only test here that creates a domain; it deletes it here. The console
+    // is left first: logged in as the delegated admin, it renews that session in the background
+    // and would overwrite the admin cookie the deletion restores.
     if (testInfo.title.startsWith('ATC02-06-07.')) {
+      await adminPage.goto('about:blank');
       await adminApiManager.deleteAdminAPI.DeleteTestDomain(testDomainName);
     }
     await adminPage.close();

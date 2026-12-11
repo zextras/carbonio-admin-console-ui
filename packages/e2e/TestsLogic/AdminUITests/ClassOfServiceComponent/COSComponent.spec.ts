@@ -54,11 +54,7 @@ test.describe("Admin. Class of Service tests. @AdminTests", async () => {
     await adminPageManager.adminHeaderMenu.Buttons.Create.click();
     await adminPageManager.adminHeaderMenu.CreateMenu.NewCOS.click();
 
-    await adminPageManager.newCos.Inputs.сosName.fill(cosName);
-    await adminPageManager.newCos.Inputs.description.fill(cosDescription);
-    await adminPageManager.newCos.Inputs.notes.fill(cosNotes);
-    await adminPageManager.newCos.Buttons.Next.click();
-    await adminPageManager.baseAdminPage.ClickAndAwaitNotification(adminPageManager.newCos.Buttons.Create, notifications.itemCreated(cosName));
+    await adminPageManager.newCos.FillAndCreate(cosName, cosDescription, cosNotes);
 
     await expect(adminPageManager.generalInformation.Elements.Title).toBeVisible();
     await expect(adminPageManager.generalInformation.Elements.Name).toHaveValue(cosName.toLowerCase());
@@ -276,7 +272,7 @@ test.describe("Admin. Class of Service tests. @AdminTests", async () => {
     await adminPageManager.preferencesCOS.checkDropdownListsOpen();
   });
 
-  test("ATC05-02-24. Preferences. Toggle state should be changed after click @AdminTests", async ({ adminPageManager, adminApiManager }) => {
+  test("ATC05-02-24. Preferences. Toggle state should be changed after click @AdminTests", {lock: 'default-cos-save-to-sent'}, async ({ adminPageManager, adminApiManager }) => {
     await adminPageManager.adminSideMenu.OpenMenuTab(adminPageManager.adminSideMenu.SideMenuTabs.ClassOfService);
     await adminPageManager.classOfServiceSideMenu.SelectCOS(defaultCos);
     await adminPageManager.classOfServiceSideMenu.SideMenu.Preferences.click();

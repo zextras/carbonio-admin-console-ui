@@ -6,11 +6,12 @@ export class ServersList extends BaseAdminPage {
     super(page);
   };
 
+  // The storage servers list is a data table (apps/admin-ui-storage/src/views/servers-list/server-list-panel.tsx).
   Containers = {
-    TableContainer: this.page.locator('[class*="_tableContainer_"]'),
+    TableContainer: this.page.getByRole('table', {name: 'Servers List', exact: true}),
   };
 
   Elements = {
-    SearchField: this.page.locator('[name="Search for a Server"]'),
+    SearchField: this.page.getByRole('searchbox', {name: 'Search a server', exact: true}),
   };
 };

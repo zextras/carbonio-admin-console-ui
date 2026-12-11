@@ -6,6 +6,7 @@ import {NewMail} from '../Components/Mails/NewMail';
 import {SideMenu} from '../Components/SideMenu';
 import {SideSecondaryMailMenu} from '../Components/Mails/SideSecondaryMailMenu';
 import {MailsList} from '../Components/Mails/MailsList';
+import {MailDetails} from '../Components/Mails/MailDetails';
 import {Calendar} from '../Components/Calendars/Calendar';
 import {SideSecondaryChatsWscMenu} from '../Components/Chats/SideSecondaryChatsWscMenu';
 import {NewChatsWscModal} from '../Components/Chats/Modals/NewChatsWscModal';
@@ -23,6 +24,7 @@ export class PageManager {
   newMail;
   sideSecondaryMailMenu;
   mailsList;
+  mailDetails;
   calendar;
   sideSecondaryChatsWscMenu;
   chatsWscInfo;
@@ -39,6 +41,7 @@ export class PageManager {
     this.newMail = new NewMail(page);
     this.sideSecondaryMailMenu = new SideSecondaryMailMenu(page);
     this.mailsList = new MailsList(page);
+    this.mailDetails = new MailDetails(page);
     this.calendar = new Calendar(page);
     this.sideSecondaryChatsWscMenu = new SideSecondaryChatsWscMenu(page);
     this.chatsWscInfo = new ChatWscInfo(page);

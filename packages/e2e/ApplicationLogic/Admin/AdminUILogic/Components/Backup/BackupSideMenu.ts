@@ -6,14 +6,24 @@ export class BackupSideMenu extends BaseAdminPage {
     super(page);
   }
 
+  // Both sections have an "Advanced" entry. The Server Specifics entries are looked up in the
+  // smallest block holding that section's header and its entries. The Global Server Settings
+  // block contains the Server Specifics one, so its "Advanced" is the first of the two: the
+  // global section comes first in the menu.
+  private readonly ServerSpecificsHeader = this.page.getByRole('button', {name: 'Server Specifics', exact: true});
+  private readonly ServerSection = this.page.locator('div')
+    .filter({has: this.ServerSpecificsHeader})
+    .filter({has: this.page.getByRole('button', {name: 'Configuration', exact: true})})
+    .last();
+
   SideMenu = {
-    GlobalServerSettings: this.page.locator('"Global Server Settings"'),
-    ServersList: this.page.locator('"Servers List"'),
-    ServerConfig: this.page.locator('"Server Config"').nth(1),
-    Advanced: this.page.locator('"Advanced"').nth(1),
-    ServerSpecifics: this.page.locator('"Server Specifics"'),
-    Configuration: this.page.locator('"Configuration"'),
-    AdvancedConfiguration: this.page.locator('"Advanced"').nth(2),
+    GlobalServerSettings: this.page.getByRole('button', {name: 'Global Server Settings', exact: true}),
+    ServersList: this.page.getByRole('button', {name: 'Servers List', exact: true}),
+    ServerConfig: this.page.getByRole('button', {name: 'Server Config', exact: true}),
+    Advanced: this.page.getByRole('button', {name: 'Advanced', exact: true}).first(),
+    ServerSpecifics: this.ServerSpecificsHeader,
+    Configuration: this.ServerSection.getByRole('button', {name: 'Configuration', exact: true}),
+    AdvancedConfiguration: this.ServerSection.getByRole('button', {name: 'Advanced', exact: true}),
   };
 
   Textboxes = {

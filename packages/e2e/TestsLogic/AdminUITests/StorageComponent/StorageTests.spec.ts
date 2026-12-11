@@ -26,7 +26,7 @@ test.describe('Admin. Storage tests. @AdminTests', async () => {
 
   test('ATC03-02-03. Verify "Search for a Server" input should be visible', async ({adminPageManager}) => {
     await adminPageManager.storageSideMenu.List.GlobalServers.ServersList.click();
-    await expect(adminPageManager.serversList.Elements.SearchField, '"Search for a Server" input should be visible').toBeVisible();
+    await expect(adminPageManager.serversList.Elements.SearchField, '"Search a server" input should be visible').toBeVisible();
   });
 
   test('ATC03-02-04. Verify Servers list table should be visible', async ({adminPageManager}) => {

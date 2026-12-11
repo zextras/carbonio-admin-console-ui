@@ -21,7 +21,8 @@ test.describe('Admin. Class of Service tests. @AdminTests', async () => {
     await adminPageManager.adminSideMenu.OpenMenuTab(adminPageManager.adminSideMenu.SideMenuTabs.ClassOfService);
     await expect(adminPageManager.cosList.Containers.COSListTable, 'COS List table should be visible').toBeVisible();
     await expect(adminPageManager.cosList.Elements.ColumnHeader("Cos Name"), 'Cos Name column should be visible').toBeVisible();
-    await expect(adminPageManager.cosList.Elements.ColumnHeader("Status"), 'Status column should be visible').toBeVisible();
+    // The Status column was removed when the list became a data table (60d79f654).
+    await expect(adminPageManager.cosList.Elements.ColumnHeader("Description"), 'Description column should be visible').toBeVisible();
   });
 
   test('ATC05-01-02. Verify Search in COS List is working  @AdminTests', async ({adminPageManager, adminApiManager}, testInfo) => { 
