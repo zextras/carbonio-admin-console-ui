@@ -25,7 +25,7 @@ export const useDistributionListAction = (listId: string) => {
     mutationFn: (vars: DistributionListActionVars) => distributionListAction(vars.dl, vars.action),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: domainQueryKeys.distributionList(listId) });
-      void queryClient.invalidateQueries({ queryKey: domainQueryKeys.distributionLists() });
+      void queryClient.invalidateQueries({ queryKey: domainQueryKeys.distributionLists.base() });
       void queryClient.invalidateQueries({
         queryKey: domainQueryKeys.distributionListGrants(listId),
       });

@@ -20,7 +20,7 @@ export const useDeleteMailingListAlias = (listId: string) => {
     mutationFn: (alias: string) => deleteMailingListAliasRequest(listId, alias),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: domainQueryKeys.distributionList(listId) });
-      void queryClient.invalidateQueries({ queryKey: domainQueryKeys.distributionLists() });
+      void queryClient.invalidateQueries({ queryKey: domainQueryKeys.distributionLists.base() });
     },
   });
 };
