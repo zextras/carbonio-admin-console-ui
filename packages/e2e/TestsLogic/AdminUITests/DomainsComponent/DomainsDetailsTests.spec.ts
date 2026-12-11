@@ -31,7 +31,7 @@ test.describe("Admin. Domains Details tests. @AdminTests", async () => {
       await adminApiManager.resetAPI.ResetDomainTheme();
     });
 
-    test("ATC02-02-01. Details: Enable a domain dark mode. Dark mode should be visible. @serial @AdminTests", async ({ adminPageManager, page }) => {
+    test("ATC02-02-01. Details: Enable a domain dark mode. Dark mode should be visible. @AdminTests", async ({ adminPageManager, page }) => {
       BaseTest.doubleTimeout();
       test.fail(true, "Issue #91");
       await SetDomainTheme({ adminPageManager }, adminPageManager.domainsDetailsWhitelabelSettings.SetThemeOption.DarkModeEnabled);
@@ -41,7 +41,7 @@ test.describe("Admin. Domains Details tests. @AdminTests", async () => {
       await page.close();
     });
 
-    test("ATC02-02-02. Details: Disable a domain dark mode. Dark mode should not be visible. @serial @AdminTests", async ({ adminPageManager, page }) => {
+    test("ATC02-02-02. Details: Disable a domain dark mode. Dark mode should not be visible. @AdminTests", async ({ adminPageManager, page }) => {
       BaseTest.doubleTimeout();
       await SetDomainTheme({ adminPageManager }, adminPageManager.domainsDetailsWhitelabelSettings.SetThemeOption.DarkModeDisabled);
       await page.reload();
@@ -49,7 +49,7 @@ test.describe("Admin. Domains Details tests. @AdminTests", async () => {
       await page.close();
     });
 
-    test("ATC02-02-03. Details: Add browser tab title for end-user. New title should be visible on web browser tab. @serial @AdminTests", async ({ adminPageManager, page, pageManager }) => {
+    test("ATC02-02-03. Details: Add browser tab title for end-user. New title should be visible on web browser tab. @AdminTests", async ({ adminPageManager, page, pageManager }) => {
       BaseTest.doubleTimeout();
       await SetDomainTheme({ adminPageManager }, adminPageManager.domainsDetailsWhitelabelSettings.SetThemeOption.Title, text);
       await page.reload();
@@ -59,7 +59,7 @@ test.describe("Admin. Domains Details tests. @AdminTests", async () => {
       await page.close();
     });
 
-    test("ATC02-02-04. Details: Add copyright information text for end-user. New text should be visible at the bottom of login form. @serial @AdminTests", async ({ adminPageManager, page, browser }) => {
+    test("ATC02-02-04. Details: Add copyright information text for end-user. New text should be visible at the bottom of login form. @AdminTests", async ({ adminPageManager, page, browser }) => {
       BaseTest.doubleTimeout();
       await SetDomainTheme({ adminPageManager }, adminPageManager.domainsDetailsWhitelabelSettings.SetThemeOption.CopyrightsInformation, text);
       await page.waitForLoadState("domcontentloaded");
@@ -68,7 +68,7 @@ test.describe("Admin. Domains Details tests. @AdminTests", async () => {
       await pageManager.page.close();
     });
 
-    test("ATC02-02-05. Details: Add light mode logo for end-user Login Page. New logo should be visible. @serial @AdminTests", async ({ adminPageManager, page, browser }) => {
+    test("ATC02-02-05. Details: Add light mode logo for end-user Login Page. New logo should be visible. @AdminTests", async ({ adminPageManager, page, browser }) => {
       BaseTest.doubleTimeout();
       await SetDomainTheme({ adminPageManager }, adminPageManager.domainsDetailsWhitelabelSettings.SetThemeOption.LightLoginLogo, BaseTest.filePath.AdminLogo);
       await page.waitForLoadState("domcontentloaded");
@@ -77,7 +77,7 @@ test.describe("Admin. Domains Details tests. @AdminTests", async () => {
       await pageManager.page.close();
     });
 
-    test("ATC02-02-06. Details: Add light mode logo for end-user WebApp. New logo should be visible. @serial @AdminTests", async ({ adminPageManager, page, pageManager }) => {
+    test("ATC02-02-06. Details: Add light mode logo for end-user WebApp. New logo should be visible. @AdminTests", async ({ adminPageManager, page, pageManager }) => {
       BaseTest.doubleTimeout();
       await SetDomainTheme({ adminPageManager }, adminPageManager.domainsDetailsWhitelabelSettings.SetThemeOption.LightWebAppLogo, BaseTest.filePath.AdminLogo);
       await page.reload();
@@ -85,7 +85,7 @@ test.describe("Admin. Domains Details tests. @AdminTests", async () => {
       await page.close();
     });
 
-    test("ATC02-02-08. Details: Add dark mode logo for end-user WebApp. New logo should be visible. @serial @AdminTests", async ({ adminPageManager, page, pageManager }) => {
+    test("ATC02-02-08. Details: Add dark mode logo for end-user WebApp. New logo should be visible. @AdminTests", async ({ adminPageManager, page, pageManager }) => {
       BaseTest.doubleTimeout();
       await SetDomainTheme({ adminPageManager }, adminPageManager.domainsDetailsWhitelabelSettings.SetThemeOption.DarkWebAppLogo, BaseTest.filePath.AdminLogo);
       await page.reload();
@@ -93,7 +93,7 @@ test.describe("Admin. Domains Details tests. @AdminTests", async () => {
       await page.close();
     });
 
-    test("ATC02-02-09. Details: Add light mode background for end-user Login Page. New background should be visible. @serial @AdminTests", async ({ adminPageManager, page, browser }) => {
+    test("ATC02-02-09. Details: Add light mode background for end-user Login Page. New background should be visible. @AdminTests", async ({ adminPageManager, page, browser }) => {
       BaseTest.doubleTimeout();
       await SetDomainTheme({ adminPageManager }, adminPageManager.domainsDetailsWhitelabelSettings.SetThemeOption.LightLoginBackground, BaseTest.filePath.AdminBackground);
       await page.waitForLoadState("domcontentloaded");

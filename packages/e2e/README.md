@@ -20,16 +20,17 @@ Always run the suite through `pnpm --filter`, or from this folder with `npx play
 - With `CI=true` the tests run without a window, with six workers and one retry. The tests of one file share the workers too (see "Parallel tests, groups and locks"). Without it they open browser windows and do not retry.
 - Traces of failed tests go to `test-results/`, Allure results to `allure-results/`.
 
-### Two passes
+### One run
 
-Fifteen tests are tagged `@serial`. They change settings shared by the whole domain (dark mode, logos, backgrounds, browser tab title, copyright), so run them after all the others, with one worker:
+All the tests run in one command:
 
 ```bash
-STAGING=https://localhost/ DOMAIN=demo.zextras.io pnpm --filter @zextras/admin-ui-e2e e2e --project=chromium --grep-invert='@serial' --output test-results/parallel
-STAGING=https://localhost/ DOMAIN=demo.zextras.io pnpm --filter @zextras/admin-ui-e2e e2e --project=chromium --grep='@serial' --workers=1 --output test-results/serial
+STAGING=https://localhost/ DOMAIN=demo.zextras.io pnpm --filter @zextras/admin-ui-e2e e2e --project=chromium
 ```
 
-Each pass also runs two steps of its own: the `setup` project deletes the domains left by earlier runs before the first test, and the `cleanup` project deletes the ones the pass left after the last test. They run whatever `--grep` you pass, so the listed totals are the tests plus 2. Only the domains the tests create, named `<prefix>test-domain.com`, are deleted (`scripts/cleanup-domains.js`); the server's own domains, and its default domain whatever its name, are kept. Deleting the default domain (`carbonio.localhost` on k3d) would make the mailbox health check fail, and Kubernetes would restart the mailbox every few minutes. The only test that creates a domain, ATC02-06-07, deletes it at the end.
+The white-label tests change the theme shared by the whole server and the test domain (dark mode, logos, backgrounds, browser tab title, copyright). They no longer need a second pass with one worker: the `white-label` lock (below) runs them one at a time while the other tests keep running, and each resets the theme before and after itself.
+
+Each run also runs two steps of its own: the `setup` project deletes the domains left by earlier runs before the first test, and the `cleanup` project deletes the ones the run left after the last test. They run whatever `--grep` you pass, so the listed totals are the tests plus 2. Only the domains the tests create, named `<prefix>test-domain.com`, are deleted (`scripts/cleanup-domains.js`); the server's own domains, and its default domain whatever its name, are kept. Deleting the default domain (`carbonio.localhost` on k3d) would make the mailbox health check fail, and Kubernetes would restart the mailbox every few minutes. The only test that creates a domain, ATC02-06-07, deletes it at the end.
 
 ### Parallel tests, groups and locks
 
@@ -46,11 +47,12 @@ Each pass also runs two steps of its own: the `setup` project deletes the domain
 | `spam-prefix` | `MTAComponentFirst` | the spam subject prefix |
 | `delegate-users` | `Mailbox Delegation tests` in `DomainsTests` | accounts test198 and test199 |
 | `domain-quota` | `Domain Storage Quota tests` in `DomainsTests` | the quota of the test domain |
+| `custom-cos` | `COSComponent` and `COSListTests` | the custom COSes, which both files delete |
 | `default-cos-save-to-sent` | ATC05-02-24 in `COSComponent` and ATC02-04-07 in `DomainsTests` | Save to sent in the default COS |
 
 A new test that changes something other tests read needs a lock named after that state, or a place in one of the groups above. A test that fails only in a full run, and passes alone, usually lacks one.
 
-Tags: `@AdminTests` on every test, `@smoke` on nine tests for a quick check, `@serial` on the fifteen above.
+Tags: `@AdminTests` on every test, `@smoke` on nine tests for a quick check.
 
 ## Accounts
 

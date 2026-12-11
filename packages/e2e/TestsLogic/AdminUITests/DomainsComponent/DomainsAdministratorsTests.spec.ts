@@ -5,6 +5,7 @@ test.describe('Admin. Domains tests. @AdminTests', async () => {
   test.beforeEach(async ({adminPageManager}) => {
     BaseTest.setAdminSuite.domains();
     await adminPageManager.adminSideMenu.OpenMenuTab(adminPageManager.adminSideMenu.SideMenuTabs.Domains);
+    await adminPageManager.domainsList.WaitUntilOpen();
     await adminPageManager.domainsSideMenu.List.Global.Administrators.click();
   });
 

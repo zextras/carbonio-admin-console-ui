@@ -12,6 +12,7 @@ test.describe('Admin. Domains Global tests. @AdminTests', async () => {
     BaseTest.setAdminSuite.domains();
     text = BaseTest.getUniquePrefix(testInfo) + ' Autotest Text';
     await adminPageManager.adminSideMenu.OpenMenuTab(adminPageManager.adminSideMenu.SideMenuTabs.Domains);
+    await adminPageManager.domainsList.WaitUntilOpen();
   });
 
   test.afterEach(async ({adminPage}) => {
@@ -37,7 +38,7 @@ test.describe('Admin. Domains Global tests. @AdminTests', async () => {
       await apiManager.settingsTabAPI.SettingsTabAPI(BaseTest.userForLogin.login, 'disabled');
     });
 
-    test('ATC02-03-01. Global: Add browser tab title for end-user. New title should be visible on web browser tab. @serial @AdminTests', async ({adminPageManager, page, pageManager}) => {
+    test('ATC02-03-01. Global: Add browser tab title for end-user. New title should be visible on web browser tab. @AdminTests', async ({adminPageManager, page, pageManager}) => {
       test.fail(true, "Title is not applied.")
       BaseTest.doubleTimeout();
       await SetGlobalTheme({adminPageManager}, adminPageManager.domainsGlobalWhitelabelSettings.SetThemeOption.Title, text);
@@ -47,7 +48,7 @@ test.describe('Admin. Domains Global tests. @AdminTests', async () => {
       await page.close();
     });
 
-    test('ATC02-03-02. Global: Add copyright information text for end-user. New text should be visible at the bottom of login form. @serial @AdminTests', async ({adminPageManager, page, browser}) => {
+    test('ATC02-03-02. Global: Add copyright information text for end-user. New text should be visible at the bottom of login form. @AdminTests', async ({adminPageManager, page, browser}) => {
       BaseTest.doubleTimeout();
       await SetGlobalTheme({adminPageManager}, adminPageManager.domainsGlobalWhitelabelSettings.SetThemeOption.CopyrightsInformation, text);
       await page.waitForLoadState('domcontentloaded');
@@ -56,7 +57,7 @@ test.describe('Admin. Domains Global tests. @AdminTests', async () => {
       await pageManager.page.close();
     });
 
-    test('ATC02-03-03. Global: Add light mode logo for end-user Login Page. New logo should be visible. @serial @AdminTests', async ({adminPageManager, page, browser}) => {
+    test('ATC02-03-03. Global: Add light mode logo for end-user Login Page. New logo should be visible. @AdminTests', async ({adminPageManager, page, browser}) => {
       BaseTest.doubleTimeout();
       await SetGlobalTheme({adminPageManager}, adminPageManager.domainsGlobalWhitelabelSettings.SetThemeOption.LightLoginLogo, BaseTest.filePath.AdminLogo);
       await page.waitForLoadState('domcontentloaded');
@@ -66,7 +67,7 @@ test.describe('Admin. Domains Global tests. @AdminTests', async () => {
       await pageManager.page.close();
     });
 
-    test('ATC02-03-04. Global: Add light mode logo for end-user WebApp. New logo should be visible. @serial @AdminTests', async ({adminPageManager, page, pageManager}) => {
+    test('ATC02-03-04. Global: Add light mode logo for end-user WebApp. New logo should be visible. @AdminTests', async ({adminPageManager, page, pageManager}) => {
       BaseTest.doubleTimeout();
       await SetGlobalTheme({adminPageManager}, adminPageManager.domainsGlobalWhitelabelSettings.SetThemeOption.LightWebAppLogo, BaseTest.filePath.AdminLogo);
       await page.reload();
@@ -82,7 +83,7 @@ test.describe('Admin. Domains Global tests. @AdminTests', async () => {
       await setEndUserDarkModeViaSettings(pageManager, 'disabled');
     });
 
-    test('ATC02-03-07. Global: Add light mode background for end-user Login Page. New background should be visible. @serial @AdminTests', async ({adminPageManager, page, browser}) => {
+    test('ATC02-03-07. Global: Add light mode background for end-user Login Page. New background should be visible. @AdminTests', async ({adminPageManager, page, browser}) => {
       BaseTest.doubleTimeout();
       await SetGlobalTheme({adminPageManager}, adminPageManager.domainsGlobalWhitelabelSettings.SetThemeOption.LightLoginBackground, BaseTest.filePath.AdminBackground);
       await page.waitForLoadState('domcontentloaded');
@@ -91,7 +92,7 @@ test.describe('Admin. Domains Global tests. @AdminTests', async () => {
       await pageManager.page.close();
     });
 
-    test('ATC02-03-09. Global: Enable a dark mode. Dark mode should be visible. @serial @AdminTests', async ({adminPageManager, page}) => {
+    test('ATC02-03-09. Global: Enable a dark mode. Dark mode should be visible. @AdminTests', async ({adminPageManager, page}) => {
       BaseTest.doubleTimeout();
       test.fail(true, 'Issue #59');
       await SetGlobalTheme({adminPageManager}, adminPageManager.domainsGlobalWhitelabelSettings.SetThemeOption.DarkModeEnabled);
@@ -100,7 +101,7 @@ test.describe('Admin. Domains Global tests. @AdminTests', async () => {
       await page.close();
     });
 
-    test('ATC02-03-10. Global: Disable a dark mode. Dark mode should not be visible. @serial @AdminTests', async ({adminPageManager, page}) => {
+    test('ATC02-03-10. Global: Disable a dark mode. Dark mode should not be visible. @AdminTests', async ({adminPageManager, page}) => {
       BaseTest.doubleTimeout();
       await SetGlobalTheme({adminPageManager}, adminPageManager.domainsGlobalWhitelabelSettings.SetThemeOption.DarkModeDisabled);
       await page.reload();

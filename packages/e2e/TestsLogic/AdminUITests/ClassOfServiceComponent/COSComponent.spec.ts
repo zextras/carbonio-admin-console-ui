@@ -5,8 +5,9 @@ import { notifications } from "../../../ApplicationLogic/Application/appData/app
 import { CosPreferenceDefaultsDiffer } from "../knownIssues";
 
 test.describe("Admin. Class of Service tests. @AdminTests", async () => {
-  // The tests share the default COS toggles, and afterAll deletes every custom COS.
-  test.describe.configure({mode: 'default'});
+  // The tests share the default COS toggles, and afterAll deletes every custom COS. COSListTests
+  // deletes them too, so both files hold the custom-cos lock.
+  test.describe.configure({mode: 'default', lock: 'custom-cos'});
 
   const defaultCos = "default";
 

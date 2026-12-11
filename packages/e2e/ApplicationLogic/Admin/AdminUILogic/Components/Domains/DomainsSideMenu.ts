@@ -12,6 +12,8 @@ export class DomainsSideMenu extends BaseAdminPage {
   };
 
   List = {
+    // The Global entries pick the first match on the page, so they are right only once the Global
+    // section is shown: call domainsList.WaitUntilOpen() after opening the Domains tab.
     Global: {
       Header: this.page.locator('ds-text[size="small"]:text-is("Global")'),
       Settings: this.page.getByRole('button', {name: 'Settings', exact: true}),
