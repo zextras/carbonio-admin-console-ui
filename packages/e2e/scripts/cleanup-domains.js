@@ -19,17 +19,24 @@ async function soapPost(requestName, body, authToken) {
   const header = {
     context: {
       _jsns: 'urn:zimbra',
-      account: { by: 'name', _content: adminLogin.includes('@') ? adminLogin : adminLogin + '@' + (process.env.DOMAIN || 'demo.zextras.io') },
       userAgent: { name: 'CarbonioWebClient', version: 'cleanup-domains' },
     },
   };
-  if (authToken) header.context.authToken = [{ _content: authToken }];
+  // Only with a token: an `account` in the context of the AuthRequest itself makes the
+  // server look for a token and answer 422 "no valid authtoken present".
+  if (authToken) {
+    header.context.account = { by: 'name', _content: adminLogin.includes('@') ? adminLogin : adminLogin + '@' + (process.env.DOMAIN || 'demo.zextras.io') };
+    header.context.authToken = [{ _content: authToken }];
+  }
   const res = await fetch(soapUrl + requestName, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ Body: body, Header: header }),
   });
-  if (!res.ok) throw new Error(`${requestName} failed: ${res.status}`);
+  if (!res.ok) {
+    const reason = await res.json().then((data) => data?.Body?.Fault?.Reason?.Text, () => undefined);
+    throw new Error(`${requestName} failed: ${res.status}${reason ? ` ${reason}` : ''}`);
+  }
   return res.json();
 }
 
@@ -140,9 +147,19 @@ async function deleteDomain(authToken, id) {
 }
 
 async function run() {
+  // Without a login or a domain list nothing can be cleaned: fail, so that it is noticed.
+  let authToken;
+  let domainNames;
   try {
-    const authToken = await adminAuth();
-    const domainNames = await getAdminNames(authToken);
+    authToken = await adminAuth();
+    domainNames = await getAdminNames(authToken);
+  } catch (e) {
+    console.error('cleanup-domains:', e.message);
+    process.exit(1);
+  }
+  // A failure on one account or domain is only a warning: the others are still deleted.
+  let deleted = 0;
+  try {
     for (const domain of domainNames) {
       const name = domain.name;
       const accountIds = await getAccountIDs(authToken, name);
@@ -159,11 +176,11 @@ async function run() {
         console.warn('cleanup-domains: delete system accounts', e.message);
       }
     }
-    await new Promise((r) => setTimeout(r, 2000));
     const domainIds = await getAdminIDs(authToken);
     for (const id of domainIds) {
       try {
         await deleteDomain(authToken, id);
+        deleted += 1;
       } catch (e) {
         console.warn('cleanup-domains: delete domain', id, e.message);
       }
@@ -171,6 +188,7 @@ async function run() {
   } catch (e) {
     console.warn('cleanup-domains:', e.message);
   }
+  console.log(`cleanup-domains: deleted ${deleted} domains`);
   process.exit(0);
 }
 
