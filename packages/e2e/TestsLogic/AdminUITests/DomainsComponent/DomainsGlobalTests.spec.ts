@@ -25,7 +25,7 @@ test.describe('Admin. Domains Global tests. @AdminTests', async () => {
 
   // These tests change the global and domain theme and check it in the end-user app,
   // so the theme is reset and the end-user app reloaded around each of them.
-  test.describe('White-label theme', () => {
+  test.describe('White-label theme', {lock: 'white-label'}, () => {
     test.beforeEach(async ({adminApiManager, apiManager, page}) => {
       await resetTheme({adminApiManager});
       await apiManager.settingsTabAPI.SettingsTabAPI(BaseTest.userForLogin.login, 'disabled');

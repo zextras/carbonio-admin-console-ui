@@ -126,7 +126,8 @@ test.describe('Admin. Domains tests. @AdminTests', async () => {
   });
 
 
-  test.describe('Mailbox Delegation tests', () => {
+  // The delegation tests use the fixed users test198 and test199.
+  test.describe('Mailbox Delegation tests', {lock: 'delegate-users'}, () => {
     test.beforeEach(async ({ apiManager, secondApiManager, adminApiManager }) => {
         await apiManager.mailsAPI.DeleteMailsViaAPI(delegatingUser);
         await secondApiManager.mailsAPI.DeleteMailsViaAPI(delegatedUser);
@@ -179,7 +180,8 @@ test.describe('Admin. Domains tests. @AdminTests', async () => {
     });
   });
 
-  test.describe('Domain Storage Quota tests', () => {
+  // The quota tests change the quota of the test domain itself.
+  test.describe('Domain Storage Quota tests', {lock: 'domain-quota'}, () => {
     test.beforeEach(async ({ adminApiManager }) => {
       await adminApiManager.deleteAdminAPI.DeleteDomainQuota(BaseTest.domain);
     });

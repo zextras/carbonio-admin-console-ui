@@ -48,6 +48,9 @@ const test = baseTest.extend<{page: Page, pageManager: PageManager, apiManager: 
 });
 
 test.describe('Admin. Domains - User Account Settings tests. @AdminTests', async () => {
+  // The tests change the same three fixed accounts (test157 to test159).
+  test.describe.configure({mode: 'default', lock: 'account-settings-users'});
+
   let dateTimePrefix: string;
   let groupTitle: string;
   let mailSubject: string;

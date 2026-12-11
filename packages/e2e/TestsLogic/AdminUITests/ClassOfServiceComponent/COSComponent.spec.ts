@@ -5,6 +5,9 @@ import { notifications } from "../../../ApplicationLogic/Application/appData/app
 import { CosPreferenceDefaultsDiffer } from "../knownIssues";
 
 test.describe("Admin. Class of Service tests. @AdminTests", async () => {
+  // The tests share the default COS toggles, and afterAll deletes every custom COS.
+  test.describe.configure({mode: 'default'});
+
   const defaultCos = "default";
 
   test.beforeAll(async ({ adminApiManager }) => {

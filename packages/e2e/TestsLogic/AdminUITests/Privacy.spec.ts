@@ -3,6 +3,9 @@ import {expect} from '@playwright/test';
 import { notifications } from '../../ApplicationLogic/Application/appData/appConstants';
 
 test.describe('Admin. Privacy Settings. @AdminTests', async () => {
+  // The tests switch the same three server-wide privacy settings.
+  test.describe.configure({mode: 'default', lock: 'privacy-toggles'});
+
   const ToggleNames = {
     sendFullErrorData: 'Send full error data',
     allowDataAnalytics: 'Allow data analytics',

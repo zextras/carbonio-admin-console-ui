@@ -2,6 +2,9 @@ import {BaseTest, test} from '../../BaseTest';
 import {expect} from '@playwright/test';
 
 test.describe('Admin. Class of Service tests. @AdminTests', async () => {
+  // afterAll deletes every custom COS, so it must run once, after all the tests.
+  test.describe.configure({mode: 'default'});
+
   test.beforeEach(async ({adminPageManager}) => {
     await expect(adminPageManager.home.Elements.Title).toBeVisible();
   });

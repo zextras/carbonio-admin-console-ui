@@ -3,6 +3,9 @@ import { expect } from '@playwright/test';
 import {MtaMyOriginNotSet} from '../knownIssues';
 
 test.describe('Admin. Mail Transfer Agent Test. @AdminTests', async () => {
+  // One test saves the spam subject prefix that another one expects empty.
+  test.describe.configure({mode: 'default', lock: 'spam-prefix'});
+
   test.beforeEach(async ({adminPageManager}) => {
     BaseTest.setAdminSuite.mailTransferAgent();
     await adminPageManager.adminSideMenu.OpenMenuTab(adminPageManager.adminSideMenu.SideMenuTabs.MailTransferAgent);

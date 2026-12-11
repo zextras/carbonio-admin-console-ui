@@ -17,7 +17,7 @@ Always run the suite through `pnpm --filter`, or from this folder with `npx play
 - `STAGING` is the address of the web app. The admin console is the same address on port 6071.
 - `DOMAIN` is the mail domain of the test accounts.
 - On k3d, add `NODE_EXTRA_CA_CERTS=<carbonio-podman-k3s>/certs/zextras-dev-ca.crt`, because the server certificate is signed by the team CA.
-- With `CI=true` the tests run without a window, with six workers and one retry. Without it they open browser windows and do not retry.
+- With `CI=true` the tests run without a window, with six workers and one retry. The tests of one file share the workers too (see "Parallel tests, groups and locks"). Without it they open browser windows and do not retry.
 - Traces of failed tests go to `test-results/`, Allure results to `allure-results/`.
 
 ### Two passes
@@ -30,6 +30,24 @@ STAGING=https://localhost/ DOMAIN=demo.zextras.io pnpm --filter @zextras/admin-u
 ```
 
 Each pass also runs two steps of its own: the `setup` project deletes the domains left by earlier runs before the first test, and the `cleanup` project deletes the ones the pass left after the last test. They run whatever `--grep` you pass, so the listed totals are the tests plus 2. Except for `demo.zextras.io`, every domain on the server is deleted (`scripts/cleanup-domains.js`). The only test that creates a domain, ATC02-06-07, deletes it at the end.
+
+### Parallel tests, groups and locks
+
+`fullyParallel` is on: every test is its own unit, so the tests of one file spread over all the workers. Tests that share state on the server are kept apart in two ways:
+
+- **Files that run in order** in one worker, with `test.describe.configure({mode: 'default'})`: `COSComponent` and `COSListTests` (their `afterAll` deletes every custom COS, so it must run once), `DomainsUserAccountSettingsTests`, `Privacy` and `MTAComponentFirst`.
+- **Locks**: tests with the same lock never run at the same time, even in different files, while all other tests keep running.
+
+| Lock | Tests | Shared state |
+|---|---|---|
+| `white-label` | the `White-label theme` groups in `DomainsGlobalTests` and `DomainsDetailsTests` | the global and domain theme |
+| `account-settings-users` | `DomainsUserAccountSettingsTests` | accounts test157 to test159 |
+| `privacy-toggles` | `Privacy` | three server-wide privacy settings |
+| `spam-prefix` | `MTAComponentFirst` | the spam subject prefix |
+| `delegate-users` | `Mailbox Delegation tests` in `DomainsTests` | accounts test198 and test199 |
+| `domain-quota` | `Domain Storage Quota tests` in `DomainsTests` | the quota of the test domain |
+
+A new test that changes something other tests read needs a lock named after that state, or a place in one of the groups above. A test that fails only in a full run, and passes alone, usually lacks one.
 
 Tags: `@AdminTests` on every test, `@smoke` on nine tests for a quick check, `@serial` on the fifteen above.
 
