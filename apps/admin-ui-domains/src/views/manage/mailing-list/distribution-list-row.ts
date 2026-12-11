@@ -4,8 +4,6 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import type { StatusBadgeTone } from '@zextras/ui-components';
-
 import type { DistributionListDirectoryEntry } from '../../../services/use-distribution-list-directory';
 
 type Attribute = {
@@ -44,14 +42,4 @@ export function flattenDistributionListAttributes(
 		zimbraHideInGal: map.zimbraHideInGal ?? 'FALSE',
 		description: map.description ?? '',
 	};
-}
-
-export function getMailStatusBadgeTone(status: string): StatusBadgeTone {
-	if (status === 'enabled') {
-		return 'success';
-	}
-	if (status === 'disabled') {
-		return 'danger';
-	}
-	return 'neutral';
 }

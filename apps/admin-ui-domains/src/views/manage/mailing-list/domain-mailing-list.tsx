@@ -22,7 +22,6 @@ import {
 	DataTableToolbar,
 	ModalOverlay,
 	removeFilterChip,
-	StatusBadge,
 } from '@zextras/ui-components';
 import {
 	buildSearchFilterQuery,
@@ -50,7 +49,6 @@ import { useCreateMailingListFlow } from './create-mailing-list/use-create-maili
 import {
 	type DistributionListRowItem,
 	flattenDistributionListAttributes,
-	getMailStatusBadgeTone,
 } from './distribution-list-row';
 import { EditDistributionList } from './edit-distribution-list/edit-distribution-list';
 import styles from './mailing-list.module.css';
@@ -128,7 +126,11 @@ const DlStatusCell = ({ row }: DlCellProps) => {
 		status === 'enabled'
 			? t('domain.mailingList.canReceive', 'Can Receive')
 			: t('domain.mailingList.cantReceive', "Can't Receive");
-	return <StatusBadge tone={getMailStatusBadgeTone(status)} label={label} />;
+	return (
+		<ds-text as="span" size="small" color="gray0" weight="light">
+			{label}
+		</ds-text>
+	);
 };
 
 const DlDynamicCell = ({ row }: DlCellProps) => {

@@ -6,10 +6,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import {
-	flattenDistributionListAttributes,
-	getMailStatusBadgeTone,
-} from '../distribution-list-row';
+import { flattenDistributionListAttributes } from '../distribution-list-row';
 
 describe('flattenDistributionListAttributes', () => {
 	it('flattens parsed attributes onto the distribution list row', () => {
@@ -48,13 +45,5 @@ describe('flattenDistributionListAttributes', () => {
 		expect(row.dynamic).toBe(false);
 		expect(row.zimbraHideInGal).toBe('FALSE');
 		expect(row.description).toBe('');
-	});
-});
-
-describe('getMailStatusBadgeTone', () => {
-	it('maps enabled and disabled mail statuses', () => {
-		expect(getMailStatusBadgeTone('enabled')).toBe('success');
-		expect(getMailStatusBadgeTone('disabled')).toBe('danger');
-		expect(getMailStatusBadgeTone('unknown')).toBe('neutral');
 	});
 });
