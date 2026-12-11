@@ -61,7 +61,9 @@ test.describe("Admin. Domains tests. @AdminTests", async () => {
     await expect(adminPageManager.delegatedDomainAdmins.Elements.AccountRow(BaseTest.domain).first()).toBeVisible();
   });
 
-  test("ATC02-06-02. Verify notification appears after domain is initialized for delegation", async ({ adminPageManager }) => {
+  // The server mixes up the replies of two initDomainForDelegation calls at the same time: one
+  // reports the other's domain. ATC02-06-02 and ATC02-06-07 are the tests that call it.
+  test("ATC02-06-02. Verify notification appears after domain is initialized for delegation", {lock: "domain-delegation"}, async ({ adminPageManager }) => {
     await adminPageManager.domainsSideMenu.SelectDomain(BaseTest.domain);
     await adminPageManager.domainsSideMenu.List.Manage.DelegatedDomainAdmins.click();
     await adminPageManager.baseAdminPage.ClickAndAwaitNotification(adminPageManager.delegatedDomainAdmins.Buttons.InitDomain, notifications.domainInitializedForDelegation(BaseTest.domain));
@@ -125,7 +127,7 @@ test.describe("Admin. Domains tests. @AdminTests", async () => {
     });
   });
 
-  test("ATC02-06-07. Create domain, set up delegated admin, and verify restricted access", async ({ adminPageManager, adminApiManager }) => {
+  test("ATC02-06-07. Create domain, set up delegated admin, and verify restricted access", {lock: "domain-delegation"}, async ({ adminPageManager, adminApiManager }) => {
     await CreateDomain(adminPageManager, testDomainName);
     await adminPageManager.domainsSideMenu.List.Manage.DelegatedDomainAdmins.click();
     await adminPageManager.baseAdminPage.ClickAndAwaitNotification(adminPageManager.delegatedDomainAdmins.Buttons.InitDomain, notifications.domainInitializedForDelegation(testDomainName));

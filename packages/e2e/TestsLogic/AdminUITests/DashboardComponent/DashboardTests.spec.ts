@@ -22,13 +22,13 @@ test.describe('Admin. Dashboard tests. @AdminTests', async () => {
   });
 
   test('ATC01-01-02. Open Accounts list via Quick Access. Account list should be visible @AdminTests', async ({adminPageManager}) => {
-    await adminPageManager.dashboard.Buttons.OpenAccounts.click();
+    await adminPageManager.dashboard.OpenQuickAccess(adminPageManager.dashboard.Buttons.OpenAccounts);
     await expect(adminPageManager.dashboard.Buttons.OpenAccounts).not.toBeVisible();
     await expect(adminPageManager.domainsAccountsList.Elements.Title).toBeVisible();
   });
 
   test('ATC01-01-03. Open Distribution list via Quick Access. Distribution list should be visible @AdminTests', async ({adminPageManager}) => {
-    await adminPageManager.dashboard.Buttons.OpenMailingList.click();
+    await adminPageManager.dashboard.OpenQuickAccess(adminPageManager.dashboard.Buttons.OpenMailingList);
     await expect(adminPageManager.dashboard.Buttons.OpenMailingList).not.toBeVisible();
     await expect(adminPageManager.domainsDistributionList.Elements.Title).toBeVisible();
   });
@@ -65,7 +65,7 @@ test.describe('Admin. Dashboard tests. @AdminTests', async () => {
   });
 
   test('ATC01-01-10. The automatic generation of an email username with invalid characters. Error message should be visible @AdminTests', async ({adminPageManager}) => {
-    await adminPageManager.dashboard.Buttons.OpenAccounts.click();
+    await adminPageManager.dashboard.OpenQuickAccess(adminPageManager.dashboard.Buttons.OpenAccounts);
     await adminPageManager.domainsAccountsList.Buttons.CreateAccount.click();
     await adminPageManager.createAccountWizardModal.Elements.SurnameInput.fill(surname);
     await adminPageManager.createAccountWizardModal.Elements.NameInput.fill(name);

@@ -7,6 +7,7 @@ import {promises as fs} from 'fs';
 import {ApiLoginMethod} from '../ApplicationLogic/Application/ApplicationAPILogic/BaseAPI';
 import {AdminApiLoginMethod} from '../ApplicationLogic/Admin/AdminApiLogic/BaseAdminAPI';
 import {allure} from "allure-playwright";
+import {workerAccounts} from './testAccounts';
 
 export type TestOptions = {
   domain: string;
@@ -16,18 +17,11 @@ export const test = base.extend<TestOptions & {pageManager: PageManager, apiMana
   domain: ['', {option: true}],
 
   page: async ({browser, domain, baseURL}, use, workerInfo) => {
-    let adder;
-    switch (workerInfo.project.name) {
-    case 'chromium': adder = 0; break;
-    case 'firefox': adder = 20; break;
-    case 'webkit': adder = 40; break;
-    default: adder = 0;
-    };
-
-    BaseTest.userForLogin = BaseTest.GetUser(workerInfo.parallelIndex, adder, domain);
-    BaseTest.secondUser = BaseTest.GetUser(workerInfo.parallelIndex + 9, adder, domain);
-    BaseTest.thirdUser = BaseTest.GetUser(workerInfo.parallelIndex + 10, adder, domain);
-    BaseTest.fourthUser = BaseTest.GetUser(workerInfo.parallelIndex + 11, adder, domain);
+    const [first, second, third, fourth] = workerAccounts(workerInfo.parallelIndex);
+    BaseTest.userForLogin = BaseTest.GetUser(first, domain);
+    BaseTest.secondUser = BaseTest.GetUser(second, domain);
+    BaseTest.thirdUser = BaseTest.GetUser(third, domain);
+    BaseTest.fourthUser = BaseTest.GetUser(fourth, domain);
     BaseTest.baseUrl = baseURL;
     BaseTest.domain = domain;
     const storagesPath = await BaseTest.ApiLogin(BaseTest.userForLogin, 'userForLoginStorageState');
@@ -110,10 +104,9 @@ export class BaseTest {
     return testId?.replaceAll("-", "",) + new Date().getTime().toString();
   }
 
-  static GetUser(index, adder, domain) {
-    index += adder;
+  static GetUser(login: string, domain: string) {
     return {
-      login: BaseTest.playwrightProjectsData.users.logins[index] + '@' + domain,
+      login: login + '@' + domain,
       password: BaseTest.playwrightProjectsData.users.password,
     };
   };

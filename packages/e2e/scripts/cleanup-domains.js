@@ -169,7 +169,10 @@ async function run() {
     defaultDomain = await getDefaultDomain(authToken);
     domainNames = await getAdminNames(authToken, defaultDomain);
   } catch (e) {
-    console.error('cleanup-domains:', e.message);
+    // fetch reports only "fetch failed"; the reason (ENOTFOUND, ECONNREFUSED,
+    // SELF_SIGNED_CERT_IN_CHAIN...) is in its cause.
+    const cause = e.cause ? ` (${e.cause.code ?? e.cause.message})` : '';
+    console.error(`cleanup-domains: ${baseAdminUrl}: ${e.message}${cause}`);
     process.exit(1);
   }
   // A failure on one account or domain is only a warning: the others are still deleted.

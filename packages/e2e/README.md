@@ -4,31 +4,33 @@ Playwright tests of the admin console against a real Carbonio server. The suite 
 
 ## Run
 
-From the repository root:
+Start the local k3d of the `carbonio-k3d` repository, then from the repository root:
 
 ```bash
 pnpm install
 pnpm --filter @zextras/admin-ui-e2e e2e:browsers
-STAGING=https://localhost/ DOMAIN=demo.zextras.io pnpm e2e --project=chromium
+pnpm e2e
 ```
 
-`pnpm e2e` runs Playwright in this folder, and the arguments after it go to Playwright: a file, `--grep=@smoke`, `--max-failures=1` to stop at the first failure, `--ui`.
+`pnpm e2e` runs every test in Chromium, against the local k3d, without browser windows. The arguments after it go to Playwright: a file, `--grep=@smoke`, `--max-failures=1` to stop at the first failure, `--headed` to watch the browsers, `--ui`, `--workers=N`, `--retries=1`. Other browsers: `pnpm --filter @zextras/admin-ui-e2e e2e --project=firefox`.
 
 Always run the suite through `pnpm e2e` or `pnpm --filter`, or from this folder with `npx playwright test`. It reads and writes `TestData/StorageStates/` and runs the scripts in `scripts/` relative to the working directory, so running it from the repository root in another way puts those files in the wrong place.
 
-- `STAGING` is the address of the web app. The admin console is the same address on port 6071.
-- `DOMAIN` is the mail domain of the test accounts.
-- On k3d, add `NODE_EXTRA_CA_CERTS=<carbonio-podman-k3s>/certs/zextras-dev-ca.crt`, because the server certificate is signed by the team CA.
-- With `CI=true` the tests run without a window, with six workers and one retry. The tests of one file share the workers too (see "Parallel tests, groups and locks"). Without it they open browser windows and do not retry.
+The defaults are in `playwright.config.ts`; each can be set in the environment instead:
+
+- `STAGING`, the address of the web app: `https://localhost/`. The admin console is the same address on port 6071.
+- `DOMAIN`, the mail domain of the test accounts: `demo.zextras.io`.
+- The k3d server certificate is signed by the team CA, so on `localhost` the suite passes `<carbonio-k3d>/certs/zextras-dev-ca.crt` to Node. It looks for the `carbonio-k3d` checkout in `CARBONIO_K3D_DIR`, then next to this repository; if neither has the certificate the run stops and says where it looked. `NODE_EXTRA_CA_CERTS` set by hand wins.
+- Workers: half of the machine's cores, at most 17. Each worker logs in with four test accounts of its own (`TestsLogic/testAccounts.ts`), and the accounts in `TestData/PlaywrightProjectsData.json` that no test uses by name are enough for 17. More workers fail with a message.
+- No retries: a failure shows at once.
 - Traces of failed tests go to `test-results/`, Allure results to `allure-results/`.
 
+Many workers also need two mailbox limits lifted, which carbonio-k3d does; a k3d created before those changes gets them with `make upgrade` (with `ADMIN_CONSOLE_UI_DIR` set if it serves a local console build, or the upgrade switches it back to the registry one):
+
+- The DoS filter allows 100 requests a second from one address, and every request comes from the proxy pod: the tests get HTTP 429. carbonio-k3d exempts the pod network (`zimbraHttpThrottleSafeIPs`).
+- The mailbox allows 10 concurrent requests per account and suspends the rest for a second. All workers use the `zextras` admin, and a suspended console request then fails the mailbox's CSRF check with "no valid authtoken present", so the console jumps to the login page and the test fails. carbonio-k3d turns the limit off (`servlet_max_concurrent_http_requests_per_account` = 0 in the mailbox localconfig).
+
 ### One run
-
-All the tests run in one command:
-
-```bash
-STAGING=https://localhost/ DOMAIN=demo.zextras.io pnpm e2e --project=chromium
-```
 
 The white-label tests change the theme shared by the whole server and the test domain (dark mode, logos, backgrounds, browser tab title, copyright). They no longer need a second pass with one worker: the `white-label` lock (below) runs them one at a time while the other tests keep running, and each resets the theme before and after itself.
 
@@ -51,6 +53,7 @@ Each run also runs two steps of its own: the `setup` project deletes the domains
 | `domain-quota` | `Domain Storage Quota tests` in `DomainsTests` | the quota of the test domain |
 | `custom-cos` | `COSComponent` and `COSListTests` | the custom COSes, which both files delete |
 | `default-cos-save-to-sent` | ATC05-02-24 in `COSComponent` and ATC02-04-07 in `DomainsTests` | Save to sent in the default COS |
+| `domain-delegation` | ATC02-06-02 and ATC02-06-07 in `DomainsDelegatedAdminsTests` | none: two delegation initialisations at once get each other's reply from the server |
 
 A new test that changes something other tests read needs a lock named after that state, or a place in one of the groups above. A test that fails only in a full run, and passes alone, usually lacks one.
 
@@ -58,7 +61,7 @@ Tags: `@AdminTests` on every test, `@smoke` on nine tests for a quick check.
 
 ## Accounts
 
-`TestData/PlaywrightProjectsData.json` holds the domain, the admin account, the test accounts and their passwords. A few more accounts are listed in `TestsLogic/specialUsers.ts`. The server must know them all. On k3d, `QA_DIR=<this folder> scripts/prepare_qa.sh` in the carbonio-podman-k3s repository creates the missing ones.
+`TestData/PlaywrightProjectsData.json` holds the domain, the admin account, the test accounts and their passwords. A few more accounts are listed in `TestsLogic/specialUsers.ts`. The server must know them all. On k3d, `QA_DIR=<this folder> scripts/prepare_qa.sh` in the carbonio-k3d repository creates the missing ones.
 
 ## What the package does not have
 

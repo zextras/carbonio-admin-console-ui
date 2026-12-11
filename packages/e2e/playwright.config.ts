@@ -2,13 +2,40 @@
 
 import type {PlaywrightTestConfig} from '@playwright/test';
 import {devices} from '@playwright/test';
-import {BaseTest, TestOptions} from './TestsLogic/BaseTest';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {TestOptions} from './TestsLogic/BaseTest';
+import {MAX_WORKERS} from './TestsLogic/testAccounts';
 
-/**
- * Read environment variables from file.
- * https://github.com/motdotla/dotenv
- */
-// require('dotenv').config();
+// Defaults for a run on this machine against a local k3d (the carbonio-k3d repository); each can
+// be set in the environment instead. They go into process.env so that the workers and the scripts
+// they start (scripts/cleanup-*.js) use the same server.
+process.env.STAGING ??= 'https://localhost/';
+process.env.DOMAIN ??= 'demo.zextras.io';
+
+// k3d's certificate is signed by the team CA. Node reads NODE_EXTRA_CA_CERTS when a process starts:
+// set here, it applies to the workers and scripts, which start after the config is read.
+const K3D_CA = path.join('certs', 'zextras-dev-ca.crt');
+function findK3dCertificate(): string {
+  const k3dDirs = [process.env.CARBONIO_K3D_DIR, path.resolve(__dirname, '../../../carbonio-k3d')].filter(
+    (dir): dir is string => !!dir,
+  );
+  const found = k3dDirs.map((dir) => path.join(dir, K3D_CA)).find((file) => fs.existsSync(file));
+  if (!found) {
+    throw new Error(
+      `The k3d CA certificate was not found in ${k3dDirs.map((dir) => path.join(dir, K3D_CA)).join(' or ')}. ` +
+      'Set CARBONIO_K3D_DIR to your carbonio-k3d checkout, or NODE_EXTRA_CA_CERTS to the certificate.',
+    );
+  }
+  return found;
+}
+if (!process.env.NODE_EXTRA_CA_CERTS && new URL(process.env.STAGING).hostname === 'localhost') {
+  process.env.NODE_EXTRA_CA_CERTS = findK3dCertificate();
+}
+
+// Half of this machine's cores, but no more workers than there are test accounts for.
+const WORKERS = Math.min(Math.max(1, Math.floor(os.availableParallelism() / 2)), MAX_WORKERS);
 
 /**
  * See https://playwright.dev/docs/test-configuration.
@@ -29,12 +56,10 @@ const config: PlaywrightTestConfig<TestOptions> = {
   },
   /* Run tests in files in parallel */
   fullyParallel: true,
-  /* Fail the build on CI if you accidentally left test.only in the source code. */
-  forbidOnly: !!process.env.CI,
-  /* Retry on CI only */
-  retries: process.env.CI ? 1 : 0,
-  /* Limit parallel workers on CI. */
-  workers: process.env.CI ? 6 : undefined,
+  /* No retries: a failure shows at once. --retries=1 to retry. */
+  retries: 0,
+  /* --workers=N overrides it. */
+  workers: WORKERS,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: [['dot'], ['allure-playwright', {detail: true, suiteTitle: false}]],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
@@ -48,12 +73,13 @@ const config: PlaywrightTestConfig<TestOptions> = {
     },
     // Allpy storageState
     // storageState: './userForLoginStorageState.json',
-    headless: process.env.CI ? true : false,
+    /* No browser windows; --headed shows them. */
+    headless: true,
     /* Maximum time each action such as `click()` can take. Defaults to 0 (no limit). */
     actionTimeout: 20000,
     /* Base URL to use in actions like `await page.goto('/')`. */
-    baseURL: process.env.STAGING ? process.env.STAGING : BaseTest.playwrightProjectsData.baseURL.QA,
-    domain: process.env.DOMAIN ? process.env.DOMAIN : BaseTest.playwrightProjectsData.domain.QA,
+    baseURL: process.env.STAGING,
+    domain: process.env.DOMAIN,
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'retain-on-failure',
     ignoreHTTPSErrors: true,

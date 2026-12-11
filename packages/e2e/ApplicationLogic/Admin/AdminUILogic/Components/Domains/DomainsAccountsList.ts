@@ -1,5 +1,9 @@
-import { Page } from "playwright";
+import { Locator, Page } from "playwright";
 import { BaseAdminPage } from "../../Pages/BaseAdminPage";
+
+// The account panel loads the account with two GetAccountRequests (with and without the COS
+// values applied).
+const ACCOUNT_PANEL_REQUESTS = 2;
 
 export class DomainsAccountsList extends BaseAdminPage {
   constructor(page: Page) {
@@ -27,11 +31,23 @@ export class DomainsAccountsList extends BaseAdminPage {
   async ChooseAccountName(name: string) {
     await this.Elements.SearchInput.click();
     await this.Elements.SearchInput.fill(name);
-    await this.Elements.AccountRow(name).click();
+    await this.OpenAccountPanel(this.Elements.AccountRow(name));
   }
   async ChooseAccountNamePartial(partialName: string) {
     await this.Elements.SearchInput.click();
     await this.Elements.SearchInput.fill(partialName);
-    await this.Elements.AccountRowPartial(partialName).click();
+    await this.OpenAccountPanel(this.Elements.AccountRowPartial(partialName));
+  }
+
+  // The panel shows its tabs before the account is loaded, and the loaded values then replace
+  // whatever was read or typed meanwhile: a switch reads "off", typed text is lost. Under load
+  // that happens within a test's first clicks, so wait for the account first.
+  private async OpenAccountPanel(row: Locator) {
+    let responses = 0;
+    const loaded = this.page.waitForResponse(
+      (response) => response.url().endsWith('/GetAccountRequest') && ++responses === ACCOUNT_PANEL_REQUESTS,
+    );
+    await row.click();
+    await loaded;
   }
 }

@@ -31,7 +31,7 @@
     "lint:ci": "turbo run lint --concurrency=4",
     "lint:fix": "turbo run lint:fix",
     "lint:inspect": "eslint-config-inspector",
-    "e2e": "pnpm --filter @zextras/admin-ui-e2e e2e",
+    "e2e": "pnpm --filter @zextras/admin-ui-e2e e2e --project=chromium",
     "lint:e2e": "pnpm --filter @zextras/admin-ui-e2e lint:e2e",
     "msw:init": "msw init",
     "type-lint": "turbo run type-lint",
