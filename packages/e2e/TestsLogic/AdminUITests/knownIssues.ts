@@ -3,7 +3,7 @@
 //
 // - test.fixme(true, reason): the test cannot run here (missing feature, environment
 //   configuration, license). Remove the call when the cause is gone.
-// - test.fail(true, reason): a known admin console bug. Playwright reports the test as
+// - test.fail(true, reason): a known product bug. Playwright reports the test as
 //   failing as soon as the bug is fixed; then remove the call.
 
 // Environment and license
@@ -15,3 +15,8 @@ export const TrialLicenseRequired =
 
 export const AccountConfigHidesChatAndFiles =
   'CO-5032: useCosDetail drops cos[0]._attrs.edition, hiding the Chat section and Files switch on the account Configuration tab when enforceSubscriptionRequirements is enabled.';
+
+// Known bugs in other components
+
+export const DarkModeOverriddenByUserPreference =
+  'CO-5035: the shell gives the account carbonioPrefDarkMode priority over the domain and global carbonioWebUiDarkMode, and every account has one (the default COS sets auto, and the test user is set to disabled), so enabling dark mode in White-label Settings has no effect.';

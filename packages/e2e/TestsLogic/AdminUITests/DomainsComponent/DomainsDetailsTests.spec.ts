@@ -13,6 +13,7 @@ import {loginPage, openEndUserLoginPage} from '../../../ApplicationLogic/Applica
 import {test as base} from '../../fixtures';
 import {reloadAndExpectEndUserDarkTheme, setEndUserDarkModeViaSettings} from '../../uiHelpers/darkModeHelpers';
 import {uniquePrefix} from '../../uniquePrefix';
+import {DarkModeOverriddenByUserPreference} from '../knownIssues';
 
 const test = base.extend({
   adminPage: async ({adminPage, server}, use) => {
@@ -53,7 +54,7 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
       userPage,
     }) => {
       test.setTimeout(400_000);
-      test.fail(true, 'Issue #91');
+      test.fail(true, DarkModeOverriddenByUserPreference);
       await setDomainTheme(adminPage, 'darkModeEnabled');
       await reloadAndExpectEndUserDarkTheme(userPage, true);
     });

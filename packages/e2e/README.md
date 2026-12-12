@@ -25,6 +25,7 @@ The defaults are in `playwright.config.ts`; each can be set in the environment i
 - Login state is built in memory (`TestsLogic/sessions.ts`); nothing is written to disk.
 - No retries: a failure shows at once.
 - Traces of failed tests go to `test-results/`.
+- The terminal shows one dot per test. Each run also writes an HTML report, with the error, steps and trace of every failed test, to `playwright-report/`, replacing the previous one; `pnpm e2e:report` opens it in the browser.
 
 Many workers also need two mailbox limits lifted, which carbonio-k3d does; a k3d created before those changes gets them with `make upgrade` (with `ADMIN_CONSOLE_UI_DIR` set if it serves a local console build, or the upgrade switches it back to the registry one):
 
