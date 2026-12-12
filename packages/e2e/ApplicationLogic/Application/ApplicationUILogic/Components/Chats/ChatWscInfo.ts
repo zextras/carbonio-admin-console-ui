@@ -8,6 +8,7 @@ export function chatWscInfo(page: Page) {
     );
 
   return {
+    backgroundContainer,
     usersOnlineStatus,
   };
 }

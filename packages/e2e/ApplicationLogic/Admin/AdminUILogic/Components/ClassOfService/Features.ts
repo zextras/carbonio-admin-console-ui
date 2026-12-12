@@ -7,6 +7,9 @@ export function features(page: Page) {
   const mailOutOfOfficeReplySwitch = page.getByRole('switch', {name: "Out of Office Reply"});
   const contactsAllowAccessSwitch = page.getByRole('switch', {name: "Allow access to Contacts"});
   const calendarAllowAccessSwitch = page.getByRole('switch', {name: "Allow access to Calendars"});
+  // Shown only for a workspace-edition COS (admin console
+  // apps/admin-ui-cos/src/views/cos/features/sections/files-tasks-section.tsx); a COS created without an
+  // edition is a mail-edition COS.
   const filesAllowAccessSwitch = page.getByRole('switch', {name: "Allow access to Files"});
   const tasksAllowAccessSwitch = page.getByRole('switch', {name: "Allow access to Tasks"});
 
@@ -14,6 +17,7 @@ export function features(page: Page) {
 
   const saveButton = page.getByRole('button', {name: 'Save', exact: true});
 
+  // For a mail-edition COS: the Files switch is not offered.
   async function checkDefaultToggleStates() {
     await expect.soft(generalCanAccessSettingsSwitch).toBeChecked();
     await expect.soft(secondFactorAuthenticationOtpManagerSwitch).toBeChecked();
@@ -21,8 +25,8 @@ export function features(page: Page) {
     await expect.soft(mailOutOfOfficeReplySwitch).toBeChecked();
     await expect.soft(contactsAllowAccessSwitch).toBeChecked();
     await expect.soft(calendarAllowAccessSwitch).toBeChecked();
-    await expect.soft(filesAllowAccessSwitch).toBeChecked();
     await expect.soft(tasksAllowAccessSwitch).toBeChecked();
+    await expect.soft(filesAllowAccessSwitch, 'A mail-edition COS should not offer Files').toHaveCount(0);
   }
 
   async function changeToggleStates() {
@@ -32,7 +36,6 @@ export function features(page: Page) {
     await mailOutOfOfficeReplySwitch.click();
     await contactsAllowAccessSwitch.click();
     await calendarAllowAccessSwitch.click();
-    await filesAllowAccessSwitch.click();
     await tasksAllowAccessSwitch.click();
   }
 
@@ -43,7 +46,6 @@ export function features(page: Page) {
     await expect.soft(mailOutOfOfficeReplySwitch).not.toBeChecked();
     await expect.soft(contactsAllowAccessSwitch).not.toBeChecked();
     await expect.soft(calendarAllowAccessSwitch).not.toBeChecked();
-    await expect.soft(filesAllowAccessSwitch).not.toBeChecked();
     await expect.soft(tasksAllowAccessSwitch).not.toBeChecked();
   }
 

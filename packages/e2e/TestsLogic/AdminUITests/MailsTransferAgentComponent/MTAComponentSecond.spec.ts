@@ -1,5 +1,6 @@
 import {expect} from '@playwright/test';
 import {openAdminTab} from '../../../ApplicationLogic/Admin/adminActions';
+import {baseAdminApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/BaseAdminAPI';
 import {advancedMta} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/MailTransferAgent/AdvancedMTA';
 import {mailTransferAgentSideMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/MailTransferAgent/MailTransferAgentSideMenu';
 import {outboundFlow} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/MailTransferAgent/OutboundFlow';
@@ -57,17 +58,18 @@ test.describe('Admin. Mail Transfer Agent Test. @AdminTests', () => {
     await expect(screen.dropdownContainer, 'Dropdown list should be visible').toBeVisible();
   });
 
-  test('ATC12-01-37. Advanced. Verify "Mail messages size" radio buttons should be visible', async ({adminPage}) => {
-    await mailTransferAgentSideMenu(adminPage).advanced.click();
+  test('ATC12-01-37. Advanced. Verify "Mail messages size" radio buttons should be visible', async ({adminPage, server}) => {
+    // "Custom max size" is selected when zimbraMtaMaxMessageSize is set, "No size limit" otherwise
+    // (admin console apps/admin-ui-mta/src/views/mta/mta-advanced/mta-advanced.tsx, hasLimit).
+    const hasLimit = (await baseAdminApi(adminPage, server.domain).getConfigValue('zimbraMtaMaxMessageSize')) !== '';
     const screen = advancedMta(adminPage);
-    await expect(
-      screen.noSizeLimitRadio,
-      '"No size limit for mail messages" radio button should be visible',
-    ).toBeVisible();
-    await expect(
-      screen.customMaxSizeRadio,
-      '"Custom max size mail messages (MB)" radio button should be visible',
-    ).toBeVisible();
+    const [selected, other] = hasLimit
+      ? [screen.customMaxSizeRadio, screen.noSizeLimitRadio]
+      : [screen.noSizeLimitRadio, screen.customMaxSizeRadio];
+
+    await mailTransferAgentSideMenu(adminPage).advanced.click();
+    await expect(selected, 'The radio button matching zimbraMtaMaxMessageSize should be checked').toBeChecked();
+    await expect(other, 'The other radio button should not be checked').not.toBeChecked();
   });
 
   test('ATC12-01-38. Postscreen Tuning. Header and section titles should be visible', async ({adminPage}) => {

@@ -38,6 +38,7 @@ export function headerMenu(page: Page) {
     mainContainer,
     newItemMenuButton,
     newItemButton,
+    createWscChatOption,
     createVirtualRoomOption,
     mainLogo,
     selectNewEmail,

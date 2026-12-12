@@ -142,9 +142,16 @@ test.describe('Admin. Server Details tests. @AdminTests', () => {
     await dataVolumes(adminPage).newVolumeButton.click();
     const modal = storageVolumeModal(adminPage);
     await modal.configTab.click();
-    await expect(modal.primaryVolumeRadio, 'Primary Volume radio button should be visible').toBeVisible();
-    await expect(modal.secondaryVolumeRadio, 'Secondary Volume radio button should be visible').toBeVisible();
-    await expect(modal.indexVolumeRadio, 'Index Volume radio button should be visible').toBeVisible();
+    // The wizard starts with no volume type selected: the admin must pick one (admin console
+    // apps/admin-ui-storage/src/views/data-volumes/create-volume/advanced-create-volume/create-mailstores-volume.tsx,
+    // defaultValues.volumeMain is 0).
+    await expect(modal.primaryVolumeRadio, 'Primary Volume radio button should not be checked').not.toBeChecked();
+    await expect(modal.secondaryVolumeRadio, 'Secondary Volume radio button should not be checked').not.toBeChecked();
+    await expect(modal.indexVolumeRadio, 'Index Volume radio button should not be checked').not.toBeChecked();
+
+    await modal.secondaryVolumeRadio.click();
+    await expect(modal.secondaryVolumeRadio, 'Secondary Volume radio button should be checked after a click').toBeChecked();
+    await expect(modal.primaryVolumeRadio, 'Primary Volume radio button should stay unchecked').not.toBeChecked();
   });
 
   test('ATC03-01-19. Verify Enable Compression and Set as Current toggles on Config tab in modal should be visible', async ({adminPage}) => {
@@ -152,8 +159,9 @@ test.describe('Admin. Server Details tests. @AdminTests', () => {
     await dataVolumes(adminPage).newVolumeButton.click();
     const modal = storageVolumeModal(adminPage);
     await modal.configTab.click();
-    await expect(modal.enableCompressionSwitch, 'Enable Compression toggle should be visible').toBeVisible();
-    await expect(modal.setAsCurrentSwitch, 'Set as сurrent toggle should be visible').toBeVisible();
+    // Both are off by default (create-mailstores-volume.tsx, defaultValues.isCompression and isCurrent).
+    await expect(modal.enableCompressionSwitch, 'Enable Compression toggle should be off').not.toBeChecked();
+    await expect(modal.setAsCurrentSwitch, 'Set as current toggle should be off').not.toBeChecked();
   });
 
   test('ATC03-01-20. Click Create tab in modal. Review title should be visible', async ({adminPage}) => {

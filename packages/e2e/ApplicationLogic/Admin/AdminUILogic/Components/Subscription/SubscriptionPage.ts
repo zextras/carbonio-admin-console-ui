@@ -5,8 +5,13 @@ export function subscriptionPage(page: Page) {
   const activeEdition = page.getByText('Active edition', {exact: true});
   const addOns = page.getByText('Add-ons', {exact: true});
 
-  const statusCard = page.locator('[class*="card"]').nth(0);
-  const expiresCard = page.locator('[class*="card"]').nth(1);
+  // The cards have no role or accessible name; each is the `_card_` element holding its own label
+  // (carbonio-admin-console-ui apps/admin-ui-subscription/src/views/subscription/parts/cards/subscription-status.tsx,
+  // subscription-expiry.tsx).
+  const card = (label: string) =>
+    page.locator('[class*="_card_"]').filter({has: page.getByText(label, {exact: true})});
+  const statusCard = card('Status');
+  const expiresCard = card('Expires on');
   const activeEditionEmailCard = page.locator('[class*="_editionCard_"]').nth(0);
   const activeEditionWorkspaceCard = page.locator('[class*="_editionCard_"]').nth(1);
 

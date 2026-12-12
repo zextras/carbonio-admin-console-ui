@@ -18,21 +18,21 @@ test.describe('Admin. Operation tests. @AdminTests', () => {
   test('ATC14-01-02. Verify Running Operations tab title and table are visible', async ({adminPage}) => {
     const screen = operations(adminPage);
     await screen.runningTab.click();
-    await expect(screen.runningTitle, 'Running Operations title should be visible').toBeVisible();
+    await screen.expectOnlyPanel(screen.runningTitle);
     await expect(screen.operationsTable, 'Running Operations table should be visible').toBeVisible();
   });
 
   test('ATC14-01-03. Verify Queued Operations tab title and table are visible', async ({adminPage}) => {
     const screen = operations(adminPage);
     await screen.queuedTab.click();
-    await expect(screen.queuedTitle, 'Queued Operations title should be visible').toBeVisible();
+    await screen.expectOnlyPanel(screen.queuedTitle);
     await expect(screen.operationsTable, 'Queued Operations table should be visible').toBeVisible();
   });
 
   test('ATC14-01-04. Verify Done Operations tab title and table are visible', async ({adminPage}) => {
     const screen = operations(adminPage);
     await screen.doneTab.click();
-    await expect(screen.doneTitle, 'Done Operations title should be visible').toBeVisible();
+    await screen.expectOnlyPanel(screen.doneTitle);
     await expect(screen.operationsTable, 'Done Operations table should be visible').toBeVisible();
   });
 

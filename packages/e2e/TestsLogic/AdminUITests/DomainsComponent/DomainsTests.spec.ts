@@ -1,10 +1,7 @@
 import {expect} from '@playwright/test';
-import {
-  clickAndAwaitNotification,
-  openAdminTab,
-  waitForNotificationHidden,
-} from '../../../ApplicationLogic/Admin/adminActions';
+import {openAdminTab, waitForNotificationHidden} from '../../../ApplicationLogic/Admin/adminActions';
 import {accountApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/AccountAPI';
+import {baseAdminApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/BaseAdminAPI';
 import {cosApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/CosApi';
 import {delegatesApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/DelegatesAPI';
 import {deleteAdminApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/DeleteAdminAPI';
@@ -237,16 +234,27 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
     });
 
     test('ATC02-04-08. Verify storage quota formatting with 1 GB limit', async ({adminPage, userPage, server}) => {
-      test.fail(
-        true,
-        'No notification on saving a new quota value: the admin console shows a snackbar only when SetDomainQuota fails (apps/admin-ui-domains/src/services/use-set-domain-quota.ts).',
-      );
       const menu = domainsSideMenu(adminPage);
       await menu.selectDomain(server.domain);
       await menu.generalSettingsItem.click();
       const general = domainsGlobalGeneralSettings(adminPage);
       await general.maxQuotaPerAccountInput.fill('1');
-      await clickAndAwaitNotification(adminPage, general.saveButton, notifications.changeSaved);
+      // Saving only the quota shows no snackbar: the console reports the quota request only when it fails
+      // (apps/admin-ui-domains/src/services/use-set-domain-quota.ts). The save is proven by the request,
+      // the form turning clean and the stored value.
+      const quotaSaved = adminPage.waitForResponse(
+        (response) =>
+          response.request().method() === 'PUT' &&
+          response.url().includes('/services/storages/admin/quota/config/domains/'),
+      );
+      await general.saveButton.click();
+      expect((await quotaSaved).ok(), 'The quota request should succeed').toBe(true);
+      await expect(general.saveButton, 'The form should have no unsaved changes').toBeHidden();
+      expect(
+        await baseAdminApi(adminPage, server.domain).getDomainQuotaLimit(),
+        'The domain quota should be 1 GB in bytes',
+      ).toBe(1024 ** 3);
+
       await userPage.goto('/');
       await ensureMailTabReady(userPage);
       const nav = sideMenu(userPage);

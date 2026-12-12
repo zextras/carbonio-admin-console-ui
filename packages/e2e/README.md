@@ -33,7 +33,7 @@ Many workers also need two mailbox limits lifted, which carbonio-k3d does; a k3d
 
 ### One run
 
-The white-label tests change the theme shared by the whole server and the test domain (dark mode, logos, backgrounds, browser tab title, copyright). They no longer need a second pass with one worker: the `white-label` lock (below) runs them one at a time while the other tests keep running, and each resets the theme before and after itself.
+The white-label tests change the theme shared by the whole server and the test domain (dark mode, logos, backgrounds, browser tab title, copyright). They no longer need a second pass with one worker: the `white-label` lock (below) runs them one at a time while the other tests keep running, and each resets the theme and the test user's dark mode (`carbonioPrefDarkMode`) before and after itself.
 
 Each run also runs two steps of its own: the `setup` project ensures the test domain and accounts exist and deletes the domains left by earlier runs before the first test, and the `cleanup` project deletes the ones the run left after the last test. They run whatever `--grep` you pass, so the listed totals are the tests plus 2. Only the domains the tests create, named `<prefix>test-domain.com`, are deleted (`scripts/cleanup-domains.js`); the server's own domains, and its default domain whatever its name, are kept. Deleting the default domain (`carbonio.localhost` on k3d) would make the mailbox health check fail, and Kubernetes would restart the mailbox every few minutes. Both tests that create a domain, ATC02-04-06 and ATC02-06-07, delete it at the end.
 
@@ -85,13 +85,22 @@ test('ATC13-01-01. Check Legal Hold tab to be opened', async ({adminPage}) => {
 - `TestsLogic/fixtures.ts` — the fixtures a test can ask for: `server` (addresses and mail domain), `admin`, `accounts` (`user`, `second`, `third`), `adminPage` (the admin console, logged in), `userPage` and `secondUserPage` (the end-user app, logged in as `accounts.user` and `accounts.second`). Every page closes its browser context after the test. A file that needs other accounts or an already opened tab extends `test` with `base.extend`, as above.
 - `TestsLogic/sessions.ts` — in-memory login state (`adminToken`, `userTokens`, `adminStorageState`, `userStorageState`, `signInAs`); nothing is written to disk.
 - `TestsLogic/allure.ts`, `uniquePrefix.ts`, `testAccounts.ts`, `cleanupHelpers.ts`, `setupEnvironment.ts`, `uiHelpers/` — plain helpers.
-- `ApplicationLogic/Admin/AdminUILogic/` — 75 screens. Each is a function of `page` that returns its locators and actions under flat camelCase names: `domainsSideMenu(adminPage).selectDomain(server.domain)`, `legalHold(adminPage).title`. `domainsSettings` also takes the domain.
+- `ApplicationLogic/Admin/AdminUILogic/` — 74 screens, plus the `labeledValue` locator helper. Each is a function of `page` that returns its locators and actions under flat camelCase names: `domainsSideMenu(adminPage).selectDomain(server.domain)`, `legalHold(adminPage).title`. `domainsSettings` also takes the domain.
 - `ApplicationLogic/Admin/AdminApiLogic/` — SOAP calls of the admin console, functions of `page` (`accountApi(adminPage, server.domain).getAccountId(login)`). Their URLs are relative to the admin console.
 - `ApplicationLogic/Admin/adminActions.ts` — helpers shared by admin screens and specs: `openAdminTab`, `clickAndAwaitNotification`, `waitForNotificationHidden`, `reloadIfHidden`, `repeatIfHidden`, `adminNotifications`.
 - `ApplicationLogic/Application/` — the same for the end-user app: the screens (`ApplicationUILogic/`) and SOAP calls (`ApplicationAPILogic/`) of the checks the admin tests make there.
 - A helper that several specs need and that drives one screen lives next to that screen: `createDomain`, `setDomainTheme`, `setGlobalTheme` in `Components/Domains/`, `openEndUserLoginPage` in `ApplicationUILogic/Pages/LoginPage.ts`.
 
 A screen has only the members a spec or another member uses. `pnpm --filter @zextras/admin-ui-e2e type-check` checks the whole package with `strict` and `noUnusedLocals`.
+
+### Assertions that can fail
+
+A test must be able to fail when the behaviour in its title breaks:
+
+- A switch, radio or select is checked for its value (`toBeChecked()`, `toHaveText()`), not for being visible.
+- A "not visible" check comes after a positive check that the screen it looks at has rendered (the dialog's contact list, the panel's title, the other module icons). When the element would be added asynchronously after that render and nothing marks the moment, use `expectToStayHidden` or `expectToStayTrue` (`uiHelpers/stableAssertions.ts`), which require the condition to hold for a while instead of passing at the first check.
+- A saved setting is checked after a reload, or over SOAP, not in the form that was just edited.
+- A read-only field (`LabeledValue`) is read through `labeledValue(page, label)` (`Components/LabeledValue.ts`), which returns the value, not the wrapper that also holds the label.
 
 ## What the package does not have
 

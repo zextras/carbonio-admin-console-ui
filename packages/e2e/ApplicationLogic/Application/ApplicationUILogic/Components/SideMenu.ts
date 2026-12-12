@@ -5,6 +5,7 @@ export function sideMenu(page: Page) {
 
   const chatsWscTab = mainContainer.locator('[data-testid="icon: WscOutline"] >> nth=0');
   const settingsTab = mainContainer.locator('[data-testid*="SettingsModOutline"]');
+  const moduleIcon = (icon: string) => mainContainer.locator(`[data-testid="icon: ${icon}"]`).first();
 
   async function openMenuTab(tab: Locator) {
     // performance issue - starting page is loaded longer than previously
@@ -15,6 +16,7 @@ export function sideMenu(page: Page) {
     mainContainer,
     chatsWscTab,
     settingsTab,
+    moduleIcon,
     openMenuTab,
   };
 }

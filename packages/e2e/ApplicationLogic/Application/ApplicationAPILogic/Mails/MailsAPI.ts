@@ -39,6 +39,19 @@ export function mailsApi(page: Page) {
     return mailIds;
   }
 
+  // Number of messages in the signed-in user's mailbox that match a search query, e.g. `in:sent subject:"x"`.
+  async function countMessages(query: string): Promise<number> {
+    const response = await page.request.post(`${USER_SOAP_URL}${USER_SOAP_REQUESTS.SearchRequest}`, {
+      data: {
+        Body: {SearchRequest: {_jsns: 'urn:zimbraMail', types: 'message', limit: 100, query}},
+        Header: {context: {_jsns: 'urn:zimbra'}},
+      },
+    });
+    const body = await getResponseBody(response);
+    const messages: Array<unknown> = body.Body.SearchResponse.m ?? [];
+    return messages.length;
+  }
+
   async function deleteMailsViaApi(user: string): Promise<void> {
     const mailIds = await getMailIds(user);
     for (const id of mailIds) {
@@ -47,6 +60,7 @@ export function mailsApi(page: Page) {
   }
 
   return {
+    countMessages,
     deleteMailsViaApi,
   };
 }

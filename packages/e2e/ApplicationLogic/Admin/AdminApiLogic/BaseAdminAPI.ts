@@ -91,9 +91,20 @@ export function baseAdminApi(page: Page, domain: string) {
     return body.Body.GetConfigResponse.a?.[0]?._content ?? '';
   }
 
+  // The domain quota lives in the storages service, not in LDAP; it answers 404 when no quota is set.
+  async function getDomainQuotaLimit(name = domain): Promise<number | undefined> {
+    const domainId = await getDomainId(name);
+    const response = await page.request.get(`/services/storages/admin/quota/config/domains/${domainId}`);
+    if (response.status() === 404) return undefined;
+    if (!response.ok()) throw new Error(`Reading the quota of ${name} failed: HTTP ${response.status()}`);
+    const body = (await response.json()) as {limit: number};
+    return body.limit;
+  }
+
   return {
     getConfigValue,
     getDomainId,
+    getDomainQuotaLimit,
     getServerName,
   };
 }

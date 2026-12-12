@@ -56,8 +56,10 @@ test.describe('Admin. Subscription. @AdminTests', () => {
 
   test('ATC06-01-07. Verify Status and Expires cards should be visible', async ({adminPage}) => {
     const screen = subscriptionPage(adminPage);
-    await expect(screen.statusCard, 'Status card should be visible').toBeVisible();
-    await expect(screen.expiresCard, 'Expires card should be visible').toBeVisible();
+    await expect(screen.statusCard, 'Status card should show an active subscription').toContainText('ACTIVE');
+    // The expiry date is formatted as "dd MMM yyyy"
+    // (carbonio-admin-console-ui apps/admin-ui-subscription/src/views/subscription/constants.ts, DATE_FORMAT).
+    await expect(screen.expiresCard, 'Expires card should show the expiry date').toContainText(/\d{2} [A-Z][a-z]{2} \d{4}/);
   });
 
   test('ATC06-01-08. Verify ActiveEditionEmail and ActiveEditionWorkspace cards should be visible', async ({adminPage}) => {

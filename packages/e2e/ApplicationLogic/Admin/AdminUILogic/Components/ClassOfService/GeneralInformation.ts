@@ -1,15 +1,14 @@
 import {type Page} from '@playwright/test';
 import {clickAndAwaitNotification} from '../../../adminActions';
 import { notifications } from '../../../../Application/appData/appConstants';
+import {labeledValue} from '../LabeledValue';
 
 export function generalInformation(page: Page) {
   const title = page.getByRole('heading', {name: 'General Information', exact: true, level: 2});
   const name = page.getByRole('textbox', {name: 'Name', exact: true});
-  // Accessibility gap: for the default COS the name is a read-only LabeledValue whose label is not associated
-  // with its value, and the breadcrumb shows the same text first, so the value is the last match
-  // (carbonio-admin-console-ui apps/admin-ui-cos/src/views/cos/general-information/cos-info-fields.tsx:81,
-  // packages/ui-components/src/components/inputs/labeled-value.tsx).
-  const nameValueDefault = page.getByText('default', {exact: true}).last();
+  // For the default COS the name is a read-only LabeledValue, not a textbox
+  // (carbonio-admin-console-ui apps/admin-ui-cos/src/views/cos/general-information/cos-info-fields.tsx:81).
+  const nameValue = labeledValue(page, 'Name');
   const description = page.getByRole('textbox', {name: 'Description', exact: true});
   const notes = page.getByRole('textbox', {name: 'Notes', exact: true});
 
@@ -26,7 +25,7 @@ export function generalInformation(page: Page) {
   return {
     title,
     name,
-    nameValueDefault,
+    nameValue,
     description,
     notes,
     deleteButton,

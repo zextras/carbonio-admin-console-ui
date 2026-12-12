@@ -9,6 +9,7 @@ import {userNameGeneralTab} from '../../../ApplicationLogic/Admin/AdminUILogic/C
 import {userNamePreferencesTab} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/UserNamePreferencesTab';
 import {userNameProfileTab} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/UserNameProfileTab';
 import {notifications} from '../../../ApplicationLogic/Application/appData/appConstants';
+import {mailsApi} from '../../../ApplicationLogic/Application/ApplicationAPILogic/Mails/MailsAPI';
 import {chatWscInfo} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Chats/ChatWscInfo';
 import {newChatsWscModal} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Chats/Modals/NewChatsWscModal';
 import {sideSecondaryChatsWscMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Chats/SideSecondaryChatsWscMenu';
@@ -24,6 +25,7 @@ import {test as base, type Accounts, type Server} from '../../fixtures';
 import {signInAs} from '../../sessions';
 import {specialUsers} from '../../specialUsers';
 import {ensureMailTabReady} from '../../uiHelpers/mailTabHelpers';
+import {expectToStayHidden} from '../../uiHelpers/stableAssertions';
 import {convertLoginToName} from '../../uiHelpers/userHelpers';
 import {uniquePrefix} from '../../uniquePrefix';
 import {AccountConfigHidesChatAndFiles} from '../knownIssues';
@@ -48,6 +50,9 @@ const test = base.extend({
     await context.close();
   },
 });
+
+// The mails app opens the Sent folder (id 5) at .../folder/5.
+const SENT_FOLDER_URL = /\/folder\/5(?:[/?#]|$)/;
 
 function sharedGalSearchPrefix(...logins: Array<string>): string {
   const localParts = logins.map((login) => login.split('@')[0]);
@@ -133,6 +138,12 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
       accounts.second.login,
       accounts.third.login,
     );
+    // The first contact is added, then the dialog reports the limit: a chat without group creation takes one member.
+    await expect(
+      modal.addedUser(convertLoginToName(accounts.second.login)),
+      'The first contact should be added to the chat',
+    ).toBeVisible();
+    await expect(modal.maxMembersReachedMessage, 'No more contacts should be accepted').toBeVisible();
     await modal.expectContactUnchecked(accounts.third.login);
   });
 
@@ -184,10 +195,13 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
 
     await loginToUserApp(userPage, server, accounts);
     await ensureMailTabReady(userPage);
-    await expect(
-      sideMenu(userPage).chatsWscTab,
-      'ChatsWsc tab should not be visible in the side menu',
-    ).not.toBeVisible();
+    // The modules add their side menu icons one by one, so the other modules' icons are waited for and the
+    // Chats icon has to stay away for a while.
+    const nav = sideMenu(userPage);
+    for (const icon of ['CalendarModOutline', 'ContactsModOutline', 'DriveOutline']) {
+      await expect(nav.moduleIcon(icon), `The ${icon} module should be in the side menu`).toBeVisible();
+    }
+    await expectToStayHidden(nav.chatsWscTab, 'ChatsWsc tab should not be visible in the side menu', 3000);
   });
 
   test('ATC02-07-04. [Configuration Tab] Verify "Enable Chat" feature can be reenabled for user', async ({
@@ -253,6 +267,7 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
   test('ATC02-07-06. [User Preferences Tab] Verify mail is not saved in Sent folder when "Save to Sent" is disabled', async ({
     adminPage,
     userPage,
+    secondUserPage,
     server,
     accounts,
   }) => {
@@ -271,10 +286,24 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     await compose.fill(accounts.second.login, mailSubject, mailBody);
     await compose.sendButton.click();
     await waitForNotificationWithTextHidden(userPage, notifications.messageSent);
+
+    // The recipient getting the mail proves it was sent; only then does an empty Sent folder mean anything.
+    await expect
+      .poll(() => mailsApi(secondUserPage).countMessages(`in:inbox subject:"${mailSubject}"`), {
+        message: 'The recipient should receive the mail',
+        timeout: 60_000,
+      })
+      .toBe(1);
+    expect(
+      await mailsApi(userPage).countMessages(`in:sent subject:"${mailSubject}"`),
+      'The Sent folder should have no copy of the mail',
+    ).toBe(0);
+
     await sideSecondaryMailMenu(userPage).sentFolder.click();
+    await expect(userPage, 'The Sent folder should be open').toHaveURL(SENT_FOLDER_URL);
     await expect(
       mailsList(userPage).letter.locator(`"${mailSubject}"`),
-      'Mail should not be saved in Sent folder',
+      'Mail should not be listed in the Sent folder',
     ).not.toBeVisible();
   });
 
@@ -330,7 +359,11 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     const nav = sideMenu(userPage);
     await nav.openMenuTab(nav.chatsWscTab);
     await headerMenu(userPage).selectCreateNewChatWsc();
-    await expect(newChatsWscModal(userPage).createButton, 'The "Create" button should not be visible').not.toBeVisible();
+    const modal = newChatsWscModal(userPage);
+    // Without private chats the dialog only creates groups ("New Group" instead of "Create").
+    await expect(modal.checkbox.first(), 'The dialog should list the contacts').toBeVisible();
+    await expect(modal.newGroupButton, 'The dialog should offer to create a group').toBeVisible();
+    await expect(modal.createButton, 'The "Create" button should not be visible').not.toBeVisible();
   });
 
   test('ATC02-07-09. [Configuration Tab] Verify "Create a private chat" feature can be reenabled for user', async ({
@@ -384,16 +417,22 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     await ensureMailTabReady(userPage);
     const nav = sideMenu(userPage);
     await nav.chatsWscTab.click();
+    const chats = sideSecondaryChatsWscMenu(userPage);
     await expect(
-      sideSecondaryChatsWscMenu(userPage).yourVirtualRoomsButton,
+      chats.conversationItem.first().or(chats.emptyListMessage),
+      'The Chats panel should be open',
+    ).toBeVisible();
+    await expectToStayHidden(
+      chats.yourVirtualRoomsButton,
       '"Your Virtual Rooms" button should not be visible in the side menu',
-    ).not.toBeVisible();
+    );
     await nav.chatsWscTab.click();
     const header = headerMenu(userPage);
     await header.newItemMenuButton.click();
+    await expect(header.createWscChatOption, 'The New menu should be open').toBeVisible();
     await expect(
       header.createVirtualRoomOption,
-      '"New Virtual Room" should be visible in the dropdown menu',
+      '"New Virtual Room" should not be in the dropdown menu',
     ).not.toBeVisible();
   });
 
@@ -456,10 +495,9 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     await newChatsWscModal(userPage).createChat(accounts.second.login);
     const formattedName = convertLoginToName(accounts.second.login);
     await sideSecondaryChatsWscMenu(userPage).conversationItem.locator(`"${formattedName}"`).click();
-    await expect(
-      chatWscInfo(userPage).usersOnlineStatus,
-      'User online status should be not visible in chat info',
-    ).not.toBeVisible();
+    const info = chatWscInfo(userPage);
+    await expect(info.backgroundContainer, 'The chat info should show the other user').toContainText(formattedName);
+    await expectToStayHidden(info.usersOnlineStatus, 'User online status should be not visible in chat info');
   });
 
   test('ATC02-07-13. [Configuration Tab]  Verify "Show users online status" feature can be reenabled for user', async ({
@@ -513,6 +551,6 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     await menu.accountsItem.click();
     await accountsList.chooseAccountName(accounts.user.login);
     await modal.generalTab.click();
-    await expect(general.languageGermanOption, 'Language should be changed to German').toBeVisible();
+    await expect(general.languageDropdown, 'Language should be changed to German').toContainText('German - Deutsch');
   });
 });

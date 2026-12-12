@@ -36,8 +36,26 @@ export function toggleApi(page: Page, domain: string) {
     });
   }
 
+  // Sets a global config attribute to a raw value; an empty value removes it.
+  async function setConfigAttribute(name: string, value: string) {
+    await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.ModifyConfigRequest}`, {
+      data: {
+        Body: {
+          ModifyConfigRequest: {
+            _jsns: 'urn:zimbraAdmin',
+            a: [{n: name, _content: value}],
+          },
+        },
+        Header: {
+          context: {_jsns: 'urn:zimbra', account: {by: 'name', _content: admin}},
+        },
+      },
+    });
+  }
+
   return {
     enableToggle,
     disableToggle,
+    setConfigAttribute,
   };
 }

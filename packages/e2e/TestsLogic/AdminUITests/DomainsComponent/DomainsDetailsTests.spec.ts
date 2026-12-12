@@ -7,10 +7,12 @@ import {domainsDetailsSaml} from '../../../ApplicationLogic/Admin/AdminUILogic/C
 import {setDomainTheme} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsDetailsWhitelabelSettings';
 import {domainsSideMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsSideMenu';
 import {domainsVirtualHostsAndCertificates} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsVirtualHostsAndCertificates';
+import {settingsTabApi} from '../../../ApplicationLogic/Application/ApplicationAPILogic/Settings/SettingsTabAPI';
 import {headerMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/HeaderMenu';
 import {loginPage, openEndUserLoginPage} from '../../../ApplicationLogic/Application/ApplicationUILogic/Pages/LoginPage';
 import {adminSuite} from '../../allure';
 import {test as base} from '../../fixtures';
+import {expectEndUserDarkTheme, setEndUserDarkModeViaSettings} from '../../uiHelpers/darkModeHelpers';
 import {uniquePrefix} from '../../uniquePrefix';
 
 const test = base.extend({
@@ -35,12 +37,17 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
   // These tests change the theme of the test domain and check it in the end-user app.
   // DomainsGlobalTests changes the same theme, so both groups share the lock.
   test.describe('White-label theme', {lock: 'white-label'}, () => {
-    test.beforeEach(async ({adminPage, server}) => {
+    // The end-user dark mode is reset too (as in DomainsGlobalTests): ATC02-02-08 switches it on, and a
+    // leftover dark mode would make the dark mode checks report the user's setting, not the domain's.
+    test.beforeEach(async ({adminPage, userPage, server, accounts}) => {
       await resetApi(adminPage, server.domain).resetDomainTheme();
+      await settingsTabApi(userPage).settingsTabApi(accounts.user.login, 'disabled');
+      await userPage.reload();
     });
 
-    test.afterEach(async ({adminPage, server}) => {
+    test.afterEach(async ({adminPage, userPage, server, accounts}) => {
       await resetApi(adminPage, server.domain).resetDomainTheme();
+      await settingsTabApi(userPage).settingsTabApi(accounts.user.login, 'disabled');
     });
 
     test('ATC02-02-01. Details: Enable a domain dark mode. Dark mode should be visible. @AdminTests', async ({
@@ -51,7 +58,7 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
       test.fail(true, 'Issue #91');
       await setDomainTheme(adminPage, 'darkModeEnabled');
       await userPage.reload();
-      await expect(userPage.locator('[data-darkreader-mode]'), 'Dark mode should be visible').toBeVisible();
+      await expectEndUserDarkTheme(userPage, true);
     });
 
     test('ATC02-02-02. Details: Disable a domain dark mode. Dark mode should not be visible. @AdminTests', async ({
@@ -61,7 +68,7 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
       test.setTimeout(400_000);
       await setDomainTheme(adminPage, 'darkModeDisabled');
       await userPage.reload();
-      await expect(userPage.locator('[data-darkreader-mode]'), 'Dark mode should not be visible').not.toBeVisible();
+      await expectEndUserDarkTheme(userPage, false);
     });
 
     test('ATC02-02-03. Details: Add browser tab title for end-user. New title should be visible on web browser tab. @AdminTests', async ({
@@ -87,7 +94,7 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
       const endUserLogin = await openEndUserLoginPage(browser);
       await expect(
         loginPage(endUserLogin).formContainer.locator(`"${text}"`),
-        'New logo should be visible',
+        'New copyright text should be visible',
       ).toBeVisible();
       await endUserLogin.close();
     });
@@ -120,7 +127,7 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
       await expect(
         headerMenu(userPage).mainContainer.locator(`[src="${server.adminLogoUrl}"]`),
         'New logo should be visible',
-      ).toBeAttached();
+      ).toBeVisible();
     });
 
     test('ATC02-02-08. Details: Add dark mode logo for end-user WebApp. New logo should be visible. @AdminTests', async ({
@@ -130,11 +137,14 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
     }) => {
       test.setTimeout(400_000);
       await setDomainTheme(adminPage, 'darkWebAppLogo', server.adminLogoUrl);
-      await userPage.reload();
+      // The end-user dark mode is switched through Settings, as in ATC02-03-06: the zappDarkreaderMode property
+      // alone does not switch the theme of a loaded app.
+      await setEndUserDarkModeViaSettings(userPage, 'enabled');
       await expect(
         headerMenu(userPage).mainContainer.locator(`[src="${server.adminLogoUrl}"]`),
-        'New logo should be visible',
-      ).toBeAttached();
+        'The dark mode logo should be visible in dark mode',
+      ).toBeVisible();
+      await setEndUserDarkModeViaSettings(userPage, 'disabled');
     });
 
     test('ATC02-02-09. Details: Add light mode background for end-user Login Page. New background should be visible. @AdminTests', async ({

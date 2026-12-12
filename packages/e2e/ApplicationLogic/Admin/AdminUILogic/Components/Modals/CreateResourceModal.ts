@@ -1,4 +1,5 @@
 import {type Page, expect} from '@playwright/test';
+import {labeledValue} from '../LabeledValue';
 
 export function createResourceModal(page: Page) {
   const title = page.locator('ds-text:text-is("Create Resource")');
@@ -9,8 +10,10 @@ export function createResourceModal(page: Page) {
   const descriptionInput = page.locator('[name="zimbraNotes"]');
   const emailInput = page.getByRole('combobox', {name: 'Enter E-mail address', exact: true});
   const searchAccountInput = page.getByRole('textbox', {name: 'Search for an account', exact: true});
-  const typeValue = page.locator('"Meeting Room"');
-  const statusValue = page.locator('"Active"');
+  // The Create step summarises the choices as read-only LabeledValues
+  // (carbonio-admin-console-ui apps/admin-ui-domains/src/views/manage/resources/resource-create-section.tsx:139-142).
+  const typeValue = labeledValue(page, 'Type');
+  const statusValue = labeledValue(page, 'Status');
 
   const detailsTab = page.locator('ds-text:text-is("Details")').nth(1);
   const sharingTab = page.locator('ds-text:text-is("SHARING")');

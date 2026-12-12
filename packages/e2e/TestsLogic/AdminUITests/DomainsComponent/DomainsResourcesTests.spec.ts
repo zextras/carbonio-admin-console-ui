@@ -145,7 +145,7 @@ test.describe('Admin. Domains. Resources tests. @AdminTests', () => {
     const modal = createResourceModal(adminPage);
     await modal.nextButton.click();
     await modal.nextButton.click();
-    await expect(modal.typeValue, 'Type "Meeting Room" should be displayed').toBeVisible();
-    await expect(modal.statusValue, 'Status "Active" should be displayed').toBeVisible();
+    await expect(modal.typeValue, 'Type "Meeting Room" should be displayed').toHaveText('Meeting Room');
+    await expect(modal.statusValue, 'Status "Active" should be displayed').toHaveText('Active');
   });
 });

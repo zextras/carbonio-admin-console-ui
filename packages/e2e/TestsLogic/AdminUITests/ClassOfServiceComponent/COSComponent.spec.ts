@@ -43,7 +43,7 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await classOfServiceSideMenu(adminPage).selectCos(defaultCos);
     const info = generalInformation(adminPage);
     await expect(info.title, 'General Information container should be visible').toBeVisible();
-    await expect(info.nameValueDefault, 'Default COS name should be visible').toBeVisible();
+    await expect(info.nameValue, 'Default COS name should be shown').toHaveText(defaultCos);
   });
 
   test('ATC05-02-02. Verify General Information for defaultExternal COS @AdminTests', async ({adminPage}) => {
@@ -117,11 +117,12 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await info.deleteButton.click();
     await clickAndAwaitNotification(adminPage, deleteCosModal(adminPage).confirmButton, notifications.itemDeleted(cosName));
     await expect(list.cosListTable, 'COS List page should be opened').toBeVisible();
-    await expect(list.columnCell(cosName)).not.toBeVisible();
+    // A listed COS that is kept proves the list has loaded, so the deleted one's absence means something.
+    await expect(list.columnCell('defaultExternal'), 'The COS list should show the built-in COS').toBeVisible();
+    await expect(list.columnCell(cosName), 'The deleted COS should not be listed').not.toBeVisible();
   });
 
   test('ATC05-02-06. Change COS default toggle states @AdminTests', async ({adminPage, server}, testInfo) => {
-    test.fail(true, 'No Allow Access to Files toggle in COS Settings');
     const cosName = uniquePrefix(testInfo) + ' Autotest COS';
     const cosDescription = uniquePrefix(testInfo) + ' Autotest Description';
     const cosNotes = uniquePrefix(testInfo) + ' Autotest Notes';
@@ -142,7 +143,6 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
   });
 
   test('ATC05-02-07. Change COS toggle states @AdminTests', async ({adminPage, server}, testInfo) => {
-    test.fail(true, 'No Allow Access to Files toggle in COS Settings');
     const cosName = uniquePrefix(testInfo) + ' Autotest COS';
     const cosDescription = uniquePrefix(testInfo) + ' Autotest Description';
     const cosNotes = uniquePrefix(testInfo) + ' Autotest Notes';
@@ -162,6 +162,9 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
 
     await featuresScreen.changeToggleStates();
     await clickAndAwaitNotification(adminPage, featuresScreen.saveButton, notifications.changesSavedSucessfully);
+    // Reloaded, so the switches show the saved COS and not the form's local state.
+    await adminPage.reload();
+    await expect(featuresScreen.title, 'Feature page should be opened').toBeVisible();
     await featuresScreen.checkToggleStatesAfterChange();
   });
 
@@ -176,13 +179,19 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await expect(pools.generalOptionsTitle, 'General Options header title should be visible').toBeVisible();
   });
 
-  test('ATC05-02-09. Server Pools. Verify Limit server pool toggle should be visible @AdminTests', async ({adminPage}) => {
+  test('ATC05-02-09. Server Pools. Verify Limit server pool toggle should be visible @AdminTests', async ({adminPage, server}) => {
+    // The switch is on unless the COS lists pool servers and all of them are disabled
+    // (admin console apps/admin-ui-cos/src/views/cos/cos-server-pools/cos-server-pools.tsx, allDisabled).
+    // The default COS lists none, so the switch is on.
+    const pools = await cosApi(adminPage, server.domain).getCosAttributes(defaultCos, ['zimbraMailHostPool']);
+    expect(pools, 'The default COS should not list pool servers').toEqual({});
+
     await openAdminTab(adminPage, 'classOfService');
     const menu = classOfServiceSideMenu(adminPage);
     await menu.selectCos(defaultCos);
     await menu.serverPools.click();
 
-    await expect(serverPools(adminPage).limitServerPoolSwitch, 'Limit server pool toggle should be visible').toBeVisible();
+    await expect(serverPools(adminPage).limitServerPoolSwitch, 'Limit server pool toggle should be on').toBeChecked();
   });
 
   test('ATC05-02-10. Server Pools. Verify search server input should be visible @AdminTests', async ({adminPage}) => {

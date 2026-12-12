@@ -18,6 +18,9 @@ export function settingsTabApi(page: Page) {
             ModifyPrefsRequest: {
               _jsns: 'urn:zimbraAccount',
               _attrs: {
+                // The end-user Settings save the dark mode in this preference; the zappDarkreaderMode
+                // property above is what older shells read.
+                carbonioPrefDarkMode: darkMode,
                 zimbraPrefLocale: 'en',
                 zimbraPrefOutOfOfficeReplyEnabled: 'FALSE',
                 zimbraPrefTimeZoneId: 'UTC',

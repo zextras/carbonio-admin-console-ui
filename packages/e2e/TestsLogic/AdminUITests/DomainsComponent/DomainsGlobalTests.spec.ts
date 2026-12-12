@@ -1,5 +1,6 @@
 import {expect, type Page} from '@playwright/test';
 import {openAdminTab} from '../../../ApplicationLogic/Admin/adminActions';
+import {baseAdminApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/BaseAdminAPI';
 import {resetApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/ResetAPI';
 import {domainsActiveSync} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsActiveSync';
 import {domainsDetailsWhitelabelSettings} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsDetailsWhitelabelSettings';
@@ -13,19 +14,13 @@ import {domainsServices} from '../../../ApplicationLogic/Admin/AdminUILogic/Comp
 import {domainsSettings} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsSettings';
 import {domainsSideMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsSideMenu';
 import {domainsTwoFactorAuthentication} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsTwoFactorAuthentication';
-import {notifications} from '../../../ApplicationLogic/Application/appData/appConstants';
 import {settingsTabApi} from '../../../ApplicationLogic/Application/ApplicationAPILogic/Settings/SettingsTabAPI';
 import {headerMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/HeaderMenu';
-import {settingsTab} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Settings/SettingsTab';
-import {sideSecondarySettingsMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Settings/SideSecondarySettingsMenu';
-import {sideMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/SideMenu';
-import {
-  reloadIfHidden,
-  waitForNotificationWithTextHidden,
-} from '../../../ApplicationLogic/Application/ApplicationUILogic/Pages/BaseApplicationPage';
+import {reloadIfHidden} from '../../../ApplicationLogic/Application/ApplicationUILogic/Pages/BaseApplicationPage';
 import {loginPage, openEndUserLoginPage} from '../../../ApplicationLogic/Application/ApplicationUILogic/Pages/LoginPage';
 import {adminSuite} from '../../allure';
 import {test as base} from '../../fixtures';
+import {expectEndUserDarkTheme, setEndUserDarkModeViaSettings} from '../../uiHelpers/darkModeHelpers';
 import {uniquePrefix} from '../../uniquePrefix';
 
 const test = base.extend({
@@ -40,36 +35,6 @@ async function resetTheme(adminPage: Page, domain: string): Promise<void> {
   const api = resetApi(adminPage, domain);
   await api.resetGlobalTheme();
   await api.resetDomainTheme();
-}
-
-async function expectEndUserDarkTheme(userPage: Page, enabled: boolean): Promise<void> {
-  const html = userPage.locator('html');
-  if (enabled) {
-    await expect(html, 'Dark mode should be enabled').toHaveAttribute('data-darkreader-scheme', 'dark');
-  } else {
-    await expect(html, 'Dark mode should be disabled').not.toHaveAttribute('data-darkreader-scheme', 'dark');
-  }
-}
-
-async function setEndUserDarkModeViaSettings(userPage: Page, mode: 'enabled' | 'disabled'): Promise<void> {
-  const settings = settingsTab(userPage);
-  const themeOption =
-    mode === 'enabled'
-      ? settings.darkModeEnabledOption
-      : settings.darkModeDisabledOption;
-  const nav = sideMenu(userPage);
-  await nav.openMenuTab(nav.settingsTab);
-  const settingsNav = sideSecondarySettingsMenu(userPage);
-  await settingsNav.openSecondaryMenuTab(settingsNav.generalSettingsTab);
-  await settings.darkModeDropdown.click();
-  await themeOption.click();
-  if (await settings.saveButton.isEnabled()) {
-    await settings.saveButton.click();
-    await waitForNotificationWithTextHidden(userPage, notifications.editsSaved);
-  }
-  await userPage.reload();
-  await expect(headerMenu(userPage).mainContainer).toBeVisible();
-  await expectEndUserDarkTheme(userPage, mode === 'enabled');
 }
 
 test.describe('Admin. Domains Global tests. @AdminTests', () => {
@@ -118,7 +83,7 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
       const endUserLogin = await openEndUserLoginPage(browser);
       await expect(
         loginPage(endUserLogin).formContainer.locator(`"${text}"`),
-        'New logo should be visible',
+        'New copyright text should be visible',
       ).toBeVisible();
       await endUserLogin.close();
     });
@@ -150,7 +115,7 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
       await userPage.waitForLoadState('domcontentloaded');
       const logo = headerMenu(userPage).mainContainer.locator(`[src="${server.adminLogoUrl}"]`);
       await reloadIfHidden(userPage, logo);
-      await expect(logo, 'New logo should be visible').toBeAttached();
+      await expect(logo, 'New logo should be visible').toBeVisible();
     });
 
     test('ATC02-03-06. Global: Add dark mode logo for end-user WebApp. Dark mode should be enabled. @AdminTests', async ({
@@ -161,6 +126,10 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
       test.setTimeout(400_000);
       await setGlobalTheme(adminPage, server.domain, 'darkWebAppLogo', server.adminLogoUrl);
       await setEndUserDarkModeViaSettings(userPage, 'enabled');
+      await expect(
+        headerMenu(userPage).mainContainer.locator(`[src="${server.adminLogoUrl}"]`),
+        'The dark mode logo should be visible in dark mode',
+      ).toBeVisible();
       await setEndUserDarkModeViaSettings(userPage, 'disabled');
     });
 
@@ -190,7 +159,7 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
       test.fail(true, 'Issue #59');
       await setGlobalTheme(adminPage, server.domain, 'darkModeEnabled');
       await userPage.reload();
-      await expect(userPage.locator('[data-darkreader-mode]'), 'Dark mode should be visible').toBeVisible();
+      await expectEndUserDarkTheme(userPage, true);
     });
 
     test('ATC02-03-10. Global: Disable a dark mode. Dark mode should not be visible. @AdminTests', async ({
@@ -201,7 +170,7 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
       test.setTimeout(400_000);
       await setGlobalTheme(adminPage, server.domain, 'darkModeDisabled');
       await userPage.reload();
-      await expect(userPage.locator('[data-darkreader-mode]'), 'Dark mode should not be visible').not.toBeVisible();
+      await expectEndUserDarkTheme(userPage, false);
     });
 
     test('AT02-03-11. Set color in "Primary Color for Light Mode" and due to arrow button inherit value from global to local domain. @AdminTests', async ({
@@ -239,9 +208,11 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
     await expect(quarantine.refreshListButton, 'Refresh list button should be visible').toBeVisible();
   });
 
-  test('ATC02-03-14. Quarantine. Verify inputs are not empty by default @AdminTests', async ({adminPage}) => {
+  test('ATC02-03-14. Quarantine. Verify inputs are not empty by default @AdminTests', async ({adminPage, server}) => {
+    const quarantineAccount = await baseAdminApi(adminPage, server.domain).getConfigValue('zimbraAmavisQuarantineAccount');
+    expect(quarantineAccount, 'setupEnvironment should have configured a quarantine account').not.toBe('');
     await domainsSideMenu(adminPage).quarantineItem.click();
-    await domainsQuarantine(adminPage).checkInputsNotEmpty();
+    await domainsQuarantine(adminPage).checkInputsNotEmpty(quarantineAccount);
   });
 
   test('ATC02-03-15. Quarantine. Verify Messages table should be visible @AdminTests', async ({adminPage}) => {

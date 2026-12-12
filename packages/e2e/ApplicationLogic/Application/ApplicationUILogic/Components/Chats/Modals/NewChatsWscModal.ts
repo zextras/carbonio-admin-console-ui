@@ -20,6 +20,10 @@ export function newChatsWscModal(page: Page) {
       const localPart = login.split('@')[0];
       return Containers.MainContainer.locator(`[data-testid^="checkbox-chip-${localPart}"]`);
     };
+  // Shown once no more contacts can be added, e.g. after the first one when group chats are disabled.
+  const maxMembersReachedMessage = Containers.MainContainer.getByText(
+    'You have selected the maximum number of members for a group',
+  );
   const addedUser = (userName: string) =>
       Containers.MainContainer
         .locator('[data-testid="chip_input_contact_selector"]')
@@ -71,6 +75,9 @@ export function newChatsWscModal(page: Page) {
 
   return {
     createButton,
+    newGroupButton,
+    addedUser,
+    maxMembersReachedMessage,
     userListFilterInput,
     checkbox,
     checkboxByName,

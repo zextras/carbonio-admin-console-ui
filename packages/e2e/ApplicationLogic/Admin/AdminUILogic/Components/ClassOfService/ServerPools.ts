@@ -2,9 +2,9 @@ import {type Page} from '@playwright/test';
 
 export function serverPools(page: Page) {
   // Accessibility gap: the page and section titles are <strong> text, not headings, and "Server Pools" also appears
-  // in the breadcrumb and the side menu before the title, so the title is the last match
+  // in the breadcrumb and the side menus, so the title is looked up in the detail area only
   // (carbonio-admin-console-ui apps/admin-ui-cos/src/views/cos/cos-server-pools/cos-server-pools.tsx:213,238).
-  const title = page.getByText('Server Pools', {exact: true}).last();
+  const title = page.locator('[class*="_detailContent_"]').getByText('Server Pools', {exact: true});
   const generalOptionsTitle = page.getByText('General Options', {exact: true});
 
   const enableButton = page.getByRole('button', {name: 'enable', exact: true});

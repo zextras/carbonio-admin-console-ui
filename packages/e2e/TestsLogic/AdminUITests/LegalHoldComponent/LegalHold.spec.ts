@@ -33,7 +33,7 @@ test.describe('Admin. Legal Hold tests. @AdminTests', () => {
 
   test('ATC13-01-05. Verify action buttons are disabled by default', async ({adminPage}) => {
     const hold = legalHold(adminPage);
-    await expect(hold.unsetLegalHoldButton, "Button 'Set Legal Hold' should be disabled").toBeDisabled();
+    await expect(hold.unsetLegalHoldButton, "Button 'Unset Legal Hold' should be disabled").toBeDisabled();
     await expect(hold.restoreButton, "Button 'Restore' should be disabled").toBeDisabled();
   });
 });

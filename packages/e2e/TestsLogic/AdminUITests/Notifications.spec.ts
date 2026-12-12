@@ -19,19 +19,19 @@ test.describe('Admin. Notifications tests. @AdminTests', () => {
 
   test('ATC09-01-02. Check Information notifications list to be opened @AdminTests', async ({adminPage}) => {
     const screen = notifications(adminPage);
-    await screen.informationButton.click();
-    await expect(screen.notificationsTable, 'Information notifications list should be visible').toBeVisible();
+    await screen.selectFilter('Information');
+    await screen.expectFilteredBy('Information');
   });
 
   test('ATC09-01-03. Check Warning notifications list to be opened @AdminTests', async ({adminPage}) => {
     const screen = notifications(adminPage);
-    await screen.warningButton.click();
-    await expect(screen.notificationsTable, 'Warning notifications list should be visible').toBeVisible();
+    await screen.selectFilter('Warning');
+    await screen.expectFilteredBy('Warning');
   });
 
   test('ATC09-01-04. Check Error notifications list to be opened @AdminTests', async ({adminPage}) => {
     const screen = notifications(adminPage);
-    await screen.errorButton.click();
-    await expect(screen.notificationsTable, 'Error notifications list should be visible').toBeVisible();
+    await screen.selectFilter('Error');
+    await screen.expectFilteredBy('Error');
   });
 });

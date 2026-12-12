@@ -3,7 +3,6 @@ import {clickAndAwaitNotification, openAdminTab, reloadIfHidden} from '../../../
 import {accountApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/AccountAPI';
 import {deleteAdminApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/DeleteAdminAPI';
 import {toggleApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/ToggleAPI';
-import {adminHeaderMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/AdminHeaderMenu';
 import {adminSideMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/AdminSideMenu';
 import {delegatedDomainAdmins} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DelegatedDomainAdmins';
 import {domainsAccountsList} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsAccountsList';
@@ -13,13 +12,14 @@ import {domainsSideMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Comp
 import {domainsUserNameModal} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsUserNameModal';
 import {userNameAdministrationTab} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/UserNameAdministrationTab';
 import {userNameGeneralTab} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/UserNameGeneralTab';
-import {adminLoginPage} from '../../../ApplicationLogic/Admin/AdminUILogic/Pages/AdminLoginPage';
 import {notifications} from '../../../ApplicationLogic/Application/appData/appConstants';
 import {sideSecondaryMailMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Mails/SideSecondaryMailMenu';
 import projectsData from '../../../TestData/PlaywrightProjectsData.json';
 import {adminSuite} from '../../allure';
 import {test as base} from '../../fixtures';
+import {adminStorageState, adminToken} from '../../sessions';
 import {specialUsers} from '../../specialUsers';
+import {expectToStayHidden} from '../../uiHelpers/stableAssertions';
 import {uniquePrefix} from '../../uniquePrefix';
 
 const test = base.extend({
@@ -66,11 +66,15 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
     }
   });
 
-  test('ATC02-06-01. Verify delegated domain admin is visible in the accounts list', async ({adminPage, server}) => {
+  test('ATC02-06-01. Verify delegated domain admin is visible in the accounts list', async ({adminPage, server, admin}) => {
     const menu = domainsSideMenu(adminPage);
     await menu.selectDomain(server.domain);
     await menu.delegatedDomainAdminsItem.click();
-    await expect(delegatedDomainAdmins(adminPage).accountRow(server.domain).first()).toBeVisible();
+    // The console admin administers the test domain, so it is listed among the domain's admins.
+    await expect(
+      delegatedDomainAdmins(adminPage).accountRow(admin.login),
+      'The domain admin should be listed',
+    ).toBeVisible();
   });
 
   // The server mixes up the replies of two initDomainForDelegation calls at the same time: one
@@ -181,7 +185,7 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
   test(
     'ATC02-06-07. Create domain, set up delegated admin, and verify restricted access',
     {lock: 'domain-delegation'},
-    async ({adminPage, server}) => {
+    async ({adminPage, browser, server}) => {
       await createDomain(adminPage, testDomainName);
       const menu = domainsSideMenu(adminPage);
       await menu.delegatedDomainAdminsItem.click();
@@ -204,13 +208,38 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
       await adminTab.selectRole(RoleNames.delegatedAdmin);
       await clickAndAwaitNotification(adminPage, userModal.saveButton, notifications.changesSavedSucessfully);
       await userModal.closeModalButton.click();
-      const header = adminHeaderMenu(adminPage);
-      await header.accountMenuButton.click();
-      await header.accountMenuLogout.click();
-      await adminLoginPage(adminPage).login(testDomainNameForLogin, adminPassword);
-      const sideMenu = adminSideMenu(adminPage);
-      await expect(sideMenu.classOfServiceTab).not.toBeVisible();
-      await expect(sideMenu.subscriptionTab).not.toBeVisible();
+
+      // The delegated admin signs in over the admin SOAP API, as the adminPage fixture does: the login page
+      // cannot finish a login in the test browser ("Error connecting to Credential Management service"), and
+      // the admin AuthRequest fails unless the account really is an admin.
+      const token = await adminToken(server, {login: testDomainNameForLogin, password: adminPassword});
+      const delegatedAdminPage = await browser.newPage({
+        baseURL: server.adminUrl,
+        storageState: adminStorageState(server, token),
+      });
+      try {
+        // The COS and Subscription entries are added to the menu only once the GetAllEffectiveRights response
+        // grants the rights (admin console apps/admin-ui-cos/src/app.tsx, apps/admin-ui-subscription/src/app.tsx),
+        // so the test waits for that response and for the console to render before checking that the entries
+        // stay out of the menu. For a delegated admin the request is currently refused (permission denied:
+        // checkRightUsr), so any response counts.
+        const rightsAnswered = delegatedAdminPage.waitForResponse((response) =>
+          response.url().includes('GetAllEffectiveRights'),
+        );
+        await delegatedAdminPage.goto(`/${projectsData.baseURL.adminEndpoint}`);
+        await rightsAnswered;
+        // The header shortens long account names ("galsync@0206...test-..."), so only their start is matched.
+        await expect(
+          delegatedAdminPage.getByText(new RegExp(`^${galsyncAccountName}@${dateTimePrefix}`)),
+          'The console should be signed in as the delegated admin',
+        ).toBeVisible();
+        const sideMenu = adminSideMenu(delegatedAdminPage);
+        await expect(sideMenu.domainsTab, 'The delegated admin should see the Domains tab').toBeVisible();
+        await expectToStayHidden(sideMenu.classOfServiceTab, 'The COS tab should not be shown to a delegated admin');
+        await expectToStayHidden(sideMenu.subscriptionTab, 'The Subscription tab should not be shown to a delegated admin');
+      } finally {
+        await delegatedAdminPage.context().close();
+      }
     },
   );
 
