@@ -1,4 +1,4 @@
-import {allure} from 'allure-playwright';
+import {parentSuite, severity, suite} from 'allure-js-commons/sync';
 
 const adminSuites = {
   dashboard: 'Admin. Dashboard',
@@ -10,10 +10,10 @@ const adminSuites = {
 
 // Labels the Allure report groups by. Call it in the beforeEach of a spec file.
 export function adminSuite(area: keyof typeof adminSuites) {
-  allure.suite(adminSuites[area]);
+  suite(adminSuites[area]);
 }
 
 export function smokeSuite() {
-  allure.parentSuite('Smoke');
-  allure.severity('blocker');
+  parentSuite('Smoke');
+  severity('blocker');
 }

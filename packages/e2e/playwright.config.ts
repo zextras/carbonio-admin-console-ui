@@ -61,7 +61,9 @@ const config: PlaywrightTestConfig<TestOptions> = {
   /* --workers=N overrides it. */
   workers: WORKERS,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: [['dot'], ['allure-playwright', {detail: true, suiteTitle: false}]],
+  /* useLegacyFullName keeps the Allure 2 fullName (file#titles). The testCaseId now includes the project name
+     either way; Allure 3 writes the Allure 2 one in the _fallbackTestCaseId label. */
+  reporter: [['dot'], ['allure-playwright', {detail: true, suiteTitle: false, useLegacyFullName: true}]],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
 
   // Use global setup for single login
