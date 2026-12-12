@@ -1,4 +1,4 @@
-import type {APIResponse, Page} from '@playwright/test';
+import {expect, type APIResponse, type Page} from '@playwright/test';
 
 export const USER_SOAP_URL = 'service/soap/';
 
@@ -17,24 +17,21 @@ export async function getResponseBody(response: APIResponse) {
   }
 }
 
+// Retries a failed request until the time limit: 1 s before the first retry, 2 s before each later one.
 async function soapPost(page: Page, endpoint: string, data: object): Promise<APIResponse> {
   const url = `${USER_SOAP_URL}${endpoint}`;
-  let lastError: Error | undefined;
-  for (let attempt = 0; attempt < 3; attempt++) {
-    try {
-      const response = await page.request.post(url, {data, timeout: 30000});
-      if (response.ok()) {
-        return response;
-      }
-      lastError = new Error(`SOAP ${endpoint} failed (${response.status()}): ${(await response.text()).slice(0, 200)}`);
-    } catch (error) {
-      lastError = error as Error;
+  let response: APIResponse | undefined;
+  await expect(async () => {
+    const posted = await page.request.post(url, {data, timeout: 30000});
+    if (!posted.ok()) {
+      throw new Error(`SOAP ${endpoint} failed (${posted.status()}): ${(await posted.text()).slice(0, 200)}`);
     }
-    if (attempt < 2) {
-      await page.waitForTimeout(1000 * (attempt + 1));
-    }
+    response = posted;
+  }).toPass({intervals: [1000, 2000], timeout: 100_000});
+  if (!response) {
+    throw new Error(`SOAP ${endpoint} returned no response`);
   }
-  throw lastError ?? new Error(`SOAP ${endpoint} failed`);
+  return response;
 }
 
 export async function itemActionRequest(page: Page, id: string, user: string, action = 'delete'): Promise<void> {
