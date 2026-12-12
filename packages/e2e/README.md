@@ -1,6 +1,6 @@
 # Admin console end-to-end tests
 
-Playwright tests of the admin console against a real Carbonio server. The suite has 24 spec files with 307 tests, and every test runs in three browser projects (Chromium, Firefox, WebKit). Nothing is mocked, so the tests need a server that knows the test accounts: a k3d cluster or a QA server.
+Playwright tests of the admin console against a real Carbonio server. The suite has 24 spec files with 305 tests, and every test runs in three browser projects (Chromium, Firefox, WebKit). Nothing is mocked, so the tests need a real server: a k3d cluster or a QA server.
 
 ## Run
 
@@ -35,7 +35,7 @@ Many workers also need two mailbox limits lifted, which carbonio-k3d does; a k3d
 
 The white-label tests change the theme shared by the whole server and the test domain (dark mode, logos, backgrounds, browser tab title, copyright). They no longer need a second pass with one worker: the `white-label` lock (below) runs them one at a time while the other tests keep running, and each resets the theme before and after itself.
 
-Each run also runs two steps of its own: the `setup` project deletes the domains left by earlier runs before the first test, and the `cleanup` project deletes the ones the run left after the last test. They run whatever `--grep` you pass, so the listed totals are the tests plus 2. Only the domains the tests create, named `<prefix>test-domain.com`, are deleted (`scripts/cleanup-domains.js`); the server's own domains, and its default domain whatever its name, are kept. Deleting the default domain (`carbonio.localhost` on k3d) would make the mailbox health check fail, and Kubernetes would restart the mailbox every few minutes. The only test that creates a domain, ATC02-06-07, deletes it at the end.
+Each run also runs two steps of its own: the `setup` project ensures the test domain and accounts exist and deletes the domains left by earlier runs before the first test, and the `cleanup` project deletes the ones the run left after the last test. They run whatever `--grep` you pass, so the listed totals are the tests plus 2. Only the domains the tests create, named `<prefix>test-domain.com`, are deleted (`scripts/cleanup-domains.js`); the server's own domains, and its default domain whatever its name, are kept. Deleting the default domain (`carbonio.localhost` on k3d) would make the mailbox health check fail, and Kubernetes would restart the mailbox every few minutes. Both tests that create a domain, ATC02-04-06 and ATC02-06-07, delete it at the end.
 
 ### Parallel tests, groups and locks
 
@@ -62,7 +62,7 @@ Tags: `@AdminTests` on every test, `@smoke` on nine tests for a quick check.
 
 ## Accounts
 
-`TestData/PlaywrightProjectsData.json` holds the domain, the admin account, the test accounts and their passwords. A few more accounts are listed in `TestsLogic/specialUsers.ts`. The server must know them all. On k3d, `QA_DIR=<this folder> scripts/prepare_qa.sh` in the carbonio-k3d repository creates the missing ones.
+`TestData/PlaywrightProjectsData.json` holds the domain, the admin account, the test accounts and their passwords. A few more accounts are listed in `TestsLogic/specialUsers.ts`. Before the browser projects start, the `setup` project (`TestsLogic/setupEnvironment.ts`) checks the server over admin SOAP and initializes anything missing: the test domain, its `localhost` virtual host (on local runs), the `postmaster@<domain>` notification recipient, the system quarantine account, the backup module service, the admin account and the test accounts. On a fresh k3d cluster (`make up`) it bootstraps with `zextras@carbonio.localhost` (or `BOOTSTRAP_ADMIN` if set) — no separate provisioning script is needed. On an already-provisioned server it performs only five parallel read queries (~120 ms).
 
 ## Structure
 
@@ -84,7 +84,7 @@ test('ATC13-01-01. Check Legal Hold tab to be opened', async ({adminPage}) => {
 
 - `TestsLogic/fixtures.ts` — the fixtures a test can ask for: `server` (addresses and mail domain), `admin`, `accounts` (`user`, `second`, `third`), `adminPage` (the admin console, logged in), `userPage` and `secondUserPage` (the end-user app, logged in as `accounts.user` and `accounts.second`). Every page closes its browser context after the test. A file that needs other accounts or an already opened tab extends `test` with `base.extend`, as above.
 - `TestsLogic/sessions.ts` — in-memory login state (`adminToken`, `userTokens`, `adminStorageState`, `userStorageState`, `signInAs`); nothing is written to disk.
-- `TestsLogic/allure.ts`, `uniquePrefix.ts`, `testAccounts.ts`, `cleanupHelpers.ts`, `uiHelpers/` — plain helpers.
+- `TestsLogic/allure.ts`, `uniquePrefix.ts`, `testAccounts.ts`, `cleanupHelpers.ts`, `setupEnvironment.ts`, `uiHelpers/` — plain helpers.
 - `ApplicationLogic/Admin/AdminUILogic/` — 75 screens. Each is a function of `page` that returns its locators and actions under flat camelCase names: `domainsSideMenu(adminPage).selectDomain(server.domain)`, `legalHold(adminPage).title`. `domainsSettings` also takes the domain.
 - `ApplicationLogic/Admin/AdminApiLogic/` — SOAP calls of the admin console, functions of `page` (`accountApi(adminPage, server.domain).getAccountId(login)`). Their URLs are relative to the admin console.
 - `ApplicationLogic/Admin/adminActions.ts` — helpers shared by admin screens and specs: `openAdminTab`, `clickAndAwaitNotification`, `waitForNotificationHidden`, `reloadIfHidden`, `repeatIfHidden`, `adminNotifications`.
@@ -95,5 +95,5 @@ A screen has only the members a spec or another member uses. `pnpm --filter @zex
 
 ## What the package does not have
 
-- No `test`, `lint` or `build` script. `pnpm test` runs the `test` script of every package, and it must not start 307 tests that need a server. The only lint is `pnpm lint:e2e`, which forbids fixed waits (`waitForTimeout`); it is called `lint:e2e` so that `pnpm lint` and `pnpm type-lint` keep skipping this package. `pnpm type-check` at the root includes this package (`packages/e2e/tsconfig.json`).
+- No `test`, `lint` or `build` script. `pnpm test` runs the `test` script of every package, and it must not start 305 tests that need a server. The only lint is `pnpm lint:e2e`, which forbids fixed waits (`waitForTimeout`); it is called `lint:e2e` so that `pnpm lint` and `pnpm type-lint` keep skipping this package. `pnpm type-check` at the root includes this package (`packages/e2e/tsconfig.json`).
 - `@playwright/test` is pinned to 1.65.2, the version `playwright` has in `pnpm-lock.yaml`. Keep the two equal when dependencies are upgraded, so that one Chromium serves both the unit tests in the browser and these tests.

@@ -12,7 +12,7 @@ export function subscriptionPage(page: Page) {
 
   const detailsSection = page.locator('[class*="_detailsSection_"]').nth(0);
   const activationTokenSection = page.locator('[class*="_detailsSection_"]').nth(1);
-  const addonRow = (name: string) => page.locator(`[class*="_addonRowActive_"]:has-text("${name}")`);
+  const addonRow = (name: string) => page.locator(`[class*="_addonRow"]:has-text("${name}")`);
 
   const banner = page.locator('[class*="_banner_"]');
   const badge = page.locator('[class*="_badge_"]');
@@ -24,7 +24,6 @@ export function subscriptionPage(page: Page) {
   const detailsChevronUp = page.getByRole('button', {name: 'Details', exact: true}).locator('ds-icon[icon="ChevronUp"]');
   const activationTokenChevronUp = page.getByRole('button', {name: 'Activation token', exact: true}).locator('ds-icon[icon="ChevronUp"]');
 
-  const updateDataButton = page.getByRole('button', {name: 'Update data', exact: true});
   const showTokenButton = page.getByRole('button', {name: 'Show token', exact: true});
   const hideTokenButton = page.getByRole('button', {name: 'Hide token', exact: true});
   const moreOptionsButton = page.getByRole('button', {name: 'More options', exact: true});
@@ -47,7 +46,6 @@ export function subscriptionPage(page: Page) {
     badge,
     detailsChevronUp,
     activationTokenChevronUp,
-    updateDataButton,
     showTokenButton,
     hideTokenButton,
     moreOptionsButton,

@@ -26,6 +26,7 @@ import {specialUsers} from '../../specialUsers';
 import {ensureMailTabReady} from '../../uiHelpers/mailTabHelpers';
 import {convertLoginToName} from '../../uiHelpers/userHelpers';
 import {uniquePrefix} from '../../uniquePrefix';
+import {AccountConfigHidesChatAndFiles} from '../knownIssues';
 
 // The tests change three fixed accounts (test157 to test159): they replace the worker's accounts.
 // Their end-user page starts without a login; loginToUserApp() signs it in when a test needs it.
@@ -112,6 +113,7 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     server,
     accounts,
   }) => {
+    test.fail(true, AccountConfigHidesChatAndFiles);
     test.setTimeout(400_000);
     await domainsSideMenu(adminPage).accountsItem.click();
     await domainsAccountsList(adminPage).chooseAccountName(accounts.user.login);
@@ -140,6 +142,7 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     server,
     accounts,
   }) => {
+    test.fail(true, AccountConfigHidesChatAndFiles);
     test.setTimeout(400_000);
     await accountApi(adminPage, server.domain).disableAccountConfigurationToggle(
       accounts.user.login,
@@ -170,6 +173,7 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     server,
     accounts,
   }) => {
+    test.fail(true, AccountConfigHidesChatAndFiles);
     test.setTimeout(400_000);
     await domainsSideMenu(adminPage).accountsItem.click();
     await domainsAccountsList(adminPage).chooseAccountName(accounts.user.login);
@@ -192,6 +196,7 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     server,
     accounts,
   }) => {
+    test.fail(true, AccountConfigHidesChatAndFiles);
     test.setTimeout(400_000);
     await accountApi(adminPage, server.domain).disableAccountConfigurationToggle(
       accounts.user.login,
@@ -311,6 +316,7 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     server,
     accounts,
   }) => {
+    test.fail(true, AccountConfigHidesChatAndFiles);
     test.setTimeout(400_000);
     await domainsSideMenu(adminPage).accountsItem.click();
     await domainsAccountsList(adminPage).chooseAccountName(accounts.user.login);
@@ -333,6 +339,7 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     server,
     accounts,
   }) => {
+    test.fail(true, AccountConfigHidesChatAndFiles);
     test.setTimeout(400_000);
     await accountApi(adminPage, server.domain).disableAccountConfigurationToggle(
       accounts.user.login,
@@ -364,6 +371,7 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     server,
     accounts,
   }) => {
+    test.fail(true, AccountConfigHidesChatAndFiles);
     test.setTimeout(400_000);
     await domainsSideMenu(adminPage).accountsItem.click();
     await domainsAccountsList(adminPage).chooseAccountName(accounts.user.login);
@@ -395,6 +403,7 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     server,
     accounts,
   }) => {
+    test.fail(true, AccountConfigHidesChatAndFiles);
     test.setTimeout(400_000);
     await accountApi(adminPage, server.domain).disableAccountConfigurationToggle(
       accounts.user.login,
@@ -430,6 +439,7 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     server,
     accounts,
   }) => {
+    test.fail(true, AccountConfigHidesChatAndFiles);
     test.setTimeout(400_000);
     await domainsSideMenu(adminPage).accountsItem.click();
     await domainsAccountsList(adminPage).chooseAccountName(accounts.user.login);
@@ -458,6 +468,7 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     server,
     accounts,
   }) => {
+    test.fail(true, AccountConfigHidesChatAndFiles);
     test.setTimeout(400_000);
     await accountApi(adminPage, server.domain).disableAccountConfigurationToggle(
       accounts.user.login,

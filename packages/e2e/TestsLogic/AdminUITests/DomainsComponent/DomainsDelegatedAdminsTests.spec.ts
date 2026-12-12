@@ -21,7 +21,6 @@ import {adminSuite} from '../../allure';
 import {test as base} from '../../fixtures';
 import {specialUsers} from '../../specialUsers';
 import {uniquePrefix} from '../../uniquePrefix';
-import {LoginAsUserUnavailable} from '../knownIssues';
 
 const test = base.extend({
   adminPage: async ({adminPage}, use) => {
@@ -106,7 +105,6 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
     adminPage,
     server,
   }) => {
-    test.fixme(true, LoginAsUserUnavailable);
     const menu = domainsSideMenu(adminPage);
     await menu.selectDomain(server.domain);
     await menu.delegatedDomainAdminsItem.click();

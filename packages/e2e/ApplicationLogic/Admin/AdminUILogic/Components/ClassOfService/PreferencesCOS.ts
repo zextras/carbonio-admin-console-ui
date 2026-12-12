@@ -1,5 +1,33 @@
 import {type Page, expect} from '@playwright/test';
 
+const POLLING_INTERVAL_LABELS: Record<string, string> = {
+  '500': 'As New Mail Arrives',
+  '31536000s': 'Manually',
+};
+
+const TIME_ZONE_LABELS: Record<string, string> = {
+  UTC: 'GMT/UTC Coordinated Universal Time',
+  'America/Los_Angeles': 'GMT -08:00 US/Canada Pacific',
+};
+
+function expectedPollingIntervalLabel(value?: string): string {
+  if (!value) {
+    return 'As New Mail Arrives';
+  }
+  if (value in POLLING_INTERVAL_LABELS) {
+    return POLLING_INTERVAL_LABELS[value];
+  }
+  const minutes = /^(\d+)m$/.exec(value);
+  return minutes ? `${minutes[1]} Minutes` : value;
+}
+
+function expectedTimeZoneLabel(value?: string): string {
+  if (!value) {
+    return 'GMT/UTC Coordinated Universal Time';
+  }
+  return TIME_ZONE_LABELS[value] ?? value;
+}
+
 export function preferencesCos(page: Page) {
   const dropdownList = page.getByRole('listbox');
 
@@ -105,13 +133,18 @@ export function preferencesCos(page: Page) {
     await expect.soft(useICalDelegationModelSwitch).not.toBeChecked();
   }
 
-  async function checkDefaultDropdownValues() {
+  async function checkDefaultDropdownValues(cosAttrs?: {
+    zimbraPrefMailPollingInterval?: string;
+    zimbraPrefTimeZoneId?: string;
+  }) {
     await expect.soft(languageDropdown).toHaveText('English - English');
     await expect.soft(displayByDropdown).toHaveText('Conversation');
     await expect.soft(pollingIntervalUnitDropdown).toHaveText('Minutes');
-    await expect.soft(pollingIntervalDropdown).toHaveText('As New Mail Arrives');
+    await expect
+      .soft(pollingIntervalDropdown)
+      .toHaveText(expectedPollingIntervalLabel(cosAttrs?.zimbraPrefMailPollingInterval));
     await expect.soft(readReceiptSettingsDropdown).toHaveText('Ask me');
-    await expect.soft(timeZoneDropdown).toHaveText('GMT/UTC Coordinated Universal Time');
+    await expect.soft(timeZoneDropdown).toHaveText(expectedTimeZoneLabel(cosAttrs?.zimbraPrefTimeZoneId));
     await expect.soft(appointmentDefaultDurationDropdown).toHaveText('60 Minutes');
     await expect.soft(appointmentReminderDropdown).toHaveText('5');
     await expect.soft(defaultCalendarViewDropdown).toHaveText('Work Week View');

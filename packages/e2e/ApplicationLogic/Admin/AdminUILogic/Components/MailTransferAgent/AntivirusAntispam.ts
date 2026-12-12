@@ -13,7 +13,8 @@ export function antivirusAntispam(page: Page) {
   const addPrefixToSpamSubjectInput = page.getByRole('textbox', {name: 'Add this prefix to the Spam mail subject', exact: true});
   const definitionMirrorsInput = page.getByRole('textbox', {name: 'Definition Mirrors', exact: true});
   const additionalVirusDefinitionInput = page.getByRole('textbox', {name: 'Additional Virus Definition', exact: true});
-  const definitionUpdateFrequencyInput = page.getByRole('textbox', {name: 'Definition Update Frequency', exact: true});
+  // Tolerates the "Frenquency" typo in carbonio-webui-i18n en.json (mta.definition_update_frequency).
+  const definitionUpdateFrequencyInput = page.getByRole('textbox', {name: /^Definition Update Fren?quency$/});
 
   // Accessibility gap: both "Add" and both "Remove" buttons have the same name and no named section to scope them
   // (carbonio-admin-console-ui apps/admin-ui-mta/src/views/mta/antivirus-and-antispam/sections/antivirus-definitions-section.tsx:137-189).

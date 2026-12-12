@@ -8,17 +8,15 @@ export function subscription(page: Page) {
   const detailsTitle = page.getByRole('button', {name: 'Details', exact: true});
   const activationTitle = page.getByRole('button', {name: 'Activation token', exact: true});
 
-  const deactivateButton = page.locator('"Deactivate"');
-  const renewButton = page.locator('"RENEW"');
-
-  const tokenInput = page.locator('label:has-text("Token") + div input');
+  const tokenValue = page
+    .locator('[class*="_detailItem_"]')
+    .filter({has: page.getByText('Token', {exact: true})})
+    .locator('[class*="_detailValue_"]');
 
   return {
     breadcrumbs,
     detailsTitle,
     activationTitle,
-    deactivateButton,
-    renewButton,
-    tokenInput,
+    tokenValue,
   };
 }

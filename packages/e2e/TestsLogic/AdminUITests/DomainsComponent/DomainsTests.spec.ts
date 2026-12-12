@@ -39,7 +39,6 @@ import {specialUsers} from '../../specialUsers';
 import {accountsForWorker} from '../../testAccounts';
 import {ensureMailTabReady} from '../../uiHelpers/mailTabHelpers';
 import {uniquePrefix} from '../../uniquePrefix';
-import {LoginAsUserUnavailable} from '../knownIssues';
 
 // The delegation tests use two fixed accounts: test198 delegates its mailbox to test199.
 const test = base.extend({
@@ -74,6 +73,12 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
     dateTimePrefix = uniquePrefix(testInfo);
     testDomainName = dateTimePrefix + 'test-domain.com';
     testUser = specialUsers.deleteAndRestoreUser;
+  });
+
+  test.afterEach(async ({adminPage, server}, testInfo) => {
+    if (testInfo.title.startsWith('ATC02-04-06.')) {
+      await deleteAdminApi(adminPage, server).deleteTestDomain(testDomainName);
+    }
   });
 
   test('ATC02-04-01. Open Domains Tab. All lists should be visible. @smoke @AdminTests', async ({adminPage}) => {
@@ -140,7 +145,6 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
   });
 
   test('ATC02-04-06. Create LDAP domain and open account on this domain', async ({adminPage}) => {
-    test.fixme(true, LoginAsUserUnavailable);
     test.setTimeout(400_000);
     await createDomain(adminPage, testDomainName);
     const menu = domainsSideMenu(adminPage);

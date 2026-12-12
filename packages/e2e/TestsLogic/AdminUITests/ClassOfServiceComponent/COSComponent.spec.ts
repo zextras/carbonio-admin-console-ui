@@ -15,7 +15,6 @@ import {deleteCosModal} from '../../../ApplicationLogic/Admin/AdminUILogic/Compo
 import {notifications} from '../../../ApplicationLogic/Application/appData/appConstants';
 import {test as base} from '../../fixtures';
 import {uniquePrefix} from '../../uniquePrefix';
-import {CosPreferenceDefaultsDiffer} from '../knownIssues';
 
 const test = base.extend({
   adminPage: async ({adminPage}, use) => {
@@ -33,11 +32,6 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
 
   test.beforeAll(async ({adminPage, server}) => {
     await cosApi(adminPage, server.domain).deleteAllCustomCos();
-  });
-
-  test.afterEach(async ({adminPage, server}) => {
-    const api = cosApi(adminPage, server.domain);
-    await api.enableCosToggle(defaultCos, api.saveToSentToggle);
   });
 
   test.afterAll(async ({adminPage, server}) => {
@@ -283,13 +277,16 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await preferencesCos(adminPage).checkDefaultToggleStates();
   });
 
-  test('ATC05-02-20. Preferences. Verify default dropdown values @AdminTests', async ({adminPage}) => {
-    test.fixme(true, CosPreferenceDefaultsDiffer);
+  test('ATC05-02-20. Preferences. Verify default dropdown values @AdminTests', async ({adminPage, server}) => {
+    const cosAttrs = await cosApi(adminPage, server.domain).getCosAttributes(defaultCos, [
+      'zimbraPrefMailPollingInterval',
+      'zimbraPrefTimeZoneId',
+    ]);
     await openAdminTab(adminPage, 'classOfService');
     const menu = classOfServiceSideMenu(adminPage);
     await menu.selectCos(defaultCos);
     await menu.preferences.click();
-    await preferencesCos(adminPage).checkDefaultDropdownValues();
+    await preferencesCos(adminPage).checkDefaultDropdownValues(cosAttrs);
   });
 
   test('ATC05-02-21. Preferences. Verify default input values @AdminTests', async ({adminPage}) => {
@@ -323,16 +320,19 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     'ATC05-02-24. Preferences. Toggle state should be changed after click @AdminTests',
     {lock: 'default-cos-save-to-sent'},
     async ({adminPage, server}) => {
-      await openAdminTab(adminPage, 'classOfService');
-      const menu = classOfServiceSideMenu(adminPage);
-      await menu.selectCos(defaultCos);
-      await menu.preferences.click();
-      const prefs = preferencesCos(adminPage);
-      await prefs.saveToSentSwitch.click();
-      await clickAndAwaitNotification(adminPage, prefs.saveButton, notifications.changesSavedSucessfully);
-      await expect(prefs.saveToSentSwitch, 'Toggle should be off').not.toBeChecked();
       const api = cosApi(adminPage, server.domain);
-      await api.enableCosToggle(defaultCos, api.saveToSentToggle);
+      try {
+        await openAdminTab(adminPage, 'classOfService');
+        const menu = classOfServiceSideMenu(adminPage);
+        await menu.selectCos(defaultCos);
+        await menu.preferences.click();
+        const prefs = preferencesCos(adminPage);
+        await prefs.saveToSentSwitch.click();
+        await clickAndAwaitNotification(adminPage, prefs.saveButton, notifications.changesSavedSucessfully);
+        await expect(prefs.saveToSentSwitch, 'Toggle should be off').not.toBeChecked();
+      } finally {
+        await api.enableCosToggle(defaultCos, api.saveToSentToggle);
+      }
     },
   );
 

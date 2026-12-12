@@ -132,6 +132,28 @@ export function cosApi(page: Page, domain: string) {
     return body.Body.GetCosResponse.cos[0].id;
   }
 
+  async function getCosAttributes(name: string, attrNames: Array<string>): Promise<Record<string, string>> {
+    const response = await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.GetCosRequest}`, {
+      data: {
+        Body: {GetCosRequest: {_jsns: 'urn:zimbraAdmin', cos: {by: 'name', _content: name}}},
+        Header: {
+          context: {_jsns: 'urn:zimbra', account: {by: 'name', _content: admin}, authToken: [{}]},
+        },
+      },
+    });
+
+    const body = await getResponseBody(response);
+    const attrs: Array<{n: string; _content?: string}> = body.Body.GetCosResponse.cos[0].a ?? [];
+    const wanted = new Set(attrNames);
+    const result: Record<string, string> = {};
+    for (const attr of attrs) {
+      if (wanted.has(attr.n) && attr._content !== undefined) {
+        result[attr.n] = String(attr._content);
+      }
+    }
+    return result;
+  }
+
   async function enableCosToggle(cosName: string, toggleName: string) {
     const cosId = await getCosIdByName(cosName);
     await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.UpdateCosRequest}`, {
@@ -148,12 +170,29 @@ export function cosApi(page: Page, domain: string) {
         },
       },
     });
+    // Workaround for carbonio-advanced 4.58+: ModifyCosRequest on `default` leaves cached accounts
+    // without a COS reference, making subsequent ModifyAccountRequest fail with UnknownCosException
+    // until the account cache is flushed. Remove once CO-5033 is fixed.
+    await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.FlushCacheRequest}`, {
+      data: {
+        Body: {
+          FlushCacheRequest: {
+            _jsns: 'urn:zimbraAdmin',
+            cache: {type: 'account', allServers: '1'},
+          },
+        },
+        Header: {
+          context: {_jsns: 'urn:zimbra', account: {by: 'name', _content: admin}, authToken: [{}]},
+        },
+      },
+    });
   }
 
   return {
     createCos,
     deleteAllCustomCos,
     enableCosToggle,
+    getCosAttributes,
     saveToSentToggle: COS_TOGGLES.SaveToSent,
   };
 }

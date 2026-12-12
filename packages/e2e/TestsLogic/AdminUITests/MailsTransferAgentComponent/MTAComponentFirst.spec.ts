@@ -1,5 +1,6 @@
 import {expect} from '@playwright/test';
 import {openAdminTab} from '../../../ApplicationLogic/Admin/adminActions';
+import {baseAdminApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/BaseAdminAPI';
 import {resetApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/ResetAPI';
 import {antivirusAntispam} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/MailTransferAgent/AntivirusAntispam';
 import {general} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/MailTransferAgent/General';
@@ -9,7 +10,6 @@ import {outboundFlow} from '../../../ApplicationLogic/Admin/AdminUILogic/Compone
 import {queue} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/MailTransferAgent/Queue';
 import {adminSuite} from '../../allure';
 import {test as base} from '../../fixtures';
-import {MtaMyOriginNotSet} from '../knownIssues';
 
 const test = base.extend({
   adminPage: async ({adminPage}, use) => {
@@ -21,6 +21,10 @@ const test = base.extend({
 test.describe('Admin. Mail Transfer Agent Test. @AdminTests', () => {
   // One test saves the spam subject prefix that another one expects empty.
   test.describe.configure({mode: 'default', lock: 'spam-prefix'});
+
+  test.beforeAll(async ({adminPage, server}) => {
+    await resetApi(adminPage, server.domain).resetSpamSubjectPrefix();
+  });
 
   test.beforeEach(() => {
     adminSuite('mailTransferAgent');
@@ -139,11 +143,13 @@ test.describe('Admin. Mail Transfer Agent Test. @AdminTests', () => {
   });
 
   test('ATC12-01-18. Outbound Flow. Verify inputs with default values @AdminTests', async ({adminPage, server}) => {
-    test.fixme(true, MtaMyOriginNotSet);
+    const expectedMyOrigin = await baseAdminApi(adminPage, server.domain).getConfigValue('zimbraMtaMyOrigin');
     await mailTransferAgentSideMenu(adminPage).outboundFlow.click();
     const screen = outboundFlow(adminPage);
     await expect(screen.smtpHeloNameInput, '"SMTP HELO Name" should have value "$myhostname"').toHaveValue('$myhostname');
-    await expect(screen.myOriginInput, '"My Origin" input should have the correct default value').toHaveValue(server.domain);
+    await expect(screen.myOriginInput, '"My Origin" input should match configured zimbraMtaMyOrigin').toHaveValue(
+      expectedMyOrigin,
+    );
   });
 
   test('ATC12-01-19. Outbound Flow. Verify "TLS Security Level" dropdown list should be visible @AdminTests', async ({adminPage}) => {

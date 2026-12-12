@@ -8,29 +8,10 @@
 
 // Environment and license
 
-export const LoginAsUserUnavailable =
-  '"LOGIN AS USER" (formerly "VIEW MAIL") is hidden: in advanced mode the admin console ' +
-  'requires the ZxAdmin getUserLoginAs action, which the deployed backend does not have ' +
-  '(UNABLE_TO_FIND_HANDLER). See admin console account-header-actions.tsx.';
-
-export const MtaMyOriginNotSet =
-  'zimbraMtaMyOrigin is not set in the test environment, so "My Origin" is empty.';
-
-export const CosPreferenceDefaultsDiffer =
-  'The default COS in the test environment keeps the LDAP defaults (polling interval 5m, ' +
-  'time zone America/Los_Angeles); the test expects "As New Mail Arrives" and UTC.';
-
 export const TrialLicenseRequired =
   'The banner and badge are shown only with a trial license; the test environment has a regular one.';
 
-export const AddonsNotActive =
-  'ActiveSync and UserReplica are "NOT ACTIVE" in the test environment license.';
+// Known admin console bugs
 
-// Features removed from the admin console
-
-export const LegacySubscriptionPageRemoved =
-  'The legacy Subscriptions page was removed (new_subscription_feature_flag is no longer read). ' +
-  'Deactivate and Renew are now in the "More options" menu, covered by ATC06-01-17.';
-
-export const UpdateDataButtonRemoved =
-  'The "Update data" button no longer exists on the Subscriptions page.';
+export const AccountConfigHidesChatAndFiles =
+  'CO-5032: useCosDetail drops cos[0]._attrs.edition, hiding the Chat section and Files switch on the account Configuration tab when enforceSubscriptionRequirements is enabled.';

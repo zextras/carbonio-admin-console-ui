@@ -4,6 +4,8 @@ import projectsData from '../../../TestData/PlaywrightProjectsData.json';
 export const SOAP_URL = '/service/admin/soap/';
 
 export const SOAP_REQUESTS = {
+  FlushCacheRequest: 'FlushCacheRequest',
+  GetConfigRequest: 'GetConfigRequest',
   ModifyConfigRequest: 'ModifyConfigRequest',
   ModifyDomainRequest: 'ModifyDomainRequest',
   ModifyAccountRequest: 'ModifyAccountRequest',
@@ -73,7 +75,24 @@ export function baseAdminApi(page: Page, domain: string) {
     return Object.keys(JSON.parse(body.Body.response.content).response)[0];
   }
 
+  async function getConfigValue(name: string): Promise<string> {
+    const response = await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.GetConfigRequest}`, {
+      data: {
+        Body: {
+          GetConfigRequest: {_jsns: 'urn:zimbraAdmin', a: {n: name}},
+        },
+        Header: {
+          context: {_jsns: 'urn:zimbra', account: {by: 'name', _content: getAdminAccount()}, authToken: [{}]},
+        },
+      },
+    });
+
+    const body = await getResponseBody(response);
+    return body.Body.GetConfigResponse.a?.[0]?._content ?? '';
+  }
+
   return {
+    getConfigValue,
     getDomainId,
     getServerName,
   };
