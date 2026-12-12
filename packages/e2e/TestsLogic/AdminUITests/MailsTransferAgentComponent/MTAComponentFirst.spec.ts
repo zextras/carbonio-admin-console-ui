@@ -8,7 +8,6 @@ import {inboundFlowAndSecurity} from '../../../ApplicationLogic/Admin/AdminUILog
 import {mailTransferAgentSideMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/MailTransferAgent/MailTransferAgentSideMenu';
 import {outboundFlow} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/MailTransferAgent/OutboundFlow';
 import {queue} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/MailTransferAgent/Queue';
-import {adminSuite} from '../../allure';
 import {test as base} from '../../fixtures';
 
 const test = base.extend({
@@ -24,10 +23,6 @@ test.describe('Admin. Mail Transfer Agent Test. @AdminTests', () => {
 
   test.beforeAll(async ({adminPage, server}) => {
     await resetApi(adminPage, server.domain).resetSpamSubjectPrefix();
-  });
-
-  test.beforeEach(() => {
-    adminSuite('mailTransferAgent');
   });
 
   test('ATC12-01-01. Inbound Flow & Security. Title and important info should be visible @AdminTests', async ({adminPage}) => {

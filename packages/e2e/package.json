@@ -10,8 +10,6 @@
   },
   "devDependencies": {
     "@playwright/test": "1.66.0",
-    "allure-js-commons": "3.16.0",
-    "allure-playwright": "3.16.0",
     "eslint": "^10.17.0",
     "eslint-plugin-playwright": "^2.12.2",
     "typescript-eslint": "^8.75.0"

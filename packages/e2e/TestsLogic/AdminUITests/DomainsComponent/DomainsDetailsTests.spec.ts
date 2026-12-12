@@ -10,7 +10,6 @@ import {domainsVirtualHostsAndCertificates} from '../../../ApplicationLogic/Admi
 import {settingsTabApi} from '../../../ApplicationLogic/Application/ApplicationAPILogic/Settings/SettingsTabAPI';
 import {headerMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/HeaderMenu';
 import {loginPage, openEndUserLoginPage} from '../../../ApplicationLogic/Application/ApplicationUILogic/Pages/LoginPage';
-import {adminSuite} from '../../allure';
 import {test as base} from '../../fixtures';
 import {reloadAndExpectEndUserDarkTheme, setEndUserDarkModeViaSettings} from '../../uiHelpers/darkModeHelpers';
 import {uniquePrefix} from '../../uniquePrefix';
@@ -29,7 +28,6 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
   const GBNumber = '10';
 
   test.beforeEach(({server}, testInfo) => {
-    adminSuite('domains');
     text = uniquePrefix(testInfo) + ' Autotest Text';
     virtualHostName = 'vh' + uniquePrefix(testInfo) + '.' + server.domain;
   });

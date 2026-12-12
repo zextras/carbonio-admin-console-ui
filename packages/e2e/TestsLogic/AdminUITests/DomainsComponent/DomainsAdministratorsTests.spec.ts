@@ -4,7 +4,6 @@ import {domainsAdministrationRights} from '../../../ApplicationLogic/Admin/Admin
 import {domainsAdministratorsModal} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsAdministratorsModal';
 import {domainsList} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsList';
 import {domainsSideMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsSideMenu';
-import {adminSuite} from '../../allure';
 import {test as base} from '../../fixtures';
 
 const test = base.extend({
@@ -17,10 +16,6 @@ const test = base.extend({
 });
 
 test.describe('Admin. Domains tests. @AdminTests', () => {
-  test.beforeEach(() => {
-    adminSuite('domains');
-  });
-
   test('ATC02-05-01. Open Domains Tab. All lists should be visible', async ({adminPage}) => {
     await expect(
       domainsAdministrationRights(adminPage).administrationTable,

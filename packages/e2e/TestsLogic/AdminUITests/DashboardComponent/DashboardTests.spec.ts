@@ -7,7 +7,6 @@ import {domainsDistributionList} from '../../../ApplicationLogic/Admin/AdminUILo
 import {createAccountWizardModal} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Modals/CreateAccountWizardModal';
 import {notifications as notificationsScreen} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Notifications/Notifications';
 import {serversList} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Storage/ServersList';
-import {adminSuite, smokeSuite} from '../../allure';
 import {test as base} from '../../fixtures';
 
 const test = base.extend({
@@ -21,12 +20,7 @@ test.describe('Admin. Dashboard tests. @AdminTests', () => {
   const surname = 'kushwaha';
   const name = 'vikas$';
 
-  test.beforeEach(() => {
-    adminSuite('dashboard');
-  });
-
   test('ATC01-01-01. Open Dashboard Tab. All fields should be visible. @smoke @AdminTests', async ({adminPage}) => {
-    smokeSuite();
     const dash = dashboard(adminPage);
     await expect(dash.welcomeMessage).toBeVisible();
     await expect(dash.quickAccess).toBeVisible();

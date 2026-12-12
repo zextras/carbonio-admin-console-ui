@@ -30,7 +30,6 @@ import {
   repeatIfHidden,
   waitForNotificationWithTextHidden,
 } from '../../../ApplicationLogic/Application/ApplicationUILogic/Pages/BaseApplicationPage';
-import {smokeSuite} from '../../allure';
 import {test as base} from '../../fixtures';
 import {specialUsers} from '../../specialUsers';
 import {accountsForWorker} from '../../testAccounts';
@@ -79,7 +78,6 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
   });
 
   test('ATC02-04-01. Open Domains Tab. All lists should be visible. @smoke @AdminTests', async ({adminPage}) => {
-    smokeSuite();
     const menu = domainsSideMenu(adminPage);
     await expect(menu.globalHeader, 'Global list header should be visible').toBeVisible();
     await expect(menu.detailsHeader, 'Details list header should be visible').toBeVisible();
@@ -98,7 +96,6 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
     adminPage,
     server,
   }) => {
-    smokeSuite();
     await domainsSideMenu(adminPage).selectDomain(server.domain);
     await expect(
       domainsGlobalGeneralSettings(adminPage).title,
@@ -107,7 +104,6 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
   });
 
   test('ATC02-04-04. Click on Domains tab. Domain list should be visible @smoke @AdminTests', async ({adminPage}) => {
-    smokeSuite();
     await domainsSideMenu(adminPage).domainsItem.click();
     await expect(domainsList(adminPage).domainsListTable, 'Domains list should be visible').toBeVisible();
   });

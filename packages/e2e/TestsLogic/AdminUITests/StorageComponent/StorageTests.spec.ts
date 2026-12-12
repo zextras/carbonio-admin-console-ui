@@ -4,7 +4,6 @@ import {connectNewS3Modal} from '../../../ApplicationLogic/Admin/AdminUILogic/Co
 import {s3Connectors} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Storage/S3Connectors';
 import {serversList} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Storage/ServersList';
 import {storageSideMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Storage/StorageSideMenu';
-import {adminSuite, smokeSuite} from '../../allure';
 import {test as base} from '../../fixtures';
 
 const test = base.extend({
@@ -16,12 +15,7 @@ const test = base.extend({
 });
 
 test.describe('Admin. Storage tests. @AdminTests', () => {
-  test.beforeEach(() => {
-    adminSuite('storage');
-  });
-
   test('ATC03-02-01. Open Storage Tab. All lists should be visible. @smoke @AdminTests', async ({adminPage}) => {
-    smokeSuite();
     const menu = storageSideMenu(adminPage);
     await expect(menu.globalServersHeader, 'Global Servers list header should be visible').toBeVisible();
     await expect(menu.selectAServerInput, 'Server textbox should be visible').toBeVisible();

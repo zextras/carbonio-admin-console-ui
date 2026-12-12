@@ -24,7 +24,7 @@ The defaults are in `playwright.config.ts`; each can be set in the environment i
 - Workers: half of the machine's cores, at most 22. Each worker logs in with three test accounts of its own (`TestsLogic/testAccounts.ts`), and the accounts in `TestData/PlaywrightProjectsData.json` that no test uses by name are enough for 22. More workers fail with a message.
 - Login state is built in memory (`TestsLogic/sessions.ts`); nothing is written to disk.
 - No retries: a failure shows at once.
-- Traces of failed tests go to `test-results/`, Allure results to `allure-results/`.
+- Traces of failed tests go to `test-results/`.
 
 Many workers also need two mailbox limits lifted, which carbonio-k3d does; a k3d created before those changes gets them with `make upgrade` (with `ADMIN_CONSOLE_UI_DIR` set if it serves a local console build, or the upgrade switches it back to the registry one):
 
@@ -84,7 +84,7 @@ test('ATC13-01-01. Check Legal Hold tab to be opened', async ({adminPage}) => {
 
 - `TestsLogic/fixtures.ts` — the fixtures a test can ask for: `server` (addresses and mail domain), `admin`, `accounts` (`user`, `second`, `third`), `adminPage` (the admin console, logged in), `userPage` and `secondUserPage` (the end-user app, logged in as `accounts.user` and `accounts.second`). Every page closes its browser context after the test. A file that needs other accounts or an already opened tab extends `test` with `base.extend`, as above.
 - `TestsLogic/sessions.ts` — in-memory login state (`adminToken`, `userTokens`, `adminStorageState`, `userStorageState`, `signInAs`); nothing is written to disk.
-- `TestsLogic/allure.ts`, `uniquePrefix.ts`, `testAccounts.ts`, `cleanupHelpers.ts`, `setupEnvironment.ts`, `uiHelpers/` — plain helpers.
+- `TestsLogic/uniquePrefix.ts`, `testAccounts.ts`, `cleanupHelpers.ts`, `setupEnvironment.ts`, `uiHelpers/` — plain helpers.
 - `ApplicationLogic/Admin/AdminUILogic/` — 74 screens, plus the `labeledValue` locator helper. Each is a function of `page` that returns its locators and actions under flat camelCase names: `domainsSideMenu(adminPage).selectDomain(server.domain)`, `legalHold(adminPage).title`. `domainsSettings` also takes the domain.
 - `ApplicationLogic/Admin/AdminApiLogic/` — SOAP calls of the admin console, functions of `page` (`accountApi(adminPage, server.domain).getAccountId(login)`). Their URLs are relative to the admin console.
 - `ApplicationLogic/Admin/adminActions.ts` — helpers shared by admin screens and specs: `openAdminTab`, `clickAndAwaitNotification`, `waitForNotificationHidden`, `reloadIfHidden`, `repeatIfHidden`, `adminNotifications`.

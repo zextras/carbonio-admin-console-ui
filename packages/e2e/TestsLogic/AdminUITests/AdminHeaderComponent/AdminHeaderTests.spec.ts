@@ -1,7 +1,6 @@
 import {expect} from '@playwright/test';
 import {adminHeaderMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/AdminHeaderMenu';
 import {home} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Home/Home';
-import {smokeSuite} from '../../allure';
 import {test as base} from '../../fixtures';
 
 // The adminPage fixture has already opened the console. Opening it again at the bare address
@@ -15,12 +14,10 @@ const test = base.extend({
 
 test.describe('Admin. Header tests. @AdminTests', () => {
   test('ATC11-01-01. Verify Create button is visible in Admin Header. @smoke @AdminTests', async ({adminPage}) => {
-    smokeSuite();
     await expect(adminHeaderMenu(adminPage).createButton, 'Create button should be visible').toBeVisible();
   });
 
   test('ATC11-01-02. Verify Account Menu button is visible in Admin Header. @smoke @AdminTests', async ({adminPage}) => {
-    smokeSuite();
     await expect(adminHeaderMenu(adminPage).accountMenuButton, 'Account Menu button should be visible').toBeVisible();
   });
 

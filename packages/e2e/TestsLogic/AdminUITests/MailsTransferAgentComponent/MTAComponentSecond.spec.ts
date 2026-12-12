@@ -5,7 +5,6 @@ import {advancedMta} from '../../../ApplicationLogic/Admin/AdminUILogic/Componen
 import {mailTransferAgentSideMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/MailTransferAgent/MailTransferAgentSideMenu';
 import {outboundFlow} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/MailTransferAgent/OutboundFlow';
 import {postscreenTuning} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/MailTransferAgent/PostscreenTuning';
-import {adminSuite} from '../../allure';
 import {test as base} from '../../fixtures';
 
 const test = base.extend({
@@ -16,10 +15,6 @@ const test = base.extend({
 });
 
 test.describe('Admin. Mail Transfer Agent Test. @AdminTests', () => {
-  test.beforeEach(() => {
-    adminSuite('mailTransferAgent');
-  });
-
   test('ATC12-01-31. Advanced. Verify "Advanced" header title should be visible', async ({adminPage}) => {
     await mailTransferAgentSideMenu(adminPage).advanced.click();
     await expect(advancedMta(adminPage).title, '"Advanced" header title should be visible').toBeVisible();

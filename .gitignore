@@ -56,7 +56,6 @@ node_modules/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
-/packages/e2e/allure-results/
 /packages/e2e/test-results/
 /packages/e2e/playwright-report/
 .turbo

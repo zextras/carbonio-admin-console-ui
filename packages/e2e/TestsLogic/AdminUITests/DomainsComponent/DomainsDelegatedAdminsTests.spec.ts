@@ -15,7 +15,6 @@ import {userNameGeneralTab} from '../../../ApplicationLogic/Admin/AdminUILogic/C
 import {notifications} from '../../../ApplicationLogic/Application/appData/appConstants';
 import {sideSecondaryMailMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Mails/SideSecondaryMailMenu';
 import projectsData from '../../../TestData/PlaywrightProjectsData.json';
-import {adminSuite} from '../../allure';
 import {test as base} from '../../fixtures';
 import {adminStorageState, adminToken} from '../../sessions';
 import {specialUsers} from '../../specialUsers';
@@ -72,7 +71,6 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
     dateTimePrefix = uniquePrefix(testInfo);
     testDomainName = dateTimePrefix + 'test-domain.com';
     testDomainNameForLogin = 'galsync@' + dateTimePrefix + 'test-domain.com';
-    adminSuite('domains');
   });
 
   test.afterEach(async ({adminPage, server}, testInfo) => {

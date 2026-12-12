@@ -5,7 +5,6 @@ import {deleteAdminApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/Dele
 import {domainsDistributionList} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/domainsDistributionList';
 import {domainsSideMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsSideMenu';
 import {notifications} from '../../../ApplicationLogic/Application/appData/appConstants';
-import {adminSuite} from '../../allure';
 import {test as base} from '../../fixtures';
 import {specialUsers} from '../../specialUsers';
 
@@ -25,7 +24,6 @@ test.describe('Admin. Domains. Distribution Lists tests. @AdminTests', () => {
   let listEmail: string;
 
   test.beforeEach(({server}) => {
-    adminSuite('domains');
     listName = 'dl' + Date.now().toString().slice(-6);
     listEmail = `${listName}@${server.domain}`;
   });

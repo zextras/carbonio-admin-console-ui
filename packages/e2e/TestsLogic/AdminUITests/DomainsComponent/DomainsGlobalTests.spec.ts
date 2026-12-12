@@ -18,7 +18,6 @@ import {settingsTabApi} from '../../../ApplicationLogic/Application/ApplicationA
 import {headerMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/HeaderMenu';
 import {reloadIfHidden} from '../../../ApplicationLogic/Application/ApplicationUILogic/Pages/BaseApplicationPage';
 import {loginPage, openEndUserLoginPage} from '../../../ApplicationLogic/Application/ApplicationUILogic/Pages/LoginPage';
-import {adminSuite} from '../../allure';
 import {test as base} from '../../fixtures';
 import {reloadAndExpectEndUserDarkTheme, setEndUserDarkModeViaSettings} from '../../uiHelpers/darkModeHelpers';
 import {uniquePrefix} from '../../uniquePrefix';
@@ -41,7 +40,6 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
   let text: string;
 
   test.beforeEach(({}, testInfo) => {
-    adminSuite('domains');
     text = uniquePrefix(testInfo) + ' Autotest Text';
   });
 

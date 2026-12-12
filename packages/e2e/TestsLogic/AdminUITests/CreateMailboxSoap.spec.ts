@@ -2,7 +2,6 @@ import {expect} from '@playwright/test';
 import {accountApi} from '../../ApplicationLogic/Admin/AdminApiLogic/AccountAPI';
 import {deleteAdminApi} from '../../ApplicationLogic/Admin/AdminApiLogic/DeleteAdminAPI';
 import projectsData from '../../TestData/PlaywrightProjectsData.json';
-import {adminSuite} from '../allure';
 import {test} from '../fixtures';
 import {uniquePrefix} from '../uniquePrefix';
 
@@ -13,7 +12,6 @@ test.describe('Admin. Создание почтового ящика через 
   let accountName: string;
 
   test.beforeEach(({server}, testInfo) => {
-    adminSuite('domains');
     accountIdsToDelete = [];
     domain = server.domain || projectsData.domain.QA;
     password = 'TestPassword123';

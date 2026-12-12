@@ -5,7 +5,6 @@ import {deleteAdminApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/Dele
 import {domainsResourcesList} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsResourcesList';
 import {domainsSideMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsSideMenu';
 import {createResourceModal} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Modals/CreateResourceModal';
-import {adminSuite} from '../../allure';
 import {test as base} from '../../fixtures';
 
 const test = base.extend({
@@ -23,7 +22,6 @@ test.describe('Admin. Domains. Resources tests. @AdminTests', () => {
   let resourceEmail: string;
 
   test.beforeEach(({server}) => {
-    adminSuite('domains');
     resourceName = 'res' + Date.now().toString().slice(-6);
     resourceEmail = `${resourceName}@${server.domain}`;
   });

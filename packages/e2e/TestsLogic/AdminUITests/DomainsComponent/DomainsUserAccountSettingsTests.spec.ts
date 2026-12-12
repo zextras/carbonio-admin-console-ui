@@ -19,7 +19,6 @@ import {newMail} from '../../../ApplicationLogic/Application/ApplicationUILogic/
 import {sideSecondaryMailMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Mails/SideSecondaryMailMenu';
 import {sideMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/SideMenu';
 import {waitForNotificationWithTextHidden} from '../../../ApplicationLogic/Application/ApplicationUILogic/Pages/BaseApplicationPage';
-import {adminSuite} from '../../allure';
 import {runCleanupWsc} from '../../cleanupHelpers';
 import {test as base, type Accounts, type Server} from '../../fixtures';
 import {signInAs} from '../../sessions';
@@ -119,7 +118,6 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
 
   test.beforeEach(async ({adminPage, server, accounts}, testInfo) => {
     runCleanupWsc(server, accounts.user);
-    adminSuite('domains');
     dateTimePrefix = uniquePrefix(testInfo);
     groupTitle = dateTimePrefix + ' Autotest Group Topic';
     mailSubject = uniquePrefix(testInfo) + ' Autotest Mail Subject';

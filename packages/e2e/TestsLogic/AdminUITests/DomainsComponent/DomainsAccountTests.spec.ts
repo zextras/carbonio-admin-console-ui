@@ -8,14 +8,9 @@ import {createAccountWizardModal} from '../../../ApplicationLogic/Admin/AdminUIL
 import {notifications} from '../../../ApplicationLogic/Application/appData/appConstants';
 import {sideSecondarySettingsMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Settings/SideSecondarySettingsMenu';
 import {sideMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/SideMenu';
-import {adminSuite} from '../../allure';
 import {test} from '../../fixtures';
 
 test.describe('Admin. Domains tests. @AdminTests', () => {
-  test.beforeEach(() => {
-    adminSuite('domains');
-  });
-
   test.afterEach(async ({adminPage, server, accounts}) => {
     const api = accountApi(adminPage, server.domain);
     await api.resetAccountQuota(await api.getAccountId(accounts.user.login));

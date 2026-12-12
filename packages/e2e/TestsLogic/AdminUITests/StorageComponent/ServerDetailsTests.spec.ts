@@ -5,7 +5,6 @@ import {dataVolumes} from '../../../ApplicationLogic/Admin/AdminUILogic/Componen
 import {hsmSettings} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Storage/HSMSettings';
 import {storageSideMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Storage/StorageSideMenu';
 import {storageVolumeModal} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Storage/StorageVolumeModal';
-import {adminSuite, smokeSuite} from '../../allure';
 import {test as base} from '../../fixtures';
 
 const test = base.extend({
@@ -19,19 +18,13 @@ const test = base.extend({
 });
 
 test.describe('Admin. Server Details tests. @AdminTests', () => {
-  test.beforeEach(() => {
-    adminSuite('storage');
-  });
-
   test('ATC03-01-01. Select Server. Server details should be visible. @smoke @AdminTests', async ({adminPage}) => {
-    smokeSuite();
     const menu = storageSideMenu(adminPage);
     await expect(menu.dataVolumesItem, 'Data Volumes chapter should be visible').toBeVisible();
     await expect(menu.hsmSettingsItem, 'HSM Settings chapter should be visible').toBeVisible();
   });
 
   test('ATC03-01-02. Open Data Volumes chapter. All volume tables should be visible. @smoke @AdminTests', async ({adminPage}) => {
-    smokeSuite();
     await storageSideMenu(adminPage).dataVolumesItem.click();
     const volumes = dataVolumes(adminPage);
     await expect(volumes.volumesTableRow.first(), 'Volume table has at least one row').toBeVisible();
