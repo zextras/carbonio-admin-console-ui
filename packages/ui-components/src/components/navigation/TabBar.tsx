@@ -106,6 +106,9 @@ const DefaultTabBarItem = (
 
   return (
     <Container
+      role="tab"
+      aria-selected={selected}
+      aria-disabled={item.disabled}
       padding={{ horizontal: 'small' }}
       onClick={activationCb}
       borderRadius="none"
@@ -148,6 +151,7 @@ const TabBar = ({
   return (
     <Container
       ref={ref}
+      role="tablist"
       orientation="horizontal"
       background={background}
       mainAlignment="flex-start"
