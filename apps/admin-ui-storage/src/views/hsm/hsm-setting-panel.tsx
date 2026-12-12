@@ -614,7 +614,10 @@ export function HSMsettingPanel() {
         </ListRow>
       </Container>
       {showCreateHsmPolicyView && (
-        <ModalOverlay open={showCreateHsmPolicyView}>
+        <ModalOverlay
+          open={showCreateHsmPolicyView}
+          label={`${server} | ${t('hsm.create_new_policy', 'Create New Policy')}`}
+        >
           <CreateHsmPolicy
             setShowCreateHsmPolicyView={setShowCreateHsmPolicyView}
             volumeList={volumeList}

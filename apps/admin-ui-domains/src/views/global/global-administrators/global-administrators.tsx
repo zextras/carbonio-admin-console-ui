@@ -128,7 +128,11 @@ export const GlobalAdministrators = () => {
 						</div>
 					)}
 					{showEditAccountView && selectedAccount && (
-						<ModalOverlay open={showEditAccountView} maxWidth="58.75rem">
+						<ModalOverlay
+							open={showEditAccountView}
+							label={selectedAccount?.name ?? ''}
+							maxWidth="58.75rem"
+						>
 							<EditAccount
 								account={selectedAccount}
 								onClose={(): void => {

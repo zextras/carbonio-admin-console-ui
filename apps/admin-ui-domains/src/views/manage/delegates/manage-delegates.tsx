@@ -93,7 +93,7 @@ export const ManageDelegates = () => {
               />
             )}
             {selectedAccount !== null && (
-              <ModalOverlay open maxWidth="58.75rem">
+              <ModalOverlay open label={selectedAccount.item.name ?? ''} maxWidth="58.75rem">
                 <EditAccount
                   account={selectedAccount.item}
                   onClose={closeDetailView}

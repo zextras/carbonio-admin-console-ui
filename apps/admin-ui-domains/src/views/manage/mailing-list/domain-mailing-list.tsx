@@ -141,7 +141,11 @@ export const DomainMailingList: FC = () => {
         />
       </Container>
       {showMailingListDetailView && (
-        <ModalOverlay open={showMailingListDetailView} maxWidth="58.75rem">
+        <ModalOverlay
+          open={showMailingListDetailView}
+          label={selectedMailingList?.name ?? ''}
+          maxWidth="58.75rem"
+        >
           <EditDistributionList
             selectedMailingList={selectedMailingList}
             setShowMailingListDetailView={setShowMailingListDetailView}
@@ -150,7 +154,11 @@ export const DomainMailingList: FC = () => {
       )}
 
       {showCreateMailingListView && (
-        <ModalOverlay open={showCreateMailingListView} maxWidth="58.75rem">
+        <ModalOverlay
+          open={showCreateMailingListView}
+          label={t('label.new_distribution_list', 'New Distribution List')}
+          maxWidth="58.75rem"
+        >
           <CreateMailingList
             setShowCreateMailingListView={setShowCreateMailingListView}
             createList={createList}

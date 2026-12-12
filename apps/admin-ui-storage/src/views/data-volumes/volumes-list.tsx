@@ -690,7 +690,10 @@ export function VolumesDetailPanel() {
         onComplete={handleProgressComplete}
       />
       {toggleWizardExternal && (
-        <ModalOverlay open={toggleWizardExternal}>
+        <ModalOverlay
+          open={toggleWizardExternal}
+          label={`${server} | ${t('volume.create_storage_volume', 'Create Storage Volume')}`}
+        >
           <CreateMailstoresVolume
             setToggleWizardExternal={setToggleWizardExternal}
             volName={server}
@@ -700,7 +703,14 @@ export function VolumesDetailPanel() {
         </ModalOverlay>
       )}
       {toggleWizardLocal && (
-        <ModalOverlay open={toggleWizardLocal}>
+        <ModalOverlay
+          open={toggleWizardLocal}
+          label={t(
+            'volume.serverName_volumes_create_mailstores_volume',
+            '{{serverName}} | Create Mailstores Volume',
+            { serverName: server },
+          )}
+        >
           <NewVolume
             setToggleWizardLocal={setToggleWizardLocal}
             setToggleWizardExternal={setToggleWizardExternal}
@@ -710,7 +720,7 @@ export function VolumesDetailPanel() {
         </ModalOverlay>
       )}
       {modifyVolumeToggle && volume && (
-        <ModalOverlay open={modifyVolumeToggle}>
+        <ModalOverlay open={modifyVolumeToggle} label={t('label.volume_details', 'Volume details')}>
           <ModifyVolume
             volumeId={volume?.id ?? 0}
             volumeName={volume?.name ?? ''}

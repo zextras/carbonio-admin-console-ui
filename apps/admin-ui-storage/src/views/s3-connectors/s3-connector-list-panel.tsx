@@ -52,6 +52,7 @@ export function resolveSelectedS3Connector(
 
 export const S3ConnectorListPanel = () => {
   const [t] = useTranslation();
+  const s3DetailsTitle = t('storages.s3Connectors.detailsTitle', 'S3 details');
   const createSnackbar = useSnackbar();
   const queryClient = useQueryClient();
   const { data: connectors = [], isLoading, isError } = useListS3Connectors();
@@ -160,7 +161,10 @@ export const S3ConnectorListPanel = () => {
   return (
     <>
       {toggleWizardSection && (
-        <ModalOverlay open={toggleWizardSection}>
+        <ModalOverlay
+          open={toggleWizardSection}
+          label={t('storages.connectNewS3', 'Connect a new S3')}
+        >
           <NewS3Connector
             setToggleWizardSection={setToggleWizardSection}
             setDetailsConnector={setShowEditDetailView}
@@ -169,12 +173,12 @@ export const S3ConnectorListPanel = () => {
         </ModalOverlay>
       )}
       {showEditDetailView && connectionData && (
-        <ModalOverlay open={showEditDetailView}>
+        <ModalOverlay open={showEditDetailView} label={s3DetailsTitle}>
           <EditS3ConnectorDetailPanel
             setConnectorDeleteName={setConnectorDeleteName}
             setOpen={setOpen}
             setShowEditDetailView={setShowEditDetailView}
-            title={t('storages.s3Connectors.detailsTitle', 'S3 details')}
+            title={s3DetailsTitle}
             connectorDetail={connectionData}
             getConnectorListType={(): void => {
               void queryClient.invalidateQueries({

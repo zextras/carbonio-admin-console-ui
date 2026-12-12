@@ -121,6 +121,7 @@ export const MTAStats = () => {
     },
   ];
 
+  const selectedServerState = mailServerStats.find((item) => item?.id === selectedServer[0]);
   const serverTableRow: Array<TRow> = mailServerStats.map((item: MtaStats) => ({
     id: item?.id,
     columns: [
@@ -458,9 +459,9 @@ export const MTAStats = () => {
             </Container>
           )}
           {selectedServer && selectedServer.length > 0 && (
-            <ModalOverlay open={showMtaStatDetail}>
+            <ModalOverlay open={showMtaStatDetail} label={selectedServerState?.serverName ?? ''}>
               <MTAStatsMail
-                serverState={mailServerStats.find((item) => item?.id === selectedServer[0])}
+                serverState={selectedServerState}
                 closeDialogMail={closeDialogMail}
                 flushQueues={flushQueues}
                 requestInprogress={requestInprogress}

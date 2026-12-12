@@ -64,7 +64,13 @@ export const DoneDetailPanel = () => {
   return (
     <>
       {wizardDetailToggle && (
-        <ModalOverlay open={wizardDetailToggle}>
+        <ModalOverlay
+          open={wizardDetailToggle}
+          label={t('operations.operationname_on_servername', '{{operationName}} on {{serverName}}', {
+            operationName: selectedData?.name,
+            serverName: selectedData?.serverName,
+          })}
+        >
           <OperationsWizardDetailPanel
             setWizardDetailToggle={setWizardDetailToggle}
             setOpen={() => {}}

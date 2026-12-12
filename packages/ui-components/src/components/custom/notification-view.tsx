@@ -329,7 +329,12 @@ export const NotificationView = ({ isShowTitle, isAddPadding = false }: Notifica
         </Container>
       )}
       {showNotificationDetail && selectedNotification && (
-        <ModalOverlay open={showNotificationDetail}>
+        <ModalOverlay
+          open={showNotificationDetail}
+          label={`${t('notification.notification_details', 'Notification Details')} | ${
+            selectedNotification?.server ?? ''
+          }`}
+        >
           <NotificationDetail
             notification={selectedNotification}
             setShowNotificationDetail={setShowNotificationDetail}
