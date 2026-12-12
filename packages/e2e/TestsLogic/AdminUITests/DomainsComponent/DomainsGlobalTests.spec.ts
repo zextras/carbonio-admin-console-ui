@@ -20,7 +20,7 @@ import {reloadIfHidden} from '../../../ApplicationLogic/Application/ApplicationU
 import {loginPage, openEndUserLoginPage} from '../../../ApplicationLogic/Application/ApplicationUILogic/Pages/LoginPage';
 import {adminSuite} from '../../allure';
 import {test as base} from '../../fixtures';
-import {expectEndUserDarkTheme, setEndUserDarkModeViaSettings} from '../../uiHelpers/darkModeHelpers';
+import {reloadAndExpectEndUserDarkTheme, setEndUserDarkModeViaSettings} from '../../uiHelpers/darkModeHelpers';
 import {uniquePrefix} from '../../uniquePrefix';
 
 const test = base.extend({
@@ -158,8 +158,7 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
       test.setTimeout(400_000);
       test.fail(true, 'Issue #59');
       await setGlobalTheme(adminPage, server.domain, 'darkModeEnabled');
-      await userPage.reload();
-      await expectEndUserDarkTheme(userPage, true);
+      await reloadAndExpectEndUserDarkTheme(userPage, true);
     });
 
     test('ATC02-03-10. Global: Disable a dark mode. Dark mode should not be visible. @AdminTests', async ({
@@ -169,8 +168,7 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
     }) => {
       test.setTimeout(400_000);
       await setGlobalTheme(adminPage, server.domain, 'darkModeDisabled');
-      await userPage.reload();
-      await expectEndUserDarkTheme(userPage, false);
+      await reloadAndExpectEndUserDarkTheme(userPage, false);
     });
 
     test('AT02-03-11. Set color in "Primary Color for Light Mode" and due to arrow button inherit value from global to local domain. @AdminTests', async ({

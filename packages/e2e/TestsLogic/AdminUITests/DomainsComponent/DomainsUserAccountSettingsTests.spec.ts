@@ -25,7 +25,6 @@ import {test as base, type Accounts, type Server} from '../../fixtures';
 import {signInAs} from '../../sessions';
 import {specialUsers} from '../../specialUsers';
 import {ensureMailTabReady} from '../../uiHelpers/mailTabHelpers';
-import {expectToStayHidden} from '../../uiHelpers/stableAssertions';
 import {convertLoginToName} from '../../uiHelpers/userHelpers';
 import {uniquePrefix} from '../../uniquePrefix';
 import {AccountConfigHidesChatAndFiles} from '../knownIssues';
@@ -69,6 +68,28 @@ function sharedGalSearchPrefix(...logins: Array<string>): string {
 async function loginToUserApp(userPage: Page, server: Server, accounts: Accounts): Promise<void> {
   await signInAs(userPage, server, accounts.user);
   await expect(headerMenu(userPage).mainContainer).toBeVisible({timeout: 60000});
+}
+
+// The shell loads a module only when the user's feature attribute allows it, and requests every module it loads
+// at the same time (carbonio-shell-ui src/boot/app/load-apps.ts). Records the chats module's requests.
+function recordChatsModuleRequests(page: Page): Array<string> {
+  const requests: Array<string> = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/static/iris/carbonio-ws-collaboration-ui/')) {
+      requests.push(request.url());
+    }
+  });
+  return requests;
+}
+
+// The chats module reads its feature switches from this response and renders the Virtual Rooms button and the
+// users' online status from them (carbonio-ws-collaboration-ui src/MainApp.tsx getCapabilities,
+// src/chats/views/DefaultUserSidebarView.tsx, MemberComponentInfo.tsx).
+async function chatsCapabilities(page: Page): Promise<Record<string, unknown>> {
+  const response = await page.waitForResponse((candidate) =>
+    candidate.url().includes('/services/chats/users/capabilities'),
+  );
+  return response.json();
 }
 
 async function saveAccountConfigurationChanges(adminPage: Page): Promise<void> {
@@ -193,15 +214,17 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     await configTab.disableToggle(configTab.enableChatSwitch);
     await saveAccountConfigurationChanges(adminPage);
 
+    const chatsModuleRequests = recordChatsModuleRequests(userPage);
     await loginToUserApp(userPage, server, accounts);
     await ensureMailTabReady(userPage);
-    // The modules add their side menu icons one by one, so the other modules' icons are waited for and the
-    // Chats icon has to stay away for a while.
+    // The other modules' icons show that the shell has requested every module it loads, so a chats module that
+    // was not requested will never add its icon.
     const nav = sideMenu(userPage);
     for (const icon of ['CalendarModOutline', 'ContactsModOutline', 'DriveOutline']) {
       await expect(nav.moduleIcon(icon), `The ${icon} module should be in the side menu`).toBeVisible();
     }
-    await expectToStayHidden(nav.chatsWscTab, 'ChatsWsc tab should not be visible in the side menu', 3000);
+    expect(chatsModuleRequests, 'The chats module should not be loaded').toEqual([]);
+    await expect(nav.chatsWscTab, 'ChatsWsc tab should not be visible in the side menu').toHaveCount(0);
   });
 
   test('ATC02-07-04. [Configuration Tab] Verify "Enable Chat" feature can be reenabled for user', async ({
@@ -413,8 +436,10 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     await configTab.disableToggle(configTab.enableVideoCallsSwitch);
     await saveAccountConfigurationChanges(adminPage);
 
+    const capabilities = chatsCapabilities(userPage);
     await loginToUserApp(userPage, server, accounts);
     await ensureMailTabReady(userPage);
+    expect((await capabilities).videoCallEnabled, 'Video calls should be disabled for the user').toBe(false);
     const nav = sideMenu(userPage);
     await nav.chatsWscTab.click();
     const chats = sideSecondaryChatsWscMenu(userPage);
@@ -422,10 +447,10 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
       chats.conversationItem.first().or(chats.emptyListMessage),
       'The Chats panel should be open',
     ).toBeVisible();
-    await expectToStayHidden(
+    await expect(
       chats.yourVirtualRoomsButton,
       '"Your Virtual Rooms" button should not be visible in the side menu',
-    );
+    ).toHaveCount(0);
     await nav.chatsWscTab.click();
     const header = headerMenu(userPage);
     await header.newItemMenuButton.click();
@@ -487,8 +512,10 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     await configTab.disableToggle(configTab.showOnlineStatusSwitch);
     await saveAccountConfigurationChanges(adminPage);
 
+    const capabilities = chatsCapabilities(userPage);
     await loginToUserApp(userPage, server, accounts);
     await ensureMailTabReady(userPage);
+    expect((await capabilities).showUsersPresence, 'Online status should be hidden from the user').toBe(false);
     const nav = sideMenu(userPage);
     await nav.openMenuTab(nav.chatsWscTab);
     await headerMenu(userPage).selectCreateNewChatWsc();
@@ -497,7 +524,7 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     await sideSecondaryChatsWscMenu(userPage).conversationItem.locator(`"${formattedName}"`).click();
     const info = chatWscInfo(userPage);
     await expect(info.backgroundContainer, 'The chat info should show the other user').toContainText(formattedName);
-    await expectToStayHidden(info.usersOnlineStatus, 'User online status should be not visible in chat info');
+    await expect(info.usersOnlineStatus, 'User online status should be not visible in chat info').toHaveCount(0);
   });
 
   test('ATC02-07-13. [Configuration Tab]  Verify "Show users online status" feature can be reenabled for user', async ({

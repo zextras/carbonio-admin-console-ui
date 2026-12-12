@@ -5,27 +5,40 @@ import {settingsTab} from '../../ApplicationLogic/Application/ApplicationUILogic
 import {sideSecondarySettingsMenu} from '../../ApplicationLogic/Application/ApplicationUILogic/Components/Settings/SideSecondarySettingsMenu';
 import {sideMenu} from '../../ApplicationLogic/Application/ApplicationUILogic/Components/SideMenu';
 import {waitForNotificationWithTextHidden} from '../../ApplicationLogic/Application/ApplicationUILogic/Pages/BaseApplicationPage';
-import {expectToStayTrue} from './stableAssertions';
 
 type DarkMode = 'enabled' | 'disabled';
 
-// Dark Reader marks <html> with data-darkreader-scheme="dark" once it applies the dark theme.
-// It can apply up to about 2 s after the header renders, and nothing marks the page when it stays off, so
-// "disabled" is checked as the attribute staying absent for DARK_THEME_SETTLE_MS after the header renders.
-const DARK_THEME_SETTLE_MS = 3000;
-
-export async function expectEndUserDarkTheme(userPage: Page, enabled: boolean): Promise<void> {
-  await expect(headerMenu(userPage).mainContainer, 'The end-user app should have rendered').toBeVisible();
+// The end-user shell picks the theme from two responses of the page load: the user's carbonioPrefDarkMode
+// (GetInfo) and, only when the user has none, the domain's carbonioWebUiDarkMode (login config); "auto" follows
+// the browser (carbonio-shell-ui src/dark-mode/use-dark-reader-result-value.ts, use-dark-mode.ts). The header
+// logo is rendered once the shell has chosen (src/shell/shell-header.tsx), and Dark Reader marks <html> with
+// data-darkreader-scheme="dark" only some renders later (src/boot/theme-provider.tsx). Nothing marks the page
+// when the theme stays light, so "disabled" is checked on the choice itself, from the responses this reload
+// received, and then on the page once the logo shows the choice was made.
+export async function reloadAndExpectEndUserDarkTheme(userPage: Page, enabled: boolean): Promise<void> {
+  const loginConfig = userPage.waitForResponse((response) => response.url().endsWith('/zx/login/v3/config'));
+  const info = userPage.waitForResponse((response) => response.url().includes('/service/soap/GetInfoRequest'));
+  await userPage.reload();
+  const userSetting: string | undefined = (await (await info).json()).Body?.GetInfoResponse?.prefs?._attrs
+    ?.carbonioPrefDarkMode;
+  const domainDarkMode = Boolean((await (await loginConfig).json()).carbonioWebUiDarkMode);
   const html = userPage.locator('html');
   if (enabled) {
     await expect(html, 'Dark mode should be enabled').toHaveAttribute('data-darkreader-scheme', 'dark');
     return;
   }
-  await expectToStayTrue(
-    async () => (await html.getAttribute('data-darkreader-scheme')) !== 'dark',
-    'Dark mode should stay disabled',
-    DARK_THEME_SETTLE_MS,
-  );
+
+  const choice = userSetting || (domainDarkMode ? 'enabled' : 'disabled');
+  const browserPrefersDark = await userPage.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches);
+  expect(
+    choice === 'enabled' || (choice === 'auto' && browserPrefersDark),
+    `The end-user app should choose a light theme (user setting ${userSetting}, domain dark mode ${domainDarkMode})`,
+  ).toBe(false);
+  await expect(
+    headerMenu(userPage).mainLogo.locator('svg, img').first(),
+    'The end-user app should have chosen its theme',
+  ).toBeVisible();
+  await expect(html, 'Dark mode should be disabled').not.toHaveAttribute('data-darkreader-scheme', 'dark');
 }
 
 export async function setEndUserDarkModeViaSettings(userPage: Page, mode: DarkMode): Promise<void> {
@@ -41,6 +54,5 @@ export async function setEndUserDarkModeViaSettings(userPage: Page, mode: DarkMo
     await settings.saveButton.click();
     await waitForNotificationWithTextHidden(userPage, notifications.editsSaved);
   }
-  await userPage.reload();
-  await expectEndUserDarkTheme(userPage, mode === 'enabled');
+  await reloadAndExpectEndUserDarkTheme(userPage, mode === 'enabled');
 }

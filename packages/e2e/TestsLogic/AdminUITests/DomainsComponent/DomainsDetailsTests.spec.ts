@@ -12,7 +12,7 @@ import {headerMenu} from '../../../ApplicationLogic/Application/ApplicationUILog
 import {loginPage, openEndUserLoginPage} from '../../../ApplicationLogic/Application/ApplicationUILogic/Pages/LoginPage';
 import {adminSuite} from '../../allure';
 import {test as base} from '../../fixtures';
-import {expectEndUserDarkTheme, setEndUserDarkModeViaSettings} from '../../uiHelpers/darkModeHelpers';
+import {reloadAndExpectEndUserDarkTheme, setEndUserDarkModeViaSettings} from '../../uiHelpers/darkModeHelpers';
 import {uniquePrefix} from '../../uniquePrefix';
 
 const test = base.extend({
@@ -57,8 +57,7 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
       test.setTimeout(400_000);
       test.fail(true, 'Issue #91');
       await setDomainTheme(adminPage, 'darkModeEnabled');
-      await userPage.reload();
-      await expectEndUserDarkTheme(userPage, true);
+      await reloadAndExpectEndUserDarkTheme(userPage, true);
     });
 
     test('ATC02-02-02. Details: Disable a domain dark mode. Dark mode should not be visible. @AdminTests', async ({
@@ -67,8 +66,7 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
     }) => {
       test.setTimeout(400_000);
       await setDomainTheme(adminPage, 'darkModeDisabled');
-      await userPage.reload();
-      await expectEndUserDarkTheme(userPage, false);
+      await reloadAndExpectEndUserDarkTheme(userPage, false);
     });
 
     test('ATC02-02-03. Details: Add browser tab title for end-user. New title should be visible on web browser tab. @AdminTests', async ({

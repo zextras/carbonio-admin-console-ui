@@ -98,7 +98,7 @@ A screen has only the members a spec or another member uses. `pnpm --filter @zex
 A test must be able to fail when the behaviour in its title breaks:
 
 - A switch, radio or select is checked for its value (`toBeChecked()`, `toHaveText()`), not for being visible.
-- A "not visible" check comes after a positive check that the screen it looks at has rendered (the dialog's contact list, the panel's title, the other module icons). When the element would be added asynchronously after that render and nothing marks the moment, use `expectToStayHidden` or `expectToStayTrue` (`uiHelpers/stableAssertions.ts`), which require the condition to hold for a while instead of passing at the first check.
+- A "not visible" check comes after a positive check that the screen it looks at has rendered (the dialog's contact list, the panel's title, the other module icons). When the element would be added asynchronously after that render, the test first checks the response the app decides it from (the admin's effective rights, the chats capabilities, the user's dark mode setting, which modules the shell requested), not a fixed wait.
 - A saved setting is checked after a reload, or over SOAP, not in the form that was just edited.
 - A read-only field (`LabeledValue`) is read through `labeledValue(page, label)` (`Components/LabeledValue.ts`), which returns the value, not the wrapper that also holds the label.
 

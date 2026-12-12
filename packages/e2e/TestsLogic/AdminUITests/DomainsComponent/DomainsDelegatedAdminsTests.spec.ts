@@ -1,4 +1,4 @@
-import {expect} from '@playwright/test';
+import {expect, type Response} from '@playwright/test';
 import {clickAndAwaitNotification, openAdminTab, reloadIfHidden} from '../../../ApplicationLogic/Admin/adminActions';
 import {accountApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/AccountAPI';
 import {deleteAdminApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/DeleteAdminAPI';
@@ -19,7 +19,6 @@ import {adminSuite} from '../../allure';
 import {test as base} from '../../fixtures';
 import {adminStorageState, adminToken} from '../../sessions';
 import {specialUsers} from '../../specialUsers';
-import {expectToStayHidden} from '../../uiHelpers/stableAssertions';
 import {uniquePrefix} from '../../uniquePrefix';
 
 const test = base.extend({
@@ -28,6 +27,26 @@ const test = base.extend({
     await use(adminPage);
   },
 });
+
+type EffectiveRightsTarget = {
+  type: string;
+  all?: Array<{right?: Array<unknown>; getAttrs?: Array<{all?: boolean}>; setAttrs?: Array<{all?: boolean}>}>;
+};
+
+// The rights the console reads to add the COS entry (rights on COS) and the Subscription entry (rights on the
+// global config) to its menu (admin console apps/admin-ui-cos/src/utils/check-rights.ts checkShowCOS,
+// packages/ui-shared/src/react-query/use-rights.ts useHasAllRights). A refused request grants none.
+async function cosOrConfigRightsGranted(response: Response): Promise<Array<string>> {
+  if (!response.ok()) return [];
+  const body = await response.json();
+  const targets: Array<EffectiveRightsTarget> = body.Body?.GetAllEffectiveRightsResponse?.target ?? [];
+  return targets
+    .filter((target) => target.type === 'cos' || target.type === 'config')
+    .filter((target) =>
+      target.all?.some((rights) => rights.right?.length || rights.getAttrs?.[0]?.all || rights.setAttrs?.[0]?.all),
+    )
+    .map((target) => target.type);
+}
 
 test.describe('Admin. Domains tests. @AdminTests', () => {
   let dateTimePrefix: string;
@@ -218,16 +237,19 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
         storageState: adminStorageState(server, token),
       });
       try {
-        // The COS and Subscription entries are added to the menu only once the GetAllEffectiveRights response
-        // grants the rights (admin console apps/admin-ui-cos/src/app.tsx, apps/admin-ui-subscription/src/app.tsx),
-        // so the test waits for that response and for the console to render before checking that the entries
-        // stay out of the menu. For a delegated admin the request is currently refused (permission denied:
-        // checkRightUsr), so any response counts.
+        // The COS and Subscription entries are added to the menu only when the GetAllEffectiveRights response
+        // grants rights on COS or on the global config (apps/admin-ui-cos/src/app.tsx,
+        // apps/admin-ui-subscription/src/app.tsx). That response is what keeps them out, so it is checked
+        // first; then the menu, once rendered, must not list them. For a delegated admin the request is
+        // currently refused (permission denied: checkRightUsr), and its retries get the same answer.
         const rightsAnswered = delegatedAdminPage.waitForResponse((response) =>
           response.url().includes('GetAllEffectiveRights'),
         );
         await delegatedAdminPage.goto(`/${projectsData.baseURL.adminEndpoint}`);
-        await rightsAnswered;
+        expect(
+          await cosOrConfigRightsGranted(await rightsAnswered),
+          'The delegated admin should get no rights on COS or on the global config',
+        ).toEqual([]);
         // The header shortens long account names ("galsync@0206...test-..."), so only their start is matched.
         await expect(
           delegatedAdminPage.getByText(new RegExp(`^${galsyncAccountName}@${dateTimePrefix}`)),
@@ -235,8 +257,11 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
         ).toBeVisible();
         const sideMenu = adminSideMenu(delegatedAdminPage);
         await expect(sideMenu.domainsTab, 'The delegated admin should see the Domains tab').toBeVisible();
-        await expectToStayHidden(sideMenu.classOfServiceTab, 'The COS tab should not be shown to a delegated admin');
-        await expectToStayHidden(sideMenu.subscriptionTab, 'The Subscription tab should not be shown to a delegated admin');
+        await expect(sideMenu.classOfServiceTab, 'The COS tab should not be shown to a delegated admin').toHaveCount(0);
+        await expect(
+          sideMenu.subscriptionTab,
+          'The Subscription tab should not be shown to a delegated admin',
+        ).toHaveCount(0);
       } finally {
         await delegatedAdminPage.context().close();
       }
