@@ -19,6 +19,8 @@ type ModalHeaderProps = {
   showCloseIcon?: boolean;
   onClose?: (event: React.MouseEvent | KeyboardEvent) => void;
   closeIconTooltip?: string;
+  /** Id set on the title, so that the modal can be named by it */
+  titleId?: string;
 };
 
 function ModalHeader({
@@ -28,11 +30,13 @@ function ModalHeader({
   title,
   type,
   closeIconTooltip,
+  titleId,
 }: ModalHeaderProps): React.JSX.Element {
   const { t } = useTranslation();
   return (
     <Row width="100%" padding={{ bottom: 'small' }}>
       <ds-text
+        id={titleId}
         as="h2"
         className={clsx(styles.modalTitle, centered && styles.centered)}
         color={type === 'error' ? 'error' : undefined}
