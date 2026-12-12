@@ -19,9 +19,14 @@ import styles from './delegates.module.css';
 type InitDomainSectionProps = {
   domainName: string | undefined;
   domainAttrs: Array<Attribute> | undefined;
+  domainLoading: boolean;
 };
 
-export const InitDomainSection = ({ domainName, domainAttrs }: InitDomainSectionProps) => {
+export const InitDomainSection = ({
+  domainName,
+  domainAttrs,
+  domainLoading,
+}: InitDomainSectionProps) => {
   const [t] = useTranslation();
   const createSnackbar = useSnackbar();
   const userSetting = useUserSettings();
@@ -75,6 +80,7 @@ export const InitDomainSection = ({ domainName, domainAttrs }: InitDomainSection
           }
           color="primary"
           onClick={handleInitDomain}
+          disabled={domainLoading}
           loading={initMutation.isPending || grantMutation.isPending}
         />
       </div>

@@ -17,8 +17,9 @@ import { useDistributionListsSearch } from './use-distribution-lists-search';
 
 export const DomainMailingList: FC = () => {
   const [t] = useTranslation();
-  const { data: domain } = useSelectedDomain();
+  const { data: domain, isPlaceholderData } = useSelectedDomain();
   const domainName = domain?.name;
+  const domainLoading = !domain || isPlaceholderData;
 
   const {
     lists,
@@ -102,6 +103,7 @@ export const DomainMailingList: FC = () => {
                   color="primary"
                   icon="Plus"
                   aria-label={t('label.create_mailing_list', 'Create mailing list')}
+                  disabled={domainLoading}
                   onClick={(): void => setShowCreateMailingListView(true)}
                 />
               </Padding>

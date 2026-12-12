@@ -231,6 +231,33 @@ export const delayedSoapApiForBrowser = <RequestParamsType, ResponseType = never
   };
 };
 
+/**
+ * Answers the SOAP request only once `release` is called, like a slow server, so a test can
+ * check what the UI does while the response is still pending.
+ */
+export const heldSoapApiForBrowser = <ResponseType>(
+  apiAction: string,
+  response: ResponseType,
+): { release: () => void } => {
+  let release = (): void => {};
+  const released = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+
+  worker.use(
+    http.post(`/service/admin/soap/${apiAction}Request`, async () => {
+      await released;
+      return HttpResponse.json({
+        Body: {
+          [`${apiAction}Response`]: response,
+        },
+      });
+    }),
+  );
+
+  return { release: () => release() };
+};
+
 export const createBrowserZextrasActionInterceptor = (
 	action: string,
 	response: () => HttpResponse<DefaultBodyType>,
