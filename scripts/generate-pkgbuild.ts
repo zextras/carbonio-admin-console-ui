@@ -23,7 +23,7 @@ function getLastTag(): string {
 const main = (): void => {
   const rootDir = getWorkspaceRoot();
   const distDir = join(rootDir, 'dist');
-  const pkgVersion = getLastTag().replace(/^v/, '');
+  const pkgVersion = process.env.PKG_VERSION ?? getLastTag().replace(/^v/, '');
   const appsDir = join(distDir, 'package', 'opt', 'zextras', 'admin', 'iris');
   const componentList = readdirSync(appsDir).join(' ');
 
