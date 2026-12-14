@@ -19,9 +19,11 @@ export function userNameAdministrationTab(page: Page) {
     await dropdownContainer.getByRole('option', {name: domain, exact: true}).click();
   }
 
-  // dropdown needs time to load content after domain is selected, on the moment of writing threre is no
-  // way to detects it is enabled, so the repeatIfHidden helper is used
+  // The list of roles loads after the domain is selected, and at the moment of writing there is no way to
+  // detect it is enabled, so the repeatIfHidden helper is used. The dropdown is opened first: waiting for an
+  // option of a closed dropdown cost the helper's 3 s on every call.
   async function selectRole(role: string) {
+    await rightsAccessControlLists.click();
     await repeatIfHidden(page, dropdownContainer.getByRole('option', {name: role, exact: true}), async () => {await rightsAccessControlLists.click();})
     await dropdownContainer.getByRole('option', {name: role, exact: true}).click();
   }
