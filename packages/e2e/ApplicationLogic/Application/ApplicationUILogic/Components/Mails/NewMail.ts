@@ -26,8 +26,18 @@ export function newMail(page: Page) {
     await richTextBodyInput.fill(body);
   }
 
+  // Clicks Send and returns when the mailbox has answered the send request. The app keeps the message about
+  // 3 s after the click before it sends it. The copy in Sent, when the preference asks for one, is saved within
+  // moments of the answer.
+  async function send() {
+    const sent = page.waitForResponse((response) => response.url().includes('SendMsgRequest'));
+    await sendButton.click();
+    await sent;
+  }
+
   return {
     sendButton,
     fill,
+    send,
   };
 }

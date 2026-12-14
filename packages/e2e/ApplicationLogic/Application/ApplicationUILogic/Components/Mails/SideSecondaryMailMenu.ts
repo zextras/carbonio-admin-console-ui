@@ -1,4 +1,4 @@
-import type {Locator, Page} from '@playwright/test';
+import type {Page} from '@playwright/test';
 import {appLocators} from '../../Pages/BaseApplicationPage';
 
 export function sideSecondaryMailMenu(page: Page) {
@@ -21,17 +21,6 @@ export function sideSecondaryMailMenu(page: Page) {
         .locator('[data-testid^="accordion-folder-item-"]')
         .getByText(userName, {exact: true});
 
-  async function openFolder(folder: Locator) {
-    await mainContainer.waitFor({state: 'visible', timeout: 30000});
-    if (!(await inboxFolder.isVisible().catch(() => false))) {
-      await expandFolderButton.click().catch(() => {});
-    }
-    await inboxFolder.waitFor({state: 'visible', timeout: 30000});
-    await folder.click();
-  }
-
-  const openSentFolder = async () => await openFolder(sentFolder);
-
   // No accessible name in mails: the delegated account's expander and folders have no name of their own; the delegated
   // account is listed after the user's own, so its are the second ones.
   const delegatedExpandFolderButton = expandFolderButton.nth(1);
@@ -45,6 +34,5 @@ export function sideSecondaryMailMenu(page: Page) {
     sentFolder,
     userAccountSection,
     userNameDelegatedSection,
-    openSentFolder,
   };
 }

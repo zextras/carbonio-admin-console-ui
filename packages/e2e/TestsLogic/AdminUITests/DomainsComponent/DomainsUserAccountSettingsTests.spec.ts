@@ -18,7 +18,6 @@ import {mailsList} from '../../../ApplicationLogic/Application/ApplicationUILogi
 import {newMail} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Mails/NewMail';
 import {sideSecondaryMailMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Mails/SideSecondaryMailMenu';
 import {sideMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/SideMenu';
-import {waitForNotificationWithTextHidden} from '../../../ApplicationLogic/Application/ApplicationUILogic/Pages/BaseApplicationPage';
 import {runCleanupWsc} from '../../cleanupHelpers';
 import {test as base, type Accounts, type Server} from '../../fixtures';
 import {signInAs} from '../../sessions';
@@ -305,8 +304,7 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     await headerMenu(userPage).selectNewEmail();
     const compose = newMail(userPage);
     await compose.fill(accounts.second.login, mailSubject, mailBody);
-    await compose.sendButton.click();
-    await waitForNotificationWithTextHidden(userPage, notifications.messageSent);
+    await compose.send();
 
     // The recipient getting the mail proves it was sent; only then does an empty Sent folder mean anything.
     await expect
@@ -351,8 +349,9 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     await headerMenu(userPage).selectNewEmail();
     const compose = newMail(userPage);
     await compose.fill(accounts.second.login, mailSubject, mailBody);
-    await compose.sendButton.click();
-    await waitForNotificationWithTextHidden(userPage, notifications.messageSent);
+    await compose.send();
+    // The copy lands in Sent within moments of the send response: wait for it over SOAP before the folder opens.
+    await expect.poll(() => mailsApi(userPage).countMessages(`in:sent subject:"${mailSubject}"`)).toBe(1);
     await sideSecondaryMailMenu(userPage).sentFolder.click();
     await expect(
       mailsList(userPage).letterWithSubject(mailSubject),

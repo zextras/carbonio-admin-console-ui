@@ -23,13 +23,6 @@ export async function waitForNotificationWithText(page: Page, text: string): Pro
   await expect(notification).toBeVisible();
 }
 
-export async function waitForNotificationWithTextHidden(page: Page, text: string): Promise<void> {
-  // No accessible name in shell: the snackbar has no status role.
-  const notification = page.locator('[data-testid="snackbar"]').filter({hasText: text});
-  await expect(notification).toBeVisible();
-  await expect(notification).toBeHidden();
-}
-
 export async function repeatIfHidden(
   elementToCheck: Locator,
   action: () => Promise<unknown> | unknown,

@@ -9,8 +9,6 @@ export const notifications = {
   editsSaved: 'Edits saved correctly',
   itemCreated: (itemName: string) => `${itemName} has been created successfully`,
   itemDeleted: (itemName: string) => `${itemName} has been deleted successfully`,
-  messageSent: 'Message sent',
-  sendingMessage: 'Sending your message',
   userPasswordSet: 'User password set successfully',
   userRightDeleted: 'Right for selected user deleted successfully',
 } as const;

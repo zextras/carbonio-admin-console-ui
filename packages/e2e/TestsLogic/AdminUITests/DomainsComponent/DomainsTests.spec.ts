@@ -25,11 +25,7 @@ import {sideSecondaryMailMenu} from '../../../ApplicationLogic/Application/Appli
 import {settingsStorage} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Settings/SettingsStorage';
 import {sideSecondarySettingsMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Settings/SideSecondarySettingsMenu';
 import {sideMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/SideMenu';
-import {
-  reloadIfHidden,
-  repeatIfHidden,
-  waitForNotificationWithTextHidden,
-} from '../../../ApplicationLogic/Application/ApplicationUILogic/Pages/BaseApplicationPage';
+import {reloadIfHidden, repeatIfHidden} from '../../../ApplicationLogic/Application/ApplicationUILogic/Pages/BaseApplicationPage';
 import {test as base} from '../../fixtures';
 import {specialUsers} from '../../specialUsers';
 import {accountsForWorker} from '../../testAccounts';
@@ -198,16 +194,12 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
         await headerMenu(userPage).newItemButton.click();
         const compose = newMail(userPage);
         await compose.fill(delegatingUser, mailSubject, mailBody);
-        await compose.sendButton.click();
-        await waitForNotificationWithTextHidden(userPage, notifications.sendingMessage);
-        await waitForNotificationWithTextHidden(userPage, notifications.messageSent);
+        await compose.send();
+        // The copy lands in Sent within moments of the send response: wait for it over SOAP before the folder opens.
+        await expect.poll(() => mailsApi(userPage).countMessages(`in:sent subject:"${mailSubject}"`)).toBe(1);
         const senderMailMenu = sideSecondaryMailMenu(userPage);
         await senderMailMenu.sentFolder.click();
-        const sentMail = mailsList(userPage).letterWithSubject(mailSubject);
-        await repeatIfHidden(sentMail, async () => {
-          await senderMailMenu.openSentFolder();
-        });
-        await expect(sentMail, 'Sent mail should be visible').toBeVisible();
+        await expect(mailsList(userPage).letterWithSubject(mailSubject), 'Sent mail should be visible').toBeVisible();
 
         await secondUserPage.goto('/');
         await ensureMailTabReady(secondUserPage);
