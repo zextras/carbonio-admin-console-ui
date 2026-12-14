@@ -21,7 +21,7 @@ The defaults are in `playwright.config.ts`; each can be set in the environment i
 - `STAGING`, the address of the web app: `https://localhost/`. The admin console is the same address on port 6071.
 - `DOMAIN`, the mail domain of the test accounts: `demo.zextras.io`.
 - The k3d server certificate is signed by the team CA, so on `localhost` the suite passes `<carbonio-k3d>/certs/zextras-dev-ca.crt` to Node. It looks for the `carbonio-k3d` checkout in `CARBONIO_K3D_DIR`, then next to this repository; if neither has the certificate the run stops and says where it looked. `NODE_EXTRA_CA_CERTS` set by hand wins.
-- Workers: half of the machine's cores, at most 22. Each worker logs in with three test accounts of its own (`TestsLogic/testAccounts.ts`), and the accounts in `TestData/PlaywrightProjectsData.json` that no test uses by name are enough for 22. More workers fail with a message.
+- Workers: half of the machine's cores, at most 24. Each worker logs in with three test accounts of its own (`TestsLogic/testAccounts.ts`), and the accounts in `TestData/PlaywrightProjectsData.json` that no test uses by name are enough for 24. More workers fail with a message.
 - Login state is built in memory (`TestsLogic/sessions.ts`); nothing is written to disk.
 - No retries: a failure shows at once.
 - Traces of failed tests go to `test-results/`.
@@ -42,13 +42,12 @@ Each run also runs two steps of its own: the `setup` project ensures the test do
 
 `fullyParallel` is on: every test is its own unit, so the tests of one file spread over all the workers. Tests that share state on the server are kept apart in two ways:
 
-- **Files that run in order** in one worker, with `test.describe.configure({mode: 'default'})`: `COSComponent` and `COSListTests` (their `afterAll` deletes every custom COS, so it must run once), `DomainsUserAccountSettingsTests`, `Privacy` and `MTAComponentFirst`.
+- **Files that run in order** in one worker, with `test.describe.configure({mode: 'default'})`: `COSComponent` and `COSListTests` (their `afterAll` deletes every custom COS, so it must run once), `Privacy` and `MTAComponentFirst`.
 - **Locks**: tests with the same lock never run at the same time, even in different files, while all other tests keep running.
 
 | Lock | Tests | Shared state |
 |---|---|---|
 | `white-label` | the `White-label theme` groups in `DomainsGlobalTests` and `DomainsDetailsTests` | the global and domain theme |
-| `account-settings-users` | `DomainsUserAccountSettingsTests` | accounts test157 to test159 |
 | `privacy-toggles` | `Privacy` | three server-wide privacy settings |
 | `spam-prefix` | `MTAComponentFirst` | the spam subject prefix |
 | `delegate-users` | `Mailbox Delegation tests` in `DomainsTests` | accounts test198 and test199 |
@@ -102,6 +101,14 @@ A test must be able to fail when the behaviour in its title breaks:
 - A "not visible" check comes after a positive check that the screen it looks at has rendered (the dialog's contact list, the panel's title, the other module icons). When the element would be added asynchronously after that render, the test first checks the response the app decides it from (the admin's effective rights, the chats capabilities, the user's dark mode setting, which modules the shell requested), not a fixed wait.
 - A saved setting is checked after a reload, or over SOAP, not in the form that was just edited.
 - A read-only field (`LabeledValue`) is read through `labeledValue(page, label)` (`Components/LabeledValue.ts`), which returns the value, not the wrapper that also holds the label.
+
+### Waiting
+
+Nothing waits a fixed time, and a wait costs only what the app makes it cost:
+
+- A check that a known issue keeps from passing (`test.fail`, `knownIssues.ts`) waits `KnownIssueTimeout` for what the bug hides, and only after an element the bug does not hide has shown that its screen has rendered: it must still pass the day the bug is fixed, and until then it only costs time. What arrives with a later request keeps the usual 5 s.
+- A setting changed over SOAP is not seen by a console page that is already open: the White-label forms keep the theme they loaded with the page, so reload before the form is read (the Privacy tests reload for the same reason).
+- A sent mail is awaited on its `SendMsgRequest` response (`newMail(page).send()`). The app holds the message about 3 s first, and the copy in Sent lands moments after the response, so a test that expects the copy waits for it over SOAP before it opens the folder.
 
 ### Selectors
 

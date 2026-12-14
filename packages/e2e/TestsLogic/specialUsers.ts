@@ -1,9 +1,6 @@
 // the object is used for storing users used in paticular tests required settings changes 
 // to garantee they don't influenced other tests
 export const specialUsers = {
-    domainAccountSettingsUser: 'test157@demo.zextras.io',
-    domainAccountSettingsSecondUser: 'test158@demo.zextras.io',
-    domainAccountSettingsThirdUser: 'test159@demo.zextras.io',    
     cliDeleteAndRestoreUser: 'test161@demo.zextras.io',
     deleteAndRestoreUser: 'test162@demo.zextras.io',
     settingsMailsUser: 'test165@demo.zextras.io',

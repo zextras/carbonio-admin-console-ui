@@ -21,24 +21,15 @@ import {sideMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic
 import {runCleanupWsc} from '../../cleanupHelpers';
 import {test as base, type Accounts, type Server} from '../../fixtures';
 import {signInAs} from '../../sessions';
-import {specialUsers} from '../../specialUsers';
 import {ensureMailTabReady} from '../../uiHelpers/mailTabHelpers';
 import {convertLoginToName} from '../../uiHelpers/userHelpers';
 import {uniquePrefix} from '../../uniquePrefix';
 import {AccountConfigHidesChatAndFiles} from '../knownIssues';
 
-// The tests change three fixed accounts (test157 to test159): they replace the worker's accounts.
+// The tests change the worker's own accounts (testAccounts.ts) and put each one's configuration back to its
+// defaults around themselves, so they run in parallel like the tests of the other files.
 // Their end-user page starts without a login; loginToUserApp() signs it in when a test needs it.
 const test = base.extend({
-  accounts: async ({}, use) => {
-    const fixed = (login: string) => ({login, password: specialUsers.password});
-    await use({
-      user: fixed(specialUsers.domainAccountSettingsUser),
-      second: fixed(specialUsers.domainAccountSettingsSecondUser),
-      third: fixed(specialUsers.domainAccountSettingsThirdUser),
-    });
-  },
-
   userPage: async ({browser}, use) => {
     const context = await browser.newContext({strictSelectors: false});
     const page = await context.newPage();
@@ -97,9 +88,6 @@ async function saveAccountConfigurationChanges(adminPage: Page): Promise<void> {
 }
 
 test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () => {
-  // The tests change the same three fixed accounts (test157 to test159).
-  test.describe.configure({mode: 'default', lock: 'account-settings-users'});
-
   let dateTimePrefix: string;
   let groupTitle: string;
   let mailSubject: string;
@@ -126,8 +114,11 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     await domainsSideMenu(adminPage).selectDomain(server.domain);
   });
 
-  test.afterEach(({server, accounts}) => {
+  // The worker's accounts are also those of the other files that run on this worker: leave accounts.user as
+  // beforeEach expects to find it.
+  test.afterEach(async ({adminPage, server, accounts}) => {
     runCleanupWsc(server, accounts.user);
+    await accountApi(adminPage, server.domain).restoreAccountConfiguration(accounts.user.login);
   });
 
   test('ATC02-07-01. [Configuration Tab] Verify user cannot create a group chat when the feature is disabled', async ({
