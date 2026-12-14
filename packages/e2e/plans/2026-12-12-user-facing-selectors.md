@@ -45,7 +45,8 @@ grep -rhE '\.locator\(|\.nth\(|\.(first|last)\(\)|data-testid|getByTestId' Appli
 
 ## Global Constraints
 
-- Commit after every task, with the task's commit message, once its verification passes. Stage only the task's files.
+- Never commit or stage (the user's instruction of 2026-12-14; Tasks 1–3 were committed before it). Each task ends with a proposed commit message; the user commits.
+- Never use `git stash`: compare against the committed version with `git show HEAD:<file>`.
 - `AGENTS.md` applies to all production code: no `useMemo`/`useCallback`, no new `Container`/`Row`/`Padding`, SPDX header, named exports, `type` for props, no `eslint-disable`, SonarLint patterns (real `<button type="button">`, no index keys, cognitive complexity ≤ 15).
 - TDD for every production change: write the failing test, run it and show it failing, get the user's explicit approval, then write the fix.
 - New UI strings use `t('key', 'English default')`; translations come from the separate i18n repository.

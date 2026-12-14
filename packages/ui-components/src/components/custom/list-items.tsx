@@ -19,12 +19,15 @@ type ListItemType = {
 };
 
 type ListItemsProps = {
+  /** Accessible name of the group: the title of the section the items belong to */
+  label: string;
   items: Array<ListItemType>;
   selectedOperationItem: string | null;
   setSelectedOperationItem: (id: string) => void;
 };
 
 export const ListItems = ({
+  label,
   items,
   selectedOperationItem,
   setSelectedOperationItem,
@@ -44,7 +47,13 @@ export const ListItems = ({
     };
 
   return (
-    <Container crossAlignment="flex-start" mainAlignment="flex-start" height="auto">
+    <Container
+      role="group"
+      aria-label={label}
+      crossAlignment="flex-start"
+      mainAlignment="flex-start"
+      height="auto"
+    >
       <List>
         {items.map((item) => (
           <ListItem

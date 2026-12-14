@@ -38,6 +38,7 @@ export const OperationsListPanel = () => {
 			style={{ overflow: 'auto', borderTop: '0.0625rem solid #FFFFFF' }}
 		>
 			<ListItems
+				label={t('label.operations', 'Operations')}
 				items={manageOptions}
 				selectedOperationItem={selectedOperationItem}
 				setSelectedOperationItem={(id: string): void => {
