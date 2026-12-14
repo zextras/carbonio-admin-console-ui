@@ -10,7 +10,7 @@ export default [
       'playwright/no-wait-for-timeout': 'error',
     },
   },
-  closed{
+  {
     files: ['TestsLogic/**/*.ts', 'ApplicationLogic/**/*.ts'],
     ignores: ['ApplicationLogic/Application/ApplicationUILogic/**'],
     languageOptions: { parser: tseslint.parser },
