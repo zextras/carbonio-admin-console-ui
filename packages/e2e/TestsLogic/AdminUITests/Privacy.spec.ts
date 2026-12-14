@@ -1,5 +1,5 @@
 import {expect, type Page} from '@playwright/test';
-import {clickAndAwaitNotification, openAdminTab, reloadIfHidden} from '../../ApplicationLogic/Admin/adminActions';
+import {clickAndAwaitNotification, openAdminTab} from '../../ApplicationLogic/Admin/adminActions';
 import {baseAdminApi} from '../../ApplicationLogic/Admin/AdminApiLogic/BaseAdminAPI';
 import {toggleApi} from '../../ApplicationLogic/Admin/AdminApiLogic/ToggleAPI';
 import {privacy} from '../../ApplicationLogic/Admin/AdminUILogic/Components/Privacy';
@@ -31,7 +31,9 @@ async function switchToggleAndVerifySaved(adminPage: Page, server: Server, toggl
   try {
     await (enable ? api.disableToggle(toggle.attribute) : api.enableToggle(toggle.attribute));
     const before = enable ? screen.disabledSwitch(toggle.label) : screen.enabledSwitch(toggle.label);
-    await reloadIfHidden(adminPage, before);
+    // The tab was already open when SOAP changed the setting: reload, then wait for the switch in its new state.
+    await adminPage.reload();
+    await expect(before).toBeVisible();
     await before.click();
     const after = enable ? screen.enabledSwitch(toggle.label) : screen.disabledSwitch(toggle.label);
     await expect(after).toBeVisible();
