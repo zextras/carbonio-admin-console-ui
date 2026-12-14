@@ -23,7 +23,11 @@ export async function saveLoginAs(
   deps: SaveDeps,
   ctx: SaveContext,
 ): Promise<void> {
-  if (!ctx.isAdvanced || !modifiedKeys.includes('loginAs')) {
+  if (!modifiedKeys.includes('loginAs')) {
+    return;
+  }
+  if (!ctx.isAdvanced) {
+    remove(modifiedKeys, (key) => key === 'loginAs');
     return;
   }
   try {

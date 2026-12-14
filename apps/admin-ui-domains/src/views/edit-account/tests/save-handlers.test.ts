@@ -400,10 +400,12 @@ describe('saveLoginAs', () => {
 
   it('does not apply the value outside Advanced mode', async () => {
     const deps = createDeps();
+    const modifiedKeys = ['loginAs'];
 
-    await saveLoginAs({ loginAs: true }, ['loginAs'], deps, createContext({ isAdvanced: false }));
+    await saveLoginAs({ loginAs: true }, modifiedKeys, deps, createContext({ isAdvanced: false }));
 
     expect(deps.setLoginAs.mutateAsync).not.toHaveBeenCalled();
+    expect(modifiedKeys).toEqual([]);
   });
 
   it('notifies and rethrows when setLoginAs fails', async () => {
