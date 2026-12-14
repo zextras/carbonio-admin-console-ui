@@ -9,7 +9,6 @@ import {notifications} from '../../../ApplicationLogic/Application/appData/appCo
 import {sideSecondarySettingsMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Settings/SideSecondarySettingsMenu';
 import {sideMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/SideMenu';
 import {test} from '../../fixtures';
-import {KnownIssueTimeout} from '../knownIssues';
 
 test.describe('Admin. Domains tests. @AdminTests', () => {
   test.afterEach(async ({adminPage, server, accounts}) => {
@@ -34,9 +33,10 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
     const settingsNav = sideSecondarySettingsMenu(userPage);
     await settingsNav.generalSettingsChevronDown.click();
     await settingsNav.mailsChevronDown.click();
-    // Known failure: the entry is missing, so fail at once instead of waiting 20 s for it.
+    // Known failure: the entry is missing. The end-user app's code is not in this repository, so whether the
+    // entry would come with the section or with a later request is unknown: wait 5 s, not 20 s.
     await expect(settingsNav.userQuota, "User's quota should be in the Mails settings").toBeVisible({
-      timeout: KnownIssueTimeout,
+      timeout: 5_000,
     });
     await settingsNav.userQuota.click();
     await expect(settingsNav.userQuotaSection).toHaveText(/User's quota\d+\.\d{2} K?B of 1.00 GB used/);

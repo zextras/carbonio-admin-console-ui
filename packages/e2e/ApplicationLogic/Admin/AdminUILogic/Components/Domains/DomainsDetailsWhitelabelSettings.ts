@@ -87,7 +87,6 @@ export function domainsDetailsWhitelabelSettings(page: Page) {
     saveButton,
     refreshColorNumberButton,
     darkModeDropdown,
-    enabledOption,
     setDarkModeEnabled,
     setDarkModeDisabled,
     setTitle,
