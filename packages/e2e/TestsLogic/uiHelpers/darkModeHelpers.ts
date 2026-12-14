@@ -4,7 +4,7 @@ import {headerMenu} from '../../ApplicationLogic/Application/ApplicationUILogic/
 import {settingsTab} from '../../ApplicationLogic/Application/ApplicationUILogic/Components/Settings/SettingsTab';
 import {sideSecondarySettingsMenu} from '../../ApplicationLogic/Application/ApplicationUILogic/Components/Settings/SideSecondarySettingsMenu';
 import {sideMenu} from '../../ApplicationLogic/Application/ApplicationUILogic/Components/SideMenu';
-import {documentRoot, waitForNotificationWithTextHidden} from '../../ApplicationLogic/Application/ApplicationUILogic/Pages/BaseApplicationPage';
+import {documentRoot, waitForNotificationWithText} from '../../ApplicationLogic/Application/ApplicationUILogic/Pages/BaseApplicationPage';
 
 type DarkMode = 'enabled' | 'disabled';
 
@@ -57,7 +57,9 @@ export async function setEndUserDarkModeViaSettings(userPage: Page, mode: DarkMo
   await themeOption.click();
   if (await settings.saveButton.isEnabled()) {
     await settings.saveButton.click();
-    await waitForNotificationWithTextHidden(userPage, notifications.editsSaved);
+    // The snackbar shows when the preference is saved; the reload below reads it back. Waiting for the
+    // snackbar to go as well cost 3 s and added nothing.
+    await waitForNotificationWithText(userPage, notifications.editsSaved);
   }
   await reloadAndExpectEndUserDarkTheme(userPage, mode === 'enabled');
 }

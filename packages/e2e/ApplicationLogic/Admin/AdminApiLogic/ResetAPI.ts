@@ -96,9 +96,45 @@ export function resetApi(page: Page, domain: string) {
     });
   }
 
+  // What the White-label Settings send for Dark Mode: Enabled, on the test domain and on the global config.
+  async function enableDomainDarkMode() {
+    await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.ModifyDomainRequest}`, {
+      data: {
+        Body: {
+          ModifyDomainRequest: {
+            id: await base.getDomainId(),
+            _jsns: 'urn:zimbraAdmin',
+            a: [{n: 'carbonioWebUiDarkMode', _content: 'TRUE'}],
+          },
+        },
+        Header: {
+          context: {_jsns: 'urn:zimbra', account: {by: 'name', _content: admin}, authToken: [{}]},
+        },
+      },
+    });
+  }
+
+  async function enableGlobalDarkMode() {
+    await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.ModifyConfigRequest}`, {
+      data: {
+        Body: {
+          ModifyConfigRequest: {
+            _jsns: 'urn:zimbraAdmin',
+            a: [{n: 'carbonioWebUiDarkMode', _content: 'TRUE'}],
+          },
+        },
+        Header: {
+          context: {_jsns: 'urn:zimbra', account: {by: 'name', _content: admin}, authToken: [{}]},
+        },
+      },
+    });
+  }
+
   return {
     resetGlobalTheme,
     resetSpamSubjectPrefix,
     resetDomainTheme,
+    enableDomainDarkMode,
+    enableGlobalDarkMode,
   };
 }

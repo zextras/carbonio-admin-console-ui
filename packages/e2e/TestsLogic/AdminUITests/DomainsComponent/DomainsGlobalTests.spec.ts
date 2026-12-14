@@ -61,10 +61,9 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
     test('ATC02-03-01. Global: Add browser tab title for end-user. New title should be visible on web browser tab. @AdminTests', async ({
       adminPage,
       userPage,
-      server,
     }) => {
       test.setTimeout(400_000);
-      await setGlobalTheme(adminPage, server.domain, 'title', text);
+      await setGlobalTheme(adminPage, 'title', text);
       await userPage.reload();
       await headerMenu(userPage).mainLogo.waitFor();
       await expect(userPage).toHaveTitle(text);
@@ -74,10 +73,9 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
       adminPage,
       userPage,
       browser,
-      server,
     }) => {
       test.setTimeout(400_000);
-      await setGlobalTheme(adminPage, server.domain, 'copyrightsInformation', text);
+      await setGlobalTheme(adminPage, 'copyrightsInformation', text);
       await userPage.waitForLoadState('domcontentloaded');
       const endUserLogin = await openEndUserLoginPage(browser);
       await expect(
@@ -94,7 +92,7 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
       server,
     }) => {
       test.setTimeout(400_000);
-      await setGlobalTheme(adminPage, server.domain, 'lightLoginLogo', server.adminLogoUrl);
+      await setGlobalTheme(adminPage, 'lightLoginLogo', server.adminLogoUrl);
       await userPage.waitForLoadState('domcontentloaded');
       const endUserLogin = await openEndUserLoginPage(browser);
       const logo = loginPage(endUserLogin).formLogo(server.adminLogoUrl);
@@ -109,7 +107,7 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
       server,
     }) => {
       test.setTimeout(400_000);
-      await setGlobalTheme(adminPage, server.domain, 'lightWebAppLogo', server.adminLogoUrl);
+      await setGlobalTheme(adminPage, 'lightWebAppLogo', server.adminLogoUrl);
       await userPage.reload();
       await userPage.waitForLoadState('domcontentloaded');
       const logo = headerMenu(userPage).logo(server.adminLogoUrl);
@@ -123,13 +121,14 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
       server,
     }) => {
       test.setTimeout(400_000);
-      await setGlobalTheme(adminPage, server.domain, 'darkWebAppLogo', server.adminLogoUrl);
+      // The dark-mode logo is set on the global theme, and needs the domain's dark mode to be seen in.
+      await resetApi(adminPage, server.domain).enableDomainDarkMode();
+      await setGlobalTheme(adminPage, 'darkWebAppLogo', server.adminLogoUrl);
       await setEndUserDarkModeViaSettings(userPage, 'enabled');
       await expect(
         headerMenu(userPage).logo(server.adminLogoUrl),
         'The dark mode logo should be visible in dark mode',
       ).toBeVisible();
-      await setEndUserDarkModeViaSettings(userPage, 'disabled');
     });
 
     test('ATC02-03-07. Global: Add light mode background for end-user Login Page. New background should be visible. @AdminTests', async ({
@@ -139,7 +138,7 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
       server,
     }) => {
       test.setTimeout(400_000);
-      await setGlobalTheme(adminPage, server.domain, 'lightLoginBackground', server.adminBackgroundUrl);
+      await setGlobalTheme(adminPage, 'lightLoginBackground', server.adminBackgroundUrl);
       await userPage.waitForLoadState('domcontentloaded');
       const endUserLogin = await openEndUserLoginPage(browser);
       await expect(
@@ -152,11 +151,10 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
     test('ATC02-03-09. Global: Enable a dark mode. Dark mode should be visible. @AdminTests', async ({
       adminPage,
       userPage,
-      server,
     }) => {
       test.setTimeout(400_000);
       test.fail(true, DarkModeOverriddenByUserPreference);
-      await setGlobalTheme(adminPage, server.domain, 'darkModeEnabled');
+      await setGlobalTheme(adminPage, 'darkModeEnabled');
       await reloadAndExpectEndUserDarkTheme(userPage, true);
     });
 
@@ -166,7 +164,10 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
       server,
     }) => {
       test.setTimeout(400_000);
-      await setGlobalTheme(adminPage, server.domain, 'darkModeDisabled');
+      await resetApi(adminPage, server.domain).enableGlobalDarkMode();
+      // The console keeps the theme it loaded with the page: reload, so the form starts from dark mode on.
+      await adminPage.reload();
+      await setGlobalTheme(adminPage, 'darkModeDisabled');
       await reloadAndExpectEndUserDarkTheme(userPage, false);
     });
 

@@ -62,8 +62,12 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
     test('ATC02-02-02. Details: Disable a domain dark mode. Dark mode should not be visible. @AdminTests', async ({
       adminPage,
       userPage,
+      server,
     }) => {
       test.setTimeout(400_000);
+      await resetApi(adminPage, server.domain).enableDomainDarkMode();
+      // The console keeps the theme it loaded with the page: reload, so the form starts from dark mode on.
+      await adminPage.reload();
       await setDomainTheme(adminPage, 'darkModeDisabled');
       await reloadAndExpectEndUserDarkTheme(userPage, false);
     });
@@ -133,15 +137,15 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
       server,
     }) => {
       test.setTimeout(400_000);
+      await resetApi(adminPage, server.domain).enableDomainDarkMode();
       await setDomainTheme(adminPage, 'darkWebAppLogo', server.adminLogoUrl);
       // The end-user dark mode is switched through Settings, as in ATC02-03-06: the zappDarkreaderMode property
-      // alone does not switch the theme of a loaded app.
+      // alone does not switch the theme of a loaded app. afterEach switches it back over SOAP.
       await setEndUserDarkModeViaSettings(userPage, 'enabled');
       await expect(
         headerMenu(userPage).logo(server.adminLogoUrl),
         'The dark mode logo should be visible in dark mode',
       ).toBeVisible();
-      await setEndUserDarkModeViaSettings(userPage, 'disabled');
     });
 
     test('ATC02-02-09. Details: Add light mode background for end-user Login Page. New background should be visible. @AdminTests', async ({

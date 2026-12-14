@@ -10,20 +10,18 @@ export type DomainThemeOption =
   | 'copyrightsInformation'
   | 'lightLoginLogo'
   | 'lightWebAppLogo'
-  | 'darkLoginLogo'
   | 'darkWebAppLogo'
   | 'lightLoginBackground'
-  | 'darkLoginBackground'
   | 'primaryColorForLightMode';
 
+// To disable dark mode, or to set the dark-mode logo, dark mode must be on first: the caller enables it over
+// SOAP (resetApi(page, domain).enableDomainDarkMode()) before calling, and reloads the console when the form
+// must start from it (the console keeps the theme it loaded with the page). Doing it here with a first save
+// made the second, identical "change saved" snackbar wait 5 s for the first one to go.
 export async function setDomainTheme(page: Page, option: DomainThemeOption, value?: string): Promise<void> {
   await domainsSideMenu(page).detailsWhitelabelSettingItem.click();
   const whitelabel = domainsDetailsWhitelabelSettings(page);
   await whitelabel.endUserTab.click();
-  if (option === 'darkWebAppLogo' || option === 'darkLoginLogo' || option === 'darkLoginBackground') {
-    await whitelabel.darkModeDropdown.click();
-    await whitelabel.enabledOption.click();
-  }
   const setters: Record<DomainThemeOption, (val?: string) => Promise<void>> = {
     darkModeEnabled: whitelabel.setDarkModeEnabled,
     darkModeDisabled: whitelabel.setDarkModeDisabled,
@@ -31,10 +29,8 @@ export async function setDomainTheme(page: Page, option: DomainThemeOption, valu
     copyrightsInformation: whitelabel.setCopyrightsInformation,
     lightLoginLogo: whitelabel.setLightLoginLogo,
     lightWebAppLogo: whitelabel.setLightWebAppLogo,
-    darkLoginLogo: whitelabel.setDarkLoginLogo,
     darkWebAppLogo: whitelabel.setDarkWebAppLogo,
     lightLoginBackground: whitelabel.setLightLoginBackground,
-    darkLoginBackground: whitelabel.setDarkLoginBackground,
     primaryColorForLightMode: whitelabel.setPrimaryColorForLightMode,
   };
   await setters[option](value);
@@ -49,10 +45,8 @@ export function domainsDetailsWhitelabelSettings(page: Page) {
   const copyrightsInformationInput = page.getByRole('textbox', {name: 'Copyrights information', exact: true});
   const lightLoginLogoInput = page.getByRole('textbox', {name: 'Light Mode Logo for Login Page', exact: true});
   const lightWebAppLogoInput = page.getByRole('textbox', {name: 'Light Mode Logo for WebApp', exact: true});
-  const darkLoginLogoInput = page.getByRole('textbox', {name: 'Dark Mode Logo for Login Page', exact: true});
   const darkWebAppLogoInput = page.getByRole('textbox', {name: 'Dark Mode Logo for WebApp', exact: true});
   const lightLoginBackgroundInput = page.getByRole('textbox', {name: 'Light Mode Background Login Page', exact: true});
-  const darkLoginBackgroundInput = page.getByRole('textbox', {name: 'Dark Mode Background Login Page', exact: true});
   const primaryColorForLightModeInput = page.getByRole('textbox', {name: 'Primary Color for Light Mode', exact: true});
 
   const saveButton = page.getByRole('button', {name: 'Save', exact: true});
@@ -72,25 +66,18 @@ export function domainsDetailsWhitelabelSettings(page: Page) {
   const setCopyrightsInformation = async (value?: string) => await setTheme(copyrightsInformationInput, value);
   const setLightLoginLogo = async (value?: string) => await setTheme(lightLoginLogoInput, value);
   const setLightWebAppLogo = async (value?: string) => await setTheme(lightWebAppLogoInput, value);
-  const setDarkLoginLogo = async (value?: string) => await setTheme(darkLoginLogoInput, value);
   const setDarkWebAppLogo = async (value?: string) => await setTheme(darkWebAppLogoInput, value);
   const setLightLoginBackground = async (value?: string) => await setTheme(lightLoginBackgroundInput, value);
-  const setDarkLoginBackground = async (value?: string) => await setTheme(darkLoginBackgroundInput, value);
   const setPrimaryColorForLightMode = async (value?: string) => await setTheme(primaryColorForLightModeInput, value);
 
   async function setTheme(option: Locator, value?: string) {
     if (!value) {
       await darkModeDropdown.click();
-      if (option === disabledOption) {
-        await enabledOption.click();
-        await clickAndAwaitNotification(page, saveButton, notifications.changeSaved);
-        await darkModeDropdown.click();
-      };
       await option.click();
     } else {
       await option.clear();
       await option.fill(value);
-    };
+    }
     await clickAndAwaitNotification(page, saveButton, notifications.changeSaved);
   }
 
@@ -107,10 +94,8 @@ export function domainsDetailsWhitelabelSettings(page: Page) {
     setCopyrightsInformation,
     setLightLoginLogo,
     setLightWebAppLogo,
-    setDarkLoginLogo,
     setDarkWebAppLogo,
     setLightLoginBackground,
-    setDarkLoginBackground,
     setPrimaryColorForLightMode,
   };
 }
