@@ -2,37 +2,41 @@ import {type Page, expect} from '@playwright/test';
 import {labeledValue} from '../LabeledValue';
 
 export function createResourceModal(page: Page) {
-  const title = page.locator('ds-text:text-is("Create Resource")');
-  const resourceNameInput = page.locator('[name="displayName"]');
-  const nameInput = page.locator('[name="name"]');
-  const maximumConflictInput = page.locator('[name="zimbraCalResMaxNumConflictsAllowed"]');
-  const percentMaximumConflictInput = page.locator('[name="zimbraCalResMaxPercentConflictsAllowed"]');
-  const descriptionInput = page.locator('[name="zimbraNotes"]');
-  const emailInput = page.getByRole('combobox', {name: 'Enter E-mail address', exact: true});
-  const searchAccountInput = page.getByRole('textbox', {name: 'Search for an account', exact: true});
+  // A side panel named by its title (carbonio-admin-console-ui
+  // apps/admin-ui-domains/src/views/manage/resources/create-resource.tsx); the list behind it stays usable and
+  // has its own "Status" column button.
+  const dialog = page.getByRole('dialog', {name: 'Create Resource', exact: true});
+
+  const title = dialog.getByRole('heading', {name: 'Create Resource', exact: true});
+  const resourceNameInput = dialog.getByRole('textbox', {name: 'ResourceName', exact: true});
+  const nameInput = dialog.getByRole('textbox', {name: 'Name', exact: true});
+  const maximumConflictInput = dialog.getByRole('spinbutton', {name: 'Maximum Conflict', exact: true});
+  const percentMaximumConflictInput = dialog.getByRole('spinbutton', {name: '% Maximum Conflict', exact: true});
+  const descriptionInput = dialog.getByRole('textbox', {name: 'Description', exact: true});
+  const emailInput = dialog.getByRole('combobox', {name: 'Enter E-mail address', exact: true});
+  const searchAccountInput = dialog.getByRole('textbox', {name: 'Search for an account', exact: true});
   // The Create step summarises the choices as read-only LabeledValues
   // (carbonio-admin-console-ui apps/admin-ui-domains/src/views/manage/resources/resource-create-section.tsx:139-142).
-  const typeValue = labeledValue(page, 'Type');
-  const statusValue = labeledValue(page, 'Status');
+  const typeValue = labeledValue(page, 'Type', dialog);
+  const statusValue = labeledValue(page, 'Status', dialog);
 
-  const detailsTab = page.locator('ds-text:text-is("Details")').nth(1);
-  const sharingTab = page.locator('ds-text:text-is("SHARING")');
-  const createTab = page.locator('ds-text:text-is("Create")').last();
+  const detailsTab = dialog.getByRole('button', {name: /^Step \d+: Details$/});
+  const sharingTab = dialog.getByRole('button', {name: /^Step \d+: SHARING$/});
+  const createTab = dialog.getByRole('button', {name: /^Step \d+: Create$/});
 
-  const typeDropdown = page.getByRole('button', {name: 'Type', exact: true});
-  // The list's "Status" column header is also a button with this name, and the panel has no dialog role to scope by.
-  const statusDropdown = page.getByRole('button', {name: 'Status', exact: true}).last();
-  const classOfServiceDropdown = page.getByRole('button', {name: 'Class of Service', exact: true});
-  const autoDeclineRecurrenceDropdown = page.getByRole('button', {name: 'Auto Decline Recurrence', exact: true});
-  const setPolicyDropdown = page.getByRole('button', {name: 'Set Policy', exact: true});
+  const typeDropdown = dialog.getByRole('button', {name: 'Type', exact: true});
+  const statusDropdown = dialog.getByRole('button', {name: 'Status', exact: true});
+  const classOfServiceDropdown = dialog.getByRole('button', {name: 'Class of Service', exact: true});
+  const autoDeclineRecurrenceDropdown = dialog.getByRole('button', {name: 'Auto Decline Recurrence', exact: true});
+  const setPolicyDropdown = dialog.getByRole('button', {name: 'Set Policy', exact: true});
 
-  const closeButton = page.getByRole('button', {name: 'Close', exact: true});
-  const cancelButton = page.locator('"CANCEL"');
-  const backButton = page.locator('"BACK"');
-  const nextButton = page.locator('"NEXT"');
-  const addButton = page.locator('"Add"');
-  const deleteButton = page.locator('"Delete"');
-  const createButton = page.locator('button:has-text("Create")').last();
+  const closeButton = dialog.getByRole('button', {name: 'Close', exact: true});
+  const cancelButton = dialog.getByRole('button', {name: 'CANCEL', exact: true});
+  const backButton = dialog.getByRole('button', {name: 'BACK', exact: true});
+  const nextButton = dialog.getByRole('button', {name: 'NEXT', exact: true});
+  const addButton = dialog.getByRole('button', {name: 'Add', exact: true});
+  const deleteButton = dialog.getByRole('button', {name: 'Delete', exact: true});
+  const createButton = dialog.getByRole('button', {name: 'Create', exact: true});
 
   async function checkInputsAreVisible() {
     await expect(resourceNameInput, 'Resource Name input should be visible').toBeVisible();

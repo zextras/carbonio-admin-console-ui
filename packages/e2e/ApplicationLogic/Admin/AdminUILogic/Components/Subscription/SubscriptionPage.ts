@@ -5,36 +5,37 @@ export function subscriptionPage(page: Page) {
   const activeEdition = page.getByText('Active edition', {exact: true});
   const addOns = page.getByText('Add-ons', {exact: true});
 
-  // The cards have no role or accessible name; each is the `_card_` element holding its own label
-  // (carbonio-admin-console-ui apps/admin-ui-subscription/src/views/subscription/parts/cards/subscription-status.tsx,
-  // subscription-expiry.tsx).
-  const card = (label: string) =>
-    page.locator('[class*="_card_"]').filter({has: page.getByText(label, {exact: true})});
+  // Each card is a region named by its title.
+  const card = (name: string) => page.getByRole('region', {name, exact: true});
   const statusCard = card('Status');
   const expiresCard = card('Expires on');
-  const activeEditionEmailCard = page.locator('[class*="_editionCard_"]').nth(0);
-  const activeEditionWorkspaceCard = page.locator('[class*="_editionCard_"]').nth(1);
+  const activeEditionEmailCard = card('Email');
+  const activeEditionWorkspaceCard = card('Workspace');
 
-  const detailsSection = page.locator('[class*="_detailsSection_"]').nth(0);
-  const activationTokenSection = page.locator('[class*="_detailsSection_"]').nth(1);
-  const addonRow = (name: string) => page.locator(`[class*="_addonRow"]:has-text("${name}")`);
+  // The Details and Activation token sections are expand/collapse buttons with aria-expanded.
+  const sectionToggle = (name: string, expanded?: boolean) =>
+    page.getByRole('button', {name, exact: true, expanded});
+  const detailsSection = sectionToggle('Details');
+  const activationTokenSection = sectionToggle('Activation token');
+  const detailsChevronUp = sectionToggle('Details', true);
+  const detailsCollapsed = sectionToggle('Details', false);
+  const activationTokenChevronUp = sectionToggle('Activation token', true);
+  const activationTokenCollapsed = sectionToggle('Activation token', false);
 
-  const banner = page.locator('[class*="_banner_"]');
-  const badge = page.locator('[class*="_badge_"]');
+  // Add-on rows have no role; a row is shown by its add-on name.
+  const addonRow = (name: string) => page.getByRole('main').getByText(name, {exact: true});
 
-  // Accessibility gap: the Details and Activation token toggles have no aria-expanded, so the expanded state is only
-  // visible through the chevron icon (carbonio-admin-console-ui
-  // apps/admin-ui-subscription/src/views/subscription/parts/sections/details-section.tsx:28-33,
-  // parts/sections/activation-token-section.tsx:148-149).
-  const detailsChevronUp = page.getByRole('button', {name: 'Details', exact: true}).locator('ds-icon[icon="ChevronUp"]');
-  const activationTokenChevronUp = page.getByRole('button', {name: 'Activation token', exact: true}).locator('ds-icon[icon="ChevronUp"]');
+  // Trial banner (trial-banner.tsx): plain text, shown only with a trial license (ATC06-01-06 is fixme).
+  const banner = page.getByText('To upgrade your license, please contact your service provider.', {exact: true});
+  const badge = page.getByText(/^days? left$/);
 
   const showTokenButton = page.getByRole('button', {name: 'Show token', exact: true});
   const hideTokenButton = page.getByRole('button', {name: 'Hide token', exact: true});
   const moreOptionsButton = page.getByRole('button', {name: 'More options', exact: true});
 
-  const activationMenuList = page.locator('[class*="_activationMenuList_"]');
-  const activationMenuItem = (name: string) => page.getByRole('button', {name: name, exact: true});
+  // The admin primary bar is also a menu, outside the main area.
+  const activationMenuList = page.getByRole('main').getByRole('menu');
+  const activationMenuItem = (name: string) => activationMenuList.getByRole('menuitem', {name, exact: true});
 
   return {
     pageTitle,
@@ -50,7 +51,9 @@ export function subscriptionPage(page: Page) {
     banner,
     badge,
     detailsChevronUp,
+    detailsCollapsed,
     activationTokenChevronUp,
+    activationTokenCollapsed,
     showTokenButton,
     hideTokenButton,
     moreOptionsButton,

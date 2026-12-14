@@ -1,17 +1,18 @@
 import {type Page} from '@playwright/test';
-import {mainLocators} from '../../../adminActions';
 
+// Names from restore-delete-account-*.tsx: ATC02-04-05 is test.fail (stops at the disabled
+// "Filter Account List" input).
 export function domainsRestoreAccountList(page: Page) {
-  const dropdownContainer = page.locator(mainLocators.dropdownLocator);
-  const tableContainer = page.locator('[class*="Table__TableContainer"]');
+  const dropdownContainer = page.getByRole('listbox');
+  const accountsTable = page.getByRole('table', {name: 'Restore Account', exact: true});
 
-  const nextButton = page.locator('"NEXT"');
-  const showDomainsButton = page.locator('[data-testid*="ArrowIosDownward"]');
-  const restoreAccountButton = page.locator('button:has-text("Restore Account")');
+  const nextButton = page.getByRole('button', {name: 'NEXT', exact: true});
+  const restoreAccountButton = page.getByRole('button', {name: 'Restore Account', exact: true});
 
-  const filterAccountList = page.locator('[name="Filter Account List"]');
-  const accountRow = (username: string) => tableContainer.locator(`div:has-text("${username}")`).first();
-  const configEmailAddress = page.locator('[name="Email address"]');
+  const filterAccountList = page.getByRole('textbox', {name: 'Filter Account List', exact: true});
+  const accountRow = (username: string) => accountsTable.getByRole('row').filter({hasText: username});
+  const configEmailAddress = page.getByRole('textbox', {name: 'Email address', exact: true});
+  const domainInput = page.getByRole('combobox', {name: 'Domain', exact: true});
 
   async function selectDeletedAccount(name: string) {
     await filterAccountList.click();
@@ -22,8 +23,8 @@ export function domainsRestoreAccountList(page: Page) {
   async function selectEmailAddressAndDomain(emailAddress: string, domain: string) {
     await configEmailAddress.click();
     await configEmailAddress.fill(emailAddress);
-    await showDomainsButton.click();
-    await dropdownContainer.locator(`"${domain}"`).click();
+    await domainInput.fill(domain);
+    await dropdownContainer.getByRole('option', {name: domain, exact: true}).click();
   }
 
   return {

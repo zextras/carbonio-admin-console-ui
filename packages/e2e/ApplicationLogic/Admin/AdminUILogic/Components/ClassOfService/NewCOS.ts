@@ -10,10 +10,8 @@ export function newCos(page: Page) {
 
   // Only the wizard has it.
   const nextButton = page.getByRole('button', {name: /^next$/i});
-  // Accessibility gap: the form's "Create" button has the same name as the header "Create" button, and
-  // neither is inside a named landmark (carbonio-admin-console-ui
-  // apps/admin-ui-cos/src/views/cos/create-new-cos/parts/step-footer.tsx:33-35). The header one comes first.
-  const createButton = page.getByRole('button', {name: 'Create', exact: true}).nth(1);
+  // The header has its own "Create" button; the form's is in the main area.
+  const createButton = page.getByRole('main').getByRole('button', {name: 'Create', exact: true});
 
   async function fillAndCreate(cosName: string, description: string, notes: string) {
     await cosNameInput.fill(cosName);

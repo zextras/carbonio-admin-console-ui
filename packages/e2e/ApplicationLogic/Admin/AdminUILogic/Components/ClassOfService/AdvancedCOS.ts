@@ -3,11 +3,11 @@ import {type Locator, type Page, expect} from '@playwright/test';
 export function advancedCos(page: Page) {
   const title = page.getByRole('heading', {name: 'Advanced', exact: true, level: 2});
 
-  // Accessibility gap: the Failed Login Policy and Timeout Policy "Time Range" selects all have the same name and
-  // no named section to scope them (carbonio-admin-console-ui
-  // apps/admin-ui-cos/src/views/cos/advanced/sections/failed-login-policy.tsx:142,180, fields/time-field-group.tsx:70).
-  const timeToLockoutDropdown = page.getByRole('button', {name: 'Time Range', exact: true}).nth(0);
-  const timeWindowToFailLoginDropdown = page.getByRole('button', {name: 'Time Range', exact: true}).nth(1);
+  // Each time field is a group named by its label, holding its "Time Range" select.
+  const timeRange = (field: string) =>
+    page.getByRole('group', {name: field, exact: true}).getByRole('button', {name: 'Time Range', exact: true});
+  const timeToLockoutDropdown = timeRange('Time to lockout the account');
+  const timeWindowToFailLoginDropdown = timeRange('Time window in which the failed logins must occur to lock the account:');
 
   const enableDisableBackupSwitch = page.getByRole('switch', {name: 'Enable / Disable Backup', exact: true});
   const allowUserToRestoreMessagesSwitch = page.getByRole('switch', {name: 'Allow user to restore messages', exact: true});

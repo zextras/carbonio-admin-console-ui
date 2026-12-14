@@ -1,10 +1,11 @@
 import {type Page} from '@playwright/test';
+import {accountDialog} from './DomainsUserNameModal';
 
 export function userNameGeneralTab(page: Page) {
-  const mainContainer = page.locator('[class*="overlayContainer"]');
+  const dialog = accountDialog(page);
 
-  const password = mainContainer.locator('[name="password"]');
-  const reapeatPassword = mainContainer.locator('[name="repeatPassword"]');
+  const password = dialog.getByRole('textbox', {name: 'Password', exact: true});
+  const reapeatPassword = dialog.getByRole('textbox', {name: 'Repeat Password', exact: true});
   const languageDropdown = page.getByRole('button', {name: 'Language', exact: true});
 
   async function enterPassword(newPassword: string) {
@@ -14,7 +15,7 @@ export function userNameGeneralTab(page: Page) {
     await reapeatPassword.fill(newPassword);
   }
 
-  const languageGermanOption = page.locator('"German - Deutsch"');
+  const languageGermanOption = page.getByRole('listbox').getByRole('option', {name: 'German - Deutsch', exact: true});
 
   return {
     languageDropdown,

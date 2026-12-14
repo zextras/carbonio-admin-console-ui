@@ -16,7 +16,7 @@ export function cosList(page: Page) {
       const columnNames = await cosListTable.getByRole('columnheader').allInnerTexts();
       const columnIndex = columnNames.indexOf(columnName);
       const rows = await cosListTable.getByRole('row').filter({has: page.getByRole('cell')}).all();
-      return Promise.all(rows.map((row) => row.getByRole('cell').nth(columnIndex).innerText()));
+      return Promise.all(rows.map(async (row) => (await row.getByRole('cell').allInnerTexts())[columnIndex]));
   }
 
   async function searchFor(searchText: string) {

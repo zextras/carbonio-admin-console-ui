@@ -66,7 +66,11 @@ export const TwoFactorPoliciesForm = ({ form, services }: TwoFactorPoliciesFormP
             )}
           </ds-text>
         </div>
-        <div className={styles.applyAllRow}>
+        <div
+          className={styles.applyAllRow}
+          role="group"
+          aria-label={t('label.all_services', 'All services')}
+        >
           <div className={styles.applyAllSelect}>
             <Select<number>
               items={whatToTrust}

@@ -130,6 +130,8 @@ export const DnsBlacklistingSection = ({
         width="100%"
       >
         <Container
+          role="group"
+          aria-label={t('mta.dns_blacklist_min_time_to_live', 'DNS Blacklist Min Time to Live (value)')}
           crossAlignment="flex-start"
           orientation="horizontal"
           mainAlignment="space-between"
@@ -170,6 +172,8 @@ export const DnsBlacklistingSection = ({
           </Container>
         </Container>
         <Container
+          role="group"
+          aria-label={t('mta.dns_blacklist_max_time_to_live', 'DNS Blacklist Max Time to Live (value)')}
           crossAlignment="flex-start"
           orientation="horizontal"
           mainAlignment="space-between"
@@ -214,6 +218,8 @@ export const DnsBlacklistingSection = ({
         width="100%"
       >
         <Container
+          role="group"
+          aria-label={t('mta.dns_blacklist_time_to_live', 'DNS Blacklist Time to Live (value)')}
           crossAlignment="flex-start"
           orientation="horizontal"
           mainAlignment="space-between"

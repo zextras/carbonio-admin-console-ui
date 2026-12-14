@@ -43,30 +43,23 @@ export async function setDomainTheme(page: Page, option: DomainThemeOption, valu
 export function domainsDetailsWhitelabelSettings(page: Page) {
   const dropdownContainer = page.getByRole('listbox');
 
-  const endUserTab = page.locator('[class*="tabItem"]:has-text("END USER")');
+  const endUserTab = page.getByRole('tab', {name: 'END USER', exact: true});
 
-  const titleInput = page.locator('[name="carbonioWebUiTitle"]');
-  const copyrightsInformationInput = page.locator('[name="carbonioWebUiDescription"]');
-  const lightLoginLogoInput = page.locator('[name="carbonioWebUiLoginLogo"]');
-  const lightWebAppLogoInput = page.locator('[name="carbonioWebUiAppLogo"]');
-  const darkLoginLogoInput = page.locator('[name="carbonioWebUiDarkLoginLogo"]');
-  const darkWebAppLogoInput = page.locator('[name="carbonioWebUiDarkAppLogo"]');
-  const lightLoginBackgroundInput = page.locator('[name="carbonioWebUiLoginBackground"]');
-  const darkLoginBackgroundInput = page.locator('[name="carbonioWebUiDarkLoginBackground"]');
-  const primaryColorForLightModeInput = page.locator('[name="carbonioWebUiPrimaryColor"]');
+  const titleInput = page.getByRole('textbox', {name: 'Title', exact: true});
+  const copyrightsInformationInput = page.getByRole('textbox', {name: 'Copyrights information', exact: true});
+  const lightLoginLogoInput = page.getByRole('textbox', {name: 'Light Mode Logo for Login Page', exact: true});
+  const lightWebAppLogoInput = page.getByRole('textbox', {name: 'Light Mode Logo for WebApp', exact: true});
+  const darkLoginLogoInput = page.getByRole('textbox', {name: 'Dark Mode Logo for Login Page', exact: true});
+  const darkWebAppLogoInput = page.getByRole('textbox', {name: 'Dark Mode Logo for WebApp', exact: true});
+  const lightLoginBackgroundInput = page.getByRole('textbox', {name: 'Light Mode Background Login Page', exact: true});
+  const darkLoginBackgroundInput = page.getByRole('textbox', {name: 'Dark Mode Background Login Page', exact: true});
+  const primaryColorForLightModeInput = page.getByRole('textbox', {name: 'Primary Color for Light Mode', exact: true});
 
-  const saveButton = page.locator('"Save"');
-  // Accessibility gap: every overridden field shows the same "revert" icon
-  // name, and the colour inputs share the label "ex. #225CA8" (admin console
-  // apps/admin-ui-domains/src/components/theme/theme-field-input.tsx and
-  // views/utility/revert-to-inherited-icon.tsx). The icon is therefore taken
-  // from the innermost element holding both the Light Mode colour input and a
-  // revert icon, which is that field's own wrapper.
-  const refreshColorNumberButton = page.locator('div')
-        .filter({has: page.locator('[name="carbonioWebUiPrimaryColor"]')})
-        .filter({has: page.getByRole('img', {name: 'Click to revert to the inherited value', exact: true})})
-        .last()
-        .getByRole('img', {name: 'Click to revert to the inherited value', exact: true});
+  const saveButton = page.getByRole('button', {name: 'Save', exact: true});
+  // Each labelled field is a group named by its label, holding the field's own revert icon.
+  const refreshColorNumberButton = page
+    .getByRole('group', {name: 'Primary Color for Light Mode', exact: true})
+    .getByRole('img', {name: 'Click to revert to the inherited value', exact: true});
 
   const darkModeDropdown = page.getByRole('button', {name: 'Dark Mode', exact: true});
 

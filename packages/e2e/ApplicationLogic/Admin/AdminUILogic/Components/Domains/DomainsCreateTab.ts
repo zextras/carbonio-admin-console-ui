@@ -19,7 +19,8 @@ function domainsCreateTab(page: Page) {
   const domainNameInput = page.getByRole('textbox', {name: 'Type the name your domain will have', exact: true});
   const galFolderNameInput = page.getByRole('textbox', {name: /^GAL folder name$/i});
 
-  const createButton = page.locator('"Create"').nth(1);
+  // The header has a "Create" button too; the wizard's is inside the main landmark.
+  const createButton = page.getByRole('main').getByRole('button', {name: 'Create', exact: true});
   const nextButton = page.getByRole('button', {name: 'NEXT', exact: true});
 
   return {

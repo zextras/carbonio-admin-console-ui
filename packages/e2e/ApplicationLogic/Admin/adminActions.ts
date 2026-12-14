@@ -1,11 +1,6 @@
 import {expect, type Locator, type Page} from '@playwright/test';
 import {adminSideMenu} from './AdminUILogic/Components/AdminSideMenu';
 
-export const mainLocators = {
-  modalWindowLocator: '[data-testid*="modal"]',
-  dropdownLocator: '[data-testid="dropdown-popper-list"]',
-} as const;
-
 export type AdminTab =
   | 'dashboard'
   | 'domains'
@@ -38,20 +33,20 @@ export async function openAdminTab(page: Page, tab: AdminTab): Promise<void> {
   await menu.openMenuTab(menu[ADMIN_TAB_KEYS[tab]]);
 }
 
-// The admin console renders snackbars inside <section aria-label="Notifications">
-// with aria-live regions and no test id (admin console snackbar-manager.tsx).
+// The admin console renders snackbars inside <section aria-label="Notifications">, which holds the
+// current snackbar only and has no text otherwise (snackbar-manager.tsx); a snackbar has no role of its own.
 export function adminNotifications(page: Page) {
-  const region = page.getByRole('region', {name: 'Notifications'});
+  const region = page.getByRole('region', {name: 'Notifications', exact: true});
   return {
-    any: region.getByText(/\S/).first(),
+    region,
     withText: (text: string) => region.getByText(text),
   };
 }
 
 export async function waitForNotificationHidden(page: Page): Promise<void> {
-  const notifications = adminNotifications(page);
-  await expect(notifications.any).toBeVisible();
-  await expect(notifications.any).toBeHidden();
+  const {region} = adminNotifications(page);
+  await expect(region, 'A notification should be shown').toHaveText(/\S/);
+  await expect(region, 'The notification should hide').toHaveText('');
 }
 
 // Success snackbars have no close button and hide by themselves after 5 seconds, so

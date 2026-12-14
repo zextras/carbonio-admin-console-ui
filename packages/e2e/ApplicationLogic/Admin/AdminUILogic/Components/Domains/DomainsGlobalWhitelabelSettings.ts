@@ -57,19 +57,19 @@ export async function setGlobalTheme(
 export function domainsGlobalWhitelabelSettings(page: Page) {
   const dropdownContainer = page.getByRole('listbox');
 
-  const endUserTab = page.locator('[class*="tabItem"]:has-text("END USER")');
+  const endUserTab = page.getByRole('tab', {name: 'END USER', exact: true});
 
-  const titleInput = page.locator('[name="carbonioWebUiTitle"]');
-  const copyrightsInformationInput = page.locator('[name="carbonioWebUiDescription"]');
-  const lightLoginLogoInput = page.locator('[name="carbonioWebUiLoginLogo"]');
-  const lightWebAppLogoInput = page.locator('[name="carbonioWebUiAppLogo"]');
-  const darkLoginLogoInput = page.locator('[name="carbonioWebUiDarkLoginLogo"]');
-  const darkWebAppLogoInput = page.locator('[name="carbonioWebUiDarkAppLogo"]');
-  const lightLoginBackgroundInput = page.locator('[name="carbonioWebUiLoginBackground"]');
-  const darkLoginBackgroundInput = page.locator('[name="carbonioWebUiDarkLoginBackground"]');
-  const primaryColorForLightModeInput = page.locator('[name="carbonioWebUiPrimaryColor"]');
+  const titleInput = page.getByRole('textbox', {name: 'Title', exact: true});
+  const copyrightsInformationInput = page.getByRole('textbox', {name: 'Copyrights information', exact: true});
+  const lightLoginLogoInput = page.getByRole('textbox', {name: 'Light Mode Logo for Login Page', exact: true});
+  const lightWebAppLogoInput = page.getByRole('textbox', {name: 'Light Mode Logo for WebApp', exact: true});
+  const darkLoginLogoInput = page.getByRole('textbox', {name: 'Dark Mode Logo for Login Page', exact: true});
+  const darkWebAppLogoInput = page.getByRole('textbox', {name: 'Dark Mode Logo for WebApp', exact: true});
+  const lightLoginBackgroundInput = page.getByRole('textbox', {name: 'Light Mode Background Login Page', exact: true});
+  const darkLoginBackgroundInput = page.getByRole('textbox', {name: 'Dark Mode Background Login Page', exact: true});
+  const primaryColorForLightModeInput = page.getByRole('textbox', {name: 'Primary Color for Light Mode', exact: true});
 
-  const saveButton = page.locator('"Save"');
+  const saveButton = page.getByRole('button', {name: 'Save', exact: true});
 
   const darkModeDropdown = page.getByRole('button', {name: 'Dark Mode', exact: true});
 

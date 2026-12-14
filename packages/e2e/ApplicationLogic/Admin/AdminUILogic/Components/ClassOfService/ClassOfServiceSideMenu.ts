@@ -1,10 +1,12 @@
 import {type Page} from '@playwright/test';
 
 export function classOfServiceSideMenu(page: Page) {
-  const features = page.locator('"Features"').nth(1);
-  const preferences = page.locator('"Preferences"').last();
-  const serverPools = page.locator('"Server Pools"').nth(1);
-  const advanced = page.locator('"Advanced"').last();
+  const detailsItem = (name: string) =>
+    page.getByRole('group', {name: 'Details', exact: true}).getByRole('button', {name, exact: true});
+  const features = detailsItem('Features');
+  const preferences = detailsItem('Preferences');
+  const serverPools = detailsItem('Server Pools');
+  const advanced = detailsItem('Advanced');
 
   // The label changes once a COS is selected
   // (carbonio-admin-console-ui apps/admin-ui-cos/src/views/cos/cos-list-panel.tsx:171-175).

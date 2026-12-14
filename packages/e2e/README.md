@@ -103,7 +103,21 @@ A test must be able to fail when the behaviour in its title breaks:
 - A saved setting is checked after a reload, or over SOAP, not in the form that was just edited.
 - A read-only field (`LabeledValue`) is read through `labeledValue(page, label)` (`Components/LabeledValue.ts`), which returns the value, not the wrapper that also holds the label.
 
+### Selectors
+
+Every admin console screen and spec uses user-facing locators, enforced by `pnpm lint:e2e`:
+
+1. `getByRole(role, {name, exact: true})`, scoped to the nearest named container: `getByRole('dialog', {name})`, `getByRole('tablist')`, `getByRole('group', {name})`, `getByRole('row').filter({hasText})`, `getByRole('region', {name})`, `getByRole('banner')`, `getByRole('main')`.
+2. `getByLabel(label, {exact: true})` for form fields (instead of `[name="…"]`).
+3. `getByText(text, {exact: true})` or `getByPlaceholder` for text without an interactive role.
+4. `getByTestId('icon: X')` only in end-user app screens, for icon-only buttons with no `aria-label`.
+5. Never `page.locator`, `nth`, `first`, `last`, or `>>`; narrow the scope or `.filter({has: …})` instead. If an admin console control cannot be targeted unambiguously without them, add accessible markup to the console rather than working around it in a test.
+6. Take every role and name from the accessibility tree (`ariaSnapshot()` or browser DevTools), not from what is drawn on screen: required fields include the trailing ` *`, and labels shown in capitals may be capitals only through CSS.
+7. Delete any screen member that no spec uses.
+
+**End-user screens exception:** `ApplicationLogic/Application/ApplicationUILogic/**` drives the end-user web app (whose markup lives in separate repositories), so it is excluded from the locator lint rules in `eslint.config.mjs`. Where the end-user accessibility tree exposes a role and name, use it; every raw, positional, or `getByTestId` locator that remains carries a comment above it (`// No accessible name in <shell|mails|chats>: <what is missing>`).
+
 ## What the package does not have
 
-- No `test`, `lint` or `build` script. `pnpm test` runs the `test` script of every package, and it must not start 305 tests that need a server. The only lint is `pnpm lint:e2e`, which forbids fixed waits (`waitForTimeout`); it is called `lint:e2e` so that `pnpm lint` and `pnpm type-lint` keep skipping this package. `pnpm type-check` at the root includes this package (`packages/e2e/tsconfig.json`).
+- No `test`, `lint` or `build` script. `pnpm test` runs the `test` script of every package, and it must not start 305 tests that need a server. The only lint is `pnpm lint:e2e` (`eslint.config.mjs`), which enforces `playwright/no-wait-for-timeout` across `TestsLogic/` and `ApplicationLogic/`, and — outside `ApplicationLogic/Application/ApplicationUILogic/**` — `playwright/no-raw-locators`, `playwright/no-nth-methods`, `playwright/prefer-native-locators`, and `playwright/no-restricted-locators` (forbidding `getByTestId` and dynamic `locator()` calls); it is called `lint:e2e` so that `pnpm lint` and `pnpm type-lint` keep skipping this package. `pnpm type-check` at the root includes this package (`packages/e2e/tsconfig.json`).
 - `@playwright/test` is pinned to 1.66.0, the version `playwright` has in `pnpm-lock.yaml`. Keep the two equal when dependencies are upgraded, so that one Chromium serves both the unit tests in the browser and these tests.

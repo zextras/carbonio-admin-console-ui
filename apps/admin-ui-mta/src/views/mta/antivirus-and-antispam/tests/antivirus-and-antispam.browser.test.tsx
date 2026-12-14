@@ -86,6 +86,21 @@ describe('MTAAntiVirusAndAntiSpam', () => {
     await expect.element(page.getByText('Antivirus & Antispam', { exact: true })).toBeVisible();
   });
 
+  it('names each definition row and its table', async () => {
+    await setupBrowserTest(<MTAAntiVirusAndAntiSpam />, { grantRights: 'config' });
+
+    for (const name of ['Definition Mirrors', 'Additional Virus Definition']) {
+      await expect
+        .element(
+          page
+            .getByRole('group', { name, exact: true })
+            .getByRole('button', { name: 'Add', exact: true }),
+        )
+        .toBeVisible();
+      await expect.element(page.getByRole('table', { name, exact: true })).toBeVisible();
+    }
+  });
+
   it('renders the Antispam section with all controls', async () => {
     await setupBrowserTest(<MTAAntiVirusAndAntiSpam />, { grantRights: 'config' });
 

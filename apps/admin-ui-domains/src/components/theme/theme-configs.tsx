@@ -14,7 +14,7 @@ import {
 } from '@zextras/ui-components';
 import { getAllRights, useCurrentUserRights } from '@zextras/ui-shared';
 import { noop } from 'lodash-es';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
 
@@ -76,6 +76,7 @@ export const ThemeConfigs = ({
   onResetTheme: () => void;
 }) => {
   const [t] = useTranslation();
+  const fieldId = useId();
   const location = useLocation();
   // The blocked admin branding fields live on the ADMIN PANEL tab: when deep-linking
   // with #logo, start there so the target section is mounted before scrolling.
@@ -183,7 +184,7 @@ export const ThemeConfigs = ({
         </div>
         <div className={styles.listRow}>
           <div className={styles.fieldLabel}>
-            <ds-text as="label" size="small" color="gray0">
+            <ds-text as="label" id={`${fieldId}-light-primary-color`} size="small" color="gray0">
               <Trans
                 i18nKey="label.primary_color_for_light_mode"
                 defaults="<bold>Primary</bold> Color for Light Mode"
@@ -192,7 +193,7 @@ export const ThemeConfigs = ({
             </ds-text>
           </div>
           <div className={styles.fieldLabel}>
-            <ds-text as="label" size="small" color="gray0">
+            <ds-text as="label" id={`${fieldId}-dark-primary-color`} size="small" color="gray0">
               <Trans
                 i18nKey="label.primary_color_for_dark_mode"
                 defaults="<bold>Primary</bold> Color for Dark Mode"
@@ -202,10 +203,15 @@ export const ThemeConfigs = ({
           </div>
         </div>
         <div className={styles.listRow}>
-          <div className={styles.fieldWrapper}>
+          <div
+            className={styles.fieldWrapper}
+            role="group"
+            aria-labelledby={`${fieldId}-light-primary-color`}
+          >
             <ThemeFieldInput
               form={form}
               name="carbonioWebUiPrimaryColor"
+              labelledBy={`${fieldId}-light-primary-color`}
               label={PRIMARY_COLOR_CODE_EX}
               globalTheme={globalTheme}
               isGlobalTheme={isGlobalTheme}
@@ -214,10 +220,15 @@ export const ThemeConfigs = ({
               errorLabelDefault="Primary Color for Light Mode is not valid"
             />
           </div>
-          <div className={styles.fieldWrapper}>
+          <div
+            className={styles.fieldWrapper}
+            role="group"
+            aria-labelledby={`${fieldId}-dark-primary-color`}
+          >
             <ThemeFieldInput
               form={form}
               name="carbonioWebUiDarkPrimaryColor"
+              labelledBy={`${fieldId}-dark-primary-color`}
               label={PRIMARY_COLOR_CODE_EX}
               globalTheme={globalTheme}
               isGlobalTheme={isGlobalTheme}

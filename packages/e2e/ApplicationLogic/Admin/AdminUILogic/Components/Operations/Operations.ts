@@ -1,19 +1,22 @@
 import {type Locator, type Page, expect} from '@playwright/test';
 
 export function operations(page: Page) {
-  const operationsTable = page.locator('[class*="_tableContainer_"]');
+  // One panel (and its table) is shown at a time.
+  const operationsTable = page.getByRole('main').getByRole('table');
 
-  const homeTitle = page.locator('"Operations"').first();
+  // The page has no "Operations" heading: its side section, a group named "Operations", shows it is open.
+  const homeTitle = page.getByRole('group', {name: 'Operations', exact: true});
   const panelTitle = (name: string) => page.getByRole('heading', {name, exact: true, level: 2});
   const runningTitle = panelTitle('Running Operations');
   const queuedTitle = panelTitle('Queued Operations');
   const doneTitle = panelTitle('Operations Done');
 
-  const runningTab = page.locator('[class*="listItem"]').locator('"Running"');
-  const queuedTab = page.locator('"Queued"').nth(1);
-  const doneTab = page.locator('"Done"').nth(1);
+  const tab = (name: string) => homeTitle.getByRole('button', {name, exact: true});
+  const runningTab = tab('Running');
+  const queuedTab = tab('Queued');
+  const doneTab = tab('Done');
 
-  const searchInput = page.locator('[name="Search for a completed operation"]');
+  const searchInput = page.getByRole('textbox', {name: 'Search for a completed operation', exact: true});
 
   // The tabs share one table container, so a tab is proven open by its own panel title replacing the others'.
   async function expectOnlyPanel(title: Locator) {

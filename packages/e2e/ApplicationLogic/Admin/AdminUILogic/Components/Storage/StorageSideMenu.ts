@@ -3,12 +3,15 @@ import {type Page} from '@playwright/test';
 export function storageSideMenu(page: Page) {
   const dropdownContainer = page.getByRole('listbox');
 
-  const globalServersHeader = page.locator('"Global Servers"');
-  const serversListItem = page.locator('[class*="listItem"]:has-text("Servers List")');
-  const s3ConnectorsItem = page.locator('"S3 connectors"').nth(1);
-  const serverDetailsHeader = page.locator('"Server Details"');
-  const dataVolumesItem = page.locator('[class*="listItem"]').locator('"Data Volumes"');
-  const hsmSettingsItem = page.locator('[class*="listItem"]').locator('"HSM Settings"');
+  // Each section header is a button; its entries are buttons in a group named like the header.
+  const entry = (section: string, name: string) =>
+    page.getByRole('group', {name: section, exact: true}).getByRole('button', {name, exact: true});
+  const globalServersHeader = page.getByRole('button', {name: 'Global Servers', exact: true});
+  const serversListItem = entry('Global Servers', 'Servers List');
+  const s3ConnectorsItem = entry('Global Servers', 'S3 connectors');
+  const serverDetailsHeader = page.getByRole('button', {name: 'Server Details', exact: true});
+  const dataVolumesItem = entry('Server Details', 'Data Volumes');
+  const hsmSettingsItem = entry('Server Details', 'HSM Settings');
 
   const selectAServerInput = page.getByRole('combobox', {name: 'Select a Server'});
 

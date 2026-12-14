@@ -1,9 +1,9 @@
 import {expect, type Locator, type Page} from '@playwright/test';
 
 export function domainsSettings(page: Page, domain: string) {
-  const title = page.locator('[class*="_header_"]:has-text("Settings")');
+  const title = page.getByRole('heading', {name: 'Settings', exact: true});
 
-  const notificationSenderInput = page.locator('[name="carbonioNotificationFrom"]');
+  const notificationSenderInput = page.getByRole('textbox', {name: 'Notification Sender', exact: true});
   // Recipient chips have no role or name; match the recipient address that
   // the environment provisions. Not the admin address: that one is also
   // shown in the header account menu.

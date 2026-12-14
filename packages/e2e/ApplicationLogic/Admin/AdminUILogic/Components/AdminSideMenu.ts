@@ -1,21 +1,25 @@
 import {type Locator, type Page} from '@playwright/test';
 
 export function adminSideMenu(page: Page) {
-  const mainContainer = page.locator('[role="menu"]');
+  // The primary bar: a menu of buttons named by their view labels
+  // (carbonio-admin-console-ui apps/admin-ui-bootstrap/src/shell/shell-primary-bar.tsx).
+  const menu = page.getByRole('menu');
+  const tab = (name: string) => menu.getByRole('button', {name, exact: true});
 
-  const dashboardTab = mainContainer.locator('[data-testid$="HomeOutline"]');
-  const domainsTab = mainContainer.locator('[data-testid$="AtOutline"]');
-  const storageTab = mainContainer.locator('[data-testid$="HardDriveOutline"]');
-  const classOfServiceTab = mainContainer.locator('[icon="SettingsModOutline"]').first();
-  const mailTransferAgentTab = mainContainer.locator('[data-testid*="MailFolderOutline"]');
-  const subscriptionTab = mainContainer.locator('[data-testid$="AwardOutline"]');
-  const privacyTab = mainContainer.locator('[data-testid$="ShieldOutline"]');
-  const notificationsTab = mainContainer.locator('[data-testid$="BellOutline"]');
-  const backupTab = mainContainer.locator('[data-testid*="icon: BackupOutline"]');
-  const legalHoldTab = mainContainer.locator('[data-testid="icon: LockOutline"]');
-  const operationsTab = mainContainer.locator('[icon="ListOutline"]');
+  const dashboardTab = tab('Dashboard');
+  const domainsTab = tab('Domains');
+  const storageTab = tab('Storage');
+  const classOfServiceTab = tab('COS');
+  const mailTransferAgentTab = tab('Mail Trans. Agent');
+  const subscriptionTab = tab('Subscriptions');
+  const privacyTab = tab('Privacy');
+  const notificationsTab = tab('Notifications');
+  const backupTab = tab('Backup');
+  const legalHoldTab = tab('Legal Hold');
+  const operationsTab = tab('Operations');
 
-  const domainsLabel = mainContainer.locator('[class*="primaryBarRow"] ds-text:has-text("Domains")');
+  // Shown next to the icon only while the menu is expanded.
+  const domainsLabel = menu.getByText('Domains', {exact: true});
 
   async function openMenuTab(tab: Locator) {
     await tab.click();

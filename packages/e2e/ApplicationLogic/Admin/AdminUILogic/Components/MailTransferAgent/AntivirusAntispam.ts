@@ -16,18 +16,17 @@ export function antivirusAntispam(page: Page) {
   // Tolerates the "Frenquency" typo in carbonio-webui-i18n en.json (mta.definition_update_frequency).
   const definitionUpdateFrequencyInput = page.getByRole('textbox', {name: /^Definition Update Fren?quency$/});
 
-  // Accessibility gap: both "Add" and both "Remove" buttons have the same name and no named section to scope them
-  // (carbonio-admin-console-ui apps/admin-ui-mta/src/views/mta/antivirus-and-antispam/sections/antivirus-definitions-section.tsx:137-189).
-  const addDefinitionMirrorsButton = page.getByRole('button', {name: 'Add', exact: true}).nth(0);
-  const removeDefinitionMirrorsButton = page.getByRole('button', {name: 'Remove', exact: true}).nth(0);
-  const addAdditionalVirusDefinitionButton = page.getByRole('button', {name: 'Add', exact: true}).nth(1);
-  const removeAdditionalVirusDefinitionButton = page.getByRole('button', {name: 'Remove', exact: true}).nth(1);
+  // Each definition row is a group named after its input, holding its own "Add" and "Remove" buttons.
+  const mirrorsRow = page.getByRole('group', {name: 'Definition Mirrors', exact: true});
+  const additionalDefinitionRow = page.getByRole('group', {name: 'Additional Virus Definition', exact: true});
+  const addDefinitionMirrorsButton = mirrorsRow.getByRole('button', {name: 'Add', exact: true});
+  const removeDefinitionMirrorsButton = mirrorsRow.getByRole('button', {name: 'Remove', exact: true});
+  const addAdditionalVirusDefinitionButton = additionalDefinitionRow.getByRole('button', {name: 'Add', exact: true});
+  const removeAdditionalVirusDefinitionButton = additionalDefinitionRow.getByRole('button', {name: 'Remove', exact: true});
   const saveButton = page.getByRole('button', {name: 'Save', exact: true});
 
-  // Accessibility gap: the two tables have no accessible name
-  // (carbonio-admin-console-ui apps/admin-ui-mta/src/views/mta/antivirus-and-antispam/sections/antivirus-definitions-section.tsx:214,229).
-  const antivirusMirrorsTable = page.getByRole('table').nth(0);
-  const additionalVirusDefinitionTable = page.getByRole('table').nth(1);
+  const antivirusMirrorsTable = page.getByRole('table', {name: 'Definition Mirrors', exact: true});
+  const additionalVirusDefinitionTable = page.getByRole('table', {name: 'Additional Virus Definition', exact: true});
 
   return {
     title,

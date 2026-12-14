@@ -3,19 +3,24 @@ import {convertLoginToName} from '../../../../../../TestsLogic/uiHelpers/userHel
 import {appLocators} from '../../../Pages/BaseApplicationPage';
 
 export function newChatsWscModal(page: Page) {
+  // No accessible name in chats: the New Chat panel has no dialog role or name.
   const Containers = {
     MainContainer: page.locator(appLocators.modalWindowLocator),
   };
 
-  const createButton = Containers.MainContainer.locator('"Create"');
-  const newGroupButton = Containers.MainContainer.locator('button:has-text("New Group")');
+  const createButton = Containers.MainContainer.getByRole('button', {name: 'Create', exact: true});
+  // Not on the current New Chat panel (a group is made by picking more than two addresses); kept for
+  // the group tests.
+  const newGroupButton = Containers.MainContainer.getByRole('button', {name: 'New Group', exact: true});
 
-  const userListFilterInput = Containers.MainContainer.locator('[name*="Start typing or pick an address"]');
-  const groupTitleInput = Containers.MainContainer.locator('[name="Title*"]');
-  const groupTopicInput = Containers.MainContainer.locator('[name="Topic"]');
+  const userListFilterInput = Containers.MainContainer.getByRole('textbox', {name: /^Start typing or pick an address/});
+  const groupTitleInput = Containers.MainContainer.getByRole('textbox', {name: /^Title/});
+  const groupTopicInput = Containers.MainContainer.getByRole('textbox', {name: 'Topic', exact: true});
 
-  const checkbox = Containers.MainContainer.locator('[data-testid="icon: Square"]');
-  const checkboxByName = (email: string) => Containers.MainContainer.locator(`[data-testid="checkbox-chip-${email}"]`);
+  // No accessible name in chats: the contact rows are not checkboxes; their state is only the square icon.
+  const checkbox = Containers.MainContainer.getByTestId('icon: Square');
+  const checkboxByName = (email: string) => Containers.MainContainer.getByTestId(`checkbox-chip-${email}`);
+  // No accessible name in chats: the contact rows have no role; the first match is the contact itself.
   const checkboxByLoginPrefix = (login: string) => {
       const localPart = login.split('@')[0];
       return Containers.MainContainer.locator(`[data-testid^="checkbox-chip-${localPart}"]`);
@@ -24,12 +29,15 @@ export function newChatsWscModal(page: Page) {
   const maxMembersReachedMessage = Containers.MainContainer.getByText(
     'You have selected the maximum number of members for a group',
   );
+  // No accessible name in chats: the selected-contact chips have no role or name.
   const addedUser = (userName: string) =>
       Containers.MainContainer
         .locator('[data-testid="chip_input_contact_selector"]')
-        .locator(`[data-testid="chip"]:has-text("${userName}")`);
+        .locator('[data-testid="chip"]')
+          .filter({hasText: userName});
 
   async function waitForContactAndClick(login: string) {
+    // No accessible name in chats: contact rows have no role; the first prefix match is the contact.
     const chip = checkboxByLoginPrefix(login).first();
     await chip.waitFor();
     await chip.click();
@@ -43,12 +51,14 @@ export function newChatsWscModal(page: Page) {
   }
 
   async function expectContactUnchecked(login: string) {
+    // No accessible name in chats: contact rows have no role; the first prefix match is the contact.
     const chip = checkboxByLoginPrefix(login).first();
     await expect(chip.locator('[data-testid="icon: Square"]')).toBeVisible();
   }
 
   async function selectTwoContactsFromGalSearch(galSearch: string, participant1: string, participant2: string) {
     // wait until list of contacts is loaded in dialog to make sure that further filtration will work correctly
+    // No accessible name in chats: contact rows have no role; any row's square icon shows the list has loaded.
     await checkbox.first().waitFor();
     await userListFilterInput.click();
     await userListFilterInput.pressSequentially(galSearch);
@@ -58,6 +68,7 @@ export function newChatsWscModal(page: Page) {
 
   async function createNewGroup(participant1: string, participant2: string, title: string, topic?: string) {
     // wait until list of contacts is loaded in dialog to make sure that further filtration will work correctly
+    // No accessible name in chats: contact rows have no role; any row's square icon shows the list has loaded.
     await checkbox.first().waitFor();
     await userListFilterInput.click();
     await userListFilterInput.pressSequentially(participant1);
@@ -73,13 +84,16 @@ export function newChatsWscModal(page: Page) {
     await newGroupButton.click();
   }
 
+  // No accessible name in chats: contact rows have no role; any row's square icon shows the list has loaded.
+  const anyContact = checkbox.first();
+
   return {
     createButton,
+    anyContact,
     newGroupButton,
     addedUser,
     maxMembersReachedMessage,
     userListFilterInput,
-    checkbox,
     checkboxByName,
     createChat,
     expectContactUnchecked,

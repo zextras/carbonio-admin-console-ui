@@ -27,8 +27,8 @@ test.describe('Admin. Server Details tests. @AdminTests', () => {
   test('ATC03-01-02. Open Data Volumes chapter. All volume tables should be visible. @smoke @AdminTests', async ({adminPage}) => {
     await storageSideMenu(adminPage).dataVolumesItem.click();
     const volumes = dataVolumes(adminPage);
-    await expect(volumes.volumesTableRow.first(), 'Volume table has at least one row').toBeVisible();
-    await expect(volumes.volumesTableRow.nth(1), 'Second volume table should be visible').toBeVisible();
+    await expect(volumes.primaryVolumesTable, 'Primary volumes table should be visible').toBeVisible();
+    await expect(volumes.secondaryVolumesTable, 'Secondary volumes table should be visible').toBeVisible();
   });
 
   test('ATC03-01-03. Verify "Data Volumes" header title should be visible', async ({adminPage}) => {

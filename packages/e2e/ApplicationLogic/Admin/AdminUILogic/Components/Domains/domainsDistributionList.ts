@@ -1,44 +1,52 @@
 import {type Page, expect} from '@playwright/test';
+import {labeledValue} from '../LabeledValue';
 
 export function domainsDistributionList(page: Page) {
-  const modal = page.locator('[class*="_overlayContainer_"]');
+  const modal = page.getByRole('dialog', {name: 'New Distribution List', exact: true});
   const dropdownList = page.getByRole('listbox');
 
   const whoCanSendMailsDropdown = page.getByRole('button', {name: 'Who can send mails TO this list?', exact: true});
 
   const title = page.getByRole('heading', {name: 'Distribution Lists', exact: true, level: 1});
-  const newDistributionListTitle = modal.locator('[class*="_takeAvailableSpace_"]:has-text("New Distribution List")');
-  const domainLabel = modal.locator('"Type here a domain"');
-  const selectedDomain = modal.locator('[class*="_outerWrapper_"]:has-text("Type here a domain") [class*="_value_"]');
-  const distributionListInTable = (email: string) => page.locator(`"${email}"`).first();
-  const labelByName = (label: string) => modal.locator(`"${label}"`).last();
-  const accountsTable = modal.locator('[class*="_tableContainer_"]').first();
+  const newDistributionListTitle = modal.getByRole('heading', {name: 'New Distribution List', exact: true});
+  // Read-only values (Type here a domain, the summary step) are groups named by their label: term + definition.
+  const domainLabel = modal.getByRole('group', {name: 'Type here a domain', exact: true}).getByRole('term');
+  const selectedDomain = labeledValue(page, 'Type here a domain', modal);
+  const distributionListInTable = (email: string) => page.getByRole('main').getByRole('row').filter({hasText: email});
+  const summaryLabel = (label: string) => modal.getByRole('group', {name: label, exact: true}).getByRole('term');
+  const summaryHeading = (label: string) => modal.getByRole('heading', {name: label, exact: true});
+  const accountsTable = modal.getByRole('table', {name: 'Members', exact: true});
 
-  const distributionListsTab = modal.locator('ds-text:text-is("Distribution Lists")');
-  const membersTab = modal.locator('ds-text:text-is("Members")').first();
-  const settingsTab = modal.locator('ds-text:text-is("Settings")');
-  const createTab = modal.locator('ds-icon[icon="PowerOutline"]');
+  const step = (label: string) => modal.getByRole('button', {name: new RegExp(`^Step \\d+: ${label}$`)});
+  const distributionListsTab = step('Distribution Lists');
+  const membersTab = step('Members');
+  const settingsTab = step('Settings');
+  const createTab = step('Create');
 
-  const displayNameInput = modal.locator('[name="displayName"]');
-  const listNameInput = modal.locator('[name="prefixName"]');
-  const descriptionInput = modal.locator('[name="description"]');
-  const notesInput = modal.locator('[name="zimbraNotes"]');
+  const displayNameInput = modal.getByRole('textbox', {name: 'Display Name', exact: true});
+  const listNameInput = modal.getByRole('textbox', {name: 'List Name', exact: true});
+  const descriptionInput = modal.getByRole('textbox', {name: 'Description', exact: true});
+  const notesInput = modal.getByRole('textbox', {name: 'Notes', exact: true});
   const accountInput = page.getByRole('combobox', {name: 'Type an account…'});
   const allowedSenderInput = page.getByRole('combobox', {name: 'Type an address to add it as an allowed sender'});
-  const memberUrlInput = modal.locator('[name="memberURL"]');
+  const memberUrlInput = modal.getByRole('textbox', {name: "Distribution List's URL", exact: true});
 
+  const button = (name: string) => modal.getByRole('button', {name, exact: true});
   const addDistributionListButton = page.getByRole('button', {name: 'Create mailing list'});
-  const closeButton = page.getByRole('button', {name: 'Close', exact: true});
-  const cancelButton = modal.locator('button:has-text("Cancel")');
-  const nextButton = modal.locator('button:has-text("Next")');
-  const backButton = modal.locator('button:has-text("Back")');
-  const createButton = modal.locator('button:has-text("Create")');
-  const addButton = modal.locator('button:has-text("Add")');
-  const deleteButton = modal.locator('button:has-text("Delete")');
-  const addOwnerButton = modal.locator('button:has-text("Add")').first();
-  const deleteOwnerButton = modal.locator('button:has-text("Delete")').first();
-  const addAllowedSenderButton = modal.locator('button:has-text("Add")').last();
-  const deleteAllowedSenderButton = modal.locator('button:has-text("Delete")').last();
+  const closeButton = button('Close');
+  const cancelButton = button('Cancel');
+  const nextButton = button('NEXT');
+  const backButton = button('BACK');
+  const createButton = button('Create');
+  // Members step: one Add/Delete pair. Settings step: one pair per section group.
+  const addButton = button('Add');
+  const deleteButton = button('Delete');
+  const ownersSettings = modal.getByRole('group', {name: 'Owners’ Settings', exact: true});
+  const sendingOptions = modal.getByRole('group', {name: 'Sending Options', exact: true});
+  const addOwnerButton = ownersSettings.getByRole('button', {name: 'Add', exact: true});
+  const deleteOwnerButton = ownersSettings.getByRole('button', {name: 'Delete', exact: true});
+  const addAllowedSenderButton = sendingOptions.getByRole('button', {name: 'Add', exact: true});
+  const deleteAllowedSenderButton = sendingOptions.getByRole('button', {name: 'Delete', exact: true});
 
   const dynamicModeSwitch = page.getByRole('switch', {name: 'Dynamic Mode'});
   const sendNotificationToNewMembersSwitch = page.getByRole('switch', {name: 'Send to new members a notification for the share/delegation assigned to this group'});
@@ -60,16 +68,16 @@ export function domainsDistributionList(page: Page) {
   }
 
   async function checkLabelsVisibility() {
-    await expect.soft(labelByName('Display Name')).toBeVisible();
-    await expect.soft(labelByName('Address')).toBeVisible();
-    await expect.soft(labelByName('Description')).toBeVisible();
-    await expect.soft(labelByName('Notes')).toBeVisible();
-    await expect.soft(labelByName('Main Settings')).toBeVisible();
-    await expect.soft(labelByName('Share message to new members')).toBeVisible();
-    await expect.soft(labelByName('Hidden from GAL')).toBeVisible();
-    await expect.soft(labelByName('Can receive email')).toBeVisible();
-    await expect.soft(labelByName('Dynamic Mode')).toBeVisible();
-    await expect.soft(labelByName('Members')).toBeVisible();
+    await expect.soft(summaryLabel('Display Name')).toBeVisible();
+    await expect.soft(summaryLabel('Address')).toBeVisible();
+    await expect.soft(summaryLabel('Description')).toBeVisible();
+    await expect.soft(summaryLabel('Notes')).toBeVisible();
+    await expect.soft(summaryHeading('Main Settings')).toBeVisible();
+    await expect.soft(summaryLabel('Share message to new members')).toBeVisible();
+    await expect.soft(summaryLabel('Hidden from GAL')).toBeVisible();
+    await expect.soft(summaryLabel('Can receive email')).toBeVisible();
+    await expect.soft(summaryLabel('Dynamic Mode')).toBeVisible();
+    await expect.soft(summaryHeading('Members')).toBeVisible();
   }
 
   return {

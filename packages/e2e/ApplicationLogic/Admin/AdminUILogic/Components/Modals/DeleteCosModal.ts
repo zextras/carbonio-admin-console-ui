@@ -1,10 +1,10 @@
 import type {Page} from '@playwright/test';
-import {mainLocators} from '../../../adminActions';
 
 export function deleteCosModal(page: Page) {
-  const mainContainer = page.locator(mainLocators.modalWindowLocator);
+  // Titled "Deleting <COS name>" (carbonio-admin-console-ui apps/admin-ui-cos/src/views/cos/general-information/delete-cos-modal.tsx).
+  const dialog = page.getByRole('dialog', {name: /^Deleting /});
 
-  const confirmButton = mainContainer.locator('"Yes, Delete"');
+  const confirmButton = dialog.getByRole('button', {name: 'Yes, Delete', exact: true});
 
   return {
     confirmButton,

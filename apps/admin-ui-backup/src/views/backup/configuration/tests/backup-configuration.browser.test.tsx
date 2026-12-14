@@ -162,6 +162,25 @@ describe('BackupConfiguration', () => {
       await expect.element(page.getByText(`${SERVER_NAME} backup configuration`)).toBeVisible();
     });
 
+    it('names each schedule after its switch', async () => {
+      mockGetAllServers();
+      mockGetServerConfig();
+      mockZextrasListBuckets();
+
+      await setupBrowserTest(<BackupConfigurationWithRoute />, {
+        queryClient,
+        initialRouterEntry: `/${SERVER_NAME}/configuration_lbl`,
+      });
+
+      for (const name of ['Schedule Smartscan', 'Schedule automatic retention policies']) {
+        await expect
+          .element(
+            page.getByRole('group', { name, exact: true }).getByRole('textbox', { name: 'Schedule' }),
+          )
+          .toBeVisible();
+      }
+    });
+
     it('should render General section', async () => {
       mockGetAllServers();
       mockGetServerConfig();

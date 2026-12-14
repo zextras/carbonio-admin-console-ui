@@ -82,12 +82,18 @@ test.describe('Admin. Subscription. @AdminTests', () => {
 
   test('ATC06-01-12. Click Details section. Chevron up icon should be visible', async ({adminPage}) => {
     const screen = subscriptionPage(adminPage);
+    // The section starts expanded: one click collapses it, the next expands it again.
+    await screen.detailsSection.click();
+    await expect(screen.detailsCollapsed, 'Details should collapse').toBeVisible();
     await screen.detailsSection.click();
     await expect(screen.detailsChevronUp, 'Details chevron up icon should be visible').toBeVisible();
   });
 
   test('ATC06-01-13. Click Activation token section. Chevron up icon should be visible', async ({adminPage}) => {
     const screen = subscriptionPage(adminPage);
+    // The section starts expanded: one click collapses it, the next expands it again.
+    await screen.activationTokenSection.click();
+    await expect(screen.activationTokenCollapsed, 'Activation token should collapse').toBeVisible();
     await screen.activationTokenSection.click();
     await expect(screen.activationTokenChevronUp, 'Activation token chevron up icon should be visible').toBeVisible();
   });

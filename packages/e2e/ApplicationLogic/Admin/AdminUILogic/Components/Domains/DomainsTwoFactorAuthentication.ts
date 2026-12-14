@@ -1,19 +1,22 @@
 import {type Page, expect} from '@playwright/test';
 
 export function domainsTwoFactorAuthentication(page: Page) {
-  const title = page.locator('text="2-Factor-Authentication"').nth(2);
-  const configurationTitle = page.locator('text="Configuration"');
-  const servicesListAdminApi = page.locator('text="Admin API"');
-  const servicesListWebUI = page.locator('text="WebUI"');
-  const servicesListMobileApps = page.locator('text="Mobile Apps"');
-  const servicesListActiveSync = page.locator('text="ActiveSync"').last();
-  const servicesListDesktopSync = page.locator('text="DesktopSync"');
-  const servicesListDav = page.locator('text="DAV"');
-  const servicesListPop = page.locator('text="POP"');
+  const title = page.getByRole('heading', {name: '2-Factor-Authentication', exact: true});
+  const configurationTitle = page.getByRole('heading', {name: 'Configuration', exact: true});
+  // Each service row is a group named by its service; the apply-to-all row is "All services".
+  const service = (name: string) => page.getByRole('group', {name, exact: true});
+  const servicesListAdminApi = service('Admin API');
+  const servicesListWebUI = service('WebUI');
+  const servicesListMobileApps = service('Mobile Apps');
+  const servicesListActiveSync = service('ActiveSync');
+  const servicesListDesktopSync = service('DesktopSync');
+  const servicesListDav = service('DAV');
+  const servicesListPop = service('POP');
 
-  const applyToAllServicesButton = page.locator('button', { hasText: 'APPLY TO ALL SERVICES' });
+  const applyToAllServicesButton = page.getByRole('button', {name: 'APPLY TO ALL SERVICES', exact: true});
 
-  const globalTrustedNetworksInput = page.locator('[name="Trusted Networks (IP ranges)"]').nth(0);
+  const globalTrustedNetworksInput = service('All services')
+    .getByRole('textbox', {name: 'Trusted Networks (IP ranges)', exact: true});
 
   async function checkAllServicesVisible() {
     await expect.soft(servicesListAdminApi).toBeVisible();

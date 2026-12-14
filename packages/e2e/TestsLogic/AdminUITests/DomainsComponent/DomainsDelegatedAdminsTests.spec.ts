@@ -3,6 +3,7 @@ import {clickAndAwaitNotification, openAdminTab, reloadIfHidden} from '../../../
 import {accountApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/AccountAPI';
 import {deleteAdminApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/DeleteAdminAPI';
 import {toggleApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/ToggleAPI';
+import {adminHeaderMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/AdminHeaderMenu';
 import {adminSideMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/AdminSideMenu';
 import {delegatedDomainAdmins} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DelegatedDomainAdmins';
 import {domainsAccountsList} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsAccountsList';
@@ -114,22 +115,24 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
   test('ATC02-06-03 Verify delegated domain admin modal opens when clicking on an account', async ({
     adminPage,
     server,
+    admin,
   }) => {
     const menu = domainsSideMenu(adminPage);
     await menu.selectDomain(server.domain);
     await menu.delegatedDomainAdminsItem.click();
-    await delegatedDomainAdmins(adminPage).accountRow(server.domain).first().click();
+    await delegatedDomainAdmins(adminPage).accountRow(admin.login).click();
     await expect(domainsDelegatedAdminsModal(adminPage).mainContainer).toBeVisible();
   });
 
   test('ATC02-06-04. Verify access to Carbonio through Login as user after selecting domain', async ({
     adminPage,
     server,
+    admin,
   }) => {
     const menu = domainsSideMenu(adminPage);
     await menu.selectDomain(server.domain);
     await menu.delegatedDomainAdminsItem.click();
-    await delegatedDomainAdmins(adminPage).accountRow(server.domain).first().click();
+    await delegatedDomainAdmins(adminPage).accountRow(admin.login).click();
     const [mailPage] = await Promise.all([
       adminPage.context().waitForEvent('page'),
       domainsUserNameModal(adminPage).loginAsUserButton.click(),
@@ -250,7 +253,7 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
         ).toEqual([]);
         // The header shortens long account names ("galsync@0206...test-..."), so only their start is matched.
         await expect(
-          delegatedAdminPage.getByText(new RegExp(`^${galsyncAccountName}@${dateTimePrefix}`)),
+          adminHeaderMenu(delegatedAdminPage).signedInAccount(new RegExp(`^${galsyncAccountName}@${dateTimePrefix}`)),
           'The console should be signed in as the delegated admin',
         ).toBeVisible();
         const sideMenu = adminSideMenu(delegatedAdminPage);

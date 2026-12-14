@@ -121,7 +121,7 @@ export const COSFailedLoginPolicy = ({ form, readonlyCOS, timeItems }: FailedLog
 								const unit = hasUnit ? raw.slice(-1) : '';
 								const error = getFieldErrorProps(field, isSubmitted, t, COS_VALIDATION_MESSAGES);
 								return (
-									<>
+									<div className="flex flex-1" role="group" aria-label={labels.passwordLockout.duration}>
 										<Container width="72%" padding={{ right: 'small' }}>
 											<TextInput
 												label={labels.passwordLockout.duration}
@@ -147,7 +147,7 @@ export const COSFailedLoginPolicy = ({ form, readonlyCOS, timeItems }: FailedLog
 												disabled={!isLockoutEnabled || readonlyCOS}
 											/>
 										</Container>
-									</>
+									</div>
 								);
 							}}
 						</form.Field>
@@ -159,7 +159,7 @@ export const COSFailedLoginPolicy = ({ form, readonlyCOS, timeItems }: FailedLog
 								const unit = hasUnit ? raw.slice(-1) : '';
 								const error = getFieldErrorProps(field, isSubmitted, t, COS_VALIDATION_MESSAGES);
 								return (
-									<>
+									<div className="flex flex-1" role="group" aria-label={labels.passwordLockout.failureLifetime}>
 										<Container width="72%" padding={{ left: 'small', right: 'small' }}>
 											<TextInput
 												label={labels.passwordLockout.failureLifetime}
@@ -185,7 +185,7 @@ export const COSFailedLoginPolicy = ({ form, readonlyCOS, timeItems }: FailedLog
 												disabled={!isLockoutEnabled || readonlyCOS}
 											/>
 										</Container>
-									</>
+									</div>
 								);
 							}}
 						</form.Field>

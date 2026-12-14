@@ -1,7 +1,7 @@
 import {type Locator, type Page, expect} from '@playwright/test';
 
 export function domainsAuth(page: Page) {
-  const title = page.locator('"Authentication"').nth(2);
+  const title = page.getByRole('heading', {name: 'Authentication', exact: true});
 
   const dropdownContainer = page.getByRole('listbox');
 

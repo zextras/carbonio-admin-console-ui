@@ -1,13 +1,13 @@
 import {type Page} from '@playwright/test';
 
 export function domainsResourcesList(page: Page) {
-  const tableContainer = page.locator('[class*="_tableContainer_"]');
+  const tableContainer = page.getByRole('table', {name: 'Resources', exact: true});
 
   const createResourceButton = page.getByRole('button', {name: 'Create Resource'});
 
-  const title = page.locator('ds-text:text-is("Resources")').last();
-  const searchInput = page.locator('input[name="Search…"]');
-  const resourceRow = (email: string) => tableContainer.locator(`tr:has-text("${email}")`);
+  const title = page.getByRole('heading', {name: 'Resources', exact: true});
+  const searchInput = page.getByRole('textbox', {name: 'Search…', exact: true});
+  const resourceRow = (email: string) => tableContainer.getByRole('row').filter({hasText: email});
 
   return {
     tableContainer,

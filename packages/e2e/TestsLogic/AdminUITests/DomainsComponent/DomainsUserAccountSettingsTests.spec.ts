@@ -192,7 +192,7 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     await headerMenu(userPage).selectCreateNewChatWsc();
     await newChatsWscModal(userPage).createNewGroup(accounts.second.login, accounts.third.login, groupTitle);
     await expect(
-      sideSecondaryChatsWscMenu(userPage).conversationItem.locator(`"${groupTitle}"`),
+      sideSecondaryChatsWscMenu(userPage).conversation(groupTitle),
       'The created group chat should be visible in the list',
     ).toBeVisible();
   });
@@ -323,7 +323,7 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     await sideSecondaryMailMenu(userPage).sentFolder.click();
     await expect(userPage, 'The Sent folder should be open').toHaveURL(SENT_FOLDER_URL);
     await expect(
-      mailsList(userPage).letter.locator(`"${mailSubject}"`),
+      mailsList(userPage).letterWithSubject(mailSubject),
       'Mail should not be listed in the Sent folder',
     ).not.toBeVisible();
   });
@@ -355,7 +355,7 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     await waitForNotificationWithTextHidden(userPage, notifications.messageSent);
     await sideSecondaryMailMenu(userPage).sentFolder.click();
     await expect(
-      mailsList(userPage).letter.locator(`"${mailSubject}"`),
+      mailsList(userPage).letterWithSubject(mailSubject),
       'Mail should be saved in Sent folder',
     ).toBeVisible();
   });
@@ -382,7 +382,7 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     await headerMenu(userPage).selectCreateNewChatWsc();
     const modal = newChatsWscModal(userPage);
     // Without private chats the dialog only creates groups ("New Group" instead of "Create").
-    await expect(modal.checkbox.first(), 'The dialog should list the contacts').toBeVisible();
+    await expect(modal.anyContact, 'The dialog should list the contacts').toBeVisible();
     await expect(modal.newGroupButton, 'The dialog should offer to create a group').toBeVisible();
     await expect(modal.createButton, 'The "Create" button should not be visible').not.toBeVisible();
   });
@@ -413,7 +413,7 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     await headerMenu(userPage).selectCreateNewChatWsc();
     const modal = newChatsWscModal(userPage);
     // wait until list of contacts is loaded in dialog to make sure that further filtration will work correctly
-    await modal.checkbox.first().waitFor();
+    await modal.anyContact.waitFor();
     await modal.userListFilterInput.pressSequentially(accounts.second.login);
     await modal.checkboxByName(accounts.second.login).click();
     await expect(modal.createButton, 'The "Create" button should be enabled').toBeEnabled();
@@ -442,7 +442,7 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     await nav.chatsWscTab.click();
     const chats = sideSecondaryChatsWscMenu(userPage);
     await expect(
-      chats.conversationItem.first().or(chats.emptyListMessage),
+      chats.anyConversation.or(chats.emptyListMessage),
       'The Chats panel should be open',
     ).toBeVisible();
     await expect(
@@ -519,7 +519,7 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     await headerMenu(userPage).selectCreateNewChatWsc();
     await newChatsWscModal(userPage).createChat(accounts.second.login);
     const formattedName = convertLoginToName(accounts.second.login);
-    await sideSecondaryChatsWscMenu(userPage).conversationItem.locator(`"${formattedName}"`).click();
+    await sideSecondaryChatsWscMenu(userPage).conversation(formattedName).click();
     const info = chatWscInfo(userPage);
     await expect(info.backgroundContainer, 'The chat info should show the other user').toContainText(formattedName);
     await expect(info.usersOnlineStatus, 'User online status should be not visible in chat info').toHaveCount(0);
@@ -551,7 +551,7 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     await headerMenu(userPage).selectCreateNewChatWsc();
     await newChatsWscModal(userPage).createChat(accounts.second.login);
     const formattedName = convertLoginToName(accounts.second.login);
-    await sideSecondaryChatsWscMenu(userPage).conversationItem.locator(`"${formattedName}"`).click();
+    await sideSecondaryChatsWscMenu(userPage).conversation(formattedName).click();
     await expect(
       chatWscInfo(userPage).usersOnlineStatus,
       'User online status should be visible in chat info',

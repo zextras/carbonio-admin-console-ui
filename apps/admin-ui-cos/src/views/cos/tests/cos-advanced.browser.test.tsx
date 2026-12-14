@@ -188,6 +188,23 @@ describe('CosAdvanced', () => {
       await expect.element(page.getByText('Failed Login Policy')).toBeVisible();
     });
 
+    it('names each failed login time field group by its label, holding its time range', async () => {
+      await setupCosAdvancedTest();
+
+      for (const name of [
+        'Time to lockout the account',
+        'Time window in which the failed logins must occur to lock the account:',
+      ]) {
+        await expect
+          .element(
+            page
+              .getByRole('group', { name, exact: true })
+              .getByRole('button', { name: 'Time Range', exact: true }),
+          )
+          .toBeVisible();
+      }
+    });
+
     it('should render the Timeout Policy section', async () => {
       await setupCosAdvancedTest();
       await expect.element(page.getByText('Timeout Policy')).toBeVisible();

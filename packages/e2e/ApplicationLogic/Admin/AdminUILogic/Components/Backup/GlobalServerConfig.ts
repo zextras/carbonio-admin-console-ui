@@ -12,10 +12,11 @@ export function globalServerConfig(page: Page) {
   const backupPathInput = page.getByRole('textbox', {name: 'Backup Path', exact: true});
   const minimumSpaceThresholdInput = page.getByRole('textbox', {name: 'Minimum Space Threshold (MB)', exact: true});
   const localMetadataThresholdInput = page.getByRole('textbox', {name: 'Local Metadata Threshold (MB)', exact: true});
-  // Accessibility gap: both "Schedule" inputs have the same name and no named section to scope them
-  // (carbonio-admin-console-ui apps/admin-ui-backup/src/views/backup/default-setting/backup-server-config.tsx:200,237).
-  const smartscanScheduleInput = page.getByRole('textbox', {name: 'Schedule', exact: true}).nth(0);
-  const backupPurgeScheduleInput = page.getByRole('textbox', {name: 'Schedule', exact: true}).nth(1);
+  // Each "Schedule" input is in a group named after its switch.
+  const schedule = (name: string) =>
+    page.getByRole('group', {name, exact: true}).getByRole('textbox', {name: 'Schedule', exact: true});
+  const smartscanScheduleInput = schedule('Schedule Smartscan');
+  const backupPurgeScheduleInput = schedule('Schedule Backup Purge');
   const keepDeletedItemsInput = page.getByRole('textbox', {name: 'Keep deleted items in the backup (Days)', exact: true});
   const keepDeletedAccountsInput = page.getByRole('textbox', {name: 'Keep deleted accounts in the backup (Days)', exact: true});
 

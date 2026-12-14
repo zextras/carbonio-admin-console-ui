@@ -1,13 +1,15 @@
 import {type Page} from '@playwright/test';
+import {accountDialog} from './DomainsUserNameModal';
 
 export function userNameProfileTab(page: Page) {
-  const phone = page.locator('[name="telephoneNumber"]');
-  const mobile = page.locator('[name="mobile"]');
-  const company = page.locator('[name="company"]');
-  const jobTitle = page.locator('[name="title"]');
-  const country = page.locator('[name="co"]');
-  const city = page.locator('[name="l"]');
-  const address = page.locator('[name="street"]');
+  const dialog = accountDialog(page);
+  const phone = dialog.getByRole('textbox', {name: 'Phone', exact: true});
+  const mobile = dialog.getByRole('textbox', {name: 'Mobile', exact: true});
+  const company = dialog.getByRole('textbox', {name: 'Company', exact: true});
+  const jobTitle = dialog.getByRole('textbox', {name: 'Job Title', exact: true});
+  const country = dialog.getByRole('textbox', {name: 'Country', exact: true});
+  const city = dialog.getByRole('textbox', {name: 'City', exact: true});
+  const address = dialog.getByRole('textbox', {name: 'Address', exact: true});
 
   return {
     phone,

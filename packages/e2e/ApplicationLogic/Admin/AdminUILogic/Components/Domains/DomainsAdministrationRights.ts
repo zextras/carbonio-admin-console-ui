@@ -1,12 +1,12 @@
 import {type Page} from '@playwright/test';
 
 export function domainsAdministrationRights(page: Page) {
-  const administrationTable = page.locator('table');
+  const administrationTable = page.getByRole('table');
 
-  const account = administrationTable.locator('tbody tr');
+  const accountRow = (account: string) => administrationTable.getByRole('row').filter({hasText: account});
 
   return {
     administrationTable,
-    account,
+    accountRow,
   };
 }

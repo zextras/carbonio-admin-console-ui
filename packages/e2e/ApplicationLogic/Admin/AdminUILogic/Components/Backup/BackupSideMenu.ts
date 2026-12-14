@@ -1,20 +1,13 @@
 import {type Page} from '@playwright/test';
 
 export function backupSideMenu(page: Page) {
-  // Both sections have an "Advanced" entry. The Server Specifics entries are looked up in the
-  // smallest block holding that section's header and its entries. The Global Server Settings
-  // block contains the Server Specifics one, so its "Advanced" is the first of the two: the
-  // global section comes first in the menu.
-  const ServerSpecificsHeader = page.getByRole('button', {name: 'Server Specifics', exact: true});
+  // Both sections have an "Advanced" entry; each section's entries are in a group named like its header.
+  const globalSection = page.getByRole('group', {name: 'Global Server Settings', exact: true});
+  const serverSection = page.getByRole('group', {name: 'Server Specifics', exact: true});
 
-  const ServerSection = page.locator('div')
-    .filter({has: ServerSpecificsHeader})
-    .filter({has: page.getByRole('button', {name: 'Configuration', exact: true})})
-    .last();
-
-  const serverConfig = page.getByRole('button', {name: 'Server Config', exact: true});
-  const advanced = page.getByRole('button', {name: 'Advanced', exact: true}).first();
-  const advancedConfiguration = ServerSection.getByRole('button', {name: 'Advanced', exact: true});
+  const serverConfig = globalSection.getByRole('button', {name: 'Server Config', exact: true});
+  const advanced = globalSection.getByRole('button', {name: 'Advanced', exact: true});
+  const advancedConfiguration = serverSection.getByRole('button', {name: 'Advanced', exact: true});
 
   const inputInput = page.getByRole('combobox', {name: 'Select a Server'});
 

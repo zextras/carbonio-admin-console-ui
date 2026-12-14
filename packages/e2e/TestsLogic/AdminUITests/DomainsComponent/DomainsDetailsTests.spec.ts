@@ -90,7 +90,7 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
       await userPage.waitForLoadState('domcontentloaded');
       const endUserLogin = await openEndUserLoginPage(browser);
       await expect(
-        loginPage(endUserLogin).formContainer.locator(`"${text}"`),
+        loginPage(endUserLogin).formText(text),
         'New copyright text should be visible',
       ).toBeVisible();
       await endUserLogin.close();
@@ -107,7 +107,7 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
       await userPage.waitForLoadState('domcontentloaded');
       const endUserLogin = await openEndUserLoginPage(browser);
       await expect(
-        loginPage(endUserLogin).formContainer.locator(`[src="${server.adminLogoUrl}"]`),
+        loginPage(endUserLogin).formLogo(server.adminLogoUrl),
         'New logo should be visible',
       ).toBeVisible();
       await endUserLogin.close();
@@ -122,7 +122,7 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
       await setDomainTheme(adminPage, 'lightWebAppLogo', server.adminLogoUrl);
       await userPage.reload();
       await expect(
-        headerMenu(userPage).mainContainer.locator(`[src="${server.adminLogoUrl}"]`),
+        headerMenu(userPage).logo(server.adminLogoUrl),
         'New logo should be visible',
       ).toBeVisible();
     });
@@ -138,7 +138,7 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
       // alone does not switch the theme of a loaded app.
       await setEndUserDarkModeViaSettings(userPage, 'enabled');
       await expect(
-        headerMenu(userPage).mainContainer.locator(`[src="${server.adminLogoUrl}"]`),
+        headerMenu(userPage).logo(server.adminLogoUrl),
         'The dark mode logo should be visible in dark mode',
       ).toBeVisible();
       await setEndUserDarkModeViaSettings(userPage, 'disabled');

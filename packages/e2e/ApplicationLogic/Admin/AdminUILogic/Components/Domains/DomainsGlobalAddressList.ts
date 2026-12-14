@@ -1,14 +1,14 @@
 import {type Page, expect} from '@playwright/test';
 
 export function domainsGlobalAddressList(page: Page) {
-  const title = page.locator('"Global Address List"').nth(1);
+  const title = page.getByRole('heading', {name: 'Global Address List', exact: true});
 
   const dropdownContainer = page.getByRole('listbox');
   const changeToMenu = page.getByRole('menu', {name: 'CHANGE TO', exact: true});
 
-  const createButton = page.locator('button >> text="Create"').nth(1);
-  const reSyncButton = page.locator('button >> text="RE-SYNC"');
-  const deleteButton = page.locator('button >> text="DELETE"');
+  const createButton = page.getByRole('main').getByRole('button', {name: 'Create', exact: true});
+  const reSyncButton = page.getByRole('button', {name: 'RE-SYNC', exact: true});
+  const deleteButton = page.getByRole('button', {name: 'DELETE', exact: true});
 
   const changeToDropdown = page.getByRole('button', {name: 'CHANGE TO', exact: true});
   const intervalDropdown = page.getByRole('button', {name: 'Interval', exact: true});
@@ -17,7 +17,7 @@ export function domainsGlobalAddressList(page: Page) {
   const pageSizeInput = page.getByRole('textbox', {name: 'Page Size', exact: true});
   const galUpdateFrequencyInput = page.getByRole('spinbutton', {name: 'GAL Update Frequency (value)', exact: true});
 
-  const galSyncAccountsTable = page.locator('[class*="_tableContainer"]').first();
+  const galSyncAccountsTable = page.getByRole('table', {name: 'Global Address List', exact: true});
 
   async function checkDefaultInputValues() {
     await expect(limitSearchResultsInput).not.toBeEmpty();

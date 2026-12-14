@@ -86,21 +86,21 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
 
   test('ATC02-04-02. Click on Show Domains Button. Domains list dropdown should be visible @AdminTests', async ({
     adminPage,
+    server,
   }) => {
     const menu = domainsSideMenu(adminPage);
     await menu.showDomainsButton.click();
-    await expect(menu.domainInDropdown.first(), 'Domains list dropdown should be visible').toBeVisible();
+    await expect(menu.domainOption(server.domain), 'Domains list dropdown should be visible').toBeVisible();
   });
 
-  test('ATC02-04-03. Select first domain from dropdown. Domain general settings should be visible @smoke @AdminTests', async ({
+  // Picking a domain opens its Accounts list (carbonio-admin-console-ui f98586127, "navigate to accounts view on
+  // domain select").
+  test('ATC02-04-03. Select first domain from dropdown. Domain accounts list should be visible @smoke @AdminTests', async ({
     adminPage,
     server,
   }) => {
     await domainsSideMenu(adminPage).selectDomain(server.domain);
-    await expect(
-      domainsGlobalGeneralSettings(adminPage).title,
-      'Domains general settings should be visible',
-    ).toBeVisible();
+    await expect(domainsAccountsList(adminPage).title, 'The domain accounts list should be visible').toBeVisible();
   });
 
   test('ATC02-04-04. Click on Domains tab. Domain list should be visible @smoke @AdminTests', async ({adminPage}) => {
@@ -121,7 +121,7 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
     });
     await accountsList.chooseAccountName(testUser);
     await domainsUserNameModal(adminPage).deleteButton.click();
-    await domainsDeleteAccountModal(adminPage).deleteButton.click();
+    await domainsDeleteAccountModal(adminPage, testUser).deleteButton.click();
     await waitForNotificationHidden(adminPage);
     await menu.restoreAccountItem.click();
     const restoreList = domainsRestoreAccountList(adminPage);
@@ -197,7 +197,7 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
         await waitForNotificationWithTextHidden(userPage, notifications.messageSent);
         const senderMailMenu = sideSecondaryMailMenu(userPage);
         await senderMailMenu.sentFolder.click();
-        const sentMail = mailsList(userPage).letter.locator(`"${mailSubject}"`);
+        const sentMail = mailsList(userPage).letterWithSubject(mailSubject);
         await repeatIfHidden(sentMail, async () => {
           await senderMailMenu.openSentFolder();
         });
@@ -207,11 +207,11 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
         await ensureMailTabReady(secondUserPage);
         const delegateMailMenu = sideSecondaryMailMenu(secondUserPage);
         await expect(delegateMailMenu.userNameDelegatedSection(delegatingUser)).toBeVisible();
-        await delegateMailMenu.expandFolderButton.nth(1).click();
-        await delegateMailMenu.inboxFolder.nth(1).click();
-        const delegatedMail = mailsList(secondUserPage).letter.locator(`"${mailSubject}"`);
+        await delegateMailMenu.delegatedExpandFolderButton.click();
+        await delegateMailMenu.delegatedInboxFolder.click();
+        const delegatedMail = mailsList(secondUserPage).letterWithSubject(mailSubject);
         await repeatIfHidden(delegatedMail, async () => {
-          await delegateMailMenu.inboxFolder.nth(1).click();
+          await delegateMailMenu.delegatedInboxFolder.click();
         });
         await delegatedMail.click();
         await expect(mailDetails(secondUserPage).mainContainer, 'Delegated mail should be opened').toBeVisible();

@@ -4,7 +4,7 @@ import {headerMenu} from '../../ApplicationLogic/Application/ApplicationUILogic/
 import {settingsTab} from '../../ApplicationLogic/Application/ApplicationUILogic/Components/Settings/SettingsTab';
 import {sideSecondarySettingsMenu} from '../../ApplicationLogic/Application/ApplicationUILogic/Components/Settings/SideSecondarySettingsMenu';
 import {sideMenu} from '../../ApplicationLogic/Application/ApplicationUILogic/Components/SideMenu';
-import {waitForNotificationWithTextHidden} from '../../ApplicationLogic/Application/ApplicationUILogic/Pages/BaseApplicationPage';
+import {documentRoot, waitForNotificationWithTextHidden} from '../../ApplicationLogic/Application/ApplicationUILogic/Pages/BaseApplicationPage';
 
 type DarkMode = 'enabled' | 'disabled';
 
@@ -22,7 +22,7 @@ export async function reloadAndExpectEndUserDarkTheme(userPage: Page, enabled: b
   const userSetting: string | undefined = (await (await info).json()).Body?.GetInfoResponse?.prefs?._attrs
     ?.carbonioPrefDarkMode;
   const domainDarkMode = Boolean((await (await loginConfig).json()).carbonioWebUiDarkMode);
-  const html = userPage.locator('html');
+  const html = documentRoot(userPage);
   if (enabled) {
     await expect(html, 'Dark mode should be enabled').toHaveAttribute('data-darkreader-scheme', 'dark');
     return;
@@ -35,7 +35,7 @@ export async function reloadAndExpectEndUserDarkTheme(userPage: Page, enabled: b
     `The end-user app should choose a light theme (user setting ${userSetting}, domain dark mode ${domainDarkMode})`,
   ).toBe(false);
   await expect(
-    headerMenu(userPage).mainLogo.locator('svg, img').first(),
+    headerMenu(userPage).mainLogoImage,
     'The end-user app should have chosen its theme',
   ).toBeVisible();
   await expect(html, 'Dark mode should be disabled').not.toHaveAttribute('data-darkreader-scheme', 'dark');

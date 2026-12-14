@@ -3,13 +3,16 @@ import {type Page} from '@playwright/test';
 export function mailTransferAgentSideMenu(page: Page) {
   const dropdownContainer = page.getByRole('listbox');
 
-  const inboundFlowAndSecurity = page.locator('"Inbound Flow & Security"').first();
-  const postscreenTuning = page.locator('"Postscreen Tuning"').first();
-  const outboundFlow = page.locator('"Outbound Flow"').first();
-  const antivirusAndAntispam = page.locator('"Antivirus & Antispam"');
-  const advanced = page.locator('"Advanced"');
-  const queue = page.locator('"Queue"').nth(0);
-  const general = page.locator('"General"').nth(0);
+  const entry = (section: string, name: string) =>
+    page.getByRole('group', {name: section, exact: true}).getByRole('button', {name, exact: true});
+  const mtaEntry = (name: string) => entry('Mail Transfer Agent (MTA)', name);
+  const inboundFlowAndSecurity = mtaEntry('Inbound Flow & Security');
+  const postscreenTuning = mtaEntry('Postscreen Tuning');
+  const outboundFlow = mtaEntry('Outbound Flow');
+  const antivirusAndAntispam = mtaEntry('Antivirus & Antispam');
+  const advanced = mtaEntry('Advanced');
+  const queue = mtaEntry('Queue');
+  const general = entry('Single Server', 'General');
 
   const inputInput = page.getByRole('combobox', {name: 'Select a Server'});
 
@@ -17,8 +20,8 @@ export function mailTransferAgentSideMenu(page: Page) {
 
   async function selectServer(): Promise<void> {
     await inputInput.click();
-    // The tests only need any server: pick the first suggestion.
-    await serverInDropdown.first().click();
+    // The tests only need any server; the test environment has one MTA server.
+    await serverInDropdown.click();
   }
 
   return {

@@ -17,11 +17,11 @@ export function specificServerConfiguration(page: Page) {
 
   const localVolumeInput = page.getByRole('textbox', {name: 'Local Volume (reload if you changed this value)', exact: true});
   const spaceThresholdInput = page.getByRole('textbox', {name: 'Space Threshold (MB)', exact: true});
-  // Accessibility gap: both "Schedule" inputs have the same name and no named section to scope them
-  // (carbonio-admin-console-ui apps/admin-ui-backup/src/views/backup/configuration/sections/smart-scan-config.tsx:72,
-  // data-retention.tsx:76).
-  const smartscanScheduleInput = page.getByRole('textbox', {name: 'Schedule', exact: true}).nth(0);
-  const retentionScheduleInput = page.getByRole('textbox', {name: 'Schedule', exact: true}).nth(1);
+  // Each "Schedule" input is in a group named after its switch.
+  const schedule = (name: string) =>
+    page.getByRole('group', {name, exact: true}).getByRole('textbox', {name: 'Schedule', exact: true});
+  const smartscanScheduleInput = schedule('Schedule Smartscan');
+  const retentionScheduleInput = schedule('Schedule automatic retention policies');
   const keepDeletedItemsInput = page.getByRole('textbox', {name: 'Keep deleted items in the backup (Days)', exact: true});
   const keepDeletedAccountInput = page.getByRole('textbox', {name: 'Keep deleted account in the backup (Days)', exact: true});
 

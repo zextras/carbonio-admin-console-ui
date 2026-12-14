@@ -7,7 +7,7 @@ export function postscreenTuning(page: Page) {
   const blacklistingTitle = page.getByRole('heading', {name: 'Blacklisting', exact: true, level: 3});
   const dnsBlacklistingTitle = page.getByRole('heading', {name: 'DNS Blacklisting', exact: true, level: 3});
   const tuningTitle = page.getByRole('heading', {name: 'Tuning', exact: true, level: 3});
-  const greylistingInfoBanner = page.locator('"This is a form of greylisting, so you need to disable other forms of greylisting."');
+  const greylistingInfoBanner = page.getByText('This is a form of greylisting, so you need to disable other forms of greylisting.', {exact: true});
 
   const closeInfoBannerButton = page.getByRole('button', {name: 'Close', exact: true});
 
@@ -18,32 +18,37 @@ export function postscreenTuning(page: Page) {
   const dnsBlacklistMinTimeToLiveInput = page.getByRole('textbox', {name: 'DNS Blacklist Min Time to Live (value)', exact: true});
   const dnsBlacklistMaxTimeToLiveInput = page.getByRole('textbox', {name: 'DNS Blacklist Max Time to Live (value)', exact: true});
   const dnsBlacklistTimeToLiveInput = page.getByRole('textbox', {name: 'DNS Blacklist Time to Live (value)', exact: true});
-  // Accessibility gap: the three "Command Time to Live (value)" inputs, the three "Action" and the six "Interval"
-  // selects have the same names and no named section to scope them (carbonio-admin-console-ui
-  // apps/admin-ui-mta/src/views/mta/post-screen-tuning/sections/tuning-section.tsx:78-253, dns-blacklisting-section.tsx:164-242).
-  const bareNewlineCommandTimeToLiveInput = page.getByRole('textbox', {name: 'Command Time to Live (value)', exact: true}).nth(0);
-  const nonSmtpCommandTimeToLiveInput = page.getByRole('textbox', {name: 'Command Time to Live (value)', exact: true}).nth(1);
-  const pipeliningCommandTimeToLiveInput = page.getByRole('textbox', {name: 'Command Time to Live (value)', exact: true}).nth(2);
+  // The three Tuning blocks are groups named after their switch, and the three DNS Blacklist time to live
+  // rows are groups named after their input: each holds its own "Command Time to Live (value)", "Action"
+  // and "Interval" fields.
+  const group = (name: string) => page.getByRole('group', {name, exact: true});
+  const bareNewline = group('Bare Newline');
+  const nonSmtpCommand = group('NonSMTP Command');
+  const pipelining = group('Pipelining');
+  const commandTimeToLive = (block: Locator) =>
+    block.getByRole('textbox', {name: 'Command Time to Live (value)', exact: true});
+  const bareNewlineCommandTimeToLiveInput = commandTimeToLive(bareNewline);
+  const nonSmtpCommandTimeToLiveInput = commandTimeToLive(nonSmtpCommand);
+  const pipeliningCommandTimeToLiveInput = commandTimeToLive(pipelining);
 
   const blacklistActionDropdown = dropdown('Blacklist Action');
   const dnsBlacklistActionDropdown = dropdown('DNS Blacklist Action');
-  const minTimeToLiveIntervalDropdown = dropdown('Interval', 0);
-  const maxTimeToLiveIntervalDropdown = dropdown('Interval', 1);
-  const timeToLiveIntervalDropdown = dropdown('Interval', 2);
-  const bareNewlineActionDropdown = dropdown('Action', 0);
-  const bareNewlineIntervalDropdown = dropdown('Interval', 3);
-  const nonSmtpCommandActionDropdown = dropdown('Action', 1);
-  const nonSmtpCommandIntervalDropdown = dropdown('Interval', 4);
-  const pipeliningActionDropdown = dropdown('Action', 2);
-  const pipeliningIntervalDropdown = dropdown('Interval', 5);
+  const minTimeToLiveIntervalDropdown = dropdown('Interval', group('DNS Blacklist Min Time to Live (value)'));
+  const maxTimeToLiveIntervalDropdown = dropdown('Interval', group('DNS Blacklist Max Time to Live (value)'));
+  const timeToLiveIntervalDropdown = dropdown('Interval', group('DNS Blacklist Time to Live (value)'));
+  const bareNewlineActionDropdown = dropdown('Action', bareNewline);
+  const bareNewlineIntervalDropdown = dropdown('Interval', bareNewline);
+  const nonSmtpCommandActionDropdown = dropdown('Action', nonSmtpCommand);
+  const nonSmtpCommandIntervalDropdown = dropdown('Interval', nonSmtpCommand);
+  const pipeliningActionDropdown = dropdown('Action', pipelining);
+  const pipeliningIntervalDropdown = dropdown('Interval', pipelining);
 
   const bareNewlineSwitch = page.getByRole('switch', {name: 'Bare Newline', exact: true});
   const nonSmtpCommandSwitch = page.getByRole('switch', {name: 'NonSMTP Command', exact: true});
   const pipeliningSwitch = page.getByRole('switch', {name: 'Pipelining', exact: true});
 
-  function dropdown(label: string, index?: number): Locator {
-    const select = page.getByRole('button', {name: label, exact: true});
-    return index === undefined ? select : select.nth(index);
+  function dropdown(label: string, scope: Page | Locator = page): Locator {
+    return scope.getByRole('button', {name: label, exact: true});
   }
 
   // The Select trigger button shows the selected value as its text.

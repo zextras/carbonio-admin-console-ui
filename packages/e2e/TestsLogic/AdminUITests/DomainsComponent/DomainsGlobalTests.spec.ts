@@ -81,7 +81,7 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
       await userPage.waitForLoadState('domcontentloaded');
       const endUserLogin = await openEndUserLoginPage(browser);
       await expect(
-        loginPage(endUserLogin).formContainer.locator(`"${text}"`),
+        loginPage(endUserLogin).formText(text),
         'New copyright text should be visible',
       ).toBeVisible();
       await endUserLogin.close();
@@ -97,7 +97,7 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
       await setGlobalTheme(adminPage, server.domain, 'lightLoginLogo', server.adminLogoUrl);
       await userPage.waitForLoadState('domcontentloaded');
       const endUserLogin = await openEndUserLoginPage(browser);
-      const logo = loginPage(endUserLogin).formContainer.locator(`[src="${server.adminLogoUrl}"]`);
+      const logo = loginPage(endUserLogin).formLogo(server.adminLogoUrl);
       await reloadIfHidden(endUserLogin, logo);
       await expect(logo, 'New logo should be visible').toBeVisible();
       await endUserLogin.close();
@@ -112,7 +112,7 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
       await setGlobalTheme(adminPage, server.domain, 'lightWebAppLogo', server.adminLogoUrl);
       await userPage.reload();
       await userPage.waitForLoadState('domcontentloaded');
-      const logo = headerMenu(userPage).mainContainer.locator(`[src="${server.adminLogoUrl}"]`);
+      const logo = headerMenu(userPage).logo(server.adminLogoUrl);
       await reloadIfHidden(userPage, logo);
       await expect(logo, 'New logo should be visible').toBeVisible();
     });
@@ -126,7 +126,7 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
       await setGlobalTheme(adminPage, server.domain, 'darkWebAppLogo', server.adminLogoUrl);
       await setEndUserDarkModeViaSettings(userPage, 'enabled');
       await expect(
-        headerMenu(userPage).mainContainer.locator(`[src="${server.adminLogoUrl}"]`),
+        headerMenu(userPage).logo(server.adminLogoUrl),
         'The dark mode logo should be visible in dark mode',
       ).toBeVisible();
       await setEndUserDarkModeViaSettings(userPage, 'disabled');

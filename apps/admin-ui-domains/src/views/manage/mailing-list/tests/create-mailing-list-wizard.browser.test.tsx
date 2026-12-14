@@ -154,6 +154,26 @@ describe('CreateMailingList wizard (browser)', () => {
       .not.toBeInTheDocument();
   });
 
+  it('names the owners and sending options blocks after their headings', async () => {
+    setupWizardInterceptors();
+    await setupWizardView();
+    await openWizard();
+    await userEvent.type(page.getByLabelText(/^Display Name/), 'Announce List');
+    await userEvent.type(page.getByLabelText(/^List Name/), 'announce');
+    await page.getByRole('button', { name: 'NEXT', exact: true }).click();
+    await page.getByRole('button', { name: 'NEXT', exact: true }).click();
+
+    for (const name of ['Owners’ Settings', 'Sending Options']) {
+      await expect
+        .element(
+          page
+            .getByRole('group', { name, exact: true })
+            .getByRole('button', { name: 'Add', exact: true }),
+        )
+        .toBeInTheDocument();
+    }
+  });
+
   it('shows an error snackbar when creation fails with an existing address', async () => {
     createBrowserSoapAPIInterceptor('SearchDirectory', { dl: [], searchTotal: 0, more: false });
     worker.use(

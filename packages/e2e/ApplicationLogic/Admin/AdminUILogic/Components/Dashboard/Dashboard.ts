@@ -6,23 +6,24 @@ export function dashboard(page: Page) {
   const yourNotifications = page.getByText('Your Notifications', {exact: true});
   const serversList = page.getByRole('columnheader', {name: 'Server name', exact: true});
 
-  // Accessibility gaps:
-  // - the Quick Access "Open" buttons have the same name and no named container, so they are picked by position
-  //   (carbonio-admin-console-ui apps/admin-ui-dashboard/src/views/dashboard/quick-access-view.tsx:24,33);
-  // - the notification filter tabs have no tab role and no aria-selected, so the selected tab can only be found
-  //   through its CSS-module class (packages/ui-components/src/components/navigation/TabBar.tsx:93-116).
-  const openAccountsButton = page.getByRole('button', {name: 'Open', exact: true}).nth(0);
-  const openMailingListButton = page.getByRole('button', {name: 'Open', exact: true}).nth(1);
+  // Each Quick Access card is a region named by its operation.
+  const openButton = (card: string) =>
+    page.getByRole('region', {name: card, exact: true}).getByRole('button', {name: 'Open', exact: true});
+  const openAccountsButton = openButton('Accounts');
+  const openMailingListButton = openButton('Distribution Lists');
   const goToNotificationButton = page.getByRole('button', {name: 'Go to notification', exact: true});
   const goToMailstoresServersListButton = page.getByRole('button', {name: 'Go to mailstores servers list', exact: true});
-  const informationButton = page.getByText(/INFORMATION/);
-  const selectedInformationButton = page.locator('div[class*=tabItemSelected]:has-text("Information")');
-  const warningButton = page.getByText(/WARNING/);
-  const selectedWarningButton = page.locator('div[class*=tabItemSelected]:has-text("Warning")');
-  const errorButton = page.getByText(/^ERROR \(\d+\)$/);
-  const selectedErrorButton = page.locator('div[class*=tabItemSelected]:has-text("Error")');
-  const allButton = page.getByText(/ALL/);
-  const selectedAllButton = page.locator('div[class*=tabItemSelected]:has-text("All")');
+  // The notification filters are tabs named "<FILTER> (<count>)".
+  const filterTab = (filter: string, selected?: boolean) =>
+    page.getByRole('tab', {name: new RegExp(`^${filter} \\(\\d+\\)$`), selected});
+  const informationButton = filterTab('INFORMATION');
+  const selectedInformationButton = filterTab('INFORMATION', true);
+  const warningButton = filterTab('WARNING');
+  const selectedWarningButton = filterTab('WARNING', true);
+  const errorButton = filterTab('ERROR');
+  const selectedErrorButton = filterTab('ERROR', true);
+  const allButton = filterTab('ALL');
+  const selectedAllButton = filterTab('ALL', true);
 
   const chevronLeft = page.getByRole('button', {name: 'Expand navigation', exact: true});
 

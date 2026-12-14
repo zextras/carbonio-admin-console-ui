@@ -70,7 +70,14 @@ export const DataRetention = ({
         </Container>
       </ListRow>
       <ListRow>
-        <Container padding={{ top: 'large' }}>
+        <Container
+          padding={{ top: 'large' }}
+          role="group"
+          aria-label={t(
+            'backup.schedule_automatic_retention_policies',
+            'Schedule automatic retention policies',
+          )}
+        >
           <form.Field name="retentionPolicySchedule">
             {(field) => (
               <TextInput

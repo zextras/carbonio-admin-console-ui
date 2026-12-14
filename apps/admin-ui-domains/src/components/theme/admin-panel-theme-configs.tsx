@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import type { AnyFormApi } from '@tanstack/react-form';
+import { useId } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
 import { themeConfigStore } from '../../../types';
@@ -25,6 +26,7 @@ export const AdminPanelThemeConfig = ({
   hasModifyRights,
 }: AdminPanelThemeConfigProps) => {
   const [t] = useTranslation();
+  const fieldId = useId();
 
   return (
     <>
@@ -97,7 +99,7 @@ export const AdminPanelThemeConfig = ({
       </div>
       <div className={styles.listRow}>
         <div className={styles.fieldLabel}>
-          <ds-text as="label" size="small" color="gray0">
+          <ds-text as="label" id={`${fieldId}-light-login-logo`} size="small" color="gray0">
             <Trans
               i18nKey="label.light_mode"
               defaults="<bold>Light</bold> Mode"
@@ -107,7 +109,7 @@ export const AdminPanelThemeConfig = ({
           </ds-text>
         </div>
         <div className={styles.fieldLabel}>
-          <ds-text as="label" size="small" color="gray0">
+          <ds-text as="label" id={`${fieldId}-dark-login-logo`} size="small" color="gray0">
             <Trans
               i18nKey="label.dark_mode"
               defaults="<bold>Dark</bold> Mode"
@@ -118,10 +120,15 @@ export const AdminPanelThemeConfig = ({
         </div>
       </div>
       <div className={styles.listRow}>
-        <div className={styles.fieldWrapper}>
+        <div
+          className={styles.fieldWrapper}
+          role="group"
+          aria-labelledby={`${fieldId}-light-login-logo`}
+        >
           <ThemeFieldInput
             form={form}
             name="carbonioAdminUiLoginLogo"
+            labelledBy={`${fieldId}-light-login-logo`}
             label="Ex. https://upload.yourlogo.com/"
             globalTheme={globalTheme}
             isGlobalTheme={isGlobalTheme}
@@ -131,10 +138,15 @@ export const AdminPanelThemeConfig = ({
             errorLabelDefault="You need to use the HTTPS protocol"
           />
         </div>
-        <div className={styles.fieldWrapper}>
+        <div
+          className={styles.fieldWrapper}
+          role="group"
+          aria-labelledby={`${fieldId}-dark-login-logo`}
+        >
           <ThemeFieldInput
             form={form}
             name="carbonioAdminUiDarkLoginLogo"
+            labelledBy={`${fieldId}-dark-login-logo`}
             label="Ex. https://upload.yourlogo.com/"
             globalTheme={globalTheme}
             isGlobalTheme={isGlobalTheme}
@@ -147,7 +159,7 @@ export const AdminPanelThemeConfig = ({
       </div>
       <div className={styles.listRow}>
         <div className={styles.fieldLabel}>
-          <ds-text as="label" size="small" color="gray0">
+          <ds-text as="label" id={`${fieldId}-light-app-logo`} size="small" color="gray0">
             <Trans
               i18nKey="label.light_mode"
               defaults="<bold>Light</bold> Mode"
@@ -157,7 +169,7 @@ export const AdminPanelThemeConfig = ({
           </ds-text>
         </div>
         <div className={styles.fieldLabel}>
-          <ds-text as="label" size="small" color="gray0">
+          <ds-text as="label" id={`${fieldId}-dark-app-logo`} size="small" color="gray0">
             <Trans
               i18nKey="label.dark_mode"
               defaults="<bold>Dark</bold> Mode"
@@ -168,10 +180,15 @@ export const AdminPanelThemeConfig = ({
         </div>
       </div>
       <div className={styles.listRow}>
-        <div className={styles.fieldWrapper}>
+        <div
+          className={styles.fieldWrapper}
+          role="group"
+          aria-labelledby={`${fieldId}-light-app-logo`}
+        >
           <ThemeFieldInput
             form={form}
             name="carbonioAdminUiAppLogo"
+            labelledBy={`${fieldId}-light-app-logo`}
             label="Ex. https://upload.yourlogo.com/"
             globalTheme={globalTheme}
             isGlobalTheme={isGlobalTheme}
@@ -181,10 +198,15 @@ export const AdminPanelThemeConfig = ({
             errorLabelDefault="You need to use the HTTPS protocol"
           />
         </div>
-        <div className={styles.fieldWrapper}>
+        <div
+          className={styles.fieldWrapper}
+          role="group"
+          aria-labelledby={`${fieldId}-dark-app-logo`}
+        >
           <ThemeFieldInput
             form={form}
             name="carbonioAdminUiDarkAppLogo"
+            labelledBy={`${fieldId}-dark-app-logo`}
             label="Ex. https://upload.yourlogo.com/"
             globalTheme={globalTheme}
             isGlobalTheme={isGlobalTheme}
@@ -199,7 +221,7 @@ export const AdminPanelThemeConfig = ({
         <ds-divider></ds-divider>
       </div>
       <div className={styles.groupHeader}>
-        <ds-text as="h4" size="small" color="gray0" weight="bold">
+        <ds-text as="h4" id={`${fieldId}-favicon`} size="small" color="gray0" weight="bold">
           {t('label.favicon', 'Favicon')}
         </ds-text>
       </div>
@@ -211,10 +233,11 @@ export const AdminPanelThemeConfig = ({
           )}
         </ds-text>
       </div>
-      <div className={styles.fieldWrapper}>
+      <div className={styles.fieldWrapper} role="group" aria-labelledby={`${fieldId}-favicon`}>
         <ThemeFieldInput
           form={form}
           name="carbonioAdminUiFavicon"
+          labelledBy={`${fieldId}-favicon`}
           label="Ex. https://upload.yourlogo.com/"
           globalTheme={globalTheme}
           isGlobalTheme={isGlobalTheme}
@@ -242,7 +265,7 @@ export const AdminPanelThemeConfig = ({
       </div>
       <div className={styles.listRow}>
         <div className={styles.fieldLabel}>
-          <ds-text as="label" size="small" color="gray0">
+          <ds-text as="label" id={`${fieldId}-light-background`} size="small" color="gray0">
             <Trans
               i18nKey="label.light_mode"
               defaults="<bold>Light</bold> Mode"
@@ -252,7 +275,7 @@ export const AdminPanelThemeConfig = ({
           </ds-text>
         </div>
         <div className={styles.fieldLabel}>
-          <ds-text as="label" size="small" color="gray0">
+          <ds-text as="label" id={`${fieldId}-dark-background`} size="small" color="gray0">
             <Trans
               i18nKey="label.dark_mode"
               defaults="<bold>Dark</bold> Mode"
@@ -263,10 +286,15 @@ export const AdminPanelThemeConfig = ({
         </div>
       </div>
       <div className={styles.listRow}>
-        <div className={styles.fieldWrapper}>
+        <div
+          className={styles.fieldWrapper}
+          role="group"
+          aria-labelledby={`${fieldId}-light-background`}
+        >
           <ThemeFieldInput
             form={form}
             name="carbonioAdminUiBackground"
+            labelledBy={`${fieldId}-light-background`}
             label="Ex. https://upload.yourlogo.com/"
             globalTheme={globalTheme}
             isGlobalTheme={isGlobalTheme}
@@ -276,10 +304,15 @@ export const AdminPanelThemeConfig = ({
             errorLabelDefault="You need to use the HTTPS protocol"
           />
         </div>
-        <div className={styles.fieldWrapper}>
+        <div
+          className={styles.fieldWrapper}
+          role="group"
+          aria-labelledby={`${fieldId}-dark-background`}
+        >
           <ThemeFieldInput
             form={form}
             name="carbonioAdminUiDarkBackground"
+            labelledBy={`${fieldId}-dark-background`}
             label="Ex. https://upload.yourlogo.com/"
             globalTheme={globalTheme}
             isGlobalTheme={isGlobalTheme}

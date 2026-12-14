@@ -2,7 +2,7 @@ import {type Page, expect} from '@playwright/test';
 
 export function inboundFlowAndSecurity(page: Page) {
   const title = page.getByRole('heading', {name: 'Inbound Flow & Security', exact: true, level: 2});
-  const importantInfo = page.locator('"IMPORTANT: Any changes made on this page will require a reboot of the MTA"');
+  const importantInfo = page.getByText('IMPORTANT: Any changes made on this page will require a reboot of the MTA', {exact: true});
 
   const addCommonlyBlockedExtensionsButton = page.getByRole('button', {name: 'Add commonly blocked extensions', exact: true});
 

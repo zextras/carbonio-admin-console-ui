@@ -17,6 +17,8 @@ type ThemeFieldInputProps = {
   form: AnyFormApi;
   name: keyof themeConfigStore;
   label: string;
+  /** Id of the visible label that names the input, when `label` is only an example value. */
+  labelledBy?: string;
   globalTheme?: themeConfigStore;
   isGlobalTheme?: boolean;
   hasModifyRights?: boolean;
@@ -39,6 +41,7 @@ export const ThemeFieldInput = ({
   form,
   name,
   label,
+  labelledBy,
   globalTheme,
   isGlobalTheme = false,
   hasModifyRights = true,
@@ -78,6 +81,7 @@ export const ThemeFieldInput = ({
   return (
     <TextInput
       label={label}
+      aria-labelledby={labelledBy}
       name={name}
       autoComplete="off"
       value={value ?? globalTheme?.[name] ?? ''}

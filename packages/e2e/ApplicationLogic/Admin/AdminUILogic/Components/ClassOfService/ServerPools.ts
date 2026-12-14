@@ -1,10 +1,10 @@
 import {type Page} from '@playwright/test';
 
 export function serverPools(page: Page) {
-  // Accessibility gap: the page and section titles are <strong> text, not headings, and "Server Pools" also appears
-  // in the breadcrumb and the side menus, so the title is looked up in the detail area only
-  // (carbonio-admin-console-ui apps/admin-ui-cos/src/views/cos/cos-server-pools/cos-server-pools.tsx:213,238).
-  const title = page.locator('[class*="_detailContent_"]').getByText('Server Pools', {exact: true});
+  // The page title is <ds-text as="strong">, not a heading, and "Server Pools" is also the side menu entry and a
+  // breadcrumb item: the title is the text holding a strong element (inside the ds-text shadow root)
+  // (carbonio-admin-console-ui apps/admin-ui-cos/src/views/cos/cos-server-pools/cos-server-pools.tsx:213).
+  const title = page.getByText('Server Pools', {exact: true}).filter({has: page.getByRole('strong')});
   const generalOptionsTitle = page.getByText('General Options', {exact: true});
 
   const enableButton = page.getByRole('button', {name: 'enable', exact: true});

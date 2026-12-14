@@ -23,17 +23,17 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
     ).toBeVisible();
   });
 
-  test('ATC02-05-02. Open administrator details. Administrator modal should be visible', async ({adminPage}) => {
-    await domainsAdministrationRights(adminPage).account.first().click();
+  test('ATC02-05-02. Open administrator details. Administrator modal should be visible', async ({adminPage, admin}) => {
+    await domainsAdministrationRights(adminPage).accountRow(admin.login).click();
     await expect(
-      domainsAdministratorsModal(adminPage).mainContainer,
+      domainsAdministratorsModal(adminPage, admin.login).mainContainer,
       'Administrator details modal should be visible',
     ).toBeVisible();
   });
 
-  test('ATC02-05-03. Verify administrator modal navigation tabs. All tabs should be visible', async ({adminPage}) => {
-    await domainsAdministrationRights(adminPage).account.first().click();
-    const modal = domainsAdministratorsModal(adminPage);
+  test('ATC02-05-03. Verify administrator modal navigation tabs. All tabs should be visible', async ({adminPage, admin}) => {
+    await domainsAdministrationRights(adminPage).accountRow(admin.login).click();
+    const modal = domainsAdministratorsModal(adminPage, admin.login);
     await expect(modal.generalTab, 'General tab should be visible').toBeVisible();
     await expect(modal.profileTab, 'Profile tab should be visible').toBeVisible();
     await expect(modal.configurationTab, 'Configuration tab should be visible').toBeVisible();
@@ -43,9 +43,9 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
     await expect(modal.delegatesTab, 'Delegates tab should be visible').toBeVisible();
   });
 
-  test('ATC02-05-04. Close administrator modal. Administrator modal should not be visible', async ({adminPage}) => {
-    await domainsAdministrationRights(adminPage).account.first().click();
-    const modal = domainsAdministratorsModal(adminPage);
+  test('ATC02-05-04. Close administrator modal. Administrator modal should not be visible', async ({adminPage, admin}) => {
+    await domainsAdministrationRights(adminPage).accountRow(admin.login).click();
+    const modal = domainsAdministratorsModal(adminPage, admin.login);
     await expect(modal.mainContainer, 'Administrator details modal should be visible').toBeVisible();
     await modal.closeButton.click();
     await expect(modal.mainContainer, 'Administrator details modal should not be visible').not.toBeVisible();

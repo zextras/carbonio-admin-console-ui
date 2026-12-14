@@ -11,37 +11,29 @@ export function notifications(page: Page) {
   const notificationsTable = page
     .getByRole('table')
     .filter({has: page.getByRole('columnheader', {name: 'Type', exact: true})});
-  const notificationRows = notificationsTable.locator('tbody tr');
+  // The header row holds column headers only, so the rows with cells are the notifications.
+  const notificationRows = notificationsTable.getByRole('row').filter({has: page.getByRole('cell')});
 
-  const notificationsList = page.locator('"Notifications List"');
+  const notificationsList = page.getByRole('heading', {name: 'Notifications List', exact: true});
 
-  const informationButton = page.locator('[data-testid*="InfoOutlin"]');
-  const warningButton = page.locator('[data-testid*="AlertTriangleOutline"]');
-  const errorButton = page.locator('[data-testid*="CloseCircleOutline"]');
-
-  // Accessibility gap: the filter tabs have no tab role or aria-selected; the selected tab is shown only by
-  // its primary-colored icon and label, and each label carries the number of matching notifications,
-  // e.g. "WARNING (3)" (notification-view.tsx, ReusedDefaultTabBar).
-  const allIcon = page.locator('ds-icon[icon="KeypadOutline"]');
-  const filters = {
-    Information: {button: informationButton, icon: page.locator('ds-icon[icon="InfoOutline"]'), label: 'INFORMATION'},
-    Warning: {button: warningButton, icon: page.locator('ds-icon[icon="AlertTriangleOutline"]'), label: 'WARNING'},
-    Error: {button: errorButton, icon: page.locator('ds-icon[icon="CloseCircleOutline"]'), label: 'ERROR'},
-  } as const;
+  // Each filter tab is named by its label and the number of matching notifications, e.g. "WARNING (3)"
+  // (carbonio-admin-console-ui packages/ui-components/src/components/custom/notification-view.tsx).
+  const filterTab = (label: string) => page.getByRole('tab', {name: new RegExp(String.raw`^${label} \(\d+\)$`)});
+  const labels = {Information: 'INFORMATION', Warning: 'WARNING', Error: 'ERROR'} as const;
 
   async function selectFilter(level: NotificationLevel) {
     // Wait for the list to load, so the click switches the filter of a rendered list.
     await expect(notificationsTable).toBeVisible();
-    await filters[level].button.click();
+    await filterTab(labels[level]).click();
   }
 
   async function expectFilteredBy(level: NotificationLevel) {
-    const {icon, label} = filters[level];
-    await expect(icon, `The ${label} filter should be selected`).toHaveAttribute('color', 'primary');
-    await expect(allIcon, 'The ALL filter should no longer be selected').not.toHaveAttribute('color', 'primary');
+    const label = labels[level];
+    const tab = filterTab(label);
+    await expect(tab, `The ${label} filter should be selected`).toHaveAttribute('aria-selected', 'true');
+    await expect(filterTab('ALL'), 'The ALL filter should no longer be selected').toHaveAttribute('aria-selected', 'false');
 
-    const tabLabel = page.getByText(new RegExp(String.raw`^${label} \(\d+\)$`));
-    const count = Number(/\((\d+)\)/.exec((await tabLabel.textContent()) ?? '')?.[1]);
+    const count = Number(/\((\d+)\)/.exec((await tab.textContent()) ?? '')?.[1]);
     await expect(notificationRows, `The list should show the ${label} notifications`).toHaveCount(Math.min(count, PAGE_SIZE));
     await expect(
       notificationRows.filter({hasNot: page.getByText(level, {exact: true})}),
