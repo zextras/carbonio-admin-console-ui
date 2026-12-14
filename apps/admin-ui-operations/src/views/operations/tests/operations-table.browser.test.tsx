@@ -73,6 +73,7 @@ describe('OperationsTable', () => {
 	it('renders running/queued rows with host, name and author', async () => {
 		await setupBrowserTest(
 			<OperationsTable
+				label="Operations"
 				operations={UNDONE_OPERATIONS}
 				headers={HEADERS}
 				donePanel={false}
@@ -91,6 +92,7 @@ describe('OperationsTable', () => {
 		const onClick = vi.fn();
 		await setupBrowserTest(
 			<OperationsTable
+				label="Operations"
 				operations={UNDONE_OPERATIONS}
 				headers={HEADERS}
 				donePanel={false}
@@ -108,6 +110,7 @@ describe('OperationsTable', () => {
 	it('renders done rows with server name for every status type', async () => {
 		await setupBrowserTest(
 			<OperationsTable
+				label="Operations"
 				operations={DONE_OPERATIONS}
 				headers={HEADERS}
 				donePanel
@@ -126,6 +129,7 @@ describe('OperationsTable', () => {
 		const onClick = vi.fn();
 		await setupBrowserTest(
 			<OperationsTable
+				label="Operations"
 				operations={DONE_OPERATIONS}
 				headers={HEADERS}
 				donePanel
@@ -143,6 +147,7 @@ describe('OperationsTable', () => {
 	it('renders Empty Table when there are no done operations', async () => {
 		await setupBrowserTest(
 			<OperationsTable
+				label="Operations"
 				operations={[]}
 				headers={HEADERS}
 				donePanel
@@ -158,6 +163,7 @@ describe('OperationsTable', () => {
 	it('renders Empty Table when there are no running/queued operations', async () => {
 		await setupBrowserTest(
 			<OperationsTable
+				label="Operations"
 				operations={[]}
 				headers={HEADERS}
 				donePanel={false}
@@ -179,6 +185,7 @@ describe('OperationsTable', () => {
 
 		await setupBrowserTest(
 			<OperationsTable
+				label="Operations"
 				operations={[]}
 				headers={MULTI_HEADERS}
 				donePanel={false}

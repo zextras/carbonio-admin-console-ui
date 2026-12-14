@@ -593,6 +593,7 @@ export function HSMsettingPanel() {
 
         <ListRow>
           <Table
+            label={t('hsm.hsm_policies_list', 'HSM Policies List')}
             rows={policiesRow}
             headers={headers}
             multiSelect={false}

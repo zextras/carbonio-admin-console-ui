@@ -47,6 +47,7 @@ function renderTable({
 }) {
   return setupBrowserTest(
     <IndexerVolumeTable
+      label="Indexer"
       volumes={volumes}
       headers={makeHeaders(isAdvanced)}
       selectedRows={selectedRows}

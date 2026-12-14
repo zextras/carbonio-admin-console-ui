@@ -128,6 +128,7 @@ export const OperationStateDetailPanel = ({
           <Row width="100%" padding={{ top: 'large' }}>
             {operationsData && (
               <OperationsTable
+                label={t(headingKey, headingDefault)}
                 operations={operationsData}
                 headers={operationsHeader}
                 donePanel={false}

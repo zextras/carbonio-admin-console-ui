@@ -122,6 +122,7 @@ export const DoneDetailPanel = () => {
           </Row>
           <Row width="100%" padding={{ top: 'large' }}>
             <OperationsTable
+              label={t('operations.done_panel_heading', 'Done Operations')}
               operations={doneOperationPaginationData}
               headers={operationsDoneHeader}
               donePanel

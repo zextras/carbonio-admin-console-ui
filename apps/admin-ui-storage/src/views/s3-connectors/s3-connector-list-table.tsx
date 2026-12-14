@@ -140,6 +140,7 @@ export const S3ConnectorListTable = ({
           minHeight="auto"
         >
           <Table
+            label={t('storages.s3Connectors.title', 'S3 connectors')}
             headers={headers(t)}
             rows={tableRows}
             showCheckbox={false}

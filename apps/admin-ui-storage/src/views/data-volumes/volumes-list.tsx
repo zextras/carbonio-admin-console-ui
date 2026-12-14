@@ -121,7 +121,9 @@ function VolumeListTable({
   headers,
   onClick,
   isAdvanced,
+  label,
 }: Readonly<{
+  label: string;
   volumes: Array<Volume>;
   selectedRows: Array<string>;
   onSelectionChange: (selected: string[]) => void;
@@ -231,6 +233,7 @@ function VolumeListTable({
   return (
     <Container crossAlignment="flex-start">
       <Table
+        label={label}
         headers={headers}
         rows={tableRows}
         showCheckbox={false}
@@ -803,6 +806,7 @@ export function VolumesDetailPanel() {
             </Row>
             <Row padding={{ horizontal: 'large', bottom: 'extralarge' }} width="100%">
               <VolumeListTable
+                label={t('volume.primary_helperText', 'Primary')}
                 volumes={volumeList?.primaries}
                 headers={volPrimarySecondaryHeaders}
                 selectedRows={priamryVolumeSelection}
@@ -831,6 +835,7 @@ export function VolumesDetailPanel() {
                 </Row>
                 <Row padding={{ horizontal: 'large', bottom: 'extralarge' }} width="100%">
                   <VolumeListTable
+                    label={t('volume.secondary_helperText', 'Secondary')}
                     volumes={volumeList?.secondaries}
                     headers={volPrimarySecondaryHeaders}
                     selectedRows={secondaryVolumeSelection}
@@ -862,6 +867,7 @@ export function VolumesDetailPanel() {
               width="100%"
             >
               <IndexerVolumeTable
+                label={t('volume.indexer_helperText', 'Indexer')}
                 volumes={volumeList?.indexes}
                 headers={volIndexerHeaders}
                 selectedRows={indexerVolumeSelection}
