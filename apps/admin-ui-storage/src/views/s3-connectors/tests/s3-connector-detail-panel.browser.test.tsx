@@ -274,23 +274,14 @@ describe('S3ConnectorDetailPanel (browser)', () => {
   });
 
   describe('Table headers', () => {
-    it('should render the ID column header', async () => {
-      setupListS3ConnectorInterceptor();
-      await setupBrowserTest(<S3ConnectorListPanel />);
-      await expect.element(page.getByText('ID', { exact: true })).toBeInTheDocument();
-    });
-
-    it('should render the Descriptive name column header', async () => {
-      setupListS3ConnectorInterceptor();
-      await setupBrowserTest(<S3ConnectorListPanel />);
-      await expect.element(page.getByText('Descriptive name', { exact: true })).toBeInTheDocument();
-    });
-
-    it('should render the Bucket name column header', async () => {
-      setupListS3ConnectorInterceptor();
-      await setupBrowserTest(<S3ConnectorListPanel />);
-      await expect.element(page.getByText('Bucket name', { exact: true })).toBeInTheDocument();
-    });
+    it.each(['ID', 'Descriptive name', 'Bucket name'])(
+      'should render the %s column header',
+      async (header) => {
+        setupListS3ConnectorInterceptor();
+        await setupBrowserTest(<S3ConnectorListPanel />);
+        await expect.element(page.getByText(header, { exact: true })).toBeInTheDocument();
+      },
+    );
   });
 
   describe('Bucket list with data', () => {
