@@ -24,7 +24,12 @@ export async function reloadAndExpectEndUserDarkTheme(userPage: Page, enabled: b
   const domainDarkMode = Boolean((await (await loginConfig).json()).carbonioWebUiDarkMode);
   const html = documentRoot(userPage);
   if (enabled) {
-    await expect(html, 'Dark mode should be enabled').toHaveAttribute('data-darkreader-scheme', 'dark');
+    await expect(headerMenu(userPage).mainLogoImage, 'The end-user app should have chosen its theme').toBeVisible();
+    // Dark Reader marks the page some renders after the shell's choice (above), so a page that stays light, the
+    // known failure DarkModeOverriddenByUserPreference, is read 3 s later and not after the default 20 s.
+    await expect(html, 'Dark mode should be enabled').toHaveAttribute('data-darkreader-scheme', 'dark', {
+      timeout: 3_000,
+    });
     return;
   }
 

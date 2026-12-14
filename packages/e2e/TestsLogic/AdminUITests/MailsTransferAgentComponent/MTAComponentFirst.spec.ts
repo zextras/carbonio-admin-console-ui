@@ -268,7 +268,10 @@ test.describe('Admin. Mail Transfer Agent Test. @AdminTests', () => {
       await screen.addPrefixToSpamSubjectInput.clear();
       await screen.saveButton.click();
       await adminPage.reload();
-      await expect(screen.addPrefixToSpamSubjectInput, 'Spam subject prefix should be empty').toBeEmpty();
+      // Known failure: the cleared prefix stays, so fail in 5 s instead of waiting 20 s.
+      await expect(screen.addPrefixToSpamSubjectInput, 'Spam subject prefix should be empty').toBeEmpty({
+        timeout: 5_000,
+      });
     });
   });
 });

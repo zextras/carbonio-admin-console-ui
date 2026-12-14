@@ -1,5 +1,5 @@
 import {expect} from '@playwright/test';
-import {openAdminTab, waitForNotificationHidden} from '../../../ApplicationLogic/Admin/adminActions';
+import {clickAndAwaitNotification, openAdminTab} from '../../../ApplicationLogic/Admin/adminActions';
 import {accountApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/AccountAPI';
 import {baseAdminApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/BaseAdminAPI';
 import {cosApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/CosApi';
@@ -121,16 +121,22 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
     });
     await accountsList.chooseAccountName(testUser);
     await domainsUserNameModal(adminPage).deleteButton.click();
-    await domainsDeleteAccountModal(adminPage, testUser).deleteButton.click();
-    await waitForNotificationHidden(adminPage);
+    await clickAndAwaitNotification(
+      adminPage,
+      domainsDeleteAccountModal(adminPage, testUser).deleteButton,
+      notifications.accountRemoved,
+    );
     await menu.restoreAccountItem.click();
     const restoreList = domainsRestoreAccountList(adminPage);
     await restoreList.selectDeletedAccount(testUser);
     await restoreList.nextButton.click();
     await restoreList.selectEmailAddressAndDomain(testUser.split('@')[0], server.domain);
     await restoreList.nextButton.click();
-    await restoreList.restoreAccountButton.click();
-    await waitForNotificationHidden(adminPage);
+    await clickAndAwaitNotification(
+      adminPage,
+      restoreList.restoreAccountButton,
+      notifications.accountRestoreQueued,
+    );
     await menu.accountsItem.click();
     await accountsList.searchInput.click();
     await accountsList.searchInput.fill(testUser);

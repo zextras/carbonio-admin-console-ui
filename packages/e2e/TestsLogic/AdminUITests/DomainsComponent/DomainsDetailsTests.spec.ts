@@ -13,7 +13,7 @@ import {loginPage, openEndUserLoginPage} from '../../../ApplicationLogic/Applica
 import {test as base} from '../../fixtures';
 import {reloadAndExpectEndUserDarkTheme, setEndUserDarkModeViaSettings} from '../../uiHelpers/darkModeHelpers';
 import {uniquePrefix} from '../../uniquePrefix';
-import {DarkModeOverriddenByUserPreference} from '../knownIssues';
+import {DarkModeOverriddenByUserPreference, KnownIssueTimeout} from '../knownIssues';
 
 const test = base.extend({
   adminPage: async ({adminPage, server}, use) => {
@@ -165,9 +165,9 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
   test('ATC02-02-10. Details: Set Max mailbox quota for the Mails in GB. @AdminTests', async ({adminPage}) => {
     test.fail(true, 'No Mailbox Quota in Details list in Domain side menu');
     const menu = domainsSideMenu(adminPage);
-    // Known failure: the entry is missing, so fail in 5 s instead of waiting 20 s for the click.
+    // Known failure: the entry is missing, so fail at once instead of waiting 20 s for it.
     await expect(menu.mailboxQuotaItem, 'Mailbox Quota should be in the Details list').toBeVisible({
-      timeout: 5_000,
+      timeout: KnownIssueTimeout,
     });
     await menu.mailboxQuotaItem.click();
     const quota = domainsDetailsMailboxQuota(adminPage);

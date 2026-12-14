@@ -1,7 +1,7 @@
 import {type Page} from '@playwright/test';
 
-// Names from restore-delete-account-*.tsx: ATC02-04-05 is test.fail (stops at the disabled
-// "Filter Account List" input).
+// Names from restore-delete-account-*.tsx. ATC02-04-05 is test.fail: it stops on the "Filter Account List"
+// input, which stays disabled.
 export function domainsRestoreAccountList(page: Page) {
   const dropdownContainer = page.getByRole('listbox');
   const accountsTable = page.getByRole('table', {name: 'Restore Account', exact: true});
@@ -15,7 +15,9 @@ export function domainsRestoreAccountList(page: Page) {
   const domainInput = page.getByRole('combobox', {name: 'Domain', exact: true});
 
   async function selectDeletedAccount(name: string) {
-    await filterAccountList.click();
+    // Known failure (ATC02-04-05): the list of deleted accounts never loads and the input stays disabled. The
+    // list arrives with a later request, so wait 5 s for it instead of the 20 s of an action.
+    await filterAccountList.click({timeout: 5_000});
     await filterAccountList.fill(name);
     await accountRow(name).click();
   }

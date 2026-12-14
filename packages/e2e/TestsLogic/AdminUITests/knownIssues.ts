@@ -20,3 +20,8 @@ export const AccountConfigHidesChatAndFiles =
 
 export const DarkModeOverriddenByUserPreference =
   'CO-5035: the shell gives the account carbonioPrefDarkMode priority over the domain and global carbonioWebUiDarkMode, and every account has one (the default COS sets auto, and the test user is set to disabled), so enabling dark mode in White-label Settings has no effect.';
+
+// How long the check of a known issue waits for what the bug keeps from showing. The check is the canary of
+// its fix, so while the bug is there it only costs time. One second is enough for what comes with the render
+// of its screen; what arrives with a later request keeps waiting 5 s.
+export const KnownIssueTimeout = 1_000;
