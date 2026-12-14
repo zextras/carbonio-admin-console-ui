@@ -407,7 +407,7 @@ describe('CreateAccount API Integration (browser)', () => {
       expect.arrayContaining([
         expect.objectContaining({ n: 'givenName', _content: 'John' }),
         expect.objectContaining({ n: 'sn', _content: 'Doe' }),
-        expect.objectContaining({ n: 'displayName' }),
+        expect.objectContaining({ n: 'displayName', _content: 'John Doe' }),
       ]),
     );
   });

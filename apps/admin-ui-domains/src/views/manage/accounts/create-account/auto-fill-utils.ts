@@ -42,3 +42,10 @@ export function getEffectiveUserName(values: CreateAccountFormValues): string {
   }
   return computeAutoFillUserName(values) ?? '';
 }
+
+export function getEffectiveDisplayName(values: CreateAccountFormValues): string {
+  if (values.changeDisplayNameBool) {
+    return values.displayName;
+  }
+  return computeAutoFillDisplayName(values);
+}

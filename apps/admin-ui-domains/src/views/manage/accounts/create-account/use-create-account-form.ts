@@ -16,7 +16,7 @@ import { useCreateAccount } from '../../../../services/use-create-account';
 import { useGenerateTotp } from '../../../../services/use-otp-mutations';
 import { generateSnackbarFromError } from '../../../../utils/generate-snackbar-error';
 import type { AccountRowItem } from '../account-row';
-import { getEffectiveUserName } from './auto-fill-utils';
+import { getEffectiveDisplayName, getEffectiveUserName } from './auto-fill-utils';
 import { CREATE_ACCOUNT_DEFAULT_VALUES } from './create-account-constants';
 import { createAccountSchema } from './create-account-schema';
 import type {
@@ -40,7 +40,7 @@ function buildCreateAccountAttributes(value: CreateAccountFormValues): Record<st
     zimbraPrefLocale: value.zimbraPrefLocale,
     zimbraPrefTimeZoneId: value.zimbraPrefTimeZoneId,
     zimbraNotes: value.zimbraNotes,
-    displayName: value.displayName,
+    displayName: getEffectiveDisplayName(value),
     zimbraCOSId: value.defaultCOS ? '' : value.zimbraCOSId,
     description: value.description,
     telephoneNumber: value.telephoneNumber,
