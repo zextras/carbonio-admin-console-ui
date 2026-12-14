@@ -19,11 +19,11 @@ import { getQueryClient, Wrapper, WrapperProps } from './wrapper';
 export const LocationDisplay = () => {
   const location = useLocation();
   return (
-    <div data-testid="location" role="status" aria-label="location">
+    <output data-testid="location" aria-label="location">
       {location.pathname}
       {location.search}
       {location.hash}
-    </div>
+    </output>
   );
 };
 
