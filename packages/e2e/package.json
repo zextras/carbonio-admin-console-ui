@@ -3,7 +3,8 @@
   "private": true,
   "description": "End-to-end tests of the admin console against a real Carbonio server",
   "scripts": {
-    "e2e": "playwright test",
+    "e2e": "playwright test --grep-invert @shallow",
+    "e2e:shallow": "playwright test",
     "e2e:browsers": "playwright install chromium",
     "e2e:report": "playwright show-report",
     "lint:e2e": "eslint TestsLogic ApplicationLogic",

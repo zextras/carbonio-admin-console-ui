@@ -11,7 +11,7 @@ const test = base.extend({
 });
 
 test.describe('Admin. Notifications tests. @AdminTests', () => {
-  test('ATC09-01-01. Check Notifications tab to be opened @AdminTests', async ({adminPage}) => {
+  test('ATC09-01-01. Check Notifications tab to be opened @AdminTests @shallow', async ({adminPage}) => {
     const screen = notifications(adminPage);
     await expect(screen.notificationsList, 'Title Notifications list should be visible').toBeVisible();
     await expect(screen.notificationsTable, 'All notifications list should be visible').toBeVisible();

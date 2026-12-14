@@ -16,7 +16,7 @@ const test = base.extend({
   },
 });
 
-test.describe('Admin. Backup tests. @AdminTests', () => {
+test.describe('Admin. Backup tests. @AdminTests @shallow', () => {
   test('ATC08-01-01. Check Servers List title to be visible. Title should be visible', async ({adminPage}) => {
     await expect(backupServersList(adminPage).title, 'Title should be visible').toBeVisible();
   });

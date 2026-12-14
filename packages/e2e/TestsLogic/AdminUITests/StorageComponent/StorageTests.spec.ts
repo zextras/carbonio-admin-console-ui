@@ -14,7 +14,7 @@ const test = base.extend({
   },
 });
 
-test.describe('Admin. Storage tests. @AdminTests', () => {
+test.describe('Admin. Storage tests. @AdminTests @shallow', () => {
   test('ATC03-02-01. Open Storage Tab. All lists should be visible. @smoke @AdminTests', async ({adminPage}) => {
     const menu = storageSideMenu(adminPage);
     await expect(menu.globalServersHeader, 'Global Servers list header should be visible').toBeVisible();

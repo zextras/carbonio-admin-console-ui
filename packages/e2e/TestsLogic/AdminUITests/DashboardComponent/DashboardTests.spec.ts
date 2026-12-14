@@ -16,7 +16,7 @@ const test = base.extend({
   },
 });
 
-test.describe('Admin. Dashboard tests. @AdminTests', () => {
+test.describe('Admin. Dashboard tests. @AdminTests @shallow', () => {
   const surname = 'kushwaha';
   const name = 'vikas$';
 

@@ -177,34 +177,34 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
     await expect(quota.maxMailboxQuotaForTheMailsGbInput).toHaveValue(new RegExp(`^${GBNumber}`));
   });
 
-  test('ATC02-02-11. Verify "Authentication" header title should be visible', async ({adminPage}) => {
+  test('ATC02-02-11. Verify "Authentication" header title should be visible @shallow', async ({adminPage}) => {
     await domainsSideMenu(adminPage).authenticationItem.click();
     await expect(domainsAuth(adminPage).title, 'Header title should be visible').toBeVisible();
   });
 
-  test('ATC02-02-12. Verify "Auth Method" dropdown list should be visible', async ({adminPage}) => {
+  test('ATC02-02-12. Verify "Auth Method" dropdown list should be visible @shallow', async ({adminPage}) => {
     await domainsSideMenu(adminPage).authenticationItem.click();
     const auth = domainsAuth(adminPage);
     await auth.authMethodDropdown.click();
     await expect(auth.dropdownContainer, 'Dropdown list should be visible').toBeVisible();
   });
 
-  test('ATC02-02-13. Verify toggles are enabled by default', async ({adminPage}) => {
+  test('ATC02-02-13. Verify toggles are enabled by default @shallow', async ({adminPage}) => {
     await domainsSideMenu(adminPage).authenticationItem.click();
     await domainsAuth(adminPage).checkDefaultToggleStates();
   });
 
-  test('ATC02-02-14. Verify "LOGIN AND VERIFY" button should be visible', async ({adminPage}) => {
+  test('ATC02-02-14. Verify "LOGIN AND VERIFY" button should be visible @shallow', async ({adminPage}) => {
     await domainsSideMenu(adminPage).authenticationItem.click();
     await expect(domainsAuth(adminPage).loginAndVerifyButton, '"LOGIN AND VERIFY" button should be visible').toBeVisible();
   });
 
-  test('ATC02-02-15. Verify inputs should be visible', async ({adminPage}) => {
+  test('ATC02-02-15. Verify inputs should be visible @shallow', async ({adminPage}) => {
     await domainsSideMenu(adminPage).authenticationItem.click();
     await domainsAuth(adminPage).checkInputsVisibility();
   });
 
-  test('ATC02-02-16. Verify SAML action buttons should be visible', async ({adminPage}) => {
+  test('ATC02-02-16. Verify SAML action buttons should be visible @shallow', async ({adminPage}) => {
     await domainsSideMenu(adminPage).samlItem.click();
     const saml = domainsDetailsSaml(adminPage);
     await expect(saml.importButton, 'IMPORT button should be visible').toBeVisible();
@@ -213,12 +213,12 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
     await expect(saml.deleteConfigurationButton, 'DELETE CONFIGURATION button should be visible').toBeVisible();
   });
 
-  test('ATC02-02-17. Verify SAML inputs should be visible', async ({adminPage}) => {
+  test('ATC02-02-17. Verify SAML inputs should be visible @shallow', async ({adminPage}) => {
     await domainsSideMenu(adminPage).samlItem.click();
     await domainsDetailsSaml(adminPage).checkInputsVisibility();
   });
 
-  test('ATC02-02-18. Verify SAML attribute buttons should be visible', async ({adminPage}) => {
+  test('ATC02-02-18. Verify SAML attribute buttons should be visible @shallow', async ({adminPage}) => {
     await domainsSideMenu(adminPage).samlItem.click();
     const saml = domainsDetailsSaml(adminPage);
     await expect(saml.addButton, 'ADD button should be visible').toBeVisible();
@@ -226,17 +226,17 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
     await expect(saml.removeButton, 'REMOVE button should be visible').toBeVisible();
   });
 
-  test('ATC02-02-19. Verify "Allow Unsecure" toggle state by default', async ({adminPage}) => {
+  test('ATC02-02-19. Verify "Allow Unsecure" toggle state by default @shallow', async ({adminPage}) => {
     await domainsSideMenu(adminPage).samlItem.click();
     await domainsDetailsSaml(adminPage).checkDefaultToggleStates();
   });
 
-  test('ATC02-02-20. Verify SAML table should be visible', async ({adminPage}) => {
+  test('ATC02-02-20. Verify SAML table should be visible @shallow', async ({adminPage}) => {
     await domainsSideMenu(adminPage).samlItem.click();
     await expect(domainsDetailsSaml(adminPage).samlTable, 'SAML table should be visible').toBeVisible();
   });
 
-  test('ATC02-02-21. Verify "Virtual Hosts" and "Certificate" header titles should be visible @AdminTests', async ({
+  test('ATC02-02-21. Verify "Virtual Hosts" and "Certificate" header titles should be visible @AdminTests @shallow', async ({
     adminPage,
   }) => {
     await domainsSideMenu(adminPage).virtualHostsAndCertificateItem.click();
@@ -245,7 +245,7 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
     await expect(vhosts.certificate, 'Certificate header title should be visible').toBeVisible();
   });
 
-  test('ATC02-02-22. Verify Virtual Hosts input should be visible @AdminTests', async ({adminPage}) => {
+  test('ATC02-02-22. Verify Virtual Hosts input should be visible @AdminTests @shallow', async ({adminPage}) => {
     await domainsSideMenu(adminPage).virtualHostsAndCertificateItem.click();
     await expect(
       domainsVirtualHostsAndCertificates(adminPage).virtualHostNameInput,
@@ -253,7 +253,7 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
     ).toBeVisible();
   });
 
-  test('ATC02-02-23. Verify Certificate action buttons should be visible @AdminTests', async ({adminPage}) => {
+  test('ATC02-02-23. Verify Certificate action buttons should be visible @AdminTests @shallow', async ({adminPage}) => {
     await domainsSideMenu(adminPage).virtualHostsAndCertificateItem.click();
     const vhosts = domainsVirtualHostsAndCertificates(adminPage);
     await expect(vhosts.addVirtualHostButton, 'ADD button should be visible').toBeVisible();
@@ -263,12 +263,12 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
     await expect(vhosts.removeCertificateButton, 'REMOVE button should be visible').toBeVisible();
   });
 
-  test('ATC02-02-24. Verify Certificate read-only labels should be visible @AdminTests', async ({adminPage}) => {
+  test('ATC02-02-24. Verify Certificate read-only labels should be visible @AdminTests @shallow', async ({adminPage}) => {
     await domainsSideMenu(adminPage).virtualHostsAndCertificateItem.click();
     await domainsVirtualHostsAndCertificates(adminPage).checkCertificateLabelsVisible();
   });
 
-  test('ATC02-02-25. Verify Virtual Hosts table header title should be visible @AdminTests', async ({adminPage}) => {
+  test('ATC02-02-25. Verify Virtual Hosts table header title should be visible @AdminTests @shallow', async ({adminPage}) => {
     await domainsSideMenu(adminPage).virtualHostsAndCertificateItem.click();
     await expect(
       domainsVirtualHostsAndCertificates(adminPage).virtualHostNameHeader,

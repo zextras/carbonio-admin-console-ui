@@ -190,12 +190,12 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
     });
   });
 
-  test('ATC02-03-12. Quarantine. Verify header title should be visible @AdminTests', async ({adminPage}) => {
+  test('ATC02-03-12. Quarantine. Verify header title should be visible @AdminTests @shallow', async ({adminPage}) => {
     await domainsSideMenu(adminPage).quarantineItem.click();
     await expect(domainsQuarantine(adminPage).title, 'Quarantine header title should be visible').toBeVisible();
   });
 
-  test('ATC02-03-13. Quarantine. Verify action buttons should be visible @AdminTests', async ({adminPage}) => {
+  test('ATC02-03-13. Quarantine. Verify action buttons should be visible @AdminTests @shallow', async ({adminPage}) => {
     await domainsSideMenu(adminPage).quarantineItem.click();
     const quarantine = domainsQuarantine(adminPage);
     await expect(
@@ -205,19 +205,19 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
     await expect(quarantine.refreshListButton, 'Refresh list button should be visible').toBeVisible();
   });
 
-  test('ATC02-03-14. Quarantine. Verify inputs are not empty by default @AdminTests', async ({adminPage, server}) => {
+  test('ATC02-03-14. Quarantine. Verify inputs are not empty by default @AdminTests @shallow', async ({adminPage, server}) => {
     const quarantineAccount = await baseAdminApi(adminPage, server.domain).getConfigValue('zimbraAmavisQuarantineAccount');
     expect(quarantineAccount, 'setupEnvironment should have configured a quarantine account').not.toBe('');
     await domainsSideMenu(adminPage).quarantineItem.click();
     await domainsQuarantine(adminPage).checkInputsNotEmpty(quarantineAccount);
   });
 
-  test('ATC02-03-15. Quarantine. Verify Messages table should be visible @AdminTests', async ({adminPage}) => {
+  test('ATC02-03-15. Quarantine. Verify Messages table should be visible @AdminTests @shallow', async ({adminPage}) => {
     await domainsSideMenu(adminPage).quarantineItem.click();
     await expect(domainsQuarantine(adminPage).messagesTable, 'Messages table should be visible').toBeVisible();
   });
 
-  test('ATC02-03-16. ActiveSync. Verify header titles should be visible @AdminTests', async ({adminPage}) => {
+  test('ATC02-03-16. ActiveSync. Verify header titles should be visible @AdminTests @shallow', async ({adminPage}) => {
     await domainsSideMenu(adminPage).globalActiveSyncItem.click();
     const activeSync = domainsActiveSync(adminPage);
     await expect(activeSync.title, 'ActiveSync header title should be visible').toBeVisible();
@@ -227,25 +227,25 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
     ).toBeVisible();
   });
 
-  test('ATC02-03-17. ActiveSync. Verify action buttons should be visible @AdminTests', async ({adminPage}) => {
+  test('ATC02-03-17. ActiveSync. Verify action buttons should be visible @AdminTests @shallow', async ({adminPage}) => {
     await domainsSideMenu(adminPage).globalActiveSyncItem.click();
     const activeSync = domainsActiveSync(adminPage);
     await expect(activeSync.restartJailButton, 'RESTART JAIL button should be visible').toBeVisible();
     await expect(activeSync.purgeActiveSyncButton, 'PURGE ACTIVESYNC button should be visible').toBeVisible();
   });
 
-  test('ATC02-03-18. ActiveSync. Verify Mobile DOS Protection toggle default state @AdminTests', async ({adminPage}) => {
+  test('ATC02-03-18. ActiveSync. Verify Mobile DOS Protection toggle default state @AdminTests @shallow', async ({adminPage}) => {
     await domainsSideMenu(adminPage).globalActiveSyncItem.click();
     const activeSync = domainsActiveSync(adminPage);
     await activeSync.expectToggleDisabled(activeSync.enableMobileDosProtectionServiceSwitch);
   });
 
-  test('ATC02-03-19. ActiveSync. Verify inputs are not empty by default @AdminTests', async ({adminPage}) => {
+  test('ATC02-03-19. ActiveSync. Verify inputs are not empty by default @AdminTests @shallow', async ({adminPage}) => {
     await domainsSideMenu(adminPage).globalActiveSyncItem.click();
     await domainsActiveSync(adminPage).checkInputsNotEmpty();
   });
 
-  test('ATC02-03-20. 2-Factor-Authentication. Verify header titles should be visible @AdminTests', async ({
+  test('ATC02-03-20. 2-Factor-Authentication. Verify header titles should be visible @AdminTests @shallow', async ({
     adminPage,
   }) => {
     await domainsSideMenu(adminPage).twoFactorAuthenticationItem.click();
@@ -254,7 +254,7 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
     await expect(twoFa.configurationTitle, 'Configuration header title should be visible').toBeVisible();
   });
 
-  test('ATC02-03-21. 2-Factor-Authentication. Verify action button should be visible @AdminTests', async ({
+  test('ATC02-03-21. 2-Factor-Authentication. Verify action button should be visible @AdminTests @shallow', async ({
     adminPage,
   }) => {
     await domainsSideMenu(adminPage).twoFactorAuthenticationItem.click();
@@ -264,14 +264,14 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
     ).toBeVisible();
   });
 
-  test('ATC02-03-22. 2-Factor-Authentication. Verify all services list items should be visible @AdminTests', async ({
+  test('ATC02-03-22. 2-Factor-Authentication. Verify all services list items should be visible @AdminTests @shallow', async ({
     adminPage,
   }) => {
     await domainsSideMenu(adminPage).twoFactorAuthenticationItem.click();
     await domainsTwoFactorAuthentication(adminPage).checkAllServicesVisible();
   });
 
-  test('ATC02-03-23. 2-Factor-Authentication. Verify configuration input should be visible @AdminTests', async ({
+  test('ATC02-03-23. 2-Factor-Authentication. Verify configuration input should be visible @AdminTests @shallow', async ({
     adminPage,
   }) => {
     await domainsSideMenu(adminPage).twoFactorAuthenticationItem.click();
@@ -281,7 +281,7 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
     ).toBeVisible();
   });
 
-  test('ATC02-03-24. Services. Verify header title and service description should be visible @AdminTests', async ({
+  test('ATC02-03-24. Services. Verify header title and service description should be visible @AdminTests @shallow', async ({
     adminPage,
   }) => {
     await domainsSideMenu(adminPage).servicesItem.click();
@@ -291,29 +291,29 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
     await expect(services.portInfo, 'Port information should be visible').toBeVisible();
   });
 
-  test('ATC02-03-25. Services. Verify LDAP address book status is running by default @AdminTests', async ({
+  test('ATC02-03-25. Services. Verify LDAP address book status is running by default @AdminTests @shallow', async ({
     adminPage,
   }) => {
     await domainsSideMenu(adminPage).servicesItem.click();
     await domainsServices(adminPage).checkServiceIsRunning();
   });
 
-  test('ATC02-03-26. Services. Verify action button STOP SERVICE should be visible @AdminTests', async ({adminPage}) => {
+  test('ATC02-03-26. Services. Verify action button STOP SERVICE should be visible @AdminTests @shallow', async ({adminPage}) => {
     await domainsSideMenu(adminPage).servicesItem.click();
     await expect(domainsServices(adminPage).stopServiceButton, 'STOP SERVICE button should be visible').toBeVisible();
   });
 
-  test('ATC02-03-27. Settings. Verify header title should be visible @AdminTests', async ({adminPage, server}) => {
+  test('ATC02-03-27. Settings. Verify header title should be visible @AdminTests @shallow', async ({adminPage, server}) => {
     await domainsSideMenu(adminPage).settingsItem.click();
     await expect(domainsSettings(adminPage, server.domain).title, 'Settings header title should be visible').toBeVisible();
   });
 
-  test('ATC02-03-28. Settings. Verify inputs are not empty by default @AdminTests', async ({adminPage, server}) => {
+  test('ATC02-03-28. Settings. Verify inputs are not empty by default @AdminTests @shallow', async ({adminPage, server}) => {
     await domainsSideMenu(adminPage).settingsItem.click();
     await domainsSettings(adminPage, server.domain).checkInputsNotEmpty();
   });
 
-  test('ATC02-03-29. Settings. Verify toggles default state @AdminTests', async ({adminPage, server}) => {
+  test('ATC02-03-29. Settings. Verify toggles default state @AdminTests @shallow', async ({adminPage, server}) => {
     await domainsSideMenu(adminPage).settingsItem.click();
     await domainsSettings(adminPage, server.domain).checkDefaultToggleStates();
   });

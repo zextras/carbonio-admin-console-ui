@@ -84,7 +84,7 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
     }
   });
 
-  test('ATC02-06-01. Verify delegated domain admin is visible in the accounts list', async ({adminPage, server, admin}) => {
+  test('ATC02-06-01. Verify delegated domain admin is visible in the accounts list @shallow', async ({adminPage, server, admin}) => {
     const menu = domainsSideMenu(adminPage);
     await menu.selectDomain(server.domain);
     await menu.delegatedDomainAdminsItem.click();
@@ -112,7 +112,7 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
     },
   );
 
-  test('ATC02-06-03 Verify delegated domain admin modal opens when clicking on an account', async ({
+  test('ATC02-06-03 Verify delegated domain admin modal opens when clicking on an account @shallow', async ({
     adminPage,
     server,
     admin,

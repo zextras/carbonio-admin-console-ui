@@ -12,7 +12,7 @@ const test = base.extend({
   },
 });
 
-test.describe('Admin. Subscription. @AdminTests', () => {
+test.describe('Admin. Subscription. @AdminTests @shallow', () => {
   const AddonNames = {
     activeSync: 'ActiveSync',
     userReplica: 'UserReplica',

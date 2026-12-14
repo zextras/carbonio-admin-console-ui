@@ -77,14 +77,14 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
     }
   });
 
-  test('ATC02-04-01. Open Domains Tab. All lists should be visible. @smoke @AdminTests', async ({adminPage}) => {
+  test('ATC02-04-01. Open Domains Tab. All lists should be visible. @smoke @AdminTests @shallow', async ({adminPage}) => {
     const menu = domainsSideMenu(adminPage);
     await expect(menu.globalHeader, 'Global list header should be visible').toBeVisible();
     await expect(menu.detailsHeader, 'Details list header should be visible').toBeVisible();
     await expect(menu.manageHeader, 'Manage list header should be visible').toBeVisible();
   });
 
-  test('ATC02-04-02. Click on Show Domains Button. Domains list dropdown should be visible @AdminTests', async ({
+  test('ATC02-04-02. Click on Show Domains Button. Domains list dropdown should be visible @AdminTests @shallow', async ({
     adminPage,
     server,
   }) => {
@@ -95,7 +95,7 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
 
   // Picking a domain opens its Accounts list (carbonio-admin-console-ui f98586127, "navigate to accounts view on
   // domain select").
-  test('ATC02-04-03. Select first domain from dropdown. Domain accounts list should be visible @smoke @AdminTests', async ({
+  test('ATC02-04-03. Select first domain from dropdown. Domain accounts list should be visible @smoke @AdminTests @shallow', async ({
     adminPage,
     server,
   }) => {
@@ -103,7 +103,7 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
     await expect(domainsAccountsList(adminPage).title, 'The domain accounts list should be visible').toBeVisible();
   });
 
-  test('ATC02-04-04. Click on Domains tab. Domain list should be visible @smoke @AdminTests', async ({adminPage}) => {
+  test('ATC02-04-04. Click on Domains tab. Domain list should be visible @smoke @AdminTests @shallow', async ({adminPage}) => {
     await domainsSideMenu(adminPage).domainsItem.click();
     await expect(domainsList(adminPage).domainsListTable, 'Domains list should be visible').toBeVisible();
   });
@@ -262,7 +262,7 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
     });
   });
 
-  test('ATC02-04-09. Verify "Global Address List" header title should be visible', async ({adminPage, server}) => {
+  test('ATC02-04-09. Verify "Global Address List" header title should be visible @shallow', async ({adminPage, server}) => {
     const menu = domainsSideMenu(adminPage);
     await menu.selectDomain(server.domain);
     await menu.globalAddressListItem.click();
@@ -272,7 +272,7 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
     ).toBeVisible();
   });
 
-  test('ATC02-04-10. Verify GAL action buttons should be visible', async ({adminPage, server}) => {
+  test('ATC02-04-10. Verify GAL action buttons should be visible @shallow', async ({adminPage, server}) => {
     const menu = domainsSideMenu(adminPage);
     await menu.selectDomain(server.domain);
     await menu.globalAddressListItem.click();
@@ -282,7 +282,7 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
     await expect(gal.deleteButton, 'Delete button should be visible').toBeVisible();
   });
 
-  test('ATC02-04-11. Verify GAL Sync Accounts table should be visible', async ({adminPage, server}) => {
+  test('ATC02-04-11. Verify GAL Sync Accounts table should be visible @shallow', async ({adminPage, server}) => {
     const menu = domainsSideMenu(adminPage);
     await menu.selectDomain(server.domain);
     await menu.globalAddressListItem.click();
@@ -292,14 +292,14 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
     ).toBeVisible();
   });
 
-  test('ATC02-04-12. Verify all inputs are populated with default values', async ({adminPage, server}) => {
+  test('ATC02-04-12. Verify all inputs are populated with default values @shallow', async ({adminPage, server}) => {
     const menu = domainsSideMenu(adminPage);
     await menu.selectDomain(server.domain);
     await menu.globalAddressListItem.click();
     await domainsGlobalAddressList(adminPage).checkDefaultInputValues();
   });
 
-  test('ATC02-04-13. Verify "CHANGE TO" dropdown list should be visible', async ({adminPage, server}) => {
+  test('ATC02-04-13. Verify "CHANGE TO" dropdown list should be visible @shallow', async ({adminPage, server}) => {
     const menu = domainsSideMenu(adminPage);
     await menu.selectDomain(server.domain);
     await menu.globalAddressListItem.click();
@@ -308,7 +308,7 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
     await expect(gal.changeToMenu, 'Dropdown list should be visible').toBeVisible();
   });
 
-  test('ATC02-04-14. Verify "Interval" dropdown list should be visible', async ({adminPage, server}) => {
+  test('ATC02-04-14. Verify "Interval" dropdown list should be visible @shallow', async ({adminPage, server}) => {
     const menu = domainsSideMenu(adminPage);
     await menu.selectDomain(server.domain);
     await menu.globalAddressListItem.click();

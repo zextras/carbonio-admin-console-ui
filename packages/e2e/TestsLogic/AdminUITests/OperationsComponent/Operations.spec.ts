@@ -10,7 +10,7 @@ const test = base.extend({
   },
 });
 
-test.describe('Admin. Operation tests. @AdminTests', () => {
+test.describe('Admin. Operation tests. @AdminTests @shallow', () => {
   test('ATC14-01-01. Verify Operations main title is visible', async ({adminPage}) => {
     await expect(operations(adminPage).homeTitle, 'Main Operations title should be visible').toBeVisible();
   });

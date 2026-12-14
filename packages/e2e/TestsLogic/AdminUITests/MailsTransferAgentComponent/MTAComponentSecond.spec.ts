@@ -14,7 +14,7 @@ const test = base.extend({
   },
 });
 
-test.describe('Admin. Mail Transfer Agent Test. @AdminTests', () => {
+test.describe('Admin. Mail Transfer Agent Test. @AdminTests @shallow', () => {
   test('ATC12-01-31. Advanced. Verify "Advanced" header title should be visible', async ({adminPage}) => {
     await mailTransferAgentSideMenu(adminPage).advanced.click();
     await expect(advancedMta(adminPage).title, '"Advanced" header title should be visible').toBeVisible();

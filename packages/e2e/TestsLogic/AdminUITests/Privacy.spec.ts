@@ -57,7 +57,7 @@ test.describe('Admin. Privacy Settings. @AdminTests', () => {
   // The tests switch the same three server-wide privacy settings.
   test.describe.configure({mode: 'default', lock: 'privacy-toggles'});
 
-  test('ATC07-01-01. Check Privacy tab to be opened @AdminTests', async ({adminPage}) => {
+  test('ATC07-01-01. Check Privacy tab to be opened @AdminTests @shallow', async ({adminPage}) => {
     await expect(privacy(adminPage).title).toBeVisible();
   });
 

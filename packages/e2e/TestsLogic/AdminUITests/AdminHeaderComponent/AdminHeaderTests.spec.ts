@@ -12,7 +12,7 @@ const test = base.extend({
   },
 });
 
-test.describe('Admin. Header tests. @AdminTests', () => {
+test.describe('Admin. Header tests. @AdminTests @shallow', () => {
   test('ATC11-01-01. Verify Create button is visible in Admin Header. @smoke @AdminTests', async ({adminPage}) => {
     await expect(adminHeaderMenu(adminPage).createButton, 'Create button should be visible').toBeVisible();
   });

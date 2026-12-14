@@ -10,7 +10,7 @@ const test = base.extend({
   },
 });
 
-test.describe('Admin. Legal Hold tests. @AdminTests', () => {
+test.describe('Admin. Legal Hold tests. @AdminTests @shallow', () => {
   test('ATC13-01-01. Check Legal Hold tab to be opened', async ({adminPage}) => {
     await expect(legalHold(adminPage).title, 'Title Legal Hold should be visible').toBeVisible();
   });

@@ -17,7 +17,7 @@ const test = base.extend({
   },
 });
 
-test.describe('Admin. Server Details tests. @AdminTests', () => {
+test.describe('Admin. Server Details tests. @AdminTests @shallow', () => {
   test('ATC03-01-01. Select Server. Server details should be visible. @smoke @AdminTests', async ({adminPage}) => {
     const menu = storageSideMenu(adminPage);
     await expect(menu.dataVolumesItem, 'Data Volumes chapter should be visible').toBeVisible();

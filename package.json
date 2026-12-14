@@ -32,6 +32,7 @@
     "lint:fix": "turbo run lint:fix",
     "lint:inspect": "eslint-config-inspector",
     "e2e": "pnpm --filter @zextras/admin-ui-e2e e2e --project=chromium",
+    "e2e:shallow": "pnpm --filter @zextras/admin-ui-e2e e2e:shallow --project=chromium",
     "e2e:report": "pnpm --filter @zextras/admin-ui-e2e e2e:report",
     "lint:e2e": "pnpm --filter @zextras/admin-ui-e2e lint:e2e",
     "msw:init": "msw init",

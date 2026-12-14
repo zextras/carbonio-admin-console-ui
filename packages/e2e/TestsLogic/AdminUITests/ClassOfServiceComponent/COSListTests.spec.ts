@@ -22,7 +22,7 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await cosApi(adminPage, server.domain).deleteAllCustomCos();
   });
 
-  test('ATC05-01-01. Verify COS List is visible after clicking on COS List tab @AdminTests', async ({adminPage}) => {
+  test('ATC05-01-01. Verify COS List is visible after clicking on COS List tab @AdminTests @shallow', async ({adminPage}) => {
     await openAdminTab(adminPage, 'classOfService');
     const list = cosList(adminPage);
     await expect(list.cosListTable, 'COS List table should be visible').toBeVisible();

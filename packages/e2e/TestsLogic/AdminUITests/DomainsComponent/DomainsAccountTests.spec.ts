@@ -64,7 +64,7 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
       await wizard.surnameInput.fill(surname);
     });
 
-    test('ATC02-01-02. Display Name is auto-filled from Name and Surname in Create Account wizard @AdminTests', async ({
+    test('ATC02-01-02. Display Name is auto-filled from Name and Surname in Create Account wizard @AdminTests @shallow', async ({
       adminPage,
     }) => {
       await expect(
