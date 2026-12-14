@@ -72,7 +72,7 @@ const openMenu = async (): Promise<void> => {
 	await page.getByRole('button', { name: 'More options' }).click();
 };
 
-const changeTokenMenuItem = () => page.getByRole('button', { name: 'Change token' });
+const changeTokenMenuItem = () => page.getByRole('menuitem', { name: 'Change token' });
 
 describe('ActivationTokenSection', () => {
 	afterEach(() => {

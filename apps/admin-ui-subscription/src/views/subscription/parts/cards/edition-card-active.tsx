@@ -6,6 +6,7 @@
 
 import { theme } from '@zextras/ui-components';
 import { type LicenseV1SeatItem } from '@zextras/ui-shared';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { type EditionDisplayConfig } from '../sections/active-edition-section';
@@ -17,16 +18,17 @@ type EditionCardProps = {
 };
 
 export const EditionCardActive = ({ editions, config }: EditionCardProps) => {
+  const titleId = useId();
   const edition = editions.find((e) => e.name === config.name)!;
   const { t } = useTranslation();
   const activeLabel = t('label.active', 'Active').toUpperCase();
   const editionLabel = t(config.labelKey, config.labelDefault);
 
   return (
-    <div key={config.name} className={styles.editionCard}>
+    <section key={config.name} className={styles.editionCard} aria-labelledby={titleId}>
       <div className={styles.editionCardHeader}>
         <ds-icon icon={config.icon} size="1.5rem" />
-        <ds-text weight="bold" size="medium">
+        <ds-text weight="bold" size="medium" id={titleId}>
           {editionLabel}
         </ds-text>
         <span style={{ width: '0.5rem' }} />
@@ -42,6 +44,6 @@ export const EditionCardActive = ({ editions, config }: EditionCardProps) => {
           </ds-text>
         </div>
       </div>
-    </div>
+    </section>
   );
 };

@@ -5,11 +5,13 @@
  */
 
 import { useLicenseV1Info } from '@zextras/ui-shared';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import styles from './card.module.css';
 
 export const MaxVersion = () => {
+  const titleId = useId();
   const { t } = useTranslation();
 
   const title = t('core.subscription.maxCarbonioVersion', 'Max Carbonio Version');
@@ -20,13 +22,13 @@ export const MaxVersion = () => {
     license?.licenseType === 'perpetual' ? license.maxCarbonioVersion : undefined;
 
   return (
-    <div className={styles.card}>
-      <ds-text size="small" as="span" color="gray0">
+    <section className={styles.card} aria-labelledby={titleId}>
+      <ds-text size="small" as="span" color="gray0" id={titleId}>
         {title}
       </ds-text>
       <ds-text weight="bold" color="gray0" style={{ fontSize: '1.5rem' }}>
         {maxVersionAvailable}
       </ds-text>
-    </div>
+    </section>
   );
 };

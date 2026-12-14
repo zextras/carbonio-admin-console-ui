@@ -7,12 +7,14 @@
 import { theme } from '@zextras/ui-components';
 import { useLicenseV1Info } from '@zextras/ui-shared';
 import { format } from 'date-fns';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { DATE_FORMAT } from '../../constants';
 import styles from './card.module.css';
 
 export const SubscriptionStatus = () => {
+  const titleId = useId();
   const { t } = useTranslation();
 
   const { data: licenseData } = useLicenseV1Info();
@@ -20,8 +22,8 @@ export const SubscriptionStatus = () => {
   const startDateLabel = `${t('label.since', 'Since')} ${startDate}`;
 
   return (
-    <div className={styles.card}>
-      <ds-text size="small" as="span" color="gray0">
+    <section className={styles.card} aria-labelledby={titleId}>
+      <ds-text size="small" as="span" color="gray0" id={titleId}>
         {t('core.subscription.status', 'Subscription status')}
       </ds-text>
       <ds-badge color={theme.color.successBanner}>
@@ -30,6 +32,6 @@ export const SubscriptionStatus = () => {
         </ds-text>
       </ds-badge>
       <ds-text style={{ paddingTop: '1rem' }}>{startDateLabel}</ds-text>
-    </div>
+    </section>
   );
 };
