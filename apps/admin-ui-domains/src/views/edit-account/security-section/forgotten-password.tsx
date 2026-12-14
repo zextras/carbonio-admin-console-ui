@@ -5,7 +5,7 @@
  */
 import { useSelector } from '@tanstack/react-store';
 import { Container, Input, ListRow, Row, Select, Switch } from '@zextras/ui-components';
-import { ChangeEvent, useState } from 'react';
+import { ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { DISABLED, ENABLED } from '../../../constants';
@@ -22,7 +22,8 @@ export const ForgottenPassword = () => {
   const setAccountValues = useSetAccountValues();
   const toggleAccountValue = useToggleAccountValue();
   const [t] = useTranslation();
-  const [recoveryEmailError, setRecoveryEmailError] = useState<boolean>(false);
+  const recoveryEmail: string = values?.zimbraPrefPasswordRecoveryAddress ?? '';
+  const recoveryEmailError = recoveryEmail !== '' && !isValidEmail(recoveryEmail);
 
   const changeValue = (e: ChangeEvent<HTMLInputElement>) => {
     setAccountValues((prev: Record<string, any>) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -82,14 +83,7 @@ export const ForgottenPassword = () => {
                 backgroundColor="gray5"
                 label={t('label.user_recovery_email', 'User Recovery Email')}
                 value={values?.zimbraPrefPasswordRecoveryAddress || ''}
-                onChange={(e: ChangeEvent<HTMLInputElement>): void => {
-                  if (isValidEmail(e?.target?.value)) {
-                    changeValue(e);
-                    setRecoveryEmailError(false);
-                  } else {
-                    setRecoveryEmailError(true);
-                  }
-                }}
+                onChange={changeValue}
                 inputName="zimbraPrefPasswordRecoveryAddress"
                 description={t(
                   'label.enter_valid_email_address',

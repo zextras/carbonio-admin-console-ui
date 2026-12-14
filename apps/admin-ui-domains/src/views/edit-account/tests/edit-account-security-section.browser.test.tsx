@@ -390,6 +390,18 @@ describe('EditAccountSecuritySection (browser)', () => {
       setupEditAccountSecurityTest(wrapSecuritySection(overrides_recoveryContext));
       await expect.element(page.getByText('Forgotten Password', { exact: true })).toBeVisible();
     });
+
+    it('should let the admin type a recovery email character by character', async () => {
+      setupEditAccountSecurityTest(wrapSecuritySection({}));
+      const recoveryInput = page.getByRole('textbox', { name: /user recovery email/i });
+
+      await recoveryInput.fill('recovery@exam');
+      await expect.element(recoveryInput).toHaveValue('recovery@exam');
+      await expect.element(page.getByText('Enter valid email Address')).toBeVisible();
+
+      await recoveryInput.fill('recovery@example.com');
+      await expect.element(recoveryInput).toHaveValue('recovery@example.com');
+    });
   });
 
   describe('OTP and Backup Features', () => {

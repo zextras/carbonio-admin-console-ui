@@ -58,6 +58,7 @@ import { useSetAccountQuota } from '../../services/use-set-account-quota';
 import { useSetPassword } from '../../services/use-set-password';
 import { useSignatures } from '../../services/use-signatures';
 import { useUserSessions } from '../../services/use-user-sessions';
+import { isValidEmail } from '../utility/utils';
 import { type AccountFormContextValue, type AccountFormValues } from './account-form-context';
 import { invalidateAccountFormQueries } from './invalidate-account-form-queries';
 import { saveAliases } from './save/save-aliases';
@@ -315,6 +316,12 @@ export function useAccountFormProvider({
 
         if (!values.sn?.trim()) {
           errorSnackbar(t('label.surname_required', 'Surname is required'));
+          return;
+        }
+
+        const recoveryEmail = values.zimbraPrefPasswordRecoveryAddress?.trim();
+        if (recoveryEmail && !isValidEmail(recoveryEmail)) {
+          errorSnackbar(t('label.enter_valid_email_address', 'Enter valid email Address'));
           return;
         }
 
