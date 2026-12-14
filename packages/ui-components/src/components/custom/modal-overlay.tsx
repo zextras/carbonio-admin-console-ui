@@ -16,7 +16,7 @@ type ModalOverlayProps = {
 };
 
 export const ModalOverlay = ({ children, open, label, maxWidth }: ModalOverlayProps) => {
-  const ref = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     if (open) {
@@ -31,9 +31,9 @@ export const ModalOverlay = ({ children, open, label, maxWidth }: ModalOverlayPr
 
   return (
     <div className={styles.overlayContainer}>
-      <div
+      <dialog
         ref={ref}
-        role="dialog"
+        open={open}
         aria-modal="true"
         aria-label={label}
         className={styles.subOverlayContainer}
@@ -42,7 +42,7 @@ export const ModalOverlay = ({ children, open, label, maxWidth }: ModalOverlayPr
         }
       >
         {children}
-      </div>
+      </dialog>
     </div>
   );
 };

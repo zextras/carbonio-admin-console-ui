@@ -21,31 +21,34 @@ type DetailItemProps = {
 export const DetailItem = ({ label, value, labelAddon, actions, className }: DetailItemProps) => {
   const labelId = useId();
   const labelElement = (
-    <ds-text id={labelId} role="term" size="small" className={styles.detailLabel}>
-      {label}
-    </ds-text>
+    <dt id={labelId} className={styles.detailTerm}>
+      <ds-text size="small" className={styles.detailLabel}>
+        {label}
+      </ds-text>
+    </dt>
   );
 
   return (
-    <div
-      role="group"
+    <fieldset
       aria-labelledby={labelId}
       className={className ? `${styles.detailItem} ${className}` : styles.detailItem}
     >
-      {labelAddon ? (
-        <div className={styles.labelWithIcon}>
-          {labelElement}
-          {labelAddon}
+      <dl className={styles.detailList}>
+        {labelAddon ? (
+          <div className={styles.labelWithIcon}>
+            {labelElement}
+            {labelAddon}
+          </div>
+        ) : (
+          labelElement
+        )}
+        <div className={styles.detailValueRow}>
+          <dd className={styles.detailDefinition}>
+            <ds-text className={styles.detailValue}>{value}</ds-text>
+          </dd>
+          {actions}
         </div>
-      ) : (
-        labelElement
-      )}
-      <div className={styles.detailValueRow}>
-        <ds-text role="definition" className={styles.detailValue}>
-          {value}
-        </ds-text>
-        {actions}
-      </div>
-    </div>
+      </dl>
+    </fieldset>
   );
 };

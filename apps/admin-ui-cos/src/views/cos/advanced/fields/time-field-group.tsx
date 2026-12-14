@@ -48,7 +48,7 @@ export const TimeFieldGroup = ({
         const isDisabled = disabled || readonlyCOS;
         const error = getFieldErrorProps(field, isSubmitted, t, COS_VALIDATION_MESSAGES);
         return (
-          <div className="w-full" role="group" aria-label={label}>
+          <fieldset className="w-full min-w-0 m-0 p-0 border-0" aria-label={label}>
             <ListRow>
             <Container width="83%" crossAlignment="flex-start" padding={{ right: 'small' }}>
               <TextInput
@@ -77,7 +77,7 @@ export const TimeFieldGroup = ({
               />
             </Container>
             </ListRow>
-          </div>
+          </fieldset>
         );
       }}
     </form.Field>

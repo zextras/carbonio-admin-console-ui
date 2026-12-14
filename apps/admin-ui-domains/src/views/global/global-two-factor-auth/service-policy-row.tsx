@@ -48,7 +48,7 @@ export const ServicePolicyRow = ({
   const hasInvalidIp = trustedIpRange.some((ip) => !isValidIpRange(ip));
 
   return (
-    <div className={styles.serviceRow} role="group" aria-labelledby={labelId}>
+    <fieldset className={styles.serviceRow} aria-labelledby={labelId}>
       <div className={styles.serviceLabel}>
         <ds-text as="span" id={labelId}>
           {serviceLabel}
@@ -89,6 +89,6 @@ export const ServicePolicyRow = ({
           maxChips={null}
         />
       </div>
-    </div>
+    </fieldset>
   );
 };

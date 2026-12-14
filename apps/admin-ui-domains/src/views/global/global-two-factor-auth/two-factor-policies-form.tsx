@@ -66,9 +66,8 @@ export const TwoFactorPoliciesForm = ({ form, services }: TwoFactorPoliciesFormP
             )}
           </ds-text>
         </div>
-        <div
+        <fieldset
           className={styles.applyAllRow}
-          role="group"
           aria-label={t('label.all_services', 'All services')}
         >
           <div className={styles.applyAllSelect}>
@@ -104,7 +103,7 @@ export const TwoFactorPoliciesForm = ({ form, services }: TwoFactorPoliciesFormP
               maxChips={null}
             />
           </div>
-        </div>
+        </fieldset>
         <div className={styles.applyAllButtonRow}>
           <Button
             width="fill"

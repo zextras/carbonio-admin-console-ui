@@ -120,11 +120,7 @@ export const EndUserThemeConfigs = ({
         </div>
       </div>
       <div className={styles.listRow}>
-        <div
-          className={styles.fieldWrapper}
-          role="group"
-          aria-labelledby={`${fieldId}-light-login-logo`}
-        >
+        <fieldset className={styles.fieldWrapper} aria-labelledby={`${fieldId}-light-login-logo`}>
           <ThemeFieldInput
             form={form}
             name="carbonioWebUiLoginLogo"
@@ -137,12 +133,8 @@ export const EndUserThemeConfigs = ({
             errorLabel={HTTPS_URL_ERROR_LABEL}
             errorLabelDefault="You need to use the HTTPS protocol"
           />
-        </div>
-        <div
-          className={styles.fieldWrapper}
-          role="group"
-          aria-labelledby={`${fieldId}-dark-login-logo`}
-        >
+        </fieldset>
+        <fieldset className={styles.fieldWrapper} aria-labelledby={`${fieldId}-dark-login-logo`}>
           <ThemeFieldInput
             form={form}
             name="carbonioWebUiDarkLoginLogo"
@@ -155,7 +147,7 @@ export const EndUserThemeConfigs = ({
             errorLabel={HTTPS_URL_ERROR_LABEL}
             errorLabelDefault="You need to use the HTTPS protocol"
           />
-        </div>
+        </fieldset>
       </div>
       <div className={styles.listRow}>
         <div className={styles.fieldLabel}>
@@ -180,11 +172,7 @@ export const EndUserThemeConfigs = ({
         </div>
       </div>
       <div className={styles.listRow}>
-        <div
-          className={styles.fieldWrapper}
-          role="group"
-          aria-labelledby={`${fieldId}-light-app-logo`}
-        >
+        <fieldset className={styles.fieldWrapper} aria-labelledby={`${fieldId}-light-app-logo`}>
           <ThemeFieldInput
             form={form}
             name="carbonioWebUiAppLogo"
@@ -197,12 +185,8 @@ export const EndUserThemeConfigs = ({
             errorLabel={HTTPS_URL_ERROR_LABEL}
             errorLabelDefault="You need to use the HTTPS protocol"
           />
-        </div>
-        <div
-          className={styles.fieldWrapper}
-          role="group"
-          aria-labelledby={`${fieldId}-dark-app-logo`}
-        >
+        </fieldset>
+        <fieldset className={styles.fieldWrapper} aria-labelledby={`${fieldId}-dark-app-logo`}>
           <ThemeFieldInput
             form={form}
             name="carbonioWebUiDarkAppLogo"
@@ -215,7 +199,7 @@ export const EndUserThemeConfigs = ({
             errorLabel={HTTPS_URL_ERROR_LABEL}
             errorLabelDefault="You need to use the HTTPS protocol"
           />
-        </div>
+        </fieldset>
       </div>
       <div className={styles.dividerContainer}>
         <ds-divider></ds-divider>
@@ -233,7 +217,7 @@ export const EndUserThemeConfigs = ({
           )}
         </ds-text>
       </div>
-      <div className={styles.fieldWrapper} role="group" aria-labelledby={`${fieldId}-favicon`}>
+      <fieldset className={styles.fieldWrapper} aria-labelledby={`${fieldId}-favicon`}>
         <ThemeFieldInput
           form={form}
           name="carbonioWebUiFavicon"
@@ -246,7 +230,7 @@ export const EndUserThemeConfigs = ({
           errorLabel={HTTPS_URL_ERROR_LABEL}
           errorLabelDefault="You need to use the HTTPS protocol"
         />
-      </div>
+      </fieldset>
       <div className={styles.dividerContainer}>
         <ds-divider></ds-divider>
       </div>
@@ -286,11 +270,7 @@ export const EndUserThemeConfigs = ({
         </div>
       </div>
       <div className={styles.listRow}>
-        <div
-          className={styles.fieldWrapper}
-          role="group"
-          aria-labelledby={`${fieldId}-light-background`}
-        >
+        <fieldset className={styles.fieldWrapper} aria-labelledby={`${fieldId}-light-background`}>
           <ThemeFieldInput
             form={form}
             name="carbonioWebUiLoginBackground"
@@ -303,12 +283,8 @@ export const EndUserThemeConfigs = ({
             errorLabel={HTTPS_URL_ERROR_LABEL}
             errorLabelDefault="You need to use the HTTPS protocol"
           />
-        </div>
-        <div
-          className={styles.fieldWrapper}
-          role="group"
-          aria-labelledby={`${fieldId}-dark-background`}
-        >
+        </fieldset>
+        <fieldset className={styles.fieldWrapper} aria-labelledby={`${fieldId}-dark-background`}>
           <ThemeFieldInput
             form={form}
             name="carbonioWebUiDarkLoginBackground"
@@ -321,7 +297,7 @@ export const EndUserThemeConfigs = ({
             errorLabel={HTTPS_URL_ERROR_LABEL}
             errorLabelDefault="You need to use the HTTPS protocol"
           />
-        </div>
+        </fieldset>
       </div>
       <div className={styles.dividerContainer}>
         <ds-divider></ds-divider>

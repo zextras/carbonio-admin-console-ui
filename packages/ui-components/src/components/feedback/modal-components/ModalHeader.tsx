@@ -13,14 +13,14 @@ import { Row } from '../../layout/Row';
 import styles from './ModalHeader.module.css';
 
 type ModalHeaderProps = {
-  centered?: boolean;
-  type?: 'default' | 'error';
-  title?: string | React.ReactElement;
-  showCloseIcon?: boolean;
-  onClose?: (event: React.MouseEvent | KeyboardEvent) => void;
-  closeIconTooltip?: string;
+  readonly centered?: boolean;
+  readonly type?: 'default' | 'error';
+  readonly title?: string | React.ReactElement;
+  readonly showCloseIcon?: boolean;
+  readonly onClose?: (event: React.MouseEvent | KeyboardEvent) => void;
+  readonly closeIconTooltip?: string;
   /** Id set on the title, so that the modal can be named by it */
-  titleId?: string;
+  readonly titleId?: string;
 };
 
 function ModalHeader({

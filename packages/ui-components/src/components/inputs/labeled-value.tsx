@@ -28,27 +28,38 @@ export const LabeledValue = ({
     '--text-color': resolveThemeColor(textColor, 'regular'),
   } as React.CSSProperties;
 
-  return (
-    <div
-      role={label ? 'group' : undefined}
-      aria-labelledby={label ? labelId : undefined}
-      className={styles.outerWrapper}
-    >
-      {label && (
-        <span role="term" id={labelId} className={styles.label}>
-          {label}
-        </span>
-      )}
-      <div className={styles.fieldWrapper}>
-        <span role={label ? 'definition' : undefined} className={styles.value} style={valueStyle}>
-          {value}
-        </span>
-        {CustomIcon && (
-          <span className={styles.iconWrapper}>
-            <CustomIcon />
+  const iconElement = CustomIcon ? (
+    <span className={styles.iconWrapper}>
+      <CustomIcon />
+    </span>
+  ) : null;
+
+  if (!label) {
+    return (
+      <div className={styles.outerWrapper}>
+        <div className={styles.fieldWrapper}>
+          <span className={styles.value} style={valueStyle}>
+            {value}
           </span>
-        )}
+          {iconElement}
+        </div>
       </div>
-    </div>
+    );
+  }
+
+  return (
+    <fieldset aria-labelledby={labelId} className={styles.outerWrapper}>
+      <dl className={styles.list}>
+        <dt id={labelId} className={styles.label}>
+          {label}
+        </dt>
+        <div className={styles.fieldWrapper}>
+          <dd className={styles.value} style={valueStyle}>
+            {value}
+          </dd>
+          {iconElement}
+        </div>
+      </dl>
+    </fieldset>
   );
 };

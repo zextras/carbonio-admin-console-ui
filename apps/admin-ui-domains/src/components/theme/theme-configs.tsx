@@ -203,9 +203,8 @@ export const ThemeConfigs = ({
           </div>
         </div>
         <div className={styles.listRow}>
-          <div
+          <fieldset
             className={styles.fieldWrapper}
-            role="group"
             aria-labelledby={`${fieldId}-light-primary-color`}
           >
             <ThemeFieldInput
@@ -219,10 +218,9 @@ export const ThemeConfigs = ({
               errorLabel={LIGHT_PRIMARY_COLOR_ERROR_LABEL}
               errorLabelDefault="Primary Color for Light Mode is not valid"
             />
-          </div>
-          <div
+          </fieldset>
+          <fieldset
             className={styles.fieldWrapper}
-            role="group"
             aria-labelledby={`${fieldId}-dark-primary-color`}
           >
             <ThemeFieldInput
@@ -236,7 +234,7 @@ export const ThemeConfigs = ({
               errorLabel={DARK_PRIMARY_COLOR_ERROR_LABEL}
               errorLabelDefault="Primary Color for Dark Mode is not valid"
             />
-          </div>
+          </fieldset>
         </div>
         <div className={styles.tabBarRow}>
           <TabBar
