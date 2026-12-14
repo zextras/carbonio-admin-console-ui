@@ -15,14 +15,16 @@ import {
 } from '../../../constants';
 import { delegateRightsType } from '../../utility/utils';
 import { useAccountForm } from '../account-form-context';
+import { getItalianSendOptionText } from './send-option-texts';
 
 export const DelegateSetRightsSection: FC = () => {
-  const [t] = useTranslation();
+  const [t, i18n] = useTranslation();
   const sendingOption = '';
   const DELEGETES_RIGHTS_TYPE = delegateRightsType(t);
   const { form, deligateDetail, setDeligateDetail } = useAccountForm();
   const values = useSelector(form.store, (s) => s.values as Record<string, any>);
   const accountDetail = values;
+  const targetEmail = accountDetail?.zimbraMailDeliveryAddress;
 
   const onWhoDelegateChange = (v: any): any => {
     setDeligateDetail((prev: any) => ({ ...prev, delegeteRights: v }));
@@ -75,13 +77,14 @@ export const DelegateSetRightsSection: FC = () => {
             <Row width="100%" mainAlignment="flex-start">
               <RadioGroup value={sendingOption || deligateDetail?.right?.[0]?._content}>
                 <Radio
-                  label={t(
-                    'account_details.send_as_recipients',
-                    `Send as (recipients will display this sender email {{targetEmail}})`,
-                    {
-                      targetEmail: accountDetail?.zimbraMailDeliveryAddress,
-                    },
-                  )}
+                  label={
+                    getItalianSendOptionText(i18n.language, 'sendAs', targetEmail) ??
+                    t(
+                      'account_details.send_as_recipients',
+                      `Send as (recipients will display this sender email {{targetEmail}})`,
+                      { targetEmail },
+                    )
+                  }
                   value="sendAs"
                   onClick={(): void => {
                     setDeligateDetail((prev: any) => ({
@@ -92,13 +95,14 @@ export const DelegateSetRightsSection: FC = () => {
                   iconColor="primary"
                 />
                 <Radio
-                  label={t(
-                    'account_details.send_as_behalf',
-                    `Send on Behalf of (recipients will see the sender {{targetEmail}})`,
-                    {
-                      targetEmail: accountDetail?.zimbraMailDeliveryAddress,
-                    },
-                  )}
+                  label={
+                    getItalianSendOptionText(i18n.language, 'sendOnBehalfOf', targetEmail) ??
+                    t(
+                      'account_details.send_as_behalf',
+                      `Send on Behalf of (recipients will see the sender {{targetEmail}})`,
+                      { targetEmail },
+                    )
+                  }
                   value="sendOnBehalfOf"
                   onClick={(): void => {
                     setDeligateDetail((prev: any) => ({

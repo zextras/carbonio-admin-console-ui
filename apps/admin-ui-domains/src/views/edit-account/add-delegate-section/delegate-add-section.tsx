@@ -11,13 +11,31 @@ import { Trans, useTranslation } from 'react-i18next';
 import { READ_MAILS_ONLY } from '../../../constants';
 import { delegateRightsType } from '../../utility/utils';
 import { useAccountForm } from '../account-form-context';
+import { getItalianSendOptionText, type SendRight } from './send-option-texts';
 
 export const DelegateAddSection: FC = () => {
-  const [t] = useTranslation();
+  const [t, i18n] = useTranslation();
   const DELEGETES_RIGHTS_TYPE = delegateRightsType(t);
   const { form, deligateDetail } = useAccountForm();
   const values = useSelector(form.store, (s) => s.values as Record<string, any>);
   const accountDetail = values;
+  const sendRight: SendRight =
+    deligateDetail?.right?.[0]?._content === 'sendAs' ? 'sendAs' : 'sendOnBehalfOf';
+  const targetEmail = accountDetail?.zimbraMailDeliveryAddress;
+  const sendingOptionText =
+    getItalianSendOptionText(i18n.language, sendRight, targetEmail) ??
+    t(
+      'account_details.send_recipients_see_the_mail',
+      'Send {{right}} (recipients will display this sender email {{targetEmail}})',
+      {
+        granteeEmail: deligateDetail?.grantee?.[0]?.name,
+        targetEmail,
+        right:
+          sendRight === 'sendAs'
+            ? t('account_details.as', 'as')
+            : t('account_details.on_behalf_of', 'on behalf of'),
+      },
+    );
 
   return (
     <Container
@@ -75,30 +93,8 @@ export const DelegateAddSection: FC = () => {
             <LabeledValue
               label={t('account_details.sendin_options', 'Sending Options')}
               backgroundColor="gray5"
-              defaultValue={t(
-                'account_details.send_recipients_see_the_mail',
-                'Send {{right}} (recipients will display this sender email {{targetEmail}})',
-                {
-                  granteeEmail: deligateDetail?.grantee?.[0]?.name,
-                  targetEmail: accountDetail?.zimbraMailDeliveryAddress,
-                  right:
-                    deligateDetail?.right?.[0]?._content === 'sendAs'
-                      ? t('account_details.as', 'as')
-                      : t('account_details.on_behalf_of', 'on behalf of'),
-                },
-              )}
-              value={t(
-                'account_details.send_recipients_see_the_mail',
-                'Send {{right}} (recipients will display this sender email {{targetEmail}})',
-                {
-                  granteeEmail: deligateDetail?.grantee?.[0]?.name,
-                  targetEmail: accountDetail?.zimbraMailDeliveryAddress,
-                  right:
-                    deligateDetail?.right?.[0]?._content === 'sendAs'
-                      ? t('account_details.as', 'as')
-                      : t('account_details.on_behalf_of', 'on behalf of'),
-                },
-              )}
+              defaultValue={sendingOptionText}
+              value={sendingOptionText}
             />
           </Row>
         </Row>
