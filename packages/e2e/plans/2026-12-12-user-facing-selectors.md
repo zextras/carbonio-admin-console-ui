@@ -222,7 +222,7 @@ it('exposes the value as a definition named by the label', async () => {
 - Test: `packages/ui-components/src/components/custom/tests/horizontal-wizard-layout.test.tsx` and `horizontal-wizard-layout-v2.test.tsx` (add a case each)
 
 **Interfaces:**
-- Produces: the clickable step row becomes `<button type="button" aria-label={step.label} aria-current={isActive ? 'step' : undefined} onClick={onClick}>`; the label `ds-text` changes from `as="h2"` to `as="span"` (a heading may not sit inside a button). Phase B replaces `ds-text:text-is("Members")`, `"DELEGATES"`, `ds-icon[icon="PowerOutline"]` with `dialog.getByRole('button', {name: '<step label>', exact: true})`.
+- Produces: the clickable step row becomes `<button type="button" aria-label="Step <n>: <label>" aria-current={isActive ? 'step' : undefined} onClick={onClick}>` (`t('label.step', 'Step')`); the label `ds-text` changes from `as="h2"` to `as="span"` (a heading may not sit inside a button). The position prefix keeps the last step ("CREATE", "ADD") distinct from the wizard's action button of the same name. Phase B replaces `ds-text:text-is("Members")`, `"DELEGATES"`, `ds-icon[icon="PowerOutline"]` with `dialog.getByRole('button', {name: /^Step \d+: Members$/})` (or the exact name from the accessibility tree).
 
 - [ ] **Step 1: Write the failing tests** (both files): render a three-step wizard, current step index 1; assert `getByRole('button', {name: '<step 2 label>'})` has `aria-current="step"` and step 1's button has none; click step 1's button and assert the step callback fired.
 - [ ] **Step 2: Run** them. Expected: FAIL. Show the user; wait for approval.

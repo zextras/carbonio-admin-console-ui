@@ -49,6 +49,14 @@ const DefaultWrapper = ({ wizard, wizardFooter }: any) => (
 
 type LayoutProps = React.ComponentProps<typeof HorizontalWizardLayoutV2>;
 
+function CreateButton({ onClick }: { onClick: () => void }) {
+	return (
+		<button type="button" onClick={onClick}>
+			Create
+		</button>
+	);
+}
+
 function renderLayout(overrides: Partial<LayoutProps> & { steps?: Array<WizardStepV2> } = {}) {
 	const steps = overrides.steps ?? createSteps();
 	const props = {
@@ -117,6 +125,54 @@ describe('HorizontalWizardLayoutV2', () => {
 			expect(screen.getByText('Step 3')).not.toBeNull();
 			expect(screen.getByText('Step 4')).not.toBeNull();
 			expect(screen.getByText('Step 5')).not.toBeNull();
+		});
+	});
+
+	describe('Step navigation semantics', () => {
+		const LABELS: Array<Partial<WizardStepV2>> = [
+			{ label: 'Details' },
+			{ label: 'Members' },
+			{ label: 'Create' },
+			{ label: 'Review' },
+			{ label: 'Done' },
+		];
+
+		it('exposes each step as a button named by its position and label, marking the current one', () => {
+			const goToStep = vi.fn();
+			renderLayout({
+				steps: createSteps(3, LABELS),
+				currentStep: 'step2',
+				currentStepIndex: 1,
+				goToStep,
+			});
+			expect(
+				screen.getByRole('button', { name: 'Step 2: Members' }).getAttribute('aria-current'),
+			).toBe('step');
+			expect(
+				screen.getByRole('button', { name: 'Step 1: Details' }).getAttribute('aria-current'),
+			).toBeNull();
+			fireEvent.click(screen.getByRole('button', { name: 'Step 1: Details' }));
+			expect(goToStep).toHaveBeenCalledWith('step1');
+		});
+
+		it('names a step button whose label is not shown', () => {
+			renderLayout({ steps: createSteps(5, LABELS), currentStep: 'step3', currentStepIndex: 2 });
+			expect(screen.queryByText('Done')).toBeNull();
+			expect(screen.getByRole('button', { name: 'Step 5: Done' })).not.toBeNull();
+		});
+
+		it('leaves the action button the only one named after the last step', () => {
+			renderLayout({
+				steps: createSteps(3, [
+					{ label: 'Details' },
+					{ label: 'Members' },
+					{ label: 'Create', NextButton: CreateButton },
+				]),
+				currentStep: 'step3',
+				currentStepIndex: 2,
+			});
+			expect(screen.getAllByRole('button', { name: 'Create' })).toHaveLength(1);
+			expect(screen.getByRole('button', { name: 'Step 3: Create' })).not.toBeNull();
 		});
 	});
 
