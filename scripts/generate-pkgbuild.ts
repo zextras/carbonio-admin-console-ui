@@ -9,7 +9,7 @@ import { join } from 'path';
 import { colorLog, getWorkspaceRoot } from './utils';
 
 // Version of this branch's package; PKG_VERSION overrides it for a one-off build.
-const DEFAULT_PKG_VERSION = '0.20.5';
+const DEFAULT_PKG_VERSION = '0.20.6';
 
 const main = (): void => {
   const rootDir = getWorkspaceRoot();
