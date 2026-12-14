@@ -3,27 +3,18 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { execSync } from 'child_process';
 import { readdirSync, writeFileSync } from 'fs';
 import { join } from 'path';
 
 import { colorLog, getWorkspaceRoot } from './utils';
 
-function getLastTag(): string {
-  try {
-    return execSync('git describe --tags --abbrev=0', {
-      encoding: 'utf-8',
-      stdio: 'pipe',
-    }).trim();
-  } catch {
-    return 'v0.0.0';
-  }
-}
+// Version of this branch's package; PKG_VERSION overrides it for a one-off build.
+const DEFAULT_PKG_VERSION = '0.20.5';
 
 const main = (): void => {
   const rootDir = getWorkspaceRoot();
   const distDir = join(rootDir, 'dist');
-  const pkgVersion = process.env.PKG_VERSION ?? getLastTag().replace(/^v/, '');
+  const pkgVersion = process.env.PKG_VERSION ?? DEFAULT_PKG_VERSION;
   const appsDir = join(distDir, 'package', 'opt', 'zextras', 'admin', 'iris');
   const componentList = readdirSync(appsDir).join(' ');
 
