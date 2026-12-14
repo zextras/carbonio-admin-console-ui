@@ -136,6 +136,25 @@ describe('EditAccountDelegatesSection default view (browser)', () => {
 	});
 });
 
+/** Wizard step 1: picks "A User" and the searched account, so NEXT becomes available. */
+async function selectUserDelegate(): Promise<void> {
+	mockAccountListDirectory.mockResolvedValue({
+		account: [{ id: 'g-9', name: 'newbie@example.com' }],
+	});
+	await page.getByText('Who will be the delegates?').click();
+	await page.getByText('A User').click();
+
+	const searchInput = page.getByRole('textbox', { name: /search here for an account/i });
+	await searchInput.fill('new');
+	await vi.waitFor(() => expect(mockAccountListDirectory).toHaveBeenCalled(), {
+		timeout: 8_000,
+	});
+	await searchInput.click();
+	const suggestion = page.getByText('newbie@example.com');
+	await vi.waitFor(() => expect.element(suggestion).toBeVisible(), { timeout: 8_000 });
+	await suggestion.click();
+}
+
 describe('EditAccountDelegatesSection advanced table (browser)', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
@@ -233,32 +252,24 @@ describe('EditAccountDelegatesSection advanced table (browser)', () => {
 
 	it('completes the add-delegate wizard granting the chosen sending option', async () => {
 		const refetchGrants = vi.fn();
-		mockAccountListDirectory.mockResolvedValue({
-			account: [{ id: 'g-9', name: 'newbie@example.com' }],
-		});
 		setupTest({ refetchGrants });
 
 		await page.getByRole('button', { name: 'ADD NEW' }).click();
 		await expect.element(page.getByText('SELECT MODE')).toBeVisible();
+		await expect.element(page.getByRole('button', { name: 'NEXT' })).toBeDisabled();
 
-		const searchInput = page.getByRole('textbox', { name: /search here for an account/i });
-		await searchInput.fill('new');
-		await vi.waitFor(() => expect(mockAccountListDirectory).toHaveBeenCalled(), {
-			timeout: 8_000,
-		});
-		await searchInput.click();
-		const suggestion = page.getByText('newbie@example.com');
-		await vi.waitFor(() => expect.element(suggestion).toBeVisible(), { timeout: 8_000 });
-		await suggestion.click();
+		await selectUserDelegate();
 
 		await page.getByRole('button', { name: 'NEXT' }).click();
 		await expect.element(page.getByText('What rights will the delegate have?')).toBeVisible();
 
+		await expect.element(page.getByRole('button', { name: 'NEXT' })).toBeDisabled();
 		await page.getByText('What rights will the delegate have?').click();
 		await page.getByText('Send Mails only (no rights to read folders)').click();
 		await expect
 			.element(page.getByRole('radio', { name: /recipients will see the sender/i }))
 			.toBeVisible();
+		await expect.element(page.getByRole('button', { name: 'NEXT' })).toBeDisabled();
 		await page.getByRole('radio', { name: /recipients will see the sender/i }).click();
 
 		await page.getByRole('button', { name: 'NEXT' }).click();
@@ -279,12 +290,29 @@ describe('EditAccountDelegatesSection advanced table (browser)', () => {
 		expect(refetchGrants).toHaveBeenCalled();
 	});
 
+	it('clears the picked account when the delegate type is switched', async () => {
+		setupTest();
+
+		await page.getByRole('button', { name: 'ADD NEW' }).click();
+		await selectUserDelegate();
+		await expect.element(page.getByRole('button', { name: 'NEXT' })).toBeEnabled();
+
+		await page.getByText('A User').click();
+		await page.getByText('An Existing Group').click();
+
+		await expect.element(page.getByRole('button', { name: 'NEXT' })).toBeDisabled();
+		await expect
+			.element(page.getByRole('textbox', { name: /search here for an account/i }))
+			.toHaveValue('');
+	});
+
 	it('CANCEL closes the wizard and BACK returns to the previous step', async () => {
 		setupTest();
 
 		await page.getByRole('button', { name: 'ADD NEW' }).click();
 		await expect.element(page.getByText('SELECT MODE')).toBeVisible();
 
+		await selectUserDelegate();
 		await page.getByRole('button', { name: 'NEXT' }).click();
 		await expect.element(page.getByText('What rights will the delegate have?')).toBeVisible();
 

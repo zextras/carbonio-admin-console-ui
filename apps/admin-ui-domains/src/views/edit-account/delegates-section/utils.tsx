@@ -43,6 +43,29 @@ export function getSendRights(identity: DelegateIdentity | undefined): Array<str
 		.filter((content) => Object.hasOwn(SEND_RIGHT_LABELS, content));
 }
 
+type DelegateDraft = DelegateIdentity & { delegeteRights?: string };
+
+const SEND_RIGHTS_TYPES: Record<string, true> = {
+	[SEND_MAILS_ONLY]: true,
+	[SEND_READ_MAILS]: true,
+	[SEND_READ_MANAGE_MAILS]: true,
+};
+
+/** Wizard step 1 is complete once both the grantee type (user/group) and the grantee are chosen. */
+export function isDelegateGranteeValid(draft: DelegateDraft | undefined): boolean {
+	const grantee = draft?.grantee?.[0];
+	return !!grantee?.type && !!grantee?.name;
+}
+
+/** Wizard step 2 is complete once a rights type is chosen, plus a send option when it grants sending. */
+export function isDelegateRightsValid(draft: DelegateDraft | undefined): boolean {
+	const rightsType = draft?.delegeteRights;
+	if (!rightsType) {
+		return false;
+	}
+	return !Object.hasOwn(SEND_RIGHTS_TYPES, rightsType) || getSendRights(draft).length > 0;
+}
+
 /** Table rows for a delegate identity, with derived right flags used by the simplified view filters. */
 export function buildDelegateRows(identities: Array<DelegateIdentity>): Array<DelegateRow> {
 	return (identities ?? []).map((item) => {

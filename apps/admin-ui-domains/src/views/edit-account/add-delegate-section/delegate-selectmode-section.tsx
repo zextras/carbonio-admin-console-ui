@@ -96,10 +96,14 @@ export const DelegateSelectModeSection = () => {
 		selectedDelegateAccount,
 	);
 
-	const onGroupByChange = (v: any): any => {
-		setDeligateDetail((prev: any) => ({
+	const onGroupByChange = (v: string | null): void => {
+		if (!v || v === deligateDetail?.grantee?.[0]?.type) {
+			return;
+		}
+		// A user and a group are searched in different directories: the previous pick no longer applies.
+		setDeligateDetail((prev) => ({
 			...prev,
-			grantee: [{ type: v, name: deligateDetail?.grantee?.[0]?.name || '' }],
+			grantee: [{ type: v, name: '' }],
 		}));
 		setSearchDelegateAccountName(undefined);
 	};

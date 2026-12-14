@@ -6,9 +6,11 @@
 import { HorizontalWizard, WizardInSection } from '@zextras/ui-components';
 import { useTranslation } from 'react-i18next';
 
+import { useAccountForm } from '../account-form-context';
 import { DelegateAddSection } from '../add-delegate-section/delegate-add-section';
 import { DelegateSelectModeSection } from '../add-delegate-section/delegate-selectmode-section';
 import { DelegateSetRightsSection } from '../add-delegate-section/delegate-setright-section';
+import { isDelegateGranteeValid, isDelegateRightsValid } from './utils';
 import { createWizardStepButtons } from './wizard-step-buttons';
 
 type AddDelegateWizardProps = {
@@ -21,6 +23,7 @@ type AddDelegateWizardProps = {
 /** The three-step add-delegate wizard (mode, rights, confirm). */
 export const AddDelegateWizard = ({ editMode, onCancel, onAdd }: AddDelegateWizardProps) => {
 	const [t] = useTranslation();
+	const { deligateDetail } = useAccountForm();
 	const confirmLabel = editMode ? t('label.EDIT', 'EDIT') : t('account_details.ADD', 'ADD');
 
 	const { CancelButton, EmptyPrevButton, NextButton, PrevButton, AddButton } =
@@ -36,6 +39,7 @@ export const AddDelegateWizard = ({ editMode, onCancel, onAdd }: AddDelegateWiza
 			CancelButton,
 			PrevButton: EmptyPrevButton,
 			NextButton,
+			canGoNext: (): boolean => isDelegateGranteeValid(deligateDetail),
 		},
 		{
 			name: 'set-rights',
@@ -46,6 +50,8 @@ export const AddDelegateWizard = ({ editMode, onCancel, onAdd }: AddDelegateWiza
 			CancelButton,
 			PrevButton,
 			NextButton,
+			canGoNext: (): boolean =>
+				isDelegateGranteeValid(deligateDetail) && isDelegateRightsValid(deligateDetail),
 		},
 		{
 			name: 'add-delegate',

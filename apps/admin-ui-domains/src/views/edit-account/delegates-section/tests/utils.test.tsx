@@ -15,6 +15,8 @@ import {
 	buildSimplifiedGrantBatch,
 	buildSimplifiedRevokeBatch,
 	getDelegateRightsType,
+	isDelegateGranteeValid,
+	isDelegateRightsValid,
 	parseDelegateDirectoryOptions,
 	resolveDelegateChips,
 	selectDelegatesForRemoval,
@@ -354,5 +356,31 @@ describe('getDelegateRightsType', () => {
 				folder: [{ id: '1', zid: 'z', perm: 'r' }],
 			}),
 		).toBe('read_mails_only');
+	});
+});
+
+describe('isDelegateGranteeValid', () => {
+	it('should require both the grantee type and the grantee name', () => {
+		expect(isDelegateGranteeValid(undefined)).toBe(false);
+		expect(isDelegateGranteeValid({ grantee: [{ id: '', name: 'bob@example.com', type: '' }] })).toBe(false);
+		expect(isDelegateGranteeValid({ grantee: [{ id: '', name: '', type: 'usr' }] })).toBe(false);
+		expect(isDelegateGranteeValid({ grantee: [{ id: '', name: 'bob@example.com', type: 'usr' }] })).toBe(true);
+	});
+});
+
+describe('isDelegateRightsValid', () => {
+	it('should reject a missing rights type', () => {
+		expect(isDelegateRightsValid({})).toBe(false);
+	});
+
+	it('should require a send option when the rights type grants sending', () => {
+		expect(isDelegateRightsValid({ delegeteRights: 'send_read_mails' })).toBe(false);
+		expect(
+			isDelegateRightsValid({ delegeteRights: 'send_read_mails', right: [{ _content: 'sendAs' }] }),
+		).toBe(true);
+	});
+
+	it('should not require a send option when the rights type does not grant sending', () => {
+		expect(isDelegateRightsValid({ delegeteRights: 'read_mails_only' })).toBe(true);
 	});
 });
