@@ -20,7 +20,7 @@ export const useDeleteDistributionList = (listId: string) => {
     mutationFn: () => deleteDistributionList(listId),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: domainQueryKeys.distributionList(listId) });
-      void queryClient.invalidateQueries({ queryKey: domainQueryKeys.distributionLists.base() });
+      void queryClient.invalidateQueries({ queryKey: domainQueryKeys.accountListDirectory.base() });
     },
   });
 };

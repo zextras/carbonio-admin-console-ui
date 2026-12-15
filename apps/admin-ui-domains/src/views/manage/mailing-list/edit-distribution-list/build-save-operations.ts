@@ -6,8 +6,8 @@
 
 import { differenceBy, isEqual } from 'lodash';
 
+import type { Attribute } from '../../../../../types';
 import { ALL, GRP, PUB, TRUE_FALSE } from '../../../../constants';
-type Attribute = { n: string; _content: string };
 
 export type SaveOperation =
 	| { type: 'modify'; attributes: Array<Attribute> }

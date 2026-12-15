@@ -20,7 +20,7 @@ export const useAddMailingListAlias = (listId: string) => {
     mutationFn: (alias: string) => addMailingListAliasRequest(listId, alias),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: domainQueryKeys.distributionList(listId) });
-      void queryClient.invalidateQueries({ queryKey: domainQueryKeys.distributionLists.base() });
+      void queryClient.invalidateQueries({ queryKey: domainQueryKeys.accountListDirectory.base() });
     },
   });
 };

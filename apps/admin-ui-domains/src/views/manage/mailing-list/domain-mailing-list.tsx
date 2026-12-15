@@ -40,10 +40,10 @@ import { useQueryErrorSnackbar } from '../../../hooks/use-query-error-snackbar';
 import { useSelectedDomain } from '../../../hooks/use-selected-domain';
 import { useServerTableState } from '../../../hooks/use-server-table-state';
 import {
-	type DistributionListDirectoryEntry,
-	parseDistributionListDirectory,
-	useDistributionListDirectory,
-} from '../../../services/use-distribution-list-directory';
+	type AccountListEntry,
+	parseAccountListDirectory,
+	useAccountListDirectory,
+} from '../../../services/use-account-list-directory';
 import { CreateMailingList } from './create-mailing-list/create-mailing-list';
 import { useCreateMailingListFlow } from './create-mailing-list/use-create-mailing-list-flow';
 import {
@@ -74,16 +74,13 @@ const MAIL_STATUS_OPTIONS = [
 type DlSortState = Array<{ id: string; desc: boolean }>;
 
 type DlListData = {
-	lists: Array<DistributionListDirectoryEntry>;
+	lists: Array<AccountListEntry>;
 	total: number;
 };
 
-function selectDlListWithTotal(res: {
-	dl?: Array<DistributionListDirectoryEntry>;
-	searchTotal?: number;
-}): DlListData {
+function selectDlListWithTotal(res: { searchTotal?: number }): DlListData {
 	return {
-		lists: parseDistributionListDirectory(res),
+		lists: parseAccountListDirectory(res),
 		total: res?.searchTotal ?? 0,
 	};
 }
@@ -200,7 +197,7 @@ export const DomainMailingList = () => {
 	);
 	const { sortBy, sortAscending } = sortingToDlParams(sorting);
 
-	const { data, isPending, isError, error, refetch } = useDistributionListDirectory(
+	const { data, isPending, isError, error, refetch } = useAccountListDirectory(
 		{
 			attr: DL_LIST_ATTRS,
 			type: DL_LIST_TYPES,
@@ -215,7 +212,7 @@ export const DomainMailingList = () => {
 		!!domainName,
 	);
 
-	const { data: allListsData } = useDistributionListDirectory(
+	const { data: allListsData } = useAccountListDirectory(
 		{
 			attr: DL_LIST_ATTRS,
 			type: DL_LIST_TYPES,

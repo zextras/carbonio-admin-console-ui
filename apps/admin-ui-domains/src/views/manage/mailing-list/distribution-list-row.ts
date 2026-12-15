@@ -4,12 +4,9 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import type { DistributionListDirectoryEntry } from '../../../services/use-distribution-list-directory';
-
-type Attribute = {
-	n: string;
-	_content: string;
-};
+import type { Attribute } from '../../../../types';
+import type { AccountListEntry } from '../../../services/use-account-list-directory';
+import { attributesToObject } from '../../../utils/attributes';
 
 export type DistributionListRowItem = {
 	id: string;
@@ -21,16 +18,8 @@ export type DistributionListRowItem = {
 	description: string;
 };
 
-function attributesToObject(attributes: Array<Attribute>): Record<string, string> {
-	const map: Record<string, string> = {};
-	attributes.forEach((attr) => {
-		map[attr.n] = attr._content;
-	});
-	return map;
-}
-
 export function flattenDistributionListAttributes(
-	entry: DistributionListDirectoryEntry,
+	entry: AccountListEntry,
 ): DistributionListRowItem {
 	const map = attributesToObject((entry.a as Array<Attribute> | undefined) ?? []);
 	return {
