@@ -98,36 +98,20 @@ describe('ListItems', () => {
     expect(setSelectedOperationItem).toHaveBeenCalledWith('reports');
   });
 
-  it('should not call setSelectedOperationItem for a disabled item on click', async () => {
-    const setSelectedOperationItem = vi.fn();
+  // An unavailable item that only ignored clicks looked actionable, so clicks landing before it
+  // became available (e.g. right after picking a domain) were silently lost.
+  it('exposes an unavailable item as a disabled button', async () => {
     await setupBrowserTest(
       <ListItems
         label="Menu"
         items={ITEMS}
         selectedOperationItem="list"
-        setSelectedOperationItem={setSelectedOperationItem}
+        setSelectedOperationItem={vi.fn()}
       />,
     );
 
-    await page.getByRole('button', { name: 'Disabled' }).click();
-
-    expect(setSelectedOperationItem).not.toHaveBeenCalled();
-  });
-
-  it('should not call setSelectedOperationItem for a disabled item on Enter', async () => {
-    const setSelectedOperationItem = vi.fn();
-    await setupBrowserTest(
-      <ListItems
-        label="Menu"
-        items={ITEMS}
-        selectedOperationItem="list"
-        setSelectedOperationItem={setSelectedOperationItem}
-      />,
-    );
-
-    await userEvent.type(page.getByRole('button', { name: 'Disabled' }), '{Enter}');
-
-    expect(setSelectedOperationItem).not.toHaveBeenCalled();
+    await expect.element(page.getByRole('button', { name: 'Disabled' })).toBeDisabled();
+    await expect.element(page.getByRole('button', { name: 'Reports' })).toBeEnabled();
   });
 
   it('groups its items under the section name', async () => {

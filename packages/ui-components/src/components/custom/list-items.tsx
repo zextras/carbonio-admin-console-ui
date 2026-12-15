@@ -4,12 +4,13 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { type JSX, type KeyboardEvent } from 'react';
+import { type JSX } from 'react';
 
 import { List } from '../display/List/List';
 import { ListItem } from '../display/ListItem';
 import { Container } from '../layout/Container';
 import { Padding } from '../layout/Padding';
+import styles from './list-items.module.css';
 
 type ListItemType = {
   id: string;
@@ -32,20 +33,6 @@ export const ListItems = ({
   selectedOperationItem,
   setSelectedOperationItem,
 }: ListItemsProps) => {
-  const selectOption = (item: ListItemType) => (): void => {
-    if (item?.isSelected) {
-      setSelectedOperationItem(item?.id);
-    }
-  };
-
-  const handleItemKeyDown =
-    (item: ListItemType) => (event: KeyboardEvent<HTMLDivElement>): void => {
-      if (item?.isSelected && (event.key === 'Enter' || event.key === ' ')) {
-        event.preventDefault();
-        setSelectedOperationItem(item?.id);
-      }
-    };
-
   return (
     <Container
       role="group"
@@ -64,17 +51,22 @@ export const ListItems = ({
           >
             {(visible: boolean): JSX.Element =>
               visible ? (
-                <Container
-                  height={52}
-                  orientation="vertical"
-                  mainAlignment="flex-start"
-                  width="100%"
-                  onClick={selectOption(item)}
-                  onKeyDown={handleItemKeyDown(item)}
-                  role="button"
-                  tabIndex={0}
+                // An unavailable item is a disabled button, not a button that ignores clicks,
+                // so it does not look actionable to users, assistive tech or tests.
+                <button
+                  type="button"
+                  className={styles.item}
+                  disabled={!item?.isSelected}
+                  onClick={() => setSelectedOperationItem(item.id)}
+                  // List cancels Enter keydowns (preventDefault) for its own shortcuts, which also
+                  // cancels the native button activation: handle Enter here.
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') {
+                      event.preventDefault();
+                      setSelectedOperationItem(item.id);
+                    }
+                  }}
                   aria-current={item?.id === selectedOperationItem ? 'true' : undefined}
-                  style={{ cursor: 'pointer' }}
                 >
                   <Container
                     padding={{ all: 'small' }}
@@ -93,7 +85,7 @@ export const ListItems = ({
                     </Padding>
                   </Container>
                   <ds-divider color="gray3"></ds-divider>
-                </Container>
+                </button>
               ) : (
                 <div style={{ height: '4rem' }} />
               )
