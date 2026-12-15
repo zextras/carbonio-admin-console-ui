@@ -12,110 +12,162 @@ import { MessageListTable } from '../message-list-table';
 import type { IncompleteMessage } from '../quarantine-types';
 
 function createMessage(): IncompleteMessage {
-  return {
-    id: 'msg-1',
-    parent: '2',
-    conversation: '',
-    read: true,
-    size: 100,
-    hasAttachment: false,
-    flagged: false,
-    urgent: false,
-    isDeleted: false,
-    isSentByMe: false,
-    isForwarded: false,
-    isInvite: false,
-    isDraft: false,
-    isScheduled: false,
-    date: new Date(2025, 5, 15, 14, 30).getTime(),
-    subject: 'Spam subject',
-    fragment: '',
-    tags: [],
-    parts: [],
-    body: { contentType: 'text/plain', content: '' },
-    isComplete: true,
-    isReplied: false,
-    score: '42',
-    reason: 'bad content',
-    envelopeFrom: 'spammer@example.com',
-    envelopeTo: 'admin@example.com',
-  };
+	return {
+		id: 'msg-1',
+		parent: '2',
+		conversation: '',
+		read: true,
+		size: 100,
+		hasAttachment: false,
+		flagged: false,
+		urgent: false,
+		isDeleted: false,
+		isSentByMe: false,
+		isForwarded: false,
+		isInvite: false,
+		isDraft: false,
+		isScheduled: false,
+		date: new Date(2025, 5, 15, 14, 30).getTime(),
+		subject: 'Spam subject',
+		fragment: '',
+		tags: [],
+		parts: [],
+		body: { contentType: 'text/plain', content: '' },
+		isComplete: true,
+		isReplied: false,
+		score: '42',
+		reason: 'bad content',
+		envelopeFrom: 'spammer@example.com',
+		envelopeTo: 'admin@example.com',
+	};
 }
 
 describe('MessageListTable', () => {
-  afterEach(() => {
-    resetMockWorker();
-  });
+	afterEach(() => {
+		resetMockWorker();
+	});
 
-  it('renders one row per message with all columns', async () => {
-    const onOpenMessage = vi.fn();
-    await setupBrowserTest(
-      <MessageListTable messages={[createMessage()]} isFetching={false} onOpenMessage={onOpenMessage} />,
-    );
+	it('renders column headers and one row per message', async () => {
+		const onOpenMessage = vi.fn();
+		await setupBrowserTest(
+			<MessageListTable
+				messages={[createMessage()]}
+				isPending={false}
+				onOpenMessage={onOpenMessage}
+			/>,
+		);
 
-    await expect.element(page.getByText('15/06/25 14:30')).toBeVisible();
-    await expect.element(page.getByText('spammer@example.com')).toBeVisible();
-    await expect.element(page.getByText('Spam subject')).toBeVisible();
-    await expect.element(page.getByText('42', { exact: true })).toBeVisible();
-    await expect.element(page.getByText('bad content')).toBeVisible();
-  });
+		await expect.element(page.getByText('Date & Time', { exact: true })).toBeVisible();
+		await expect.element(page.getByText('Sender', { exact: true })).toBeVisible();
+		await expect.element(page.getByText('Subject', { exact: true })).toBeVisible();
+		await expect.element(page.getByText('Score', { exact: true })).toBeVisible();
+		await expect.element(page.getByText('Reason', { exact: true })).toBeVisible();
 
-  it('calls onOpenMessage with the message when a row is clicked', async () => {
-    const onOpenMessage = vi.fn();
-    await setupBrowserTest(
-      <MessageListTable messages={[createMessage()]} isFetching={false} onOpenMessage={onOpenMessage} />,
-    );
+		await expect.element(page.getByText('15/06/25 14:30')).toBeVisible();
+		await expect.element(page.getByText('spammer@example.com')).toBeVisible();
+		await expect.element(page.getByText('Spam subject')).toBeVisible();
+		await expect.element(page.getByText('42', { exact: true })).toBeVisible();
+		await expect.element(page.getByText('bad content')).toBeVisible();
+	});
 
-    await page.getByText('Spam subject').click();
+	it('calls onOpenMessage with the message when a row is clicked', async () => {
+		const onOpenMessage = vi.fn();
+		await setupBrowserTest(
+			<MessageListTable
+				messages={[createMessage()]}
+				isPending={false}
+				onOpenMessage={onOpenMessage}
+			/>,
+		);
 
-    expect(onOpenMessage).toHaveBeenCalledTimes(1);
-    expect(onOpenMessage).toHaveBeenCalledWith(expect.objectContaining({ id: 'msg-1' }));
-  });
+		await page.getByText('Spam subject').click();
 
-  it('shows a spinner while fetching', async () => {
-    await setupBrowserTest(
-      <MessageListTable messages={[]} isFetching onOpenMessage={vi.fn()} />,
-    );
+		expect(onOpenMessage).toHaveBeenCalledTimes(1);
+		expect(onOpenMessage).toHaveBeenCalledWith(expect.objectContaining({ id: 'msg-1' }));
+	});
 
-    await expect.element(page.getByRole('status')).toBeVisible();
-  });
+	it('calls onOpenMessage from the direct view row action', async () => {
+		const onOpenMessage = vi.fn();
+		await setupBrowserTest(
+			<MessageListTable
+				messages={[createMessage()]}
+				isPending={false}
+				onOpenMessage={onOpenMessage}
+			/>,
+		);
 
-  it('shows the empty state when there are no messages and nothing is fetching', async () => {
-    await setupBrowserTest(
-      <MessageListTable messages={[]} isFetching={false} onOpenMessage={vi.fn()} />,
-    );
+		await page.getByRole('button', { name: /View message for Spam subject/ }).click();
 
-    await expect.element(page.getByText('This list is empty.')).toBeVisible();
-  });
+		expect(onOpenMessage).toHaveBeenCalledTimes(1);
+		expect(onOpenMessage).toHaveBeenCalledWith(expect.objectContaining({ id: 'msg-1' }));
+	});
 
-  describe('Column interactions', () => {
-    it('calls onOpenMessage when clicking the date, sender, score and reason columns', async () => {
-      const onOpenMessage = vi.fn();
-      await setupBrowserTest(
-        <MessageListTable
-          messages={[createMessage()]}
-          isFetching={false}
-          onOpenMessage={onOpenMessage}
-        />,
-      );
+	it('shows a loading state while pending', async () => {
+		await setupBrowserTest(
+			<MessageListTable messages={[]} isPending onOpenMessage={vi.fn()} />,
+		);
 
-      await page.getByText('15/06/25 14:30').click();
-      await page.getByText('spammer@example.com').click();
-      await page.getByText('42', { exact: true }).click();
-      await page.getByText('bad content').click();
+		await expect.element(page.getByRole('table')).toBeVisible();
+		await expect.poll(() => page.getByRole('row').elements().length).toBeGreaterThan(1);
+	});
 
-      expect(onOpenMessage).toHaveBeenCalledTimes(4);
-      expect(onOpenMessage).toHaveBeenCalledWith(expect.objectContaining({ id: 'msg-1' }));
-    });
+	it('shows the empty state when there are no messages and nothing is pending', async () => {
+		await setupBrowserTest(
+			<MessageListTable messages={[]} isPending={false} onOpenMessage={vi.fn()} />,
+		);
 
-    it('falls back to an empty sender cell when envelopeFrom is missing', async () => {
-      const message = { ...createMessage(), envelopeFrom: undefined };
-      const onOpenMessage = vi.fn();
-      await setupBrowserTest(
-        <MessageListTable messages={[message]} isFetching={false} onOpenMessage={onOpenMessage} />,
-      );
+		await expect.element(page.getByText('This list is empty.')).toBeVisible();
+	});
 
-      await expect.element(page.getByText('Spam subject')).toBeVisible();
-    });
-  });
+	it('shows an error state with retry', async () => {
+		const onRetry = vi.fn();
+		await setupBrowserTest(
+			<MessageListTable
+				messages={[]}
+				isPending={false}
+				isError
+				onRetry={onRetry}
+				onOpenMessage={vi.fn()}
+			/>,
+		);
+
+		await expect.element(page.getByText('Something went wrong')).toBeVisible();
+		await page.getByRole('button', { name: 'Retry' }).click();
+		expect(onRetry).toHaveBeenCalledTimes(1);
+	});
+
+	describe('Column interactions', () => {
+		it('calls onOpenMessage when clicking the date, sender, score and reason columns', async () => {
+			const onOpenMessage = vi.fn();
+			await setupBrowserTest(
+				<MessageListTable
+					messages={[createMessage()]}
+					isPending={false}
+					onOpenMessage={onOpenMessage}
+				/>,
+			);
+
+			await page.getByText('15/06/25 14:30').click();
+			await page.getByText('spammer@example.com').click();
+			await page.getByText('42', { exact: true }).click();
+			await page.getByText('bad content').click();
+
+			expect(onOpenMessage).toHaveBeenCalledTimes(4);
+			expect(onOpenMessage).toHaveBeenCalledWith(expect.objectContaining({ id: 'msg-1' }));
+		});
+
+		it('falls back to an empty sender cell when envelopeFrom is missing', async () => {
+			const message = { ...createMessage(), envelopeFrom: undefined };
+			const onOpenMessage = vi.fn();
+			await setupBrowserTest(
+				<MessageListTable
+					messages={[message]}
+					isPending={false}
+					onOpenMessage={onOpenMessage}
+				/>,
+			);
+
+			await expect.element(page.getByText('Spam subject')).toBeVisible();
+		});
+	});
 });

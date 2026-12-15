@@ -27,7 +27,12 @@ export const GlobalQuarantine = () => {
   const queryClient = useQueryClient();
   const { isPending: configPending } = useAllConfig({ placeholderData: keepPreviousData });
   const { data: account } = useQuarantineAccount();
-  const { data: messages = [], isFetching } = useQuarantineMessages(account?.id);
+  const {
+    data: messages = [],
+    isPending: messagesPending,
+    isError: messagesError,
+    refetch: refetchMessages,
+  } = useQuarantineMessages(account?.id);
   const [selectedMessage, setSelectedMessage] = useState<IncompleteMessage | null>(null);
 
   const onRefreshList = (): void => {
@@ -119,7 +124,11 @@ export const GlobalQuarantine = () => {
                     <Row width="100%" padding={{ bottom: 'extralarge' }}>
                       <MessageListTable
                         messages={messages}
-                        isFetching={isFetching}
+                        isPending={messagesPending}
+                        isError={messagesError}
+                        onRetry={() => {
+                          void refetchMessages();
+                        }}
                         onOpenMessage={onOpenMessage}
                       />
                     </Row>
