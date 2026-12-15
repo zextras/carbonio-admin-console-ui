@@ -1,58 +1,70 @@
 import {type Page, expect} from '@playwright/test';
 
+// The COS attribute behind each switch (admin console apps/admin-ui-cos/src/views/cos/features/sections).
+// A switch is on only when its attribute is TRUE; a missing attribute shows the switch off
+// (apps/admin-ui-cos/src/views/cos/cos-features/features-form.tsx, COS_FEATURE_DEFAULTS).
+const FEATURE_SWITCHES = {
+  zimbraFeatureOptionsEnabled: 'Can access Settings',
+  carbonioFeatureOTPMgmtEnabled: 'Allow users to configure 2FA',
+  zimbraFeatureSignaturesEnabled: 'Mail Signatures',
+  zimbraFeatureOutOfOfficeReplyEnabled: 'Out of Office Reply',
+  zimbraFeatureContactsEnabled: 'Allow access to Contacts',
+  zimbraFeatureCalendarEnabled: 'Allow access to Calendars',
+  carbonioFeatureTasksEnabled: 'Allow access to Tasks',
+} as const;
+
+type FeatureAttribute = keyof typeof FEATURE_SWITCHES;
+
+export const featureSwitchAttributes = Object.keys(FEATURE_SWITCHES) as Array<FeatureAttribute>;
+
 export function features(page: Page) {
-  const generalCanAccessSettingsSwitch = page.getByRole('switch', {name: "Can access Settings"});
-  const secondFactorAuthenticationOtpManagerSwitch = page.getByRole('switch', {name: "Allow users to configure 2FA"});
-  const mailMailSignaturesSwitch = page.getByRole('switch', {name: "Mail Signatures"});
-  const mailOutOfOfficeReplySwitch = page.getByRole('switch', {name: "Out of Office Reply"});
-  const contactsAllowAccessSwitch = page.getByRole('switch', {name: "Allow access to Contacts"});
-  const calendarAllowAccessSwitch = page.getByRole('switch', {name: "Allow access to Calendars"});
   // Shown only for a workspace-edition COS (admin console
   // apps/admin-ui-cos/src/views/cos/features/sections/files-tasks-section.tsx); a COS created without an
   // edition is a mail-edition COS.
-  const filesAllowAccessSwitch = page.getByRole('switch', {name: "Allow access to Files"});
-  const tasksAllowAccessSwitch = page.getByRole('switch', {name: "Allow access to Tasks"});
+  const filesAllowAccessSwitch = page.getByRole('switch', {name: 'Allow access to Files'});
 
   const title = page.getByRole('heading', {name: 'Features', exact: true, level: 2});
 
   const saveButton = page.getByRole('button', {name: 'Save', exact: true});
 
-  // For a mail-edition COS: the Files switch is not offered.
-  async function checkDefaultToggleStates() {
-    await expect.soft(generalCanAccessSettingsSwitch).toBeChecked();
-    await expect.soft(secondFactorAuthenticationOtpManagerSwitch).toBeChecked();
-    await expect.soft(mailMailSignaturesSwitch).toBeChecked();
-    await expect.soft(mailOutOfOfficeReplySwitch).toBeChecked();
-    await expect.soft(contactsAllowAccessSwitch).toBeChecked();
-    await expect.soft(calendarAllowAccessSwitch).toBeChecked();
-    await expect.soft(tasksAllowAccessSwitch).toBeChecked();
+  function featureSwitch(attribute: FeatureAttribute) {
+    return page.getByRole('switch', {name: FEATURE_SWITCHES[attribute]});
+  }
+
+  async function expectSwitch(attribute: FeatureAttribute, on: boolean) {
+    const message = `"${FEATURE_SWITCHES[attribute]}" should be ${on ? 'on' : 'off'} (${attribute})`;
+    if (on) {
+      await expect.soft(featureSwitch(attribute), message).toBeChecked();
+    } else {
+      await expect.soft(featureSwitch(attribute), message).not.toBeChecked();
+    }
+  }
+
+  // For a mail-edition COS: the switches show the COS attributes, and the Files switch is not offered.
+  async function checkToggleStates(cosAttrs: Record<string, string>) {
+    for (const attribute of featureSwitchAttributes) {
+      await expectSwitch(attribute, cosAttrs[attribute] === 'TRUE');
+    }
     await expect.soft(filesAllowAccessSwitch, 'A mail-edition COS should not offer Files').toHaveCount(0);
   }
 
   async function changeToggleStates() {
-    await generalCanAccessSettingsSwitch.click();
-    await secondFactorAuthenticationOtpManagerSwitch.click();
-    await mailMailSignaturesSwitch.click();
-    await mailOutOfOfficeReplySwitch.click();
-    await contactsAllowAccessSwitch.click();
-    await calendarAllowAccessSwitch.click();
-    await tasksAllowAccessSwitch.click();
+    for (const attribute of featureSwitchAttributes) {
+      await featureSwitch(attribute).click();
+    }
   }
 
-  async function checkToggleStatesAfterChange() {
-    await expect.soft(generalCanAccessSettingsSwitch).not.toBeChecked();
-    await expect.soft(secondFactorAuthenticationOtpManagerSwitch).not.toBeChecked();
-    await expect.soft(mailMailSignaturesSwitch).not.toBeChecked();
-    await expect.soft(mailOutOfOfficeReplySwitch).not.toBeChecked();
-    await expect.soft(contactsAllowAccessSwitch).not.toBeChecked();
-    await expect.soft(calendarAllowAccessSwitch).not.toBeChecked();
-    await expect.soft(tasksAllowAccessSwitch).not.toBeChecked();
+  // Every switch shows the opposite of the COS attributes it was opened with.
+  async function checkToggleStatesAfterChange(initialCosAttrs: Record<string, string>) {
+    for (const attribute of featureSwitchAttributes) {
+      await expectSwitch(attribute, initialCosAttrs[attribute] !== 'TRUE');
+    }
   }
 
   return {
     title,
     saveButton,
-    checkDefaultToggleStates,
+    checkToggleStates,
     changeToggleStates,
     checkToggleStatesAfterChange,
   };

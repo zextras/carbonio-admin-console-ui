@@ -5,7 +5,7 @@ import {adminHeaderMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Comp
 import {advancedCos} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/ClassOfService/AdvancedCOS';
 import {classOfServiceSideMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/ClassOfService/ClassOfServiceSideMenu';
 import {cosList} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/ClassOfService/COSList';
-import {features} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/ClassOfService/Features';
+import {featureSwitchAttributes, features} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/ClassOfService/Features';
 import {generalInformation} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/ClassOfService/GeneralInformation';
 import {newCos} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/ClassOfService/NewCOS';
 import {preferencesCos} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/ClassOfService/PreferencesCOS';
@@ -127,7 +127,11 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     const cosDescription = uniquePrefix(testInfo) + ' Autotest Description';
     const cosNotes = uniquePrefix(testInfo) + ' Autotest Notes';
 
-    await cosApi(adminPage, server.domain).createCos(cosName, cosDescription, cosNotes);
+    const api = cosApi(adminPage, server.domain);
+    await api.createCos(cosName, cosDescription, cosNotes);
+    // The server decides the defaults of a new COS (it creates one with Tasks off), so the switches
+    // are checked against what it stored.
+    const cosAttrs = await api.getCosAttributes(cosName.toLocaleLowerCase(), featureSwitchAttributes);
 
     await openAdminTab(adminPage, 'classOfService');
     await expect(cosList(adminPage).cosListTable, 'COS List page should be opened').toBeVisible();
@@ -139,7 +143,7 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await menu.features.click();
     const featuresScreen = features(adminPage);
     await expect(featuresScreen.title, 'Feature page should be opened').toBeVisible();
-    await featuresScreen.checkDefaultToggleStates();
+    await featuresScreen.checkToggleStates(cosAttrs);
   });
 
   test('ATC05-02-07. Change COS toggle states @AdminTests', async ({adminPage, server}, testInfo) => {
@@ -147,7 +151,9 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     const cosDescription = uniquePrefix(testInfo) + ' Autotest Description';
     const cosNotes = uniquePrefix(testInfo) + ' Autotest Notes';
 
-    await cosApi(adminPage, server.domain).createCos(cosName, cosDescription, cosNotes);
+    const api = cosApi(adminPage, server.domain);
+    await api.createCos(cosName, cosDescription, cosNotes);
+    const initialCosAttrs = await api.getCosAttributes(cosName.toLocaleLowerCase(), featureSwitchAttributes);
 
     await openAdminTab(adminPage, 'classOfService');
     await expect(cosList(adminPage).cosListTable, 'COS List page should be opened').toBeVisible();
@@ -159,13 +165,15 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await menu.features.click();
     const featuresScreen = features(adminPage);
     await expect(featuresScreen.title, 'Feature page should be opened').toBeVisible();
+    // The switches must show the stored COS before they are flipped, or the flip proves nothing.
+    await featuresScreen.checkToggleStates(initialCosAttrs);
 
     await featuresScreen.changeToggleStates();
     await clickAndAwaitNotification(adminPage, featuresScreen.saveButton, notifications.changesSavedSucessfully);
     // Reloaded, so the switches show the saved COS and not the form's local state.
     await adminPage.reload();
     await expect(featuresScreen.title, 'Feature page should be opened').toBeVisible();
-    await featuresScreen.checkToggleStatesAfterChange();
+    await featuresScreen.checkToggleStatesAfterChange(initialCosAttrs);
   });
 
   test('ATC05-02-08. Server Pools. Verify header titles should be visible @AdminTests @shallow', async ({adminPage}) => {

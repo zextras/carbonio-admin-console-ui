@@ -38,18 +38,17 @@ export const TrackerProvider = ({
     autocapture: false,
   };
 
-  if (isLoading) {
-    return <>{children}</>;
-  }
-
-  if (carbonioSendAnalyticsEnabled) {
-    return (
-      <PostHogProvider apiKey={PH_PROJECT_API_KEY} options={options}>
-        {children}
-        <TrackerPageView />
-      </PostHogProvider>
-    );
-  }
-
-  return <>{children}</>;
+  // The children (the whole console) keep the same position whatever the config says: wrapping
+  // them in PostHogProvider once the config arrives remounted the console and wiped its state.
+  // Only TrackerPageView reads the PostHog context, so it alone goes inside the provider.
+  return (
+    <>
+      {children}
+      {!isLoading && carbonioSendAnalyticsEnabled && (
+        <PostHogProvider apiKey={PH_PROJECT_API_KEY} options={options}>
+          <TrackerPageView />
+        </PostHogProvider>
+      )}
+    </>
+  );
 };
