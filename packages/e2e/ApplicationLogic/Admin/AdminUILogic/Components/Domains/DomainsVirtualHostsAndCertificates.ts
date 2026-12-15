@@ -14,7 +14,7 @@ export function domainsVirtualHostsAndCertificates(page: Page) {
   const virtualHostNameHeader = page.getByText('Virtual Host Name', {exact: true});
   const virtualHostListItem = (hostName: string) => page.getByText(hostName, {exact: true});
 
-  const virtualHostNameInput = page.getByRole('textbox', {name: 'Type a new Virtual Host Name and click on “Add +” to add it to the list'});
+  const virtualHostNameInput = page.getByRole('textbox', {name: 'Type a new Virtual Host Name and click on “Add +” to add it to the list', exact: true});
 
   const addVirtualHostButton = page.getByRole('button', {name: 'Add', exact: true});
   const uploadCertificateButton = page.getByRole('button', {name: 'UPLOAD CERTIFICATE', exact: true});

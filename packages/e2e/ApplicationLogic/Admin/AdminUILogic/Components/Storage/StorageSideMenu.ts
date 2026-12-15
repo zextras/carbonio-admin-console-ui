@@ -13,9 +13,9 @@ export function storageSideMenu(page: Page) {
   const dataVolumesItem = entry('Server Details', 'Data Volumes');
   const hsmSettingsItem = entry('Server Details', 'HSM Settings');
 
-  const selectAServerInput = page.getByRole('combobox', {name: 'Select a Server'});
+  const selectAServerInput = page.getByRole('combobox', {name: 'Select a Server', exact: true});
 
-  const showServersButton = page.getByRole('button', {name: 'Toggle suggestions'});
+  const showServersButton = page.getByRole('button', {name: 'Toggle suggestions', exact: true});
 
   async function selectServer(server: string) {
     await selectAServerInput.fill(server);

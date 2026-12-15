@@ -88,6 +88,22 @@ describe('OperationsTable', () => {
 		await expect.element(page.getByText('admin@test.com')).toBeVisible();
 	});
 
+	it('names the table with its label', async () => {
+		await setupBrowserTest(
+			<OperationsTable
+				label="Operations"
+				operations={UNDONE_OPERATIONS}
+				headers={HEADERS}
+				donePanel={false}
+				selectedRows={[]}
+				onSelectionChange={vi.fn()}
+				onClick={vi.fn()}
+			/>,
+		);
+
+		await expect.element(page.getByRole('table', { name: 'Operations', exact: true })).toBeVisible();
+	});
+
 	it('calls onClick with the row index when a running/queued cell is clicked', async () => {
 		const onClick = vi.fn();
 		await setupBrowserTest(

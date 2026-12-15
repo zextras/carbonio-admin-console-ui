@@ -7,7 +7,7 @@ export function domainsActiveSync(page: Page) {
   const restartJailButton = page.getByRole('button', {name: 'Restart Jail', exact: true});
   const purgeActiveSyncButton = page.getByRole('button', {name: 'Purge ActiveSync', exact: true});
 
-  const enableMobileDosProtectionServiceSwitch = page.getByRole('switch', {name: 'Enable the Mobile DOS Protection Service'});
+  const enableMobileDosProtectionServiceSwitch = page.getByRole('switch', {name: 'Enable the Mobile DOS Protection Service', exact: true});
 
   const jailDurationMsInput = page.getByRole('spinbutton', {name: 'Jail Duration (ms)', exact: true});
   const maxNumberOfRequestsAllowedInput = page.getByRole('spinbutton', {name: 'Maximum number of Requests Allowed', exact: true});

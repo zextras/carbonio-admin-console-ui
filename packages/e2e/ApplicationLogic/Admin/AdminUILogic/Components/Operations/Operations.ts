@@ -1,8 +1,6 @@
 import {type Locator, type Page, expect} from '@playwright/test';
 
 export function operations(page: Page) {
-  // One panel (and its table) is shown at a time.
-  const operationsTable = page.getByRole('main').getByRole('table');
 
   // The page has no "Operations" heading: its side section, a group named "Operations", shows it is open.
   const homeTitle = page.getByRole('group', {name: 'Operations', exact: true});
@@ -10,6 +8,8 @@ export function operations(page: Page) {
   const runningTitle = panelTitle('Running Operations');
   const queuedTitle = panelTitle('Queued Operations');
   const doneTitle = panelTitle('Operations Done');
+  // Each panel's table is named by the panel title.
+  const panelTable = (name: string) => page.getByRole('table', {name, exact: true});
 
   const tab = (name: string) => homeTitle.getByRole('button', {name, exact: true});
   const runningTab = tab('Running');
@@ -27,7 +27,7 @@ export function operations(page: Page) {
   }
 
   return {
-    operationsTable,
+    panelTable,
     homeTitle,
     runningTitle,
     queuedTitle,

@@ -6,8 +6,10 @@ export function domainsServices(page: Page) {
   // apps/admin-ui-domains/src/views/global/global-services/global-services.tsx, statusLine); getByText finds
   // the line that holds both.
   const ldapStatus = page.getByText(/^ldap-address-book is\s*(running|stopped)$/i);
-  const serviceDescription = page.getByText('Exposed address book folders are reachable');
-  const portInfo = page.getByText('Listening on port 8636');
+  const serviceDescription = page.getByText('Exposed address book folders are reachable by LDAP clients on every domain.', {
+    exact: true,
+  });
+  const portInfo = page.getByText('Listening on port 8636.', {exact: true});
 
   const stopServiceButton = page.getByRole('button', {name: 'Stop service', exact: true});
 

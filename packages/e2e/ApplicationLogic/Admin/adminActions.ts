@@ -28,6 +28,11 @@ const ADMIN_TAB_KEYS = {
   operations: 'operationsTab',
 } as const satisfies Record<AdminTab, string>;
 
+// For accessible names built from data inside a RegExp: matches the text literally.
+export function escapeRegExp(text: string): string {
+  return text.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
+}
+
 export async function openAdminTab(page: Page, tab: AdminTab): Promise<void> {
   const menu = adminSideMenu(page);
   await menu.openMenuTab(menu[ADMIN_TAB_KEYS[tab]]);
@@ -39,7 +44,7 @@ export function adminNotifications(page: Page) {
   const region = page.getByRole('region', {name: 'Notifications', exact: true});
   return {
     region,
-    withText: (text: string) => region.getByText(text),
+    withText: (text: string) => region.getByText(text, {exact: true}),
   };
 }
 

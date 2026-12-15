@@ -3,7 +3,7 @@ import {type Page} from '@playwright/test';
 export function domainsResourcesList(page: Page) {
   const tableContainer = page.getByRole('table', {name: 'Resources', exact: true});
 
-  const createResourceButton = page.getByRole('button', {name: 'Create Resource'});
+  const createResourceButton = page.getByRole('button', {name: 'Create Resource', exact: true});
 
   const title = page.getByRole('heading', {name: 'Resources', exact: true});
   const searchInput = page.getByRole('textbox', {name: 'Search…', exact: true});

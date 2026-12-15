@@ -115,7 +115,12 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await expect(info.title, 'General Information page should be opened').toBeVisible();
 
     await info.deleteButton.click();
-    await clickAndAwaitNotification(adminPage, deleteCosModal(adminPage).confirmButton, notifications.itemDeleted(cosName));
+    // The console stores and shows COS names in lowercase.
+    await clickAndAwaitNotification(
+      adminPage,
+      deleteCosModal(adminPage).confirmButton,
+      notifications.namedItemDeleted(cosName.toLowerCase()),
+    );
     await expect(list.cosListTable, 'COS List page should be opened').toBeVisible();
     // A listed COS that is kept proves the list has loaded, so the deleted one's absence means something.
     await expect(list.columnCell('defaultExternal'), 'The COS list should show the built-in COS').toBeVisible();

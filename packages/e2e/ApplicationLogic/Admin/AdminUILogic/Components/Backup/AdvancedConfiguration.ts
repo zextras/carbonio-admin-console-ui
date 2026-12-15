@@ -9,7 +9,7 @@ export function advancedConfiguration(page: Page) {
   // own fallback text is singular (server-advanced/sections), so the locators accept both.
   const ldapDumpSwitch = page.getByRole('switch', {name: 'LDAP Dump', exact: true});
   const includeServerConfigurationSwitch = page.getByRole('switch', {name: 'Include server configuration', exact: true});
-  const purgeOldConfigurationsSwitch = page.getByRole('switch', {name: /^Purge old configurations?$/});
+  const purgeOldConfigurationsSwitch = page.getByRole('switch', {name: 'Purge old configurations', exact: true});
   const includeIndexSwitch = page.getByRole('switch', {name: 'Include index', exact: true});
   const appendMetadataInsteadOfRewriteSwitch = page.getByRole('switch', {name: 'Append metadata instead of rewrite (faster but dangerous)', exact: true});
   const archiveUserMetadataFolderSwitch = page.getByRole('switch', {name: 'Archive user metadata folder in the remote backup', exact: true});
@@ -17,9 +17,9 @@ export function advancedConfiguration(page: Page) {
   const latencyHighThresholdInput = page.getByRole('textbox', {name: 'Latency High Threshold (ms)', exact: true});
   const latencyLowThresholdInput = page.getByRole('textbox', {name: 'Latency Low Threshold (ms)', exact: true});
   const maximumMetadataSizeInput = page.getByRole('textbox', {name: 'Maximum Metadata Size (MB)', exact: true});
-  const maxOperationsPerAccountInput = page.getByRole('textbox', {name: /^Maximum Operations? per Account$/});
-  const threadNumbersForItemsInput = page.getByRole('textbox', {name: /^Thread numbers? for items$/});
-  const threadNumbersForAccountsInput = page.getByRole('textbox', {name: /^Thread numbers? for accounts$/});
+  const maxOperationsPerAccountInput = page.getByRole('textbox', {name: 'Maximum Operations per Account', exact: true});
+  const threadNumbersForItemsInput = page.getByRole('textbox', {name: 'Thread numbers for items', exact: true});
+  const threadNumbersForAccountsInput = page.getByRole('textbox', {name: 'Thread numbers for accounts', exact: true});
 
   async function isEnabled(toggle: Locator) {
     await expect.soft(toggle).toBeChecked();

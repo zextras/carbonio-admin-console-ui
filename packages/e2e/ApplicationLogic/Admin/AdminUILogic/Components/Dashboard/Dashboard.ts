@@ -1,4 +1,5 @@
 import {type Locator, type Page, expect} from '@playwright/test';
+import {escapeRegExp} from '../../../adminActions';
 
 export function dashboard(page: Page) {
   const welcomeMessage = page.getByText('Carbonio Admin', {exact: true});
@@ -15,7 +16,7 @@ export function dashboard(page: Page) {
   const goToMailstoresServersListButton = page.getByRole('button', {name: 'Go to mailstores servers list', exact: true});
   // The notification filters are tabs named "<FILTER> (<count>)".
   const filterTab = (filter: string, selected?: boolean) =>
-    page.getByRole('tab', {name: new RegExp(`^${filter} \\(\\d+\\)$`), selected});
+    page.getByRole('tab', {name: new RegExp(String.raw`^${escapeRegExp(filter)} \(\d+\)$`), selected});
   const informationButton = filterTab('INFORMATION');
   const selectedInformationButton = filterTab('INFORMATION', true);
   const warningButton = filterTab('WARNING');

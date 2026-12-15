@@ -75,6 +75,7 @@ export const AdminAccountsTable = ({
   return (
     <>
       <Table
+        label={t('label.administration_rights', 'Administration Rights')}
         rows={rows}
         headers={buildHeaders(t)}
         showCheckbox={false}

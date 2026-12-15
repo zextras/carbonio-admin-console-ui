@@ -17,7 +17,7 @@ export async function createDomain(page: Page, domainName: string): Promise<void
 
 function domainsCreateTab(page: Page) {
   const domainNameInput = page.getByRole('textbox', {name: 'Type the name your domain will have', exact: true});
-  const galFolderNameInput = page.getByRole('textbox', {name: /^GAL folder name$/i});
+  const galFolderNameInput = page.getByRole('textbox', {name: 'GAL Folder Name', exact: true});
 
   // The header has a "Create" button too; the wizard's is inside the main landmark.
   const createButton = page.getByRole('main').getByRole('button', {name: 'Create', exact: true});

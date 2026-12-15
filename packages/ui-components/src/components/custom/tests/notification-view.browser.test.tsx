@@ -99,6 +99,14 @@ describe('NotificationView', () => {
     await expect.element(page.getByText('1 of 2')).toBeVisible();
   });
 
+  it('names the notifications table after the list title', async () => {
+    await setupNotificationViewTest(createMockNotifications(3));
+
+    await expect
+      .element(page.getByRole('table', { name: "Notifications' List", exact: true }))
+      .toBeVisible();
+  });
+
   it('does not render pagination controls when no notifications', async () => {
     await setupNotificationViewTest([]);
 

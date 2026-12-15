@@ -7,7 +7,8 @@ export function adminHeaderMenu(page: Page) {
 
   // Scoped to the banner: the COS wizard also has a "Create" button.
   const accountMenuButton = banner.getByRole('button', {name: 'Account menu', exact: true});
-  const signedInAccount = (name: string | RegExp) => accountMenuButton.getByText(name);
+  const signedInAccount = (name: string | RegExp) =>
+    accountMenuButton.getByText(name, typeof name === 'string' ? {exact: true} : undefined);
   const createButton = banner.getByRole('button', {name: 'Create', exact: true});
 
   const accountMenuLogout = accountMenu.getByRole('menuitem', {name: 'Logout', exact: true});

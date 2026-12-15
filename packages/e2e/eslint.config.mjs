@@ -32,6 +32,36 @@ export default [
           },
         ],
       ],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "CallExpression[callee.property.name='getByRole'] > ObjectExpression:has(> Property[key.name='name'][value.type='TemplateLiteral'], > Property[key.name='name'][value.type='Literal']:not([value.regex])):not(:has(> Property[key.name='exact']))",
+          message:
+            'Add exact: true: without it the name matches any substring, ignoring case. Use an anchored RegExp for a name that varies.',
+        },
+        {
+          selector:
+            "CallExpression[callee.property.name=/^getBy(Text|Label|Placeholder)$/][arguments.length=1][arguments.0.type=/^(Literal|TemplateLiteral)$/]:not([arguments.0.regex])",
+          message:
+            'Pass {exact: true}: without it the text matches any substring, ignoring case. Use an anchored RegExp for a text that varies.',
+        },
+        {
+          selector: "CallExpression[callee.property.name='filter'] > ObjectExpression > Property[key.name='visible']",
+          message:
+            'Do not filter by visibility: find the element by role and name (getByRole skips hidden elements), or assert the accessibility tree with toMatchAriaSnapshot.',
+        },
+        {
+          selector: "MemberExpression[property.name='mouse']",
+          message: 'Do not drive the mouse by coordinates: act on an element found by role and name, or use the keyboard.',
+        },
+        {
+          selector:
+            "CallExpression[callee.property.name='getByRole'][arguments.0.value=/^(img|strong|generic|presentation|none)$/]",
+          message:
+            'This role describes markup, not a control: give the element a real role and name in the console (a button, a heading) and find it by that.',
+        },
+      ],
     },
   },
 ];

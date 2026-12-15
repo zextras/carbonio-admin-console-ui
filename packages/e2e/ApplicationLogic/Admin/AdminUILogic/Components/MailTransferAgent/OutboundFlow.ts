@@ -24,8 +24,8 @@ export function outboundFlow(page: Page) {
   const saveButton = page.getByRole('button', {name: 'Save', exact: true});
   const cancelButton = page.getByRole('button', {name: 'Cancel', exact: true});
 
-  const table = page.getByRole('table');
-  const columnHeaders = page.getByRole('table').getByRole('columnheader');
+  const table = page.getByRole('table', {name: 'Instances', exact: true});
+  const columnHeaders = table.getByRole('columnheader');
 
   const instancesTableHeaders = ['Server Name', 'Antispam', 'Antivirus', 'Authentication', 'DKIM'];
 

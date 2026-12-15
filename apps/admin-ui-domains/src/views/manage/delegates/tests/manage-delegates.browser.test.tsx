@@ -235,6 +235,14 @@ describe('ManageDelegates (browser)', () => {
   });
 
   describe('Table', () => {
+    it('should name the table after the Administration Rights subtitle', async () => {
+      setupSearchDirectoryHandler();
+      await setupBrowserTest(<ManageDelegates />);
+      await expect
+        .element(page.getByRole('table', { name: 'Administration Rights', exact: true }))
+        .toBeInTheDocument();
+    });
+
     it('should render the Account column header', async () => {
       setupSearchDirectoryHandler();
       await setupBrowserTest(<ManageDelegates />);

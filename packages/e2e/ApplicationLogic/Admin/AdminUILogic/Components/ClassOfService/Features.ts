@@ -21,14 +21,14 @@ export function features(page: Page) {
   // Shown only for a workspace-edition COS (admin console
   // apps/admin-ui-cos/src/views/cos/features/sections/files-tasks-section.tsx); a COS created without an
   // edition is a mail-edition COS.
-  const filesAllowAccessSwitch = page.getByRole('switch', {name: 'Allow access to Files'});
+  const filesAllowAccessSwitch = page.getByRole('switch', {name: 'Allow access to Files', exact: true});
 
   const title = page.getByRole('heading', {name: 'Features', exact: true, level: 2});
 
   const saveButton = page.getByRole('button', {name: 'Save', exact: true});
 
   function featureSwitch(attribute: FeatureAttribute) {
-    return page.getByRole('switch', {name: FEATURE_SWITCHES[attribute]});
+    return page.getByRole('switch', {name: FEATURE_SWITCHES[attribute], exact: true});
   }
 
   async function expectSwitch(attribute: FeatureAttribute, on: boolean) {

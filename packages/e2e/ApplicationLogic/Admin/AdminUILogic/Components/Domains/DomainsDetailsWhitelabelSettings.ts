@@ -53,7 +53,7 @@ export function domainsDetailsWhitelabelSettings(page: Page) {
   // Each labelled field is a group named by its label, holding the field's own revert icon.
   const refreshColorNumberButton = page
     .getByRole('group', {name: 'Primary Color for Light Mode', exact: true})
-    .getByRole('img', {name: 'Click to revert to the inherited value', exact: true});
+    .getByRole('button', {name: 'Click to revert to the inherited value', exact: true});
 
   const darkModeDropdown = page.getByRole('button', {name: 'Dark Mode', exact: true});
 

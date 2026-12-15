@@ -13,7 +13,7 @@ export function domainsDetailsSaml(page: Page) {
   const selectAttributeInput = page.getByRole('textbox', {name: 'Select an Attribute to show its value', exact: true});
   const attributeValueInput = page.getByRole('textbox', {name: 'The Attribute Value will be displayed here', exact: true});
 
-  const allowUnsecureSwitch = page.getByRole('switch', {name: 'Allow Unsecure'});
+  const allowUnsecureSwitch = page.getByRole('switch', {name: 'Allow Unsecure', exact: true});
 
   const samlTable = page.getByRole('table', {name: 'Configuration', exact: true});
 

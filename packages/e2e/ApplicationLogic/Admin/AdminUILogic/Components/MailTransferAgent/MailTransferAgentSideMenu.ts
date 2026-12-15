@@ -14,7 +14,7 @@ export function mailTransferAgentSideMenu(page: Page) {
   const queue = mtaEntry('Queue');
   const general = entry('Single Server', 'General');
 
-  const inputInput = page.getByRole('combobox', {name: 'Select a Server'});
+  const inputInput = page.getByRole('combobox', {name: 'Select a Server', exact: true});
 
   const serverInDropdown = dropdownContainer.getByRole('option');
 

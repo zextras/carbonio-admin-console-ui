@@ -9,12 +9,14 @@ export function domainsSettings(page: Page, domain: string) {
   // shown in the header account menu.
   const sendNotificationsToInput = page.getByText(`postmaster@${domain}`, {exact: true});
 
-  const mandatoryDisclaimerForAllDomainsSwitch = page.getByRole('switch', {name: 'Mandatory disclaimer for all domains'});
+  const mandatoryDisclaimerForAllDomainsSwitch = page.getByRole('switch', {name: 'Mandatory disclaimer for all domains', exact: true});
   const attachDisclaimerOnlyToOutboundEmailsSwitch = page.getByRole('switch', {
       name: 'Attach disclaimer only to outbound emails',
+      exact: true,
     });
   const allowSearchingUsersInformationInAllDomainsSwitch = page.getByRole('switch', {
       name: `Allow searching users' information in all domains`,
+      exact: true,
     });
 
   async function isDisabled(toggle: Locator) {

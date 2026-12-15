@@ -1,5 +1,6 @@
 import {type Page, expect} from '@playwright/test';
 import {labeledValue} from '../LabeledValue';
+import {escapeRegExp} from '../../../adminActions';
 
 export function domainsDistributionList(page: Page) {
   const modal = page.getByRole('dialog', {name: 'New Distribution List', exact: true});
@@ -17,7 +18,8 @@ export function domainsDistributionList(page: Page) {
   const summaryHeading = (label: string) => modal.getByRole('heading', {name: label, exact: true});
   const accountsTable = modal.getByRole('table', {name: 'Members', exact: true});
 
-  const step = (label: string) => modal.getByRole('button', {name: new RegExp(`^Step \\d+: ${label}$`)});
+  const step = (label: string) =>
+    modal.getByRole('button', {name: new RegExp(String.raw`^Step \d+: ${escapeRegExp(label)}$`)});
   const distributionListsTab = step('Distribution Lists');
   const membersTab = step('Members');
   const settingsTab = step('Settings');
@@ -27,12 +29,12 @@ export function domainsDistributionList(page: Page) {
   const listNameInput = modal.getByRole('textbox', {name: 'List Name', exact: true});
   const descriptionInput = modal.getByRole('textbox', {name: 'Description', exact: true});
   const notesInput = modal.getByRole('textbox', {name: 'Notes', exact: true});
-  const accountInput = page.getByRole('combobox', {name: 'Type an account…'});
-  const allowedSenderInput = page.getByRole('combobox', {name: 'Type an address to add it as an allowed sender'});
+  const accountInput = page.getByRole('combobox', {name: 'Type an account…', exact: true});
+  const allowedSenderInput = page.getByRole('combobox', {name: 'Type an address to add it as an allowed sender', exact: true});
   const memberUrlInput = modal.getByRole('textbox', {name: "Distribution List's URL", exact: true});
 
   const button = (name: string) => modal.getByRole('button', {name, exact: true});
-  const addDistributionListButton = page.getByRole('button', {name: 'Create mailing list'});
+  const addDistributionListButton = page.getByRole('button', {name: 'Create mailing list', exact: true});
   const closeButton = button('Close');
   const cancelButton = button('Cancel');
   const nextButton = button('NEXT');
@@ -48,10 +50,10 @@ export function domainsDistributionList(page: Page) {
   const addAllowedSenderButton = sendingOptions.getByRole('button', {name: 'Add', exact: true});
   const deleteAllowedSenderButton = sendingOptions.getByRole('button', {name: 'Delete', exact: true});
 
-  const dynamicModeSwitch = page.getByRole('switch', {name: 'Dynamic Mode'});
-  const sendNotificationToNewMembersSwitch = page.getByRole('switch', {name: 'Send to new members a notification for the share/delegation assigned to this group'});
-  const hiddenFromGalSwitch = page.getByRole('switch', {name: 'Hidden from GAL'});
-  const canReceiveEmailsSwitch = page.getByRole('switch', {name: 'This list can receive emails'});
+  const dynamicModeSwitch = page.getByRole('switch', {name: 'Dynamic Mode', exact: true});
+  const sendNotificationToNewMembersSwitch = page.getByRole('switch', {name: 'Send to new members a notification for the share/delegation assigned to this group', exact: true});
+  const hiddenFromGalSwitch = page.getByRole('switch', {name: 'Hidden from GAL', exact: true});
+  const canReceiveEmailsSwitch = page.getByRole('switch', {name: 'This list can receive emails', exact: true});
 
   async function checkInputsVisibility() {
     await expect.soft(displayNameInput).toBeVisible();

@@ -9,7 +9,7 @@ export function backupSideMenu(page: Page) {
   const advanced = globalSection.getByRole('button', {name: 'Advanced', exact: true});
   const advancedConfiguration = serverSection.getByRole('button', {name: 'Advanced', exact: true});
 
-  const inputInput = page.getByRole('combobox', {name: 'Select a Server'});
+  const inputInput = page.getByRole('combobox', {name: 'Select a Server', exact: true});
 
   const serverDropdown = page.getByRole('listbox');
 

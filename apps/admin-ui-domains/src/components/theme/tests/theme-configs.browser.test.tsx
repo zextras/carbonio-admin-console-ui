@@ -80,7 +80,7 @@ describe('ThemeConfigs (browser)', () => {
       await expect.element(page.getByText('Appearance')).toBeVisible();
     });
 
-    it('names each labelled field group, holding its revert icon', async () => {
+    it('names each labelled field group, holding its revert button', async () => {
       await setupBrowserTest(
         <ThemeConfigsWrapper
           initialTheme={{ ...EMPTY_THEME, carbonioWebUiPrimaryColor: '#111111' }}
@@ -92,7 +92,7 @@ describe('ThemeConfigs (browser)', () => {
         .element(
           page
             .getByRole('group', { name: 'Primary Color for Light Mode', exact: true })
-            .getByRole('img', { name: 'Click to revert to the inherited value', exact: true }),
+            .getByRole('button', { name: 'Click to revert to the inherited value', exact: true }),
         )
         .toBeVisible();
     });

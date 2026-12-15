@@ -3,7 +3,7 @@ import {type Locator, type Page} from '@playwright/test';
 export function adminSideMenu(page: Page) {
   // The primary bar: a menu of buttons named by their view labels
   // (carbonio-admin-console-ui apps/admin-ui-bootstrap/src/shell/shell-primary-bar.tsx).
-  const menu = page.getByRole('menu');
+  const menu = page.getByRole('menu', {name: 'Main menu', exact: true});
   const tab = (name: string) => menu.getByRole('button', {name, exact: true});
 
   const dashboardTab = tab('Dashboard');
@@ -23,7 +23,9 @@ export function adminSideMenu(page: Page) {
 
   async function openMenuTab(tab: Locator) {
     await tab.click();
-    await page.mouse.click(0, 0); //to close info popup shown when playwright clicks on side menu button
+    // The pointer left on the button keeps its tooltip open over the page, and Escape does not close it:
+    // move the pointer onto the page content.
+    await page.getByRole('main').hover();
   }
 
   return {

@@ -304,6 +304,7 @@ export const NotificationView = ({ isShowTitle, isAddPadding = false }: Notifica
             <ds-page-shimmer></ds-page-shimmer>
           ) : (
             <Table
+              label={t('notification.notifications_list', "Notifications' List")}
               selectedRows={selectedRow}
               rows={notificationRows.slice(offset, offset + limit)}
               headers={headers}

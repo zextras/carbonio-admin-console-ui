@@ -14,7 +14,7 @@ export function domainsQuarantine(page: Page) {
   });
   const refreshListButton = page.getByRole('button', {name: 'REFRESH LIST', exact: true});
 
-  const messagesTable = page.getByRole('table').filter({has: page.getByRole('columnheader', {name: 'Reason', exact: true})});
+  const messagesTable = page.getByRole('table', {name: 'Messages', exact: true});
 
   async function checkInputsNotEmpty(quarantineAccount: string) {
     await expect.soft(quarantineAccountValue, 'Quarantine Account should be the configured account').toHaveText(quarantineAccount);

@@ -1,4 +1,5 @@
 import {type Page, expect} from '@playwright/test';
+import {escapeRegExp} from '../../../adminActions';
 
 type NotificationLevel = 'Information' | 'Warning' | 'Error';
 
@@ -7,10 +8,7 @@ type NotificationLevel = 'Information' | 'Warning' | 'Error';
 const PAGE_SIZE = 10;
 
 export function notifications(page: Page) {
-  // The dashboard's server table stays in the page, so the list is told apart by its Type column.
-  const notificationsTable = page
-    .getByRole('table')
-    .filter({has: page.getByRole('columnheader', {name: 'Type', exact: true})});
+  const notificationsTable = page.getByRole('table', {name: 'Notifications List', exact: true});
   // The header row holds column headers only, so the rows with cells are the notifications.
   const notificationRows = notificationsTable.getByRole('row').filter({has: page.getByRole('cell')});
 
@@ -18,7 +16,8 @@ export function notifications(page: Page) {
 
   // Each filter tab is named by its label and the number of matching notifications, e.g. "WARNING (3)"
   // (carbonio-admin-console-ui packages/ui-components/src/components/custom/notification-view.tsx).
-  const filterTab = (label: string) => page.getByRole('tab', {name: new RegExp(String.raw`^${label} \(\d+\)$`)});
+  const filterTab = (label: string, selected?: boolean) =>
+    page.getByRole('tab', {name: new RegExp(String.raw`^${escapeRegExp(label)} \(\d+\)$`), selected});
   const labels = {Information: 'INFORMATION', Warning: 'WARNING', Error: 'ERROR'} as const;
 
   async function selectFilter(level: NotificationLevel) {
@@ -29,9 +28,9 @@ export function notifications(page: Page) {
 
   async function expectFilteredBy(level: NotificationLevel) {
     const label = labels[level];
-    const tab = filterTab(label);
-    await expect(tab, `The ${label} filter should be selected`).toHaveAttribute('aria-selected', 'true');
-    await expect(filterTab('ALL'), 'The ALL filter should no longer be selected').toHaveAttribute('aria-selected', 'false');
+    const tab = filterTab(label, true);
+    await expect(tab, `The ${label} filter should be selected`).toBeVisible();
+    await expect(filterTab('ALL', false), 'The ALL filter should no longer be selected').toBeVisible();
 
     const count = Number(/\((\d+)\)/.exec((await tab.textContent()) ?? '')?.[1]);
     await expect(notificationRows, `The list should show the ${label} notifications`).toHaveCount(Math.min(count, PAGE_SIZE));

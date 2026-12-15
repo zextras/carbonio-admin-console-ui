@@ -13,6 +13,7 @@ import {
 } from '@zextras/ui-shared';
 import { map, sortBy, trim } from 'lodash-es';
 import React, { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
 
 import { BadgeWrap } from './badge-wrap';
@@ -91,6 +92,7 @@ const PrimaryBarElement = ({ view, active, isExpanded, onClick }: PrimaryBarItem
 type ShellPrimaryBarProps = { activeRoute: AppRoute | undefined };
 
 const ShellPrimaryBar = ({ activeRoute }: ShellPrimaryBarProps) => {
+  const [t] = useTranslation();
   const isOpen = useUtilityBarStore((s) => s.primaryBarState);
 
   const setIsOpen = useUtilityBarStore((s) => s.setPrimaryBarState);
@@ -151,6 +153,7 @@ const ShellPrimaryBar = ({ activeRoute }: ShellPrimaryBarProps) => {
       <Container
         className={styles.primaryBarContainer}
         role="menu"
+        aria-label={t('label.main_menu', 'Main menu')}
         width={isOpen ? 192 : 44}
         minWidth={44}
         maxWidth={192}

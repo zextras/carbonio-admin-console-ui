@@ -3,7 +3,7 @@ import {repeatIfHidden} from '../../../adminActions';
 
 export function userNameAdministrationTab(page: Page) {
   const dropdownContainer = page.getByRole('listbox');
-  const adminRightsTable = page.getByRole('table').filter({has: page.getByRole('columnheader', {name: /^Rights\s+\(Access Control Lists\)$/})});
+  const adminRightsTable = page.getByRole('table', {name: 'This account has Administration rights for', exact: true});
 
   const domainField = page.getByRole('combobox', {name: 'Domain', exact: true});
   const rightsAccessControlLists = page.getByRole('button', {name: /^Rights\s+\(Access Control Lists\)$/});

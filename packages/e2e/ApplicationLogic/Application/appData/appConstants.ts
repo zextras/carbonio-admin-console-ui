@@ -8,7 +8,9 @@ export const notifications = {
     `Domain ${domainName} has been successfully initialized for delegation`,
   editsSaved: 'Edits saved correctly',
   itemCreated: (itemName: string) => `${itemName} has been created successfully`,
-  itemDeleted: (itemName: string) => `${itemName} has been deleted successfully`,
+  // Mailing lists and COS deletion put "The" before the name.
+  namedItemCreated: (itemName: string) => `The ${itemName} has been created successfully`,
+  namedItemDeleted: (itemName: string) => `The ${itemName} has been deleted successfully`,
   userPasswordSet: 'User password set successfully',
   userRightDeleted: 'Right for selected user deleted successfully',
 } as const;

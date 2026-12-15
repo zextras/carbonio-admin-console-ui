@@ -419,6 +419,7 @@ export const MTAStats = () => {
         </Container>
         <Container mainAlignment="flex-start" crossAlignment="flex-start" height="auto">
           <Table
+            label={t('mta.queue', 'Queue')}
             rows={serverTableRow}
             headers={serverHeader}
             selectedRows={selectedServer}

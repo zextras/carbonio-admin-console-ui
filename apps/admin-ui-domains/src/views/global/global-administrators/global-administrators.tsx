@@ -104,6 +104,7 @@ export const GlobalAdministrators = () => {
 				</div>
 				<div className={styles.tableArea}>
 					<Table
+						label={t('domain.administration_rights', 'Administration Rights')}
 						rows={isPending ? [] : accountList}
 						headers={headers}
 						showCheckbox={false}

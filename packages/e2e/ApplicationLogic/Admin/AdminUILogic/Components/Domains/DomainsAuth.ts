@@ -18,8 +18,8 @@ export function domainsAuth(page: Page) {
 
   const loginAndVerifyButton = page.getByRole('button', {name: 'LOGIN AND VERIFY', exact: true});
 
-  const showForgotPasswordLinkSwitch = page.getByRole('switch', {name: 'Show "Forget Password" link in the login page'});
-  const enableSecureConnectionSwitch = page.getByRole('switch', {name: 'Enable Secure Connection (StartTLS/SSL)'});
+  const showForgotPasswordLinkSwitch = page.getByRole('switch', {name: 'Show "Forget Password" link in the login page', exact: true});
+  const enableSecureConnectionSwitch = page.getByRole('switch', {name: 'Enable Secure Connection (StartTLS/SSL)', exact: true});
 
   async function isDisabled(toggle: Locator) {
     await expect.soft(toggle).not.toBeChecked();

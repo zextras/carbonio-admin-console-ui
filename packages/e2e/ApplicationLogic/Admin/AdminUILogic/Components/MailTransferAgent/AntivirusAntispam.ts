@@ -14,7 +14,8 @@ export function antivirusAntispam(page: Page) {
   const definitionMirrorsInput = page.getByRole('textbox', {name: 'Definition Mirrors', exact: true});
   const additionalVirusDefinitionInput = page.getByRole('textbox', {name: 'Additional Virus Definition', exact: true});
   // Tolerates the "Frenquency" typo in carbonio-webui-i18n en.json (mta.definition_update_frequency).
-  const definitionUpdateFrequencyInput = page.getByRole('textbox', {name: /^Definition Update Fren?quency$/});
+  // The translation the console loads spells it "Frenquency".
+  const definitionUpdateFrequencyInput = page.getByRole('textbox', {name: 'Definition Update Frenquency', exact: true});
 
   // Each definition row is a group named after its input, holding its own "Add" and "Remove" buttons.
   const mirrorsRow = page.getByRole('group', {name: 'Definition Mirrors', exact: true});

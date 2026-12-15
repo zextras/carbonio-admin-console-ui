@@ -26,7 +26,10 @@ test.describe('Admin. Subscription. @AdminTests @shallow', () => {
 
   test('ATC06-01-01. Check Subscription tab is opened in Admin UI', async ({adminPage}) => {
     const screen = subscription(adminPage);
-    await expect(screen.breadcrumbs, 'Subscription path should be visible').toBeVisible();
+    await expect(screen.breadcrumbNav, 'Subscription path should be visible').toMatchAriaSnapshot(`
+      - list:
+        - listitem: Subscriptions
+    `);
     await expect(screen.detailsTitle, 'Subscription details title should be visible').toBeVisible();
   });
 

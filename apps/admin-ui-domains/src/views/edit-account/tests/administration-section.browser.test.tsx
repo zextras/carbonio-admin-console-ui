@@ -318,6 +318,19 @@ describe('EditAccountAdministrationSection (browser)', () => {
     await expect.element(page.getByText('nestedzextras.com')).not.toBeInTheDocument();
   });
 
+  it('names the rights table after its section title', async () => {
+    setupTest();
+
+    await expect
+      .element(
+        page.getByRole('table', {
+          name: 'This account has Administration rights for',
+          exact: true,
+        }),
+      )
+      .toBeVisible();
+  });
+
   it('fetches admin groups for a picked domain and grants the right on Add', async () => {
     setupTest();
 

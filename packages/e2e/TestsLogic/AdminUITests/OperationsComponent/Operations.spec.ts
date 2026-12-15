@@ -19,21 +19,21 @@ test.describe('Admin. Operation tests. @AdminTests @shallow', () => {
     const screen = operations(adminPage);
     await screen.runningTab.click();
     await screen.expectOnlyPanel(screen.runningTitle);
-    await expect(screen.operationsTable, 'Running Operations table should be visible').toBeVisible();
+    await expect(screen.panelTable('Running Operations'), 'Running Operations table should be visible').toBeVisible();
   });
 
   test('ATC14-01-03. Verify Queued Operations tab title and table are visible', async ({adminPage}) => {
     const screen = operations(adminPage);
     await screen.queuedTab.click();
     await screen.expectOnlyPanel(screen.queuedTitle);
-    await expect(screen.operationsTable, 'Queued Operations table should be visible').toBeVisible();
+    await expect(screen.panelTable('Queued Operations'), 'Queued Operations table should be visible').toBeVisible();
   });
 
   test('ATC14-01-04. Verify Done Operations tab title and table are visible', async ({adminPage}) => {
     const screen = operations(adminPage);
     await screen.doneTab.click();
     await screen.expectOnlyPanel(screen.doneTitle);
-    await expect(screen.operationsTable, 'Done Operations table should be visible').toBeVisible();
+    await expect(screen.panelTable('Operations Done'), 'Done Operations table should be visible').toBeVisible();
   });
 
   test('ATC14-01-05. Verify search input is enabled on Done Operations tab', async ({adminPage}) => {

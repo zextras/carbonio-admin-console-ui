@@ -188,7 +188,7 @@ test.describe('Admin. Domains. Distribution Lists tests. @AdminTests', () => {
     await clickAndAwaitNotification(
       adminPage,
       dl.createButton,
-      notifications.itemCreated(listEmail),
+      notifications.namedItemCreated(listEmail),
     );
     await expect(dl.distributionListInTable(listEmail), 'List should be visible').toBeVisible();
   });

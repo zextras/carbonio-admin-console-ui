@@ -39,7 +39,7 @@ export function domainsSideMenu(page: Page) {
 
   const typeTheExactDomainNameInput = page.getByRole('combobox', {name: /^(Type the exact domain name|Start typing the domain|I want to see this domain)$/});
 
-  const showDomainsButton = page.getByRole('button', {name: 'Toggle suggestions'});
+  const showDomainsButton = page.getByRole('button', {name: 'Toggle suggestions', exact: true});
   // The header's Create menu (carbonio-admin-console-ui apps/admin-ui-bootstrap/src/shell/creation-button.tsx).
   const createButton = page.getByRole('banner').getByRole('button', {name: 'Create', exact: true});
   const createNewDomainButton = page.getByRole('menuitem', {name: 'Create New Domain', exact: true});

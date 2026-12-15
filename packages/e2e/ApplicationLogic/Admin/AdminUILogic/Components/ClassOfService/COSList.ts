@@ -1,4 +1,5 @@
 import {type Page} from '@playwright/test';
+import {escapeRegExp} from '../../../adminActions';
 
 export function cosList(page: Page) {
   // By name: the page the test comes from can still show other tables (the Dashboard has two).
@@ -10,7 +11,7 @@ export function cosList(page: Page) {
   // also hits the actions cell ("General Information for <name>"). Case-insensitive: the list shows
   // names in lowercase.
   const columnCell = (cosName: string) => cosListTable.getByRole('cell')
-      .filter({has: page.getByRole('button', {name: `Copy ${cosName}`})});
+      .filter({has: page.getByRole('button', {name: new RegExp(`^Copy ${escapeRegExp(cosName)}$`, 'i')})});
 
   async function getColumnCellsTexts(columnName: string) {
       const columnNames = await cosListTable.getByRole('columnheader').allInnerTexts();
