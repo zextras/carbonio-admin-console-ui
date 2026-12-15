@@ -186,6 +186,15 @@ function outerFrame(table: HTMLElement): HTMLElement {
   throw new Error('DataTable frame not found');
 }
 
+function menuItemIconMatchesText(item: HTMLElement): boolean {
+  const label = item.querySelector('span');
+  const svg = item.querySelector('ds-icon')?.shadowRoot?.querySelector('svg');
+  if (!label || !svg) {
+    return false;
+  }
+  return getComputedStyle(svg).color === getComputedStyle(label).color;
+}
+
 function setupListErrorInterceptor(): void {
   worker.use(
     http.post('/service/admin/soap/zextras', async ({ request }) => {
@@ -381,7 +390,12 @@ describe('S3ConnectorDetailPanel (browser)', () => {
       await setupBrowserTest(<S3ConnectorListPanel />);
 
       await page.getByRole('button', { name: 'Actions for Production S3' }).click();
-      await page.getByRole('menuitem', { name: 'Delete connector' }).click();
+      const deleteItem = page.getByRole('menuitem', { name: 'Delete connector' });
+      await expect.element(deleteItem).toBeVisible();
+      await expect
+        .poll(() => menuItemIconMatchesText((deleteItem.element() as HTMLElement)))
+        .toBe(true);
+      await deleteItem.click();
 
       await expect.element(page.getByText('Delete connectors', { exact: true })).toBeVisible();
     });
@@ -398,9 +412,11 @@ describe('S3ConnectorDetailPanel (browser)', () => {
       await setupBrowserTest(<S3ConnectorListPanel />);
 
       await page.getByRole('button', { name: 'Actions for Busy connector' }).click();
+      const deleteItem = page.getByRole('menuitem', { name: 'Delete connector' });
+      await expect.element(deleteItem).toBeDisabled();
       await expect
-        .element(page.getByRole('menuitem', { name: 'Delete connector' }))
-        .toBeDisabled();
+        .poll(() => menuItemIconMatchesText(deleteItem.element() as HTMLElement))
+        .toBe(true);
     });
   });
 });

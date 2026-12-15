@@ -22,7 +22,7 @@
 .title {
   flex: 0 0 auto;
   max-width: 100%;
-  padding: var(--padding-size-large);
+  padding: var(--padding-size-extralarge);
   box-sizing: border-box;
 }
 
@@ -35,7 +35,7 @@
   min-width: 0;
   flex: 1 1 auto;
   min-height: 0;
-  padding: var(--padding-size-large);
+  padding: var(--padding-size-extralarge);
   box-sizing: border-box;
   overflow: hidden;
 }

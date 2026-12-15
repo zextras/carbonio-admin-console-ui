@@ -152,6 +152,7 @@ const RowActionMenuItem = ({ action, dangerDivider, onSelect }: RowActionMenuIte
           className={styles.rowActionItemIcon}
           icon="Trash2Outline"
           size="small"
+          color="currentColor"
           aria-hidden="true"
         />
       )}
