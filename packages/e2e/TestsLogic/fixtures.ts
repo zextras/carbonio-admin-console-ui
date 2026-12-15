@@ -1,5 +1,6 @@
 import {test as base, type Page} from '@playwright/test';
 import projectsData from '../TestData/PlaywrightProjectsData.json';
+import {hideDevTools} from './devServer';
 import {adminStorageState, adminToken, userStorageState, userTokens} from './sessions';
 import {accountsForWorker} from './testAccounts';
 
@@ -22,8 +23,12 @@ export type Accounts = {
 export type Server = {
   // Address of the end-user app, e.g. https://localhost/
   baseUrl: string;
-  // Address of the admin console, e.g. https://localhost:6071 (no trailing slash)
+  // Address of the admin server, e.g. https://localhost:6071 (no trailing slash): SOAP calls,
+  // logins and the files the server hosts.
   adminUrl: string;
+  // Where the browser opens the admin console (no trailing slash): adminUrl, or the Vite dev
+  // server when ADMIN_UI_URL is set (pnpm e2e:dev), which proxies everything else to adminUrl.
+  adminUiUrl: string;
   // Mail domain of the accounts
   domain: string;
   adminLogoUrl: string;
@@ -49,6 +54,7 @@ export const test = base.extend<Fixtures>({
     await use({
       baseUrl,
       adminUrl,
+      adminUiUrl: process.env.ADMIN_UI_URL?.replace(/\/$/, '') ?? adminUrl,
       domain,
       adminLogoUrl: `${adminUrl}/static/iris/carbonio-admin-ui/favicon.svg`,
       adminBackgroundUrl: `${adminUrl}/static/login/assets/1099ca9c31fcc11aea37559aa18cd1cb.jpg`,
@@ -73,10 +79,11 @@ export const test = base.extend<Fixtures>({
   adminPage: async ({browser, server, admin}, use) => {
     const token = await adminToken(server, admin);
     const page = await browser.newPage({
-      baseURL: server.adminUrl,
+      baseURL: server.adminUiUrl,
       storageState: adminStorageState(server, token),
       strictSelectors: false,
     });
+    await hideDevTools(page, server);
     await page.goto(`/${projectsData.baseURL.adminEndpoint}`);
     await use(page);
     await page.context().close();

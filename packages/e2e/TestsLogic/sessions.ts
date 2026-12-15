@@ -10,7 +10,7 @@ type SessionState = {
 // The end-user app identifies the browser by this value; every test user shares it.
 const DEVICE_UUID = 'd6cf3e49-1e91-48c2-813d-1733454d1731';
 
-function sessionCookie(name: string, value: string, host: string, httpOnly: boolean): Cookie {
+function sessionCookie(name: string, value: string, host: string, httpOnly: boolean, secure = httpOnly): Cookie {
   return {
     name,
     value,
@@ -18,9 +18,16 @@ function sessionCookie(name: string, value: string, host: string, httpOnly: bool
     path: '/',
     expires: -1,
     httpOnly,
-    secure: httpOnly,
+    secure,
     sameSite: 'Lax',
   };
+}
+
+// Whether the admin auth cookie can be Secure. Cookies belong to the host, not the port, so a
+// token from adminUrl also works on the dev server (adminUiUrl, http://localhost:3001); over http
+// it must not be Secure, or WebKit does not send it.
+export function adminCookieSecure(server: Server): boolean {
+  return new URL(server.adminUiUrl).protocol === 'https:';
 }
 
 // Logs in to the admin console's SOAP API and returns the auth token.
@@ -83,10 +90,13 @@ export async function userTokens(server: Server, account: Account): Promise<[str
 }
 
 export function adminStorageState(server: Server, token: string): SessionState {
-  const host = new URL(server.adminUrl).hostname;
+  const host = new URL(server.adminUiUrl).hostname;
   return {
-    cookies: [sessionCookie('UI', 'iris', host, false), sessionCookie('ZM_ADMIN_AUTH_TOKEN', token, host, true)],
-    origins: [{origin: server.adminUrl, localStorage: [{name: 'i18nextLng', value: 'en-US'}]}],
+    cookies: [
+      sessionCookie('UI', 'iris', host, false),
+      sessionCookie('ZM_ADMIN_AUTH_TOKEN', token, host, true, adminCookieSecure(server)),
+    ],
+    origins: [{origin: server.adminUiUrl, localStorage: [{name: 'i18nextLng', value: 'en-US'}]}],
   };
 }
 

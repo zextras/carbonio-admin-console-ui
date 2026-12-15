@@ -14,11 +14,23 @@ pnpm e2e
 
 `pnpm e2e` runs every test in Chromium, against the local k3d, without browser windows. The arguments after it go to Playwright: a file, `--grep=@smoke`, `--max-failures=1` to stop at the first failure, `--headed` to watch the browsers, `--ui`, `--workers=N`, `--retries=1`. Other browsers: `pnpm --filter @zextras/admin-ui-e2e e2e --project=firefox`.
 
+### Which console the tests run against
+
+`pnpm e2e` tests whatever console k3d serves now. Two commands make it this checkout's, and take the same Playwright arguments:
+
+- `pnpm e2e:dev` — fast, for writing and fixing tests. The admin console comes from the Vite dev server of this checkout at `http://localhost:3001` (`ADMIN_UI_URL` to change it), which proxies the server calls to k3d; logins, SOAP and the end-user app stay on k3d. Nothing is deployed. Playwright starts the dev server if it is not running and stops it after the run; one already running is reused, and the `setup` project stops the run if it belongs to another checkout. It is a development build behind a proxy that rewrites cookies, redirects and URLs in responses, so a test that fails only here (login, logout, white-label URLs) is not necessarily a console bug.
+- `pnpm e2e:k3d` — the deployed build, before merging. If k3d does not serve this checkout's console, it deploys it first: `make upgrade` in carbonio-k3d with `ADMIN_CONSOLE_UI_DIR` set to this checkout, a restart of the mailbox, and a wait until the mailbox is ready (several minutes). It then records the source and the image in the `admin-ui-e2e-deployment` ConfigMap of the cluster, and the next run skips the deploy while the source outside `packages/e2e`, `docs` and `*.md` is unchanged (uncommitted and untracked files count) and k3d still serves that image. `--deploy` deploys anyway.
+
+Like `pnpm e2e`, both leave out the `@shallow` tests. `pnpm e2e:dev:shallow` and `pnpm e2e:k3d:shallow` run every test, `@shallow` included, like `pnpm e2e:shallow`; add `--grep=@shallow` for only those, or `--grep=@smoke` for the smoke tests (all of which are `@shallow`).
+
+All four are `scripts/e2e-k3d.mjs`, plain Node, so they run the same on Linux and macOS. They find carbonio-k3d in `CARBONIO_K3D_DIR`, then next to this repository, and use its `.tools/bin/kubectl` if it has one.
+
 Always run the suite through `pnpm e2e` or `pnpm --filter`, or from this folder with `npx playwright test`. It runs the scripts in `scripts/` relative to the working directory, so running it from the repository root in another way will not find them.
 
 The defaults are in `playwright.config.ts`; each can be set in the environment instead:
 
-- `STAGING`, the address of the web app: `https://localhost/`. The admin console is the same address on port 6071.
+- `STAGING`, the address of the web app: `https://localhost/`. The admin server is the same address on port 6071.
+- `ADMIN_UI_URL`, where the browser opens the admin console when it is not the admin server: set by `pnpm e2e:dev`.
 - `DOMAIN`, the mail domain of the test accounts: `demo.zextras.io`.
 - The k3d server certificate is signed by the team CA, so on `localhost` the suite passes `<carbonio-k3d>/certs/zextras-dev-ca.crt` to Node. It looks for the `carbonio-k3d` checkout in `CARBONIO_K3D_DIR`, then next to this repository; if neither has the certificate the run stops and says where it looked. `NODE_EXTRA_CA_CERTS` set by hand wins.
 - Workers: half of the machine's cores, at most 24. Each worker logs in with three test accounts of its own (`TestsLogic/testAccounts.ts`), and the accounts in `TestData/PlaywrightProjectsData.json` that no test uses by name are enough for 24. More workers fail with a message.
@@ -27,7 +39,7 @@ The defaults are in `playwright.config.ts`; each can be set in the environment i
 - Traces of failed tests go to `test-results/`.
 - The terminal shows one dot per test. Each run also writes an HTML report, with the error, steps and trace of every failed test, to `playwright-report/`, replacing the previous one; `pnpm e2e:report` opens it in the browser.
 
-Many workers also need two mailbox limits lifted, which carbonio-k3d does; a k3d created before those changes gets them with `make upgrade` (with `ADMIN_CONSOLE_UI_DIR` set if it serves a local console build, or the upgrade switches it back to the registry one):
+Many workers also need two mailbox limits lifted, which carbonio-k3d does; a k3d created before those changes gets them with `pnpm e2e:k3d --deploy` (a plain `make upgrade` without `ADMIN_CONSOLE_UI_DIR` would switch the console back to the registry one):
 
 - The DoS filter allows 100 requests a second from one address, and every request comes from the proxy pod: the tests get HTTP 429. carbonio-k3d exempts the pod network (`zimbraHttpThrottleSafeIPs`).
 - The mailbox allows 10 concurrent requests per account and suspends the rest for a second. All workers use the `zextras` admin, and a suspended console request then fails the mailbox's CSRF check with "no valid authtoken present", so the console jumps to the login page and the test fails. carbonio-k3d turns the limit off (`servlet_max_concurrent_http_requests_per_account` = 0 in the mailbox localconfig).
@@ -82,9 +94,9 @@ test('ATC13-01-01. Check Legal Hold tab to be opened', async ({adminPage}) => {
 });
 ```
 
-- `TestsLogic/fixtures.ts` — the fixtures a test can ask for: `server` (addresses and mail domain), `admin`, `accounts` (`user`, `second`, `third`), `adminPage` (the admin console, logged in), `userPage` and `secondUserPage` (the end-user app, logged in as `accounts.user` and `accounts.second`). Every page closes its browser context after the test. A file that needs other accounts or an already opened tab extends `test` with `base.extend`, as above.
+- `TestsLogic/fixtures.ts` — the fixtures a test can ask for: `server` (addresses and mail domain; `adminUrl` is the admin server, for SOAP and the files it hosts, `adminUiUrl` where the browser opens the console), `admin`, `accounts` (`user`, `second`, `third`), `adminPage` (the admin console, logged in), `userPage` and `secondUserPage` (the end-user app, logged in as `accounts.user` and `accounts.second`). Every page closes its browser context after the test. A file that needs other accounts or an already opened tab extends `test` with `base.extend`, as above.
 - `TestsLogic/sessions.ts` — in-memory login state (`adminToken`, `userTokens`, `adminStorageState`, `userStorageState`, `signInAs`); nothing is written to disk.
-- `TestsLogic/uniquePrefix.ts`, `testAccounts.ts`, `cleanupHelpers.ts`, `setupEnvironment.ts`, `uiHelpers/` — plain helpers.
+- `TestsLogic/uniquePrefix.ts`, `testAccounts.ts`, `cleanupHelpers.ts`, `setupEnvironment.ts`, `devServer.ts`, `uiHelpers/` — plain helpers.
 - `ApplicationLogic/Admin/AdminUILogic/` — 74 screens, plus the `labeledValue` locator helper. Each is a function of `page` that returns its locators and actions under flat camelCase names: `domainsSideMenu(adminPage).selectDomain(server.domain)`, `legalHold(adminPage).title`. `domainsSettings` also takes the domain.
 - `ApplicationLogic/Admin/AdminApiLogic/` — SOAP calls of the admin console, functions of `page` (`accountApi(adminPage, server.domain).getAccountId(login)`). Their URLs are relative to the admin console.
 - `ApplicationLogic/Admin/adminActions.ts` — helpers shared by admin screens and specs: `openAdminTab`, `clickAndAwaitNotification`, `waitForNotificationHidden`, `reloadIfHidden`, `repeatIfHidden`, `adminNotifications`.

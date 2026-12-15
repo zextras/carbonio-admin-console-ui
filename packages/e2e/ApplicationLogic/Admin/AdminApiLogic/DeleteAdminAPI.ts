@@ -1,7 +1,7 @@
 import {expect, type Page} from '@playwright/test';
 import projectsData from '../../../TestData/PlaywrightProjectsData.json';
 import type {Server} from '../../../TestsLogic/fixtures';
-import {adminToken} from '../../../TestsLogic/sessions';
+import {adminCookieSecure, adminToken} from '../../../TestsLogic/sessions';
 import {accountApi} from './AccountAPI';
 import {SOAP_REQUESTS, SOAP_URL, adminAccount, baseAdminApi} from './BaseAdminAPI';
 
@@ -128,7 +128,13 @@ export function deleteAdminApi(page: Page, server: Server) {
     });
     await page.context().clearCookies({name: /^(ZM_ADMIN_AUTH_TOKEN|ZX_AUTH_TOKEN)$/});
     await page.context().addCookies([
-      {name: 'ZM_ADMIN_AUTH_TOKEN', value: authToken, url: server.adminUrl, secure: true, httpOnly: true},
+      {
+        name: 'ZM_ADMIN_AUTH_TOKEN',
+        value: authToken,
+        url: server.adminUiUrl,
+        secure: adminCookieSecure(server),
+        httpOnly: true,
+      },
     ]);
   }
 

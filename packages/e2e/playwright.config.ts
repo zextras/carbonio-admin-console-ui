@@ -34,6 +34,25 @@ if (!process.env.NODE_EXTRA_CA_CERTS && new URL(process.env.STAGING).hostname ==
   process.env.NODE_EXTRA_CA_CERTS = findK3dCertificate();
 }
 
+// With ADMIN_UI_URL (pnpm e2e:dev) the console comes from the Vite dev server of this checkout, which
+// proxies the server calls to k3d. Playwright starts it unless it is already running, and stops it
+// after the run; the `setup` project checks that a running one belongs to this checkout.
+function devServer(): PlaywrightTestConfig['webServer'] {
+  if (!process.env.ADMIN_UI_URL) {
+    return undefined;
+  }
+  const url = new URL(process.env.ADMIN_UI_URL);
+  // Vite itself, not `pnpm dev`: pnpm starts it in a process group of its own, which Playwright does
+  // not stop after the run, so the dev server would outlive it.
+  return {
+    command: `node_modules/.bin/vite --port ${url.port || (url.protocol === 'https:' ? '443' : '80')} --strictPort`,
+    cwd: path.resolve(__dirname, '../../apps/admin-ui-bootstrap'),
+    url: new URL('/carbonioAdmin/', url).href,
+    reuseExistingServer: true,
+    timeout: 120_000,
+  };
+}
+
 // Half of this machine's cores, but no more workers than there are test accounts for.
 const WORKERS = Math.min(Math.max(1, Math.floor(os.availableParallelism() / 2)), MAX_WORKERS);
 
@@ -176,11 +195,7 @@ const config: PlaywrightTestConfig<TestOptions> = {
   /* Folder for test artifacts such as screenshots, videos, traces, etc. */
   // outputDir: 'test-results/',
 
-  /* Run your local dev server before starting the tests */
-  // webServer: {
-  //   command: 'npm run start',
-  //   port: 3000,
-  // },
+  webServer: devServer(),
 };
 
 export default config;

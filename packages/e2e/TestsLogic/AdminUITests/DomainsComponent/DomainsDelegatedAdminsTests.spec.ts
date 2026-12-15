@@ -16,6 +16,7 @@ import {userNameGeneralTab} from '../../../ApplicationLogic/Admin/AdminUILogic/C
 import {notifications} from '../../../ApplicationLogic/Application/appData/appConstants';
 import {sideSecondaryMailMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Mails/SideSecondaryMailMenu';
 import projectsData from '../../../TestData/PlaywrightProjectsData.json';
+import {hideDevTools} from '../../devServer';
 import {test as base} from '../../fixtures';
 import {adminStorageState, adminToken} from '../../sessions';
 import {specialUsers} from '../../specialUsers';
@@ -234,9 +235,10 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
       // the admin AuthRequest fails unless the account really is an admin.
       const token = await adminToken(server, {login: testDomainNameForLogin, password: adminPassword});
       const delegatedAdminPage = await browser.newPage({
-        baseURL: server.adminUrl,
+        baseURL: server.adminUiUrl,
         storageState: adminStorageState(server, token),
       });
+      await hideDevTools(delegatedAdminPage, server);
       try {
         // The COS and Subscription entries are added to the menu only when the GetAllEffectiveRights response
         // grants rights on COS or on the global config (apps/admin-ui-cos/src/app.tsx,
