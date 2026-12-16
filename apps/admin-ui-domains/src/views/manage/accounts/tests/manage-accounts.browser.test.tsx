@@ -10,7 +10,9 @@ import {
     createBrowserSoapAPIInterceptor,
     getQueryClient,
     setupBrowserTest as _setupBrowserTest,
+    worker,
 } from 'admin-ui-test-utils';
+import { http, HttpResponse } from 'msw';
 import { type ReactElement } from 'react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
@@ -92,6 +94,12 @@ const ACCOUNTS: Array<AccountEntry> = [
         isAdmin: 'TRUE',
     }),
 ];
+
+function wait(ms: number): Promise<void> {
+    const { promise, resolve } = Promise.withResolvers<void>();
+    setTimeout(resolve, ms);
+    return promise;
+}
 
 function setupSearchDirectoryInterceptor(
     accounts: Array<AccountEntry> = ACCOUNTS,
@@ -328,6 +336,48 @@ describe('ManageAccounts (browser)', () => {
                 setTimeout(resolve, 300);
             });
             expect(requestFired).toBe(false);
+        });
+
+        it('should not search while typing on a later page and then search once from the first page', async () => {
+            const requests: Array<{ query?: unknown; offset: number }> = [];
+            const allAccounts = Array.from({ length: 25 }, (_, i) =>
+                buildAccount(`user${i}@example.com`, `acc-${i}`),
+            );
+            worker.use(
+                http.post('/service/admin/soap/SearchDirectoryRequest', async ({ request }) => {
+                    const body = (await request.json()) as {
+                        Body: { SearchDirectoryRequest: { query?: unknown; offset: number; limit: number } };
+                    };
+                    const { query, offset, limit } = body.Body.SearchDirectoryRequest;
+                    requests.push({ query, offset });
+                    return HttpResponse.json({
+                        Body: {
+                            SearchDirectoryResponse: {
+                                account: allAccounts.slice(offset, offset + limit),
+                                searchTotal: allAccounts.length,
+                                more: false,
+                            },
+                        },
+                    });
+                }),
+            );
+            setupCountAccountInterceptor();
+            await setupBrowserTest(<ManageAccounts />);
+            await expect.element(page.getByText('user0@example.com')).toBeInTheDocument();
+            await userEvent.click(page.getByRole('button', { name: 'Next page' }));
+            await expect.element(page.getByText('user10@example.com')).toBeInTheDocument();
+            const requestsBeforeTyping = requests.length;
+
+            await page.getByLabelText("I'm looking for this account…").fill('user1');
+            await wait(300);
+            expect(requests).toHaveLength(requestsBeforeTyping);
+
+            await expect.poll(() => requests.length).toBe(requestsBeforeTyping + 1);
+            await wait(300);
+            expect(requests).toHaveLength(requestsBeforeTyping + 1);
+            const searchRequest = requests.at(-1);
+            expect(JSON.stringify(searchRequest?.query)).toContain('user1');
+            expect(searchRequest?.offset).toBe(0);
         });
 
         it('should send the debounced search filter and reset pagination', async () => {

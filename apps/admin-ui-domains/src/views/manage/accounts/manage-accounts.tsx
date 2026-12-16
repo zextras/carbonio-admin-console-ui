@@ -215,6 +215,13 @@ export const ManageAccounts = () => {
   ];
 
   const debouncedSearch = useDebouncedValue(searchString, 700);
+  const [appliedSearch, setAppliedSearch] = useState<string>(debouncedSearch);
+  if (appliedSearch !== debouncedSearch) {
+    // Reset to the first page in the same render the new search text takes effect, so no
+    // request is fired for the new text with a stale offset (nor for the old text at offset 0).
+    setAppliedSearch(debouncedSearch);
+    setOffset(0);
+  }
   const searchQuery = buildSearchFilterQuery(debouncedSearch, statusFilter, typeFilter);
 
   const { data, isFetching, isPending, isError, error } = useAccountListDirectory(
@@ -255,7 +262,6 @@ export const ManageAccounts = () => {
 
   const handleInputChange = (e: ChangeEvent<HTMLInputElement>): void => {
     setSearchString(e.target.value);
-    setOffset(0);
   };
 
   const refreshAccountList = (): void => {
