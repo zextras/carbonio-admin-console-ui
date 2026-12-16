@@ -79,6 +79,14 @@ describe('MTAStats', () => {
     await expect.element(page.getByRole('button', { name: 'Flush queues' })).toBeVisible();
   });
 
+  it('names the servers table after the page title', async () => {
+    createBrowserSoapAPIInterceptor('GetAllServers', { server: [] });
+
+    await setupBrowserTest(<MTAStats />, { grantRights: 'config' });
+
+    await expect.element(page.getByRole('table', { name: 'Queue', exact: true })).toBeVisible();
+  });
+
   it('renders the helper text for selecting a server', async () => {
     createBrowserSoapAPIInterceptor('GetAllServers', { server: [] });
 

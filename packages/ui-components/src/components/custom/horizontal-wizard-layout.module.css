@@ -11,3 +11,18 @@
 .rowContainer[data-is-active='true'] {
   border-bottom: 2px solid var(--color-primary-regular);
 }
+
+.stepButton {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  width: 80%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}

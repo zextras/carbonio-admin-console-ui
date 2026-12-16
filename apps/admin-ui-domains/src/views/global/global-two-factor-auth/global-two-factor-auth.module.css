@@ -48,8 +48,12 @@
   flex-wrap: nowrap;
   justify-content: space-between;
   align-items: flex-start;
+  box-sizing: border-box;
   width: 100%;
-  padding-top: var(--padding-size-large);
+  min-width: 0;
+  margin: 0;
+  padding: var(--padding-size-large) 0 0;
+  border: 0;
 }
 
 .applyAllSelect {
@@ -74,8 +78,12 @@
   flex-wrap: nowrap;
   justify-content: space-between;
   align-items: center;
+  box-sizing: border-box;
   width: 100%;
-  padding-top: var(--padding-size-large);
+  min-width: 0;
+  margin: 0;
+  padding: var(--padding-size-large) 0 0;
+  border: 0;
 }
 
 .serviceLabel {

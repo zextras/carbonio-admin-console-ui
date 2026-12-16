@@ -158,6 +158,7 @@ export const StorageSidebar = () => {
         />
         {isServerListExpand && (
           <ListItems
+            label={t('label.global_servers', 'Global Servers')}
             items={globalOptions}
             selectedOperationItem={selectedOperationItem}
             setSelectedOperationItem={handleSelectOperation}
@@ -190,6 +191,7 @@ export const StorageSidebar = () => {
         />
         {isServerSpecificListExpand && (
           <ListItems
+            label={t('label.server_details', 'Server Details')}
             items={serverOptions}
             selectedOperationItem={selectedOperationItem}
             setSelectedOperationItem={handleSelectOperation}

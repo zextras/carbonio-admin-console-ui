@@ -198,6 +198,7 @@ export const CosListPanel = () => {
       />
       {isDetailListExpanded && (
         <ListItems
+          label={t('label.details', 'Details')}
           items={detailOptions}
           selectedOperationItem={cosView}
           setSelectedOperationItem={navigateToCosView}

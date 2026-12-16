@@ -49,6 +49,8 @@ export const TuningSection = ({
       </Container>
 
       <Container
+        role="group"
+        aria-label={t('mta.bare_newline', 'Bare Newline')}
         crossAlignment="flex-start"
         orientation="horizontal"
         mainAlignment="space-between"
@@ -119,6 +121,8 @@ export const TuningSection = ({
       </Container>
 
       <Container
+        role="group"
+        aria-label={t('mta.non_smtp_command', 'NonSMTP Command')}
         crossAlignment="flex-start"
         orientation="horizontal"
         mainAlignment="space-between"
@@ -189,6 +193,8 @@ export const TuningSection = ({
       </Container>
 
       <Container
+        role="group"
+        aria-label={t('mta.pipelining', 'Pipelining')}
         crossAlignment="flex-start"
         orientation="horizontal"
         mainAlignment="space-between"

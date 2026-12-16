@@ -286,6 +286,7 @@ export const DomainResources = () => {
               width="fill"
             >
               <Table
+                label={t('label.resources', 'Resources')}
                 rows={isFetching ? [] : tableRows}
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 headers={headers as any}

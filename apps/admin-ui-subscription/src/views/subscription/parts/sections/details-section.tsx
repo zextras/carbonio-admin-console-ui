@@ -7,15 +7,17 @@
 import { CopyToClipboardButton, Tooltip } from '@zextras/ui-components';
 import { useLicenseV1Info } from '@zextras/ui-shared';
 import { format } from 'date-fns';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { DATE_FORMAT } from '../../constants';
+import { DetailItem } from './detail-item';
 import styles from './sections.module.css';
 
 export const DetailsSection = () => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(true);
+  const contentId = useId();
   const { data: license } = useLicenseV1Info();
 
   if (!license) return null;
@@ -28,6 +30,8 @@ export const DetailsSection = () => {
       <button
         type="button"
         className={styles.detailsToggle}
+        aria-expanded={open}
+        aria-controls={open ? contentId : undefined}
         onClick={(): void => setOpen((prev) => !prev)}
       >
         <ds-icon icon={open ? 'ChevronUp' : 'ChevronDown'} size="1rem" />
@@ -36,58 +40,28 @@ export const DetailsSection = () => {
         </ds-text>
       </button>
       {open && (
-        <div className={styles.detailsGrid}>
-          <div className={styles.detailItem}>
-            <ds-text size="small" className={styles.detailLabel}>
-              {t('core.subscription.company_name', 'Company Name')}
-            </ds-text>
-            <div className={styles.detailValueRow}>
-              <ds-text className={styles.detailValue}>{license.companyName ?? ''}</ds-text>
-            </div>
-          </div>
-
-          <div className={styles.detailItem}>
-            <ds-text size="small" className={styles.detailLabel}>
-              {t('core.subscription.partner', 'Partner')}
-            </ds-text>
-            <div className={styles.detailValueRow}>
-              <ds-text className={styles.detailValue}>{license.partner ?? ''}</ds-text>
-            </div>
-          </div>
-
-          <div className={styles.detailItem}>
-            <ds-text size="small" className={styles.detailLabel}>
-              {t('core.subscription.orderId', 'Order ID')}
-            </ds-text>
-            <div className={styles.detailValueRow}>
-              <ds-text className={styles.detailValue}>{license.orderId ?? ''}</ds-text>
-              {license.orderId && <CopyToClipboardButton value={license.orderId} />}
-            </div>
-          </div>
-
-          <div className={styles.detailItem}>
-            <ds-text size="small" className={styles.detailLabel}>
-              {t('core.subscription.version', 'Module version')}
-            </ds-text>
-            <div className={styles.detailValueRow}>
-              <ds-text className={styles.detailValue}>{license.carbonioVersion ?? ''}</ds-text>
-            </div>
-          </div>
-
-          <div className={styles.detailItem}>
-            <ds-text size="small" className={styles.detailLabel}>
-              {t('core.subscription.subscriptionType', 'Subscription type')}
-            </ds-text>
-            <div className={styles.detailValueRow}>
-              <ds-text className={styles.detailValue}>{subscriptionType}</ds-text>
-            </div>
-          </div>
-
-          <div className={styles.detailItem}>
-            <div className={styles.labelWithIcon}>
-              <ds-text size="small" className={styles.detailLabel}>
-                {t('core.subscription.totalActiveAccounts', 'Total active accounts')}
-              </ds-text>
+        <div id={contentId} className={styles.detailsGrid}>
+          <DetailItem
+            label={t('core.subscription.company_name', 'Company Name')}
+            value={license.companyName ?? ''}
+          />
+          <DetailItem label={t('core.subscription.partner', 'Partner')} value={license.partner ?? ''} />
+          <DetailItem
+            label={t('core.subscription.orderId', 'Order ID')}
+            value={license.orderId ?? ''}
+            actions={license.orderId && <CopyToClipboardButton value={license.orderId} />}
+          />
+          <DetailItem
+            label={t('core.subscription.version', 'Module version')}
+            value={license.carbonioVersion ?? ''}
+          />
+          <DetailItem
+            label={t('core.subscription.subscriptionType', 'Subscription type')}
+            value={subscriptionType}
+          />
+          <DetailItem
+            label={t('core.subscription.totalActiveAccounts', 'Total active accounts')}
+            labelAddon={
               <Tooltip
                 placement="top"
                 label={t(
@@ -97,23 +71,14 @@ export const DetailsSection = () => {
               >
                 <ds-icon icon="InfoOutline" size="medium" color="gray0" />
               </Tooltip>
-            </div>
-            <div className={styles.detailValueRow}>
-              <ds-text className={styles.detailValue}>{`${license.totalActiveAccountsNumber ?? 0}`}</ds-text>
-            </div>
-          </div>
-
+            }
+            value={`${license.totalActiveAccountsNumber ?? 0}`}
+          />
           {license.licenseType === 'perpetual' && license.maintenanceEndDate && (
-            <div className={styles.detailItem}>
-              <ds-text size="small" className={styles.detailLabel}>
-                {t('core.subscription.maintenance_end_date', 'Maintenance expiration date')}
-              </ds-text>
-              <div className={styles.detailValueRow}>
-                <ds-text className={styles.detailValue}>
-                  {format(license.maintenanceEndDate, DATE_FORMAT)}
-                </ds-text>
-              </div>
-            </div>
+            <DetailItem
+              label={t('core.subscription.maintenance_end_date', 'Maintenance expiration date')}
+              value={format(license.maintenanceEndDate, DATE_FORMAT)}
+            />
           )}
         </div>
       )}

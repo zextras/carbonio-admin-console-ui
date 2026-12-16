@@ -5,6 +5,7 @@
  */
 
 import { IconName, ListRow } from '@zextras/ui-components';
+import { useId } from 'react';
 
 import styles from './quick-access-item.module.css';
 
@@ -24,8 +25,9 @@ type QuickAccessItemProps = {
 };
 
 export const QuickAccessItem = ({ item, onOpen }: QuickAccessItemProps) => {
+  const titleId = useId();
   return (
-    <div className={styles.item}>
+    <section className={styles.item} aria-labelledby={titleId}>
       <div className={styles.card} style={{ background: `var(--color-${item.bgColor})` }}>
         <ListRow crossAlignment="center">
           <div className={styles.cardHeader}>
@@ -33,7 +35,14 @@ export const QuickAccessItem = ({ item, onOpen }: QuickAccessItemProps) => {
               {item.upperText}
             </ds-text>
             <div className={styles.operationText}>
-              <ds-text as="strong" color="gray6" overflow="break-word" weight="bold" size="large">
+              <ds-text
+                id={titleId}
+                as="strong"
+                color="gray6"
+                overflow="break-word"
+                weight="bold"
+                size="large"
+              >
                 {item.operationText}
               </ds-text>
             </div>
@@ -59,6 +68,6 @@ export const QuickAccessItem = ({ item, onOpen }: QuickAccessItemProps) => {
           </button>
         </ListRow>
       </div>
-    </div>
+    </section>
   );
 };

@@ -107,6 +107,21 @@ describe('ServersList', () => {
 
       await expect.element(page.getByRole('table')).toBeVisible();
     });
+
+    it('should name the table after the section title', async () => {
+      queryClient.setQueryData(['all-servers'], [SERVER_1]);
+      queryClient.setQueryData(['backup-servers'], {
+        backupModuleEnable: false,
+        backupServerList: [],
+        isBackupModuleLicensed: false,
+      });
+
+      await setupBrowserTest(<ServersList />, { queryClient });
+
+      await expect
+        .element(page.getByRole('table', { name: 'Server List', exact: true }))
+        .toBeVisible();
+    });
   });
 
   describe('Server data without backup info', () => {

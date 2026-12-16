@@ -9,11 +9,13 @@ import { domainByIdKey } from '@zextras/ui-shared';
 import {
   advancedSupportedApiForBrowser,
   getQueryClient,
+  heldSoapApiForBrowser,
   setupBrowserTest as _setupBrowserTest,
   worker,
 } from 'admin-ui-test-utils';
 import { http, HttpResponse } from 'msw';
 import { type ReactElement } from 'react';
+import { useNavigate } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { type RenderResult } from 'vitest-browser-react';
@@ -26,6 +28,17 @@ vi.mock('../../../edit-account/edit-account', () => ({
 
 const DOMAIN_ID = 'test-domain-id';
 const DOMAIN_NAME = 'example.com';
+const OTHER_DOMAIN_ID = 'other-domain-id';
+const OTHER_DOMAIN_NAME = 'other.example.com';
+
+const OpenOtherDomain = () => {
+  const navigate = useNavigate();
+  return (
+    <button type="button" onClick={() => navigate(`/${OTHER_DOMAIN_ID}`)}>
+      Open other domain
+    </button>
+  );
+};
 
 function seedDomainData(
   queryClient: QueryClient,
@@ -222,6 +235,14 @@ describe('ManageDelegates (browser)', () => {
   });
 
   describe('Table', () => {
+    it('should name the table after the Administration Rights subtitle', async () => {
+      setupSearchDirectoryHandler();
+      await setupBrowserTest(<ManageDelegates />);
+      await expect
+        .element(page.getByRole('table', { name: 'Administration Rights', exact: true }))
+        .toBeInTheDocument();
+    });
+
     it('should render the Account column header', async () => {
       setupSearchDirectoryHandler();
       await setupBrowserTest(<ManageDelegates />);
@@ -402,6 +423,82 @@ describe('ManageDelegates (browser)', () => {
       await userEvent.click(page.getByRole('button', { name: 'INIT DOMAIN' }));
 
       await expect.element(page.getByText('Failed to fetch')).toBeVisible();
+    });
+  });
+
+  describe('Init domain while the domain is loading', () => {
+    function setupInitDomainHandler(initCalls: Array<{ domain?: string }>): void {
+      worker.use(
+        http.post(
+          '/service/extension/zextras_admin/admin/initDomainForDelegation',
+          async ({ request }) => {
+            initCalls.push((await request.json()) as { domain?: string });
+            return HttpResponse.json({ message: 'Domain initialized' });
+          },
+        ),
+      );
+    }
+
+    function holdGetDomain(id: string, name: string): { release: () => void } {
+      return heldSoapApiForBrowser('GetDomain', {
+        domain: [{ id, name, a: [{ n: 'zimbraDomainName', _content: name }] }],
+      });
+    }
+
+    it('keeps INIT DOMAIN disabled until the domain has loaded, then initializes it', async () => {
+      const initCalls: Array<{ domain?: string }> = [];
+      setupSearchDirectoryHandler();
+      setupInitializedDomainsHandler({ initialized: false });
+      setupInitDomainHandler(initCalls);
+      const getDomain = holdGetDomain(DOMAIN_ID, DOMAIN_NAME);
+      const qc = getQueryClient();
+      setupGlobalAdminSettings(qc);
+      await _setupBrowserTest(<ManageDelegates />, {
+        queryClient: qc,
+        withDomainIdRoute: true,
+        initialRouterEntry: `/${DOMAIN_ID}`,
+      });
+      const initButton = page.getByRole('button', { name: 'INIT DOMAIN' });
+
+      await expect.element(initButton).toBeDisabled();
+
+      getDomain.release();
+      await expect.element(initButton).toBeEnabled();
+      await userEvent.click(initButton);
+      await vi.waitFor(() => {
+        expect(initCalls).toHaveLength(1);
+      });
+      expect(initCalls[0]?.domain).toBe(DOMAIN_NAME);
+    });
+
+    it('keeps INIT DOMAIN disabled while switching to another domain, then initializes the new one', async () => {
+      const initCalls: Array<{ domain?: string }> = [];
+      setupSearchDirectoryHandler();
+      setupInitializedDomainsHandler({ initialized: false });
+      setupInitDomainHandler(initCalls);
+      const getOtherDomain = holdGetDomain(OTHER_DOMAIN_ID, OTHER_DOMAIN_NAME);
+      const qc = getQueryClient();
+      setupGlobalAdminSettings(qc);
+      await setupBrowserTest(
+        <>
+          <OpenOtherDomain />
+          <ManageDelegates />
+        </>,
+        { queryClient: qc },
+      );
+      const initButton = page.getByRole('button', { name: 'INIT DOMAIN' });
+      await expect.element(initButton).toBeEnabled();
+
+      await userEvent.click(page.getByRole('button', { name: 'Open other domain' }));
+
+      await expect.element(initButton).toBeDisabled();
+      getOtherDomain.release();
+      await expect.element(initButton).toBeEnabled();
+      await userEvent.click(initButton);
+      await vi.waitFor(() => {
+        expect(initCalls).toHaveLength(1);
+      });
+      expect(initCalls[0]?.domain).toBe(OTHER_DOMAIN_NAME);
     });
   });
 

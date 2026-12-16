@@ -40,6 +40,14 @@ describe('CreateResource (browser)', () => {
     await expect.element(page.getByText('Create Resource')).toBeVisible();
   });
 
+  it('exposes the panel as a dialog named by its title, holding the wizard actions', async () => {
+    await setup();
+
+    const dialog = page.getByRole('dialog', { name: 'Create Resource', exact: true });
+    await expect.element(dialog).toBeVisible();
+    await expect.element(dialog.getByRole('button', { name: 'NEXT', exact: true })).toBeVisible();
+  });
+
   it('renders the details step', async () => {
     await setup();
 

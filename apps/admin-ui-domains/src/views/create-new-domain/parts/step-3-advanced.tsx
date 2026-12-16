@@ -20,6 +20,8 @@ type Step3AdvancedProps = {
 	form: CreateDomainFormApi;
 	isSubmitting: boolean;
 	cosItems: Array<SelectItem>;
+	/** The GAL sync account needs a mail server: creating before the list loads would skip it */
+	isMailServerListPending: boolean;
 	onCancel: () => void;
 	onBack: () => void;
 };
@@ -28,6 +30,7 @@ export const Step3Advanced = ({
 	form,
 	isSubmitting,
 	cosItems,
+	isMailServerListPending,
 	onCancel,
 	onBack,
 }: Step3AdvancedProps) => {
@@ -85,7 +88,7 @@ export const Step3Advanced = ({
 						onCancel={onCancel}
 						onBack={onBack}
 						onPrimary={() => form.handleSubmit()}
-						primaryDisabled={!canCreate}
+						primaryDisabled={!canCreate || isMailServerListPending}
 					/>
 				)}
 			</form.Subscribe>

@@ -356,6 +356,7 @@ export const DomainSaml = () => {
           padding={{ all: 'large' }}
         >
           <Table
+            label={t('label.configuration_lbl', 'Configuration')}
             rows={samlTableRows}
             headers={headers}
             showCheckbox={false}

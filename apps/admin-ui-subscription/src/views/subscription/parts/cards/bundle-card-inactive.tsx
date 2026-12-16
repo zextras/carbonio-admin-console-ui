@@ -5,6 +5,7 @@
  */
 
 import { theme } from '@zextras/ui-components';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { type BundleDisplayConfig } from '../sections/bundles-section';
@@ -15,15 +16,20 @@ type BundleCardProps = {
 };
 
 export const BundleCardInactive = ({ config }: BundleCardProps) => {
+  const titleId = useId();
   const { t } = useTranslation();
   const inactiveLabel = t('label.inactive', 'not active').toUpperCase();
 
   return (
-    <div key={config.name} className={`${styles.editionCard} ${styles.editionCardInactive}`}>
+    <section
+      key={config.name}
+      className={`${styles.editionCard} ${styles.editionCardInactive}`}
+      aria-labelledby={titleId}
+    >
       <div className={styles.editionCardHeader}>
         <ds-icon icon={config.icon} size="1.25rem" />
         <span style={{ width: '0.25rem' }} />
-        <ds-text weight="bold" size="medium">
+        <ds-text weight="bold" size="medium" id={titleId}>
           {t(config.labelKey, config.labelDefault)}
         </ds-text>
         <span style={{ width: '0.5rem' }} />
@@ -34,6 +40,6 @@ export const BundleCardInactive = ({ config }: BundleCardProps) => {
       <ds-text size="small" overflow="break-word">
         {t(config.descriptionKey, config.descriptionDefault)}
       </ds-text>
-    </div>
+    </section>
   );
 };

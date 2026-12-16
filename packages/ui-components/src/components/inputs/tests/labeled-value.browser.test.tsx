@@ -27,6 +27,16 @@ describe('LabeledValue', () => {
     await expect.element(page.getByText('42')).toBeVisible();
   });
 
+  it('exposes the value as the definition in a group named by the label', async () => {
+    await render(<LabeledValue label="Accounts" value="42" />);
+
+    const value = page
+      .getByRole('group', { name: 'Accounts', exact: true })
+      .getByRole('definition');
+    await expect.element(value).toHaveTextContent('42');
+    await expect.element(value).not.toHaveTextContent('Accounts');
+  });
+
   it('renders a custom icon when provided', async () => {
     await render(<LabeledValue label="Accounts" value="42" CustomIcon={CustomIcon} />);
 

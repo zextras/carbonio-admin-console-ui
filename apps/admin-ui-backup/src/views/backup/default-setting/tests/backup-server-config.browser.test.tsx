@@ -74,6 +74,18 @@ describe('BackupServerConfig', () => {
       await expect.element(input).toHaveValue('/opt/zextras/backup');
     });
 
+    it('names each schedule after its switch', async () => {
+      await setupBrowserTest(<BackupServerConfig />, { queryClient });
+
+      for (const name of ['Schedule Smartscan', 'Schedule Backup Purge']) {
+        await expect
+          .element(
+            page.getByRole('group', { name, exact: true }).getByRole('textbox', { name: 'Schedule' }),
+          )
+          .toBeVisible();
+      }
+    });
+
     it('should render the Minimum Space Threshold input', async () => {
       await setupBrowserTest(<BackupServerConfig />, { queryClient });
 

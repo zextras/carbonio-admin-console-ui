@@ -20,6 +20,7 @@ import logo from '../../../../assets/gardian.svg';
 import styles from './mail-queue-table.module.css';
 
 type MailQueueTableProps = Readonly<{
+  label: string;
   mailRows: Array<TRow>;
   selectedRow: Array<string>;
   isMailQueueLoading: boolean;
@@ -31,6 +32,7 @@ type MailQueueTableProps = Readonly<{
 }>;
 
 export const MailQueueTable = ({
+  label,
   mailRows,
   selectedRow,
   isMailQueueLoading,
@@ -71,6 +73,7 @@ export const MailQueueTable = ({
         }}
       >
         <Table
+          label={label}
           selectedRows={selectedRow}
           rows={mailRows}
           headers={headers}

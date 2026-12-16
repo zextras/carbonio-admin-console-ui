@@ -304,6 +304,7 @@ export const NotificationView = ({ isShowTitle, isAddPadding = false }: Notifica
             <ds-page-shimmer></ds-page-shimmer>
           ) : (
             <Table
+              label={t('notification.notifications_list', "Notifications' List")}
               selectedRows={selectedRow}
               rows={notificationRows.slice(offset, offset + limit)}
               headers={headers}
@@ -329,7 +330,12 @@ export const NotificationView = ({ isShowTitle, isAddPadding = false }: Notifica
         </Container>
       )}
       {showNotificationDetail && selectedNotification && (
-        <ModalOverlay open={showNotificationDetail}>
+        <ModalOverlay
+          open={showNotificationDetail}
+          label={`${t('notification.notification_details', 'Notification Details')} | ${
+            selectedNotification?.server ?? ''
+          }`}
+        >
           <NotificationDetail
             notification={selectedNotification}
             setShowNotificationDetail={setShowNotificationDetail}

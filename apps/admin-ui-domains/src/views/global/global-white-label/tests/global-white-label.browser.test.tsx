@@ -78,7 +78,7 @@ describe('GlobalWhiteLabel', () => {
 
     it('should load the primary color value from config', async () => {
       await setup();
-      const input = page.getByRole('textbox', { name: 'ex. #225CA8' }).first();
+      const input = page.getByRole('textbox', { name: 'Primary Color for Light Mode', exact: true });
       await expect.element(input).toHaveValue('#225CA8');
     });
   });
@@ -91,10 +91,10 @@ describe('GlobalWhiteLabel', () => {
         .element(page.getByRole('textbox', { name: /clicking on the logo will redirect/i }))
         .toBeDisabled();
       await expect
-        .element(page.getByRole('textbox', { name: 'ex. #225CA8' }).first())
+        .element(page.getByRole('textbox', { name: 'Primary Color for Light Mode', exact: true }))
         .toBeDisabled();
       await expect
-        .element(page.getByRole('textbox', { name: 'ex. #225CA8' }).last())
+        .element(page.getByRole('textbox', { name: 'Primary Color for Dark Mode', exact: true }))
         .toBeDisabled();
       await expect
         .element(page.getByRole('button', { name: /empty all fields/i }))
@@ -107,7 +107,7 @@ describe('GlobalWhiteLabel', () => {
       const modifyConfigInterceptor = createBrowserSoapAPIInterceptor('ModifyConfig', {});
       await setup();
 
-      const primaryColorInput = page.getByRole('textbox', { name: 'ex. #225CA8' }).first();
+      const primaryColorInput = page.getByRole('textbox', { name: 'Primary Color for Light Mode', exact: true });
       await userEvent.clear(primaryColorInput);
       await userEvent.type(primaryColorInput, '#FF0000');
 
@@ -130,7 +130,7 @@ describe('GlobalWhiteLabel', () => {
       createBrowserSoapAPIInterceptor('ModifyConfig', {});
       await setup();
 
-      const primaryColorInput = page.getByRole('textbox', { name: 'ex. #225CA8' }).first();
+      const primaryColorInput = page.getByRole('textbox', { name: 'Primary Color for Light Mode', exact: true });
       await userEvent.clear(primaryColorInput);
       await userEvent.type(primaryColorInput, '#00FF00');
 
@@ -158,7 +158,7 @@ describe('GlobalWhiteLabel', () => {
       });
       await setup(serverConfig);
 
-      const primaryColorInput = page.getByRole('textbox', { name: 'ex. #225CA8' }).first();
+      const primaryColorInput = page.getByRole('textbox', { name: 'Primary Color for Light Mode', exact: true });
       await userEvent.clear(primaryColorInput);
       await userEvent.type(primaryColorInput, '#00FF00');
 
@@ -178,7 +178,7 @@ describe('GlobalWhiteLabel', () => {
     it('should revert changes and hide Save/Cancel when Cancel is clicked', async () => {
       await setup();
 
-      const primaryColorInput = page.getByRole('textbox', { name: 'ex. #225CA8' }).first();
+      const primaryColorInput = page.getByRole('textbox', { name: 'Primary Color for Light Mode', exact: true });
       await userEvent.clear(primaryColorInput);
       await userEvent.type(primaryColorInput, '#00FF00');
 
@@ -243,7 +243,7 @@ describe('GlobalWhiteLabel', () => {
       );
       await setup();
 
-      const primaryColorInput = page.getByRole('textbox', { name: 'ex. #225CA8' }).first();
+      const primaryColorInput = page.getByRole('textbox', { name: 'Primary Color for Light Mode', exact: true });
       await userEvent.clear(primaryColorInput);
       await userEvent.type(primaryColorInput, 'INVALID');
 
@@ -257,7 +257,7 @@ describe('GlobalWhiteLabel', () => {
         .element(page.getByText('Primary Color for Light Mode is not valid'))
         .toBeVisible();
 
-      const darkColorInput = page.getByRole('textbox', { name: 'ex. #225CA8' }).last();
+      const darkColorInput = page.getByRole('textbox', { name: 'Primary Color for Dark Mode', exact: true });
       await userEvent.clear(darkColorInput);
       await userEvent.type(darkColorInput, 'NOTHEX');
 

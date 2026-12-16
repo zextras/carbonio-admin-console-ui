@@ -239,6 +239,7 @@ export const AdvancedDelegatesTable = ({
 					>
 						{identityRows.length !== 0 && (
 							<Table
+								label={t('label.delegates', 'DELEGATES')}
 								rows={identityRows}
 								headers={headers}
 								multiSelect={false}

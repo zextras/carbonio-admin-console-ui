@@ -219,6 +219,7 @@ export const RestoreDeleteInheritedSelectSection: FC<any> = () => {
 						<ListRow>
 							<Row height={isFetching ? 'fit' : 'calc(100vh - 35.625em)'}>
 								<Table
+									label={t('label.restore_account', 'Restore Account')}
 									style={{ overflow: 'auto', height: '100%' }}
 									multiSelect={false}
 									rows={accountRows}

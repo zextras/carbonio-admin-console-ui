@@ -9,6 +9,8 @@ import { useAppList, useAppRoutes, useAppStore } from '@zextras/ui-shared';
 import { find, map } from 'lodash-es';
 import { Navigate, Route, Routes, useLocation } from 'react-router';
 
+import styles from './app-view-container.module.css';
+
 function FirstAppRedirect() {
   const apps = useAppList();
   const routes = useAppRoutes();
@@ -26,19 +28,11 @@ export function AppViewContainer() {
   ];
 
   return (
-    <Container
-      style={{
-        flexGrow: 1,
-        flexBasis: 0,
-        minWidth: '1px',
-        maxHeight: 'calc(100vh - 60px)',
-        overflowY: 'auto',
-      }}
-    >
+    <main className={styles.main}>
       <Container mainAlignment="flex-start">
         <Routes>{routes}</Routes>
         <FirstAppRedirect />
       </Container>
-    </Container>
+    </main>
   );
 }

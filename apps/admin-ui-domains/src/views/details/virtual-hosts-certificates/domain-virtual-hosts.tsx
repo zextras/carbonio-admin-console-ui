@@ -77,7 +77,10 @@ export const DomainVirtualHosts = () => {
         style={{ overflowY: 'auto' }}
       >
         {toggleLoadVerifyCertWizard && (
-          <ModalOverlay open={toggleLoadVerifyCertWizard}>
+          <ModalOverlay
+            open={toggleLoadVerifyCertWizard}
+            label={t('virtual_hosts.load_and_verify_certificate', 'Load and Verify Certificate')}
+          >
             <LoadVerifyCertificateWizard
               setToggleWizard={setToggleLoadVerifyCertWizard}
               setAlertToggle={setAlertToggle}

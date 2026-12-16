@@ -206,6 +206,7 @@ export const GalSyncAccountsSection = ({
               minHeight="auto"
             >
               <Table
+                label={t('label.global_address_list', 'Global Address List')}
                 headers={GalServerTableheaders(t)}
                 rows={tableRows}
                 showCheckbox={false}

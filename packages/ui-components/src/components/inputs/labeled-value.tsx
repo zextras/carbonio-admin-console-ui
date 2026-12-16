@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import React from 'react';
+import React, { useId } from 'react';
 
 import { resolveThemeColor } from '../../theme/theme-utils';
 import { AnyColor } from '../../types/utils';
@@ -23,23 +23,43 @@ export const LabeledValue = ({
   value,
   CustomIcon,
 }: LabeledValueProps) => {
+  const labelId = useId();
   const valueStyle = {
     '--text-color': resolveThemeColor(textColor, 'regular'),
   } as React.CSSProperties;
 
-  return (
-    <div className={styles.outerWrapper}>
-      {label && <span className={styles.label}>{label}</span>}
-      <div className={styles.fieldWrapper}>
-        <span className={styles.value} style={valueStyle}>
-          {value}
-        </span>
-        {CustomIcon && (
-          <span className={styles.iconWrapper}>
-            <CustomIcon />
+  const iconElement = CustomIcon ? (
+    <span className={styles.iconWrapper}>
+      <CustomIcon />
+    </span>
+  ) : null;
+
+  if (!label) {
+    return (
+      <div className={styles.outerWrapper}>
+        <div className={styles.fieldWrapper}>
+          <span className={styles.value} style={valueStyle}>
+            {value}
           </span>
-        )}
+          {iconElement}
+        </div>
       </div>
-    </div>
+    );
+  }
+
+  return (
+    <fieldset aria-labelledby={labelId} className={styles.outerWrapper}>
+      <dl className={styles.list}>
+        <dt id={labelId} className={styles.label}>
+          {label}
+        </dt>
+        <div className={styles.fieldWrapper}>
+          <dd className={styles.value} style={valueStyle}>
+            {value}
+          </dd>
+          {iconElement}
+        </div>
+      </dl>
+    </fieldset>
   );
 };

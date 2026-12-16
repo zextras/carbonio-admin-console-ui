@@ -24,6 +24,12 @@ function getRow(text: string): HTMLElement {
 }
 
 describe('Table', () => {
+  it('names the table with its label', () => {
+    render(<Table label="Data volumes" headers={headers} rows={rows} showCheckbox={false} />);
+
+    expect(screen.getByRole('table', { name: 'Data volumes' })).toBeTruthy();
+  });
+
   it('renders headers and string or element columns', () => {
     render(
       <Table

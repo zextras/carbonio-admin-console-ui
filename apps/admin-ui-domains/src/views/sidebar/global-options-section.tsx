@@ -44,6 +44,7 @@ export const GlobalOptionsSection = ({
       />
       {isGlobalListExpanded && (
         <ListItems
+          label={t('label.global', 'Global')}
           items={globalOptionItems}
           selectedOperationItem={selectedOperationItem}
           setSelectedOperationItem={setSelectedOperationItem}

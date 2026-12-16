@@ -78,6 +78,38 @@ describe('MTAPostScreenTuning', () => {
     await expect.element(page.getByText('Postscreen Tuning', { exact: true })).toBeVisible();
   });
 
+  it('names each tuning block after its switch, holding its time to live', async () => {
+    await setupBrowserTest(<MTAPostScreenTuning />, { grantRights: 'config' });
+
+    for (const name of ['Bare Newline', 'NonSMTP Command', 'Pipelining']) {
+      await expect
+        .element(
+          page
+            .getByRole('group', { name, exact: true })
+            .getByRole('textbox', { name: 'Command Time to Live (value)', exact: true }),
+        )
+        .toBeVisible();
+    }
+  });
+
+  it('names each DNS blacklist time to live row after its field, holding its interval', async () => {
+    await setupBrowserTest(<MTAPostScreenTuning />, { grantRights: 'config' });
+
+    for (const name of [
+      'DNS Blacklist Min Time to Live (value)',
+      'DNS Blacklist Max Time to Live (value)',
+      'DNS Blacklist Time to Live (value)',
+    ]) {
+      await expect
+        .element(
+          page
+            .getByRole('group', { name, exact: true })
+            .getByRole('button', { name: 'Interval', exact: true }),
+        )
+        .toBeVisible();
+    }
+  });
+
   it('renders the greylisting info banner', async () => {
     await setupBrowserTest(<MTAPostScreenTuning />, { grantRights: 'config' });
 
