@@ -376,6 +376,7 @@ function EditDistributionListContent({
       {isLoading && <ds-spinner></ds-spinner>}
       <Container
         background="gray5"
+        maxHeight="100vh"
         mainAlignment="flex-start"
         style={{
           position: 'absolute',
@@ -395,6 +396,7 @@ function EditDistributionListContent({
           background="white"
           width="fill"
           height="56px"
+          style={{ flexShrink: 0 }}
         >
           <Row padding={{ horizontal: 'small' }}></Row>
           <Row takeAvailableSpace mainAlignment="flex-start">
@@ -450,7 +452,7 @@ function EditDistributionListContent({
             />
           </Row>
         </Row>
-        <Row>
+        <Row style={{ flexShrink: 0 }}>
           <ds-divider color="gray3" />
         </Row>
 
@@ -459,6 +461,7 @@ function EditDistributionListContent({
           mainAlignment="flex-start"
           crossAlignment="flex-start"
           background="white"
+          flexShrink={0}
         >
           <TabBar
             items={items}

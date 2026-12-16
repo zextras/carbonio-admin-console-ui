@@ -734,6 +734,50 @@ describe('EditDistributionList (browser)', () => {
     });
   });
 
+  describe('Long sender lists', () => {
+    const SENDERS = 40;
+    const grantsFor = (right: string, prefix: string): EditViewGrants =>
+      Array.from({ length: SENDERS }, (_, i) => ({
+        right: [{ _content: right }],
+        grantee: [
+          { id: `${prefix}-${i}`, name: `${prefix}${String(i).padStart(2, '0')}@example.com`, type: 'usr' },
+        ],
+      }));
+
+    function findScroller(from: HTMLElement): HTMLElement | undefined {
+      let node = from.parentElement;
+      while (node) {
+        if (getComputedStyle(node).overflowY === 'auto' && node.scrollHeight > node.clientHeight) {
+          return node;
+        }
+        node = node.parentElement;
+      }
+      return undefined;
+    }
+
+    it.each([
+      ['SEND AS', 'sendas'],
+      ['SEND TO', 'sendto'],
+    ])('keeps the last row of the %s list inside the window once scrolled', async (tab, prefix) => {
+      const right = prefix === 'sendas' ? 'sendAsDistList' : 'sendToDistList';
+      await setupEditView({ grants: grantsFor(right, prefix) });
+      await waitForLoad();
+      await page.getByText(tab, { exact: true }).click();
+      const lastAddress = `${prefix}${SENDERS - 1}@example.com`;
+      await expect.element(page.getByText(lastAddress)).toBeInTheDocument();
+
+      const lastRow = page.getByText(lastAddress).element() as HTMLElement;
+      const scroller = findScroller(lastRow);
+      expect(scroller).toBeDefined();
+      scroller!.scrollTop = scroller!.scrollHeight;
+
+      await expect
+        .poll(() => lastRow.getBoundingClientRect().bottom)
+        .toBeLessThanOrEqual(globalThis.innerHeight);
+      expect(scroller!.getBoundingClientRect().bottom).toBeLessThanOrEqual(globalThis.innerHeight);
+    });
+  });
+
   describe('Send-as tab failures', () => {
     it('shows an error snackbar when granting a sender fails with a fault', async () => {
       createBrowserSoapAPIInterceptor('DistributionListAction', {
