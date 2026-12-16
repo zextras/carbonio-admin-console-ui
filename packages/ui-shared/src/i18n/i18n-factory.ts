@@ -40,7 +40,7 @@ export default class I18nFactory implements II18nFactory {
         ? BASE_PATH
         : dropRight((appPkgDescription as CarbonioModule).js_entrypoint.split('/')).join('/');
     void newI18n.use(Backend).init({
-      compatibilityJSON: 'v4',
+      returnEmptyString: true,
       lng: this.locale,
       fallbackLng: 'en',
       debug: false,

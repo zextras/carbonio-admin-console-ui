@@ -251,7 +251,6 @@ describe('CreateDomain (characterization)', () => {
 
   it('invalidates cached GAL queries when a GAL sync account is created', async () => {
     createBrowserSoapAPIInterceptor('CreateDomain', mockCreateDomainResponse);
-    createBrowserSoapAPIInterceptor('CreateGalSyncAccount', {});
     createBrowserSoapAPIInterceptor('GetAllServers', MAIL_SERVERS);
     createBrowserSoapAPIInterceptor('SearchDirectory', COS_LIST);
 
@@ -261,6 +260,17 @@ describe('CreateDomain (characterization)', () => {
     registerQueryClient(queryClient);
     const galSeedKey = [...domainQueryKeys.gal(), 'seed'];
     queryClient.setQueryData(galSeedKey, { seeded: true });
+
+    // CreateDomain already invalidates the whole domain key space (GAL included). Re-seed when
+    // the GAL sync request arrives so only the GAL sync success can invalidate the seed again.
+    const galSyncInterceptor = await createBrowserAPIInterceptor(
+      'post',
+      '/service/admin/soap/CreateGalSyncAccountRequest',
+      () => {
+        queryClient.setQueryData(galSeedKey, { seeded: true });
+        return HttpResponse.json({ Body: { CreateGalSyncAccountResponse: {} } });
+      },
+    );
 
     await setupBrowserTest(
       <Routes>
@@ -277,11 +287,13 @@ describe('CreateDomain (characterization)', () => {
     await goToNextStep();
     await clickCreate();
 
+    await expect.poll(() => galSyncInterceptor.getCalledTimes()).toBe(1);
     await expect
       .poll(() => queryClient.getQueryState(galSeedKey)?.isInvalidated === true, {
         timeout: 10_000,
       })
       .toBe(true);
+    await expect.element(page.getByText('example.com has been created successfully')).toBeVisible();
   }, 20_000);
 
   it('uses the custom GAL folder name and datasource name in the GAL sync request', async () => {

@@ -4,8 +4,9 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 
+import { useElementEventListener } from './useElementEventListener';
 import { getKeyboardPreset, useKeyboard } from './useKeyboard';
 
 type UseCheckboxArgs = {
@@ -45,14 +46,7 @@ function useCheckbox({
 
 	const keyEvents = getKeyboardPreset('button', handleClick);
 	useKeyboard(ref, keyEvents);
-
-	useEffect(() => {
-		const refSave = ref.current;
-		refSave?.addEventListener('click', handleClick);
-		return () => {
-			refSave?.removeEventListener('click', handleClick);
-		};
-	}, [ref, handleClick]);
+	useElementEventListener(ref, 'click', handleClick);
 
 	return checked;
 }

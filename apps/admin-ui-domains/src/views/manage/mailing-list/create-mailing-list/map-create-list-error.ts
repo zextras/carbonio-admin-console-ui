@@ -6,7 +6,7 @@
 
 export type TranslateFn = (
 	key: string,
-	options?: { name?: string; defaultValue?: string }
+	options: { name?: string; defaultValue?: string }
 ) => string;
 
 /**

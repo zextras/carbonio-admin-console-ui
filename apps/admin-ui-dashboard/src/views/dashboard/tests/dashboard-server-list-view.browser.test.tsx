@@ -92,12 +92,6 @@ describe('DashboardServerList', () => {
     await expect.poll(() => page.getByText(SERVER_VERSION).elements().length).toBe(2);
   });
 
-  it('renders two version texts per server in advanced mode', async () => {
-    await setupServerListTest({ advanced: true });
-
-    await expect.poll(() => page.getByText(SERVER_VERSION).elements().length).toBe(4);
-  });
-
   it('renders table column headers', async () => {
     await setupServerListTest();
 

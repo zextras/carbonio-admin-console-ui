@@ -51,7 +51,7 @@ async function expectAntivirusDefinitionsSectionVisible() {
   await expect.element(page.getByText('Disable Virus Check')).toBeVisible();
   await expect.element(page.getByText('Definition Mirrors')).toBeVisible();
   await expect.element(page.getByText('Antivirus Mirrors')).toBeVisible();
-  await expect.element(page.getByText('Definition Update Frenquency')).toBeVisible();
+  await expect.element(page.getByText('Definition Update Frequency')).toBeVisible();
 }
 
 async function expectAntivirusWarningsSwitchesVisible() {

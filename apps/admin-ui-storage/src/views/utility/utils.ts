@@ -193,58 +193,6 @@ export const volumeAllocationList = (t: TFunction): Array<{ label: string; value
   },
 ];
 
-export const headerAdvanced = (t: TFunction): Array<THeader> => [
-  {
-    id: 'Server',
-    label: t('volume.server_list_header.server', 'Server'),
-    i18nAllLabel: 'All',
-    width: '187px',
-    bold: true,
-  },
-  {
-    id: 'Primary',
-    label: t('volume.server_list_header.primary', 'Primary'),
-    i18nAllLabel: 'All',
-    width: '87px',
-    bold: true,
-  },
-  {
-    id: 'Secondary',
-    label: t('volume.server_list_header.secondary', 'Secondary'),
-    i18nAllLabel: 'All',
-    width: '87px',
-    bold: true,
-  },
-  {
-    id: 'Index',
-    label: t('volume.server_list_header.index', 'Index'),
-    i18nAllLabel: 'All',
-    width: '87px',
-    bold: true,
-  },
-  {
-    id: 'HSM Scheduling',
-    label: t('volume.server_list_header.HSM Scheduling', 'HSM Scheduling'),
-    i18nAllLabel: 'All',
-    width: '138px',
-    bold: true,
-  },
-  {
-    id: 'Indexer',
-    label: t('volume.server_list_header.indexer', 'Indexer'),
-    i18nAllLabel: 'All',
-    width: '100px',
-    bold: true,
-  },
-  {
-    id: 'Description',
-    label: t('volume.server_list_header.description', 'Description'),
-    i18nAllLabel: 'All',
-    width: '177px',
-    bold: true,
-  },
-];
-
 export const S3ConnectorRegions = (t: TFunction): Array<{ value: string; label: string }> => [
   {
     label: t('buckets.amazon_regions.af_south_1', 'Africa (Cape Town)'),

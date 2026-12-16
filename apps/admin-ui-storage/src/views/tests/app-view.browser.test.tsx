@@ -199,7 +199,7 @@ describe('AppView', () => {
       queryClient,
     });
 
-    await expect.element(page.getByLabelText('Search for a Server')).toBeInTheDocument();
+    await expect.element(page.getByLabelText('Search a server')).toBeInTheDocument();
     await expect.element(page.getByText(SERVER_NAME)).toBeVisible();
   });
 
@@ -225,7 +225,7 @@ describe('AppView', () => {
     });
 
     await expect.element(page.getByText('Servers List', { exact: true })).toBeVisible();
-    await expect.element(page.getByLabelText('Search for a Server')).toBeInTheDocument();
+    await expect.element(page.getByLabelText('Search a server')).toBeInTheDocument();
     await expect.element(page.getByText(SERVER_NAME)).toBeVisible();
   });
 

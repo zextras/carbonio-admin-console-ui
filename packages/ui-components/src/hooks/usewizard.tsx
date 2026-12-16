@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { isEmpty, pick, take } from 'lodash-es';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 
 type WizardProps = {
   data: any;
@@ -35,6 +35,9 @@ export const useWizard = ({
   );
   const innerData = isEmpty(data) ? internalData : data;
   const dataRef = useRef(innerData);
+  // Controlled mode reads the latest `data` prop; uncontrolled mode reads the ref, which handlers
+  // update synchronously so consecutive calls in the same tick see each other's changes.
+  const getCurrentData = () => (isEmpty(data) ? dataRef.current : data);
   const [internalStep, setInternalStep] = useState(activeStep || innerData.currentStep);
   const [prevActiveStep, setPrevActiveStep] = useState(activeStep);
   if (activeStep !== prevActiveStep) {
@@ -55,10 +58,10 @@ export const useWizard = ({
 
   const onSelection = (_data: any, replace = true) => {
     const newState = {
-      currentStep: dataRef.current.currentStep,
+      currentStep: getCurrentData().currentStep,
       steps: {
-        ...dataRef.current.steps,
-        [currentStep]: replace ? _data : { ...dataRef.current.steps[currentStep], ..._data },
+        ...getCurrentData().steps,
+        [currentStep]: replace ? _data : { ...getCurrentData().steps[currentStep], ..._data },
       },
     };
     if (uncontrolledMode) {
@@ -102,7 +105,7 @@ export const useWizard = ({
     const keysToKeep = take(stepKeys, stepKeys.indexOf(stepName) + 1);
     const newState = {
       currentStep: stepName,
-      steps: pick(dataRef.current.steps, keysToKeep),
+      steps: pick(getCurrentData().steps, keysToKeep),
     };
     if (uncontrolledMode) {
       dataRef.current = newState;
@@ -116,7 +119,7 @@ export const useWizard = ({
   const goNext = () => {
     if (currentStepIndex === steps.length - 1) {
       setCompleteLoading(false);
-      onComplete(dataRef.current, setCompleteLoading, resetWizard);
+      onComplete(getCurrentData(), setCompleteLoading, resetWizard);
     } else {
       goToStep(steps[currentStepIndex + 1].name);
     }
@@ -128,21 +131,15 @@ export const useWizard = ({
     }
   };
 
-  const getData = () => dataRef.current;
+  const getData = getCurrentData;
 
   const canGoToStep = (stepName: any) => {
     const stepIndex = getStepIndex(stepName);
     return steps[stepIndex].canGoNext
-      ? steps[stepIndex].canGoNext(dataRef.current.steps[stepName], dataRef.current)
+      ? steps[stepIndex].canGoNext(getCurrentData().steps[stepName], getCurrentData())
       : true;
   };
   const canGoNext = () => canGoToStep(currentStep);
-
-  useEffect(() => {
-    if (!isEmpty(data)) {
-      dataRef.current = data;
-    }
-  }, [data]);
 
   return {
     steps,

@@ -76,4 +76,35 @@ describe('useCosList', () => {
 		await waitFor(() => expect(result.current.isError).toBe(true), { timeout: 5000 });
 		expect(result.current.error).toBeInstanceOf(Error);
 	});
+
+	it('should pass ldap query sort and attrs through to SearchDirectory', async () => {
+		vi.mocked(soapFetch).mockResolvedValue({ cos: [], more: false, searchTotal: 0 });
+
+		const wrapper = createWrapper();
+		const { result } = renderHook(
+			() =>
+				useCosList({
+					query: '(|(cn=*default*))',
+					limit: 10,
+					offset: 0,
+					sortBy: 'cn',
+					sortAscending: 'asc',
+					attrs: 'cn,description,zimbraId',
+					select: (res) => ({ coses: res.cos ?? [], total: res.searchTotal ?? 0 }),
+				}),
+			{ wrapper },
+		);
+
+		await waitFor(() => expect(result.current.isSuccess).toBe(true));
+		expect(soapFetch).toHaveBeenCalledWith(
+			'SearchDirectory',
+			expect.objectContaining({
+				query: { _content: '(|(cn=*default*))' },
+				attrs: 'cn,description,zimbraId',
+				sortBy: 'cn',
+				sortAscending: '1',
+			}),
+		);
+		expect(result.current.data).toEqual({ coses: [], total: 0 });
+	});
 });

@@ -53,7 +53,7 @@ const RESOURCE_ATTRIBUTES = [
 
 function setup(ui: ReactElement) {
   const queryClient = getQueryClient();
-  queryClient.setQueryData(['cos', 'list', '', 0, 0], {
+  queryClient.setQueryData(['cos', 'list', '', null, 0, 0, null, null, null], {
     cos: COS_LIST,
     searchTotal: COS_LIST.length,
     more: false,

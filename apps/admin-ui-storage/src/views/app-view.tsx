@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { buildSectionMenu, Container,PageHeader } from '@zextras/ui-components';
+import { buildSectionMenu, Container, PageHeader } from '@zextras/ui-components';
 import { useTranslation } from 'react-i18next';
 import { Navigate, Route, Routes, useLocation } from 'react-router';
 
@@ -27,8 +27,7 @@ export const AppView = () => {
   const segmentAfterBase = relativeSegments[0] || undefined;
   const deeperSegment = relativeSegments[1] || undefined;
 
-  const isServerRoute =
-    Boolean(deeperSegment) && serverRoutes.some((r) => r.id === deeperSegment);
+  const isServerRoute = Boolean(deeperSegment) && serverRoutes.some((r) => r.id === deeperSegment);
   const isTopLevelSection = topLevelSections.some((s) => s.path === pathname);
 
   const serverSectionMenu =
@@ -39,27 +38,37 @@ export const AppView = () => {
   const sectionMenu = serverSectionMenu ?? topLevelSectionMenu;
 
   const crumbMenus = sectionMenu ? { [pathname]: sectionMenu } : undefined;
-  const nonNavigableSegments =
-    isServerRoute && segmentAfterBase ? [segmentAfterBase] : undefined;
+  const nonNavigableSegments = isServerRoute && segmentAfterBase ? [segmentAfterBase] : undefined;
   const labelOverrides =
     isServerRoute && segmentAfterBase ? { [segmentAfterBase]: segmentAfterBase } : undefined;
 
   return (
-    <Container>
+    <Container
+      mainAlignment="flex-start"
+      crossAlignment="stretch"
+      style={{ minHeight: 0, overflow: 'hidden' }}
+    >
       <PageHeader
         crumbMenus={crumbMenus}
         labelOverrides={labelOverrides}
         nonNavigableSegments={nonNavigableSegments}
       />
-      <Routes>
-        <Route element={<StorageLayout />}>
-          <Route index element={<Navigate to={SERVERS_LIST} replace />} />
-          {SECTION_ROUTES.map(({ id, prefix, Component }) => (
-            <Route key={id} path={prefix ? `${prefix}/${id}` : id} element={<Component />} />
-          ))}
-          <Route path="*" element={null} />
-        </Route>
-      </Routes>
+      <Container
+        mainAlignment="flex-start"
+        crossAlignment="stretch"
+        height="fill"
+        style={{ minHeight: 0, flex: '1 1 auto', overflow: 'hidden' }}
+      >
+        <Routes>
+          <Route element={<StorageLayout />}>
+            <Route index element={<Navigate to={SERVERS_LIST} replace />} />
+            {SECTION_ROUTES.map(({ id, prefix, Component }) => (
+              <Route key={id} path={prefix ? `${prefix}/${id}` : id} element={<Component />} />
+            ))}
+            <Route path="*" element={null} />
+          </Route>
+        </Routes>
+      </Container>
     </Container>
   );
 };

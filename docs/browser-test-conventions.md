@@ -50,6 +50,16 @@ Options: `{ initialRouterEntry?, queryClient?, grantRights?: 'cos' | 'config', w
 - **REST mocking:** `createBrowserAPIInterceptor(method, url, response)` → resolves to `{ getLastRequest(), getCalledTimes() }` for non-SOAP endpoints (`/services/...`, `/service/extension/...`).
 - **MSW workers:** `worker`, `resetMockWorker`. The **global worker lifecycle is auto-wired** (`vitest-browser-setup.ts` starts it once per file and resets it in `beforeEach` via `resetMockWorker()`; it is never stopped per file — see [Durable SOAP catch-alls](#durable-soap-catch-alls)). Your own `afterEach(() => resetMockWorker())` is redundant (the global `beforeEach` resets before every test) but harmless.
 
+## MSW version
+
+The repo uses **MSW v3**. Notes for anything touching worker/server setup:
+
+- The unhandled-request option is `onUnhandledFrame` (v2's `onUnhandledRequest` is gone), e.g. `startMockWorker({ onUnhandledFrame: 'error' })`.
+- MSW is ESM-only; import from `msw`, `msw/browser`, `msw/node` (and optionally `msw/utils` for `delay`/`passthrough`).
+- `worker.stop()` returns a Promise — but the shared worker must still never be stopped per file.
+- MSW no longer patches `setTimeout` under fake timers: advance fake timers for delayed mocked responses to resolve.
+- v3 has no postinstall: after bumping `msw`, run `pnpm msw:init` to regenerate every committed `public/mockServiceWorker.js` (paths listed in the root `package.json` `msw.workerDirectory`). A worker script version mismatch breaks every browser suite.
+
 ## Locating elements (priority order)
 
 1. `page.getByRole('textbox' | 'button' | 'switch', { name: '…' })` — preferred.

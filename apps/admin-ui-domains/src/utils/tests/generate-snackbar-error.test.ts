@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 import { TOO_MANY_SEARCH_RESULTS_ERROR } from '../../constants';
 import { generateSnackbarFromError, resolveErrorLabel } from '../generate-snackbar-error';
 
-const t = ((_key: string, fallback?: string) => fallback ?? _key) as TFunction;
+const t = ((_key: string, fallback?: string) => fallback ?? _key) as unknown as TFunction;
 
 describe('resolveErrorLabel', () => {
   it('should return the string as-is when the error is a string', () => {

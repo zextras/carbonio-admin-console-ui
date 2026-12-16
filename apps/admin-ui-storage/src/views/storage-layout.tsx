@@ -10,16 +10,38 @@ import { StorageSidebar } from './sidebar/storage-sidebar';
 
 export const StorageLayout = () => {
   return (
-    <Container orientation="horizontal" mainAlignment="flex-start">
+    <Container
+      orientation="horizontal"
+      mainAlignment="flex-start"
+      crossAlignment="stretch"
+      style={{ minHeight: 0, overflow: 'hidden' }}
+    >
       <Container style={{ maxWidth: '265px' }}>
         <StorageSidebar />
       </Container>
-      <Container style={{ maxWidth: '100%' }}>
+      <Container
+        mainAlignment="flex-start"
+        crossAlignment="stretch"
+        style={{
+          maxWidth: '100%',
+          minWidth: 0,
+          minHeight: 0,
+          flex: '1 1 auto',
+          overflow: 'hidden',
+        }}
+      >
         <Container
           orientation="column"
-          crossAlignment="center"
+          crossAlignment="stretch"
           mainAlignment="flex-start"
-          style={{ transition: 'width 300ms', overflowY: 'hidden' }}
+          style={{
+            transition: 'width 300ms',
+            overflow: 'hidden',
+            minWidth: 0,
+            minHeight: 0,
+            width: '100%',
+            height: '100%',
+          }}
           background="gray6"
         >
           <Outlet />

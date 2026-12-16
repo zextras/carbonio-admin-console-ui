@@ -50,7 +50,7 @@ Object.defineProperty(globalThis, 'localStorage', {
 });
 
 beforeAll(async () => {
-  await startMockWorker({ onUnhandledRequest: 'error' });
+  await startMockWorker({ onUnhandledFrame: 'error' });
 });
 
 beforeEach(() => {

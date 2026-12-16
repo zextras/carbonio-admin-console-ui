@@ -96,10 +96,10 @@ type BrowserAPIInterceptor = {
 type WorkerStartOptions = NonNullable<Parameters<typeof worker.start>[0]>;
 
 export const startMockWorker = async (
-	options?: Pick<WorkerStartOptions, 'onUnhandledRequest'>,
+	options?: Pick<WorkerStartOptions, 'onUnhandledFrame'>,
 ) => {
 	await worker.start({
-		onUnhandledRequest: options?.onUnhandledRequest ?? 'warn',
+		onUnhandledFrame: options?.onUnhandledFrame ?? 'warn',
 		quiet: true,
 	});
 };

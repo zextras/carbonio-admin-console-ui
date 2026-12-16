@@ -51,6 +51,22 @@ import { SendToTab } from './send-to-tab/send-to-tab';
 import { TabDirtyGuardModal } from './tab-dirty-guard-modal';
 import type { EditDistributionListFormValues } from './types';
 
+type BaselineForm = {
+  state: { isTouched: boolean; values: EditDistributionListFormValues };
+  reset: (values: EditDistributionListFormValues, opts: { keepDefaultValues: boolean }) => void;
+};
+
+/**
+ * Re-baselines the form store on (re)fetched query data, but never underneath unsaved user edits.
+ * Called from an effect: the form store is external state kept in sync with server data.
+ */
+function syncFormBaseline(form: BaselineForm, formValues: EditDistributionListFormValues): void {
+  if (form.state.isTouched || isDeferredSaveDirty(form.state.values, formValues)) {
+    return;
+  }
+  form.reset(formValues, { keepDefaultValues: false });
+}
+
 function formatDlCreateDate(timestamp: string | undefined): string {
   if (!timestamp || timestamp === '') {
     return '';
@@ -241,13 +257,8 @@ function EditDistributionListContent({
     },
   });
 
-  /* Keep the form baseline in sync with (re)fetched query data, but never
-     re-baseline underneath unsaved user edits */
   useEffect(() => {
-    if (form.state.isTouched || isDeferredSaveDirty(form.state.values, formValues)) {
-      return;
-    }
-    form.reset(formValues, { keepDefaultValues: false });
+    syncFormBaseline(form, formValues);
   }, [formValues, form]);
 
   const deferredSaveDirty = useSelector(form.store, (state) => {

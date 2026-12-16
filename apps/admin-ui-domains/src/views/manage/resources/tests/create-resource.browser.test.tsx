@@ -21,7 +21,7 @@ function setup(onClose = vi.fn()) {
     name: DOMAIN_NAME,
     a: [{ n: 'zimbraDomainName', _content: DOMAIN_NAME }],
   });
-  queryClient.setQueryData(['cos', 'list', '', 0, 0], {
+  queryClient.setQueryData(['cos', 'list', '', null, 0, 0, null, null, null], {
     cos: [{ id: 'cos-1', name: 'Default', a: [] }],
     searchTotal: 1,
     more: false,
@@ -55,7 +55,7 @@ describe('CreateResource (browser)', () => {
       name: DOMAIN_NAME,
       a: [{ n: 'zimbraDomainName', _content: DOMAIN_NAME }],
     });
-    queryClient.setQueryData(['cos', 'list', '', 0, 0], {
+    queryClient.setQueryData(['cos', 'list', '', null, 0, 0, null, null, null], {
       cos: [{ id: 'cos-1', name: 'Default', a: [] }],
       searchTotal: 1,
       more: false,

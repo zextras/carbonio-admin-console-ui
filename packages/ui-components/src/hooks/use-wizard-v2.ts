@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { isEmpty, pick, take } from 'lodash-es';
-import { type ComponentType, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type ComponentType, useLayoutEffect, useRef, useState } from 'react';
 
 export type WizardStepV2 = {
 	name: string;
@@ -53,6 +53,9 @@ export const useWizardV2 = ({
 	);
 	const innerData = isEmpty(data) ? internalData : data;
 	const dataRef = useRef(innerData);
+	// Controlled mode reads the latest `data` prop; uncontrolled mode reads the ref, which handlers
+	// update synchronously so consecutive calls in the same tick see each other's changes.
+	const getCurrentData = () => (isEmpty(data) ? dataRef.current : data);
 	const [internalStep, setInternalStep] = useState(activeStep || innerData.currentStep);
 	const [prevActiveStep, setPrevActiveStep] = useState(activeStep);
 	if (activeStep !== prevActiveStep) {
@@ -72,10 +75,10 @@ export const useWizardV2 = ({
 
 	const onSelection = (_data: any, replace = true) => {
 		const newState = {
-			currentStep: dataRef.current.currentStep,
+			currentStep: getCurrentData().currentStep,
 			steps: {
-				...dataRef.current.steps,
-				[currentStep]: replace ? _data : { ...dataRef.current.steps[currentStep], ..._data },
+				...getCurrentData().steps,
+				[currentStep]: replace ? _data : { ...getCurrentData().steps[currentStep], ..._data },
 			},
 		};
 		if (uncontrolledMode) {
@@ -118,7 +121,7 @@ export const useWizardV2 = ({
 		const keysToKeep = take(stepKeys, stepKeys.indexOf(stepName) + 1);
 		const newState = {
 			currentStep: stepName,
-			steps: pick(dataRef.current.steps, keysToKeep),
+			steps: pick(getCurrentData().steps, keysToKeep),
 		};
 		if (uncontrolledMode) {
 			dataRef.current = newState;
@@ -133,7 +136,7 @@ export const useWizardV2 = ({
 		if (currentStepIndex === steps.length - 1) {
 			setIsSubmitting(true);
 			try {
-				await onComplete(dataRef.current);
+				await onComplete(getCurrentData());
 			} catch (error) {
 				setIsSubmitting(false);
 				throw error;
@@ -150,19 +153,13 @@ export const useWizardV2 = ({
 		}
 	};
 
-	const getData = () => dataRef.current;
+	const getData = getCurrentData;
 
 	const canGoToStep = (stepName: any) => {
 		const stepIndex = getStepIndex(stepName);
 		return steps[stepIndex]?.canGoNext ? steps[stepIndex].canGoNext() : true;
 	};
 	const canGoNext = () => canGoToStep(currentStep);
-
-	useEffect(() => {
-		if (!isEmpty(data)) {
-			dataRef.current = data;
-		}
-	}, [data]);
 
 	const activeStepConfig = steps[currentStepIndex];
 	const isComplete = activeStepConfig?.isComplete ?? true;

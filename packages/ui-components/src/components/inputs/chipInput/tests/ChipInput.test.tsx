@@ -553,6 +553,29 @@ describe('ChipInput', () => {
     });
   });
 
+  describe('initial suggestion display', () => {
+    it('notifies onOptionsDisplayChange on mount when suggestions start open', () => {
+      const onOptionsDisplayChange = vi.fn();
+      render(
+        <ChipInput
+          options={makeOptions({ id: 'opt', label: 'Opt' })}
+          disableOptions
+          onOptionsDisplayChange={onOptionsDisplayChange}
+        />,
+      );
+      expect(onOptionsDisplayChange).toHaveBeenCalledTimes(1);
+      expect(onOptionsDisplayChange).toHaveBeenCalledWith(true);
+    });
+
+    it('does not notify onOptionsDisplayChange on mount when there are no options', () => {
+      const onOptionsDisplayChange = vi.fn();
+      render(
+        <ChipInput options={[]} disableOptions onOptionsDisplayChange={onOptionsDisplayChange} />,
+      );
+      expect(onOptionsDisplayChange).not.toHaveBeenCalled();
+    });
+  });
+
   describe('maxChips', () => {
     it('disables input when chip count reaches maxChips', () => {
       render(<ChipInput value={[{ label: 'a' }]} onChange={vi.fn()} maxChips={1} />);
