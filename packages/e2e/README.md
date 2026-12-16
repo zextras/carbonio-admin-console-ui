@@ -110,7 +110,7 @@ A screen has only the members a spec or another member uses. `pnpm --filter @zex
 A test must be able to fail when the behaviour in its title breaks:
 
 - A switch, radio or select is checked for its value (`toBeChecked()`, `toHaveText()`), not for being visible.
-- A "not visible" check comes after a positive check that the screen it looks at has rendered (the dialog's contact list, the panel's title, the other module icons). When the element would be added asynchronously after that render, the test first checks the response the app decides it from (the admin's effective rights, the chats capabilities, the user's dark mode setting, which modules the shell requested), not a fixed wait.
+- A "not visible" check comes after a positive check that the screen it looks at has rendered (the panel's title). When the element would be added asynchronously after that render, the test first checks the response the app decides it from (the admin's effective rights, the user's dark mode setting), not a fixed wait.
 - A saved setting is checked after a reload, or over SOAP, not in the form that was just edited.
 - A read-only field (`LabeledValue`) is read through `labeledValue(page, label)` (`Components/LabeledValue.ts`), which returns the value, not the wrapper that also holds the label.
 
@@ -138,7 +138,7 @@ Every admin console screen and spec uses user-facing locators, enforced by `pnpm
 
 **Accepted as they are:** reading COS list columns by header name (`COSList.getColumnCellsTexts`), the dark-mode check on `data-darkreader-scheme` (dark mode has no accessible state), the two `toHaveCSS('background-image')` checks (a background is only visible as style), the unnamed `getByRole('listbox')` (one dropdown is open at a time), the account dialog found through its tab list (`accountDialog`), the recipient chip of Domains settings found by its text (chips have no role), and the comboboxes whose name changes once a value is picked.
 
-**End-user screens exception:** `ApplicationLogic/Application/ApplicationUILogic/**` drives the end-user web app (whose markup lives in separate repositories), so it is excluded from the locator lint rules in `eslint.config.mjs`. Where the end-user accessibility tree exposes a role and name, use it; every raw, positional, or `getByTestId` locator that remains carries a comment above it (`// No accessible name in <shell|mails|chats>: <what is missing>`).
+**End-user screens exception:** `ApplicationLogic/Application/ApplicationUILogic/**` drives the end-user web app (whose markup lives in separate repositories), so it is excluded from the locator lint rules in `eslint.config.mjs`. Where the end-user accessibility tree exposes a role and name, use it; every raw, positional, or `getByTestId` locator that remains carries a comment above it (`// No accessible name in <shell|mails>: <what is missing>`).
 
 ## What the package does not have
 

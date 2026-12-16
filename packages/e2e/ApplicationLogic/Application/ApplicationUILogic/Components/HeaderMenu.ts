@@ -12,8 +12,6 @@ export function headerMenu(page: Page) {
   const newItemButton = mainContainer.getByRole('button', {name: 'New', exact: true});
 
   const newEmailOption = dropdownContainer.getByText('New E-mail', {exact: true});
-  const createWscChatOption = dropdownContainer.getByText('New Chat', {exact: true});
-  const createVirtualRoomOption = dropdownContainer.getByText('New Virtual Room', {exact: true});
 
   // No accessible name in shell: the logo container has no name.
   const mainLogo = mainContainer.locator('[data-testid="HeaderMainLogoContainer"]');
@@ -37,7 +35,6 @@ export function headerMenu(page: Page) {
   }
 
   const selectNewEmail = async () => await openNewItemMenu(newEmailOption);
-  const selectCreateNewChatWsc = async () => await openNewItemMenu(createWscChatOption);
 
   // No accessible name in shell: the custom header logo has no name; it is identified by its URL.
   const logo = (src: string) => mainContainer.locator(`[src="${src}"]`);
@@ -50,10 +47,7 @@ export function headerMenu(page: Page) {
     mainLogoImage,
     newItemMenuButton,
     newItemButton,
-    createWscChatOption,
-    createVirtualRoomOption,
     mainLogo,
     selectNewEmail,
-    selectCreateNewChatWsc,
   };
 }

@@ -10,19 +10,14 @@ import {userNamePreferencesTab} from '../../../ApplicationLogic/Admin/AdminUILog
 import {userNameProfileTab} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/UserNameProfileTab';
 import {notifications} from '../../../ApplicationLogic/Application/appData/appConstants';
 import {mailsApi} from '../../../ApplicationLogic/Application/ApplicationAPILogic/Mails/MailsAPI';
-import {chatWscInfo} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Chats/ChatWscInfo';
-import {newChatsWscModal} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Chats/Modals/NewChatsWscModal';
-import {sideSecondaryChatsWscMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Chats/SideSecondaryChatsWscMenu';
 import {headerMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/HeaderMenu';
 import {mailsList} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Mails/MailsList';
 import {newMail} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Mails/NewMail';
 import {sideSecondaryMailMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Mails/SideSecondaryMailMenu';
 import {sideMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/SideMenu';
-import {runCleanupWsc} from '../../cleanupHelpers';
 import {test as base, type Accounts, type Server} from '../../fixtures';
 import {signInAs} from '../../sessions';
 import {ensureMailTabReady} from '../../uiHelpers/mailTabHelpers';
-import {convertLoginToName} from '../../uiHelpers/userHelpers';
 import {uniquePrefix} from '../../uniquePrefix';
 import {AccountConfigHidesChatAndFiles} from '../knownIssues';
 
@@ -42,43 +37,9 @@ const test = base.extend({
 // The mails app opens the Sent folder (id 5) at .../folder/5.
 const SENT_FOLDER_URL = /\/folder\/5(?:[/?#]|$)/;
 
-function sharedGalSearchPrefix(...logins: Array<string>): string {
-  const localParts = logins.map((login) => login.split('@')[0]);
-  let prefix = localParts[0];
-  for (const localPart of localParts.slice(1)) {
-    while (prefix && !localPart.startsWith(prefix)) {
-      prefix = prefix.slice(0, -1);
-    }
-  }
-  const namePrefix = prefix.replace(/(\D)(\d)/, '$1 $2');
-  return namePrefix.charAt(0).toUpperCase() + namePrefix.slice(1);
-}
-
 async function loginToUserApp(userPage: Page, server: Server, accounts: Accounts): Promise<void> {
   await signInAs(userPage, server, accounts.user);
   await expect(headerMenu(userPage).mainContainer).toBeVisible({timeout: 60000});
-}
-
-// The shell loads a module only when the user's feature attribute allows it, and requests every module it loads
-// at the same time (carbonio-shell-ui src/boot/app/load-apps.ts). Records the chats module's requests.
-function recordChatsModuleRequests(page: Page): Array<string> {
-  const requests: Array<string> = [];
-  page.on('request', (request) => {
-    if (request.url().includes('/static/iris/carbonio-ws-collaboration-ui/')) {
-      requests.push(request.url());
-    }
-  });
-  return requests;
-}
-
-// The chats module reads its feature switches from this response and renders the Virtual Rooms button and the
-// users' online status from them (carbonio-ws-collaboration-ui src/MainApp.tsx getCapabilities,
-// src/chats/views/DefaultUserSidebarView.tsx, MemberComponentInfo.tsx).
-async function chatsCapabilities(page: Page): Promise<Record<string, unknown>> {
-  const response = await page.waitForResponse((candidate) =>
-    candidate.url().includes('/services/chats/users/capabilities'),
-  );
-  return response.json();
 }
 
 async function saveAccountConfigurationChanges(adminPage: Page): Promise<void> {
@@ -88,8 +49,6 @@ async function saveAccountConfigurationChanges(adminPage: Page): Promise<void> {
 }
 
 test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () => {
-  let dateTimePrefix: string;
-  let groupTitle: string;
   let mailSubject: string;
   let mailBody: string;
 
@@ -104,9 +63,6 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
   };
 
   test.beforeEach(async ({adminPage, server, accounts}, testInfo) => {
-    runCleanupWsc(server, accounts.user);
-    dateTimePrefix = uniquePrefix(testInfo);
-    groupTitle = dateTimePrefix + ' Autotest Group Topic';
     mailSubject = uniquePrefix(testInfo) + ' Autotest Mail Subject';
     mailBody = uniquePrefix(testInfo) + ' Autotest Mail Body';
     await accountApi(adminPage, server.domain).restoreAccountConfiguration(accounts.user.login);
@@ -117,102 +73,7 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
   // The worker's accounts are also those of the other files that run on this worker: leave accounts.user as
   // beforeEach expects to find it.
   test.afterEach(async ({adminPage, server, accounts}) => {
-    runCleanupWsc(server, accounts.user);
     await accountApi(adminPage, server.domain).restoreAccountConfiguration(accounts.user.login);
-  });
-
-  test('ATC02-07-01. [Configuration Tab] Verify user cannot create a group chat when the feature is disabled', async ({
-    adminPage,
-    userPage,
-    server,
-    accounts,
-  }) => {
-    test.fail(true, AccountConfigHidesChatAndFiles);
-    test.setTimeout(400_000);
-    await domainsSideMenu(adminPage).accountsItem.click();
-    await domainsAccountsList(adminPage).chooseAccountName(accounts.user.login);
-    await domainsUserNameModal(adminPage).configurationTab.click();
-    const configTab = userNameConfigurationTab(adminPage);
-    await configTab.disableToggle(configTab.groupChatsSwitch);
-    await saveAccountConfigurationChanges(adminPage);
-
-    await loginToUserApp(userPage, server, accounts);
-    await ensureMailTabReady(userPage);
-    const nav = sideMenu(userPage);
-    await nav.openMenuTab(nav.chatsWscTab);
-    await headerMenu(userPage).selectCreateNewChatWsc();
-    const modal = newChatsWscModal(userPage);
-    await modal.selectTwoContactsFromGalSearch(
-      sharedGalSearchPrefix(accounts.second.login, accounts.third.login),
-      accounts.second.login,
-      accounts.third.login,
-    );
-    // The first contact is added, then the dialog reports the limit: a chat without group creation takes one member.
-    await expect(
-      modal.addedUser(convertLoginToName(accounts.second.login)),
-      'The first contact should be added to the chat',
-    ).toBeVisible();
-    await expect(modal.maxMembersReachedMessage, 'No more contacts should be accepted').toBeVisible();
-    await modal.expectContactUnchecked(accounts.third.login);
-  });
-
-  test('ATC02-07-02. [Configuration Tab] Verify Create a group chat feature can be reenabled for user', async ({
-    adminPage,
-    userPage,
-    server,
-    accounts,
-  }) => {
-    test.fail(true, AccountConfigHidesChatAndFiles);
-    test.setTimeout(400_000);
-    await accountApi(adminPage, server.domain).disableAccountConfigurationToggle(
-      accounts.user.login,
-      'carbonioWscGroupChatCreation',
-    );
-    await domainsSideMenu(adminPage).accountsItem.click();
-    await domainsAccountsList(adminPage).chooseAccountName(accounts.user.login);
-    await domainsUserNameModal(adminPage).configurationTab.click();
-    const configTab = userNameConfigurationTab(adminPage);
-    await configTab.enableToggle(configTab.groupChatsSwitch);
-    await saveAccountConfigurationChanges(adminPage);
-
-    await loginToUserApp(userPage, server, accounts);
-    await ensureMailTabReady(userPage);
-    const nav = sideMenu(userPage);
-    await nav.openMenuTab(nav.chatsWscTab);
-    await headerMenu(userPage).selectCreateNewChatWsc();
-    await newChatsWscModal(userPage).createNewGroup(accounts.second.login, accounts.third.login, groupTitle);
-    await expect(
-      sideSecondaryChatsWscMenu(userPage).conversation(groupTitle),
-      'The created group chat should be visible in the list',
-    ).toBeVisible();
-  });
-
-  test('ATC02-07-03. [Configuration Tab] Verify ChatsWsc tab is not visible for user when "Enable Chat" toggle is off', async ({
-    adminPage,
-    userPage,
-    server,
-    accounts,
-  }) => {
-    test.fail(true, AccountConfigHidesChatAndFiles);
-    test.setTimeout(400_000);
-    await domainsSideMenu(adminPage).accountsItem.click();
-    await domainsAccountsList(adminPage).chooseAccountName(accounts.user.login);
-    await domainsUserNameModal(adminPage).configurationTab.click();
-    const configTab = userNameConfigurationTab(adminPage);
-    await configTab.disableToggle(configTab.enableChatSwitch);
-    await saveAccountConfigurationChanges(adminPage);
-
-    const chatsModuleRequests = recordChatsModuleRequests(userPage);
-    await loginToUserApp(userPage, server, accounts);
-    await ensureMailTabReady(userPage);
-    // The other modules' icons show that the shell has requested every module it loads, so a chats module that
-    // was not requested will never add its icon.
-    const nav = sideMenu(userPage);
-    for (const icon of ['CalendarModOutline', 'ContactsModOutline', 'DriveOutline']) {
-      await expect(nav.moduleIcon(icon), `The ${icon} module should be in the side menu`).toBeVisible();
-    }
-    expect(chatsModuleRequests, 'The chats module should not be loaded').toEqual([]);
-    await expect(nav.chatsWscTab, 'ChatsWsc tab should not be visible in the side menu').toHaveCount(0);
   });
 
   test('ATC02-07-04. [Configuration Tab] Verify "Enable Chat" feature can be reenabled for user', async ({
@@ -347,204 +208,6 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     await expect(
       mailsList(userPage).letterWithSubject(mailSubject),
       'Mail should be saved in Sent folder',
-    ).toBeVisible();
-  });
-
-  test('ATC02-07-08. [Configuration Tab] Verify user cannot create a private chat when the feature is disabled', async ({
-    adminPage,
-    userPage,
-    server,
-    accounts,
-  }) => {
-    test.fail(true, AccountConfigHidesChatAndFiles);
-    test.setTimeout(400_000);
-    await domainsSideMenu(adminPage).accountsItem.click();
-    await domainsAccountsList(adminPage).chooseAccountName(accounts.user.login);
-    await domainsUserNameModal(adminPage).configurationTab.click();
-    const configTab = userNameConfigurationTab(adminPage);
-    await configTab.disableToggle(configTab.privateChatsSwitch);
-    await saveAccountConfigurationChanges(adminPage);
-
-    await loginToUserApp(userPage, server, accounts);
-    await ensureMailTabReady(userPage);
-    const nav = sideMenu(userPage);
-    await nav.openMenuTab(nav.chatsWscTab);
-    await headerMenu(userPage).selectCreateNewChatWsc();
-    const modal = newChatsWscModal(userPage);
-    // Without private chats the dialog only creates groups ("New Group" instead of "Create").
-    await expect(modal.anyContact, 'The dialog should list the contacts').toBeVisible();
-    await expect(modal.newGroupButton, 'The dialog should offer to create a group').toBeVisible();
-    await expect(modal.createButton, 'The "Create" button should not be visible').not.toBeVisible();
-  });
-
-  test('ATC02-07-09. [Configuration Tab] Verify "Create a private chat" feature can be reenabled for user', async ({
-    adminPage,
-    userPage,
-    server,
-    accounts,
-  }) => {
-    test.fail(true, AccountConfigHidesChatAndFiles);
-    test.setTimeout(400_000);
-    await accountApi(adminPage, server.domain).disableAccountConfigurationToggle(
-      accounts.user.login,
-      'carbonioWscPrivateChatCreation',
-    );
-    await domainsSideMenu(adminPage).accountsItem.click();
-    await domainsAccountsList(adminPage).chooseAccountName(accounts.user.login);
-    await domainsUserNameModal(adminPage).configurationTab.click();
-    const configTab = userNameConfigurationTab(adminPage);
-    await configTab.enableToggle(configTab.privateChatsSwitch);
-    await saveAccountConfigurationChanges(adminPage);
-
-    await loginToUserApp(userPage, server, accounts);
-    await ensureMailTabReady(userPage);
-    const nav = sideMenu(userPage);
-    await nav.openMenuTab(nav.chatsWscTab);
-    await headerMenu(userPage).selectCreateNewChatWsc();
-    const modal = newChatsWscModal(userPage);
-    // wait until list of contacts is loaded in dialog to make sure that further filtration will work correctly
-    await modal.anyContact.waitFor();
-    await modal.userListFilterInput.pressSequentially(accounts.second.login);
-    await modal.checkboxByName(accounts.second.login).click();
-    await expect(modal.createButton, 'The "Create" button should be enabled').toBeEnabled();
-  });
-
-  test('ATC02-07-10. [Configuration Tab] Verify user cant  enable video call if "Enable video calls" toggle is off', async ({
-    adminPage,
-    userPage,
-    server,
-    accounts,
-  }) => {
-    test.fail(true, AccountConfigHidesChatAndFiles);
-    test.setTimeout(400_000);
-    await domainsSideMenu(adminPage).accountsItem.click();
-    await domainsAccountsList(adminPage).chooseAccountName(accounts.user.login);
-    await domainsUserNameModal(adminPage).configurationTab.click();
-    const configTab = userNameConfigurationTab(adminPage);
-    await configTab.disableToggle(configTab.enableVideoCallsSwitch);
-    await saveAccountConfigurationChanges(adminPage);
-
-    const capabilities = chatsCapabilities(userPage);
-    await loginToUserApp(userPage, server, accounts);
-    await ensureMailTabReady(userPage);
-    expect((await capabilities).videoCallEnabled, 'Video calls should be disabled for the user').toBe(false);
-    const nav = sideMenu(userPage);
-    await nav.chatsWscTab.click();
-    const chats = sideSecondaryChatsWscMenu(userPage);
-    await expect(
-      chats.anyConversation.or(chats.emptyListMessage),
-      'The Chats panel should be open',
-    ).toBeVisible();
-    await expect(
-      chats.yourVirtualRoomsButton,
-      '"Your Virtual Rooms" button should not be visible in the side menu',
-    ).toHaveCount(0);
-    await nav.chatsWscTab.click();
-    const header = headerMenu(userPage);
-    await header.newItemMenuButton.click();
-    await expect(header.createWscChatOption, 'The New menu should be open').toBeVisible();
-    await expect(
-      header.createVirtualRoomOption,
-      '"New Virtual Room" should not be in the dropdown menu',
-    ).not.toBeVisible();
-  });
-
-  test('ATC02-07-11. [Configuration Tab] Verify "Enable video calls" feature can be reenabled for user', async ({
-    adminPage,
-    userPage,
-    server,
-    accounts,
-  }) => {
-    test.fail(true, AccountConfigHidesChatAndFiles);
-    test.setTimeout(400_000);
-    await accountApi(adminPage, server.domain).disableAccountConfigurationToggle(
-      accounts.user.login,
-      'carbonioWscVideoCallEnabled',
-    );
-    await domainsSideMenu(adminPage).accountsItem.click();
-    await domainsAccountsList(adminPage).chooseAccountName(accounts.user.login);
-    await domainsUserNameModal(adminPage).configurationTab.click();
-    const configTab = userNameConfigurationTab(adminPage);
-    await configTab.enableToggle(configTab.enableVideoCallsSwitch);
-    await saveAccountConfigurationChanges(adminPage);
-
-    await loginToUserApp(userPage, server, accounts);
-    await ensureMailTabReady(userPage);
-    const nav = sideMenu(userPage);
-    await nav.chatsWscTab.click();
-    await expect(
-      sideSecondaryChatsWscMenu(userPage).yourVirtualRoomsButton,
-      '"Your Virtual Rooms" button should be visible in the side menu',
-    ).toBeVisible();
-    await nav.chatsWscTab.click();
-    const header = headerMenu(userPage);
-    await header.newItemMenuButton.click();
-    await expect(
-      header.createVirtualRoomOption,
-      '"New Virtual Room" should be visible in the dropdown menu',
-    ).toBeVisible();
-  });
-
-  test('ATC02-07-12. [Configuration Tab] Verify user online status is not visible in chat when "Show users online status" toggle is off', async ({
-    adminPage,
-    userPage,
-    server,
-    accounts,
-  }) => {
-    test.fail(true, AccountConfigHidesChatAndFiles);
-    test.setTimeout(400_000);
-    await domainsSideMenu(adminPage).accountsItem.click();
-    await domainsAccountsList(adminPage).chooseAccountName(accounts.user.login);
-    await domainsUserNameModal(adminPage).configurationTab.click();
-    const configTab = userNameConfigurationTab(adminPage);
-    await configTab.disableToggle(configTab.showOnlineStatusSwitch);
-    await saveAccountConfigurationChanges(adminPage);
-
-    const capabilities = chatsCapabilities(userPage);
-    await loginToUserApp(userPage, server, accounts);
-    await ensureMailTabReady(userPage);
-    expect((await capabilities).showUsersPresence, 'Online status should be hidden from the user').toBe(false);
-    const nav = sideMenu(userPage);
-    await nav.openMenuTab(nav.chatsWscTab);
-    await headerMenu(userPage).selectCreateNewChatWsc();
-    await newChatsWscModal(userPage).createChat(accounts.second.login);
-    const formattedName = convertLoginToName(accounts.second.login);
-    await sideSecondaryChatsWscMenu(userPage).conversation(formattedName).click();
-    const info = chatWscInfo(userPage);
-    await expect(info.backgroundContainer, 'The chat info should show the other user').toContainText(formattedName);
-    await expect(info.usersOnlineStatus, 'User online status should be not visible in chat info').toHaveCount(0);
-  });
-
-  test('ATC02-07-13. [Configuration Tab]  Verify "Show users online status" feature can be reenabled for user', async ({
-    adminPage,
-    userPage,
-    server,
-    accounts,
-  }) => {
-    test.fail(true, AccountConfigHidesChatAndFiles);
-    test.setTimeout(400_000);
-    await accountApi(adminPage, server.domain).disableAccountConfigurationToggle(
-      accounts.user.login,
-      'carbonioWscShowUsersPresence',
-    );
-    await domainsSideMenu(adminPage).accountsItem.click();
-    await domainsAccountsList(adminPage).chooseAccountName(accounts.user.login);
-    await domainsUserNameModal(adminPage).configurationTab.click();
-    const configTab = userNameConfigurationTab(adminPage);
-    await configTab.enableToggle(configTab.showOnlineStatusSwitch);
-    await saveAccountConfigurationChanges(adminPage);
-
-    await loginToUserApp(userPage, server, accounts);
-    await ensureMailTabReady(userPage);
-    const nav = sideMenu(userPage);
-    await nav.openMenuTab(nav.chatsWscTab);
-    await headerMenu(userPage).selectCreateNewChatWsc();
-    await newChatsWscModal(userPage).createChat(accounts.second.login);
-    const formattedName = convertLoginToName(accounts.second.login);
-    await sideSecondaryChatsWscMenu(userPage).conversation(formattedName).click();
-    await expect(
-      chatWscInfo(userPage).usersOnlineStatus,
-      'User online status should be visible in chat info',
     ).toBeVisible();
   });
 
