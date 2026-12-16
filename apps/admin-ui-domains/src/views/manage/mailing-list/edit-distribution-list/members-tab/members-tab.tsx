@@ -100,23 +100,24 @@ export const MembersTab: FC<MembersTabProps> = ({
 	];
 
 	const membersSource = filterMember ? filterMemberRows(dlm, filterMember) : dlm;
-	const dlmTableRows: Array<any> =
-		dlm && dlm.length > 0
-			? membersSource.map((item: string) =>
-					buildMemberRow(item, {
-						dynamic: Boolean(selectedMailingList?.dynamic),
-						deleteLabel: t('label.delete', 'Delete'),
-						onDelete: (member): void => {
-							setMemberToDelete(member);
-							setIsOpenDeleteMemberDialog(true);
-						},
-						onSelect: (member): void => {
-							setSelectedDistributionListMember([member]);
-						}
-					})
-				)
-			: [];
-	const DLMPagedRows = pageRows(dlmTableRows, offset, limit);
+	const hasMembers = Boolean(dlm && dlm.length > 0);
+	const memberCount = hasMembers ? membersSource.length : 0;
+	// Lists can hold tens of thousands of members: only the visible page gets its rows built.
+	const DLMPagedRows: Array<any> = hasMembers
+		? pageRows(membersSource, offset, limit).map((item: string) =>
+				buildMemberRow(item, {
+					dynamic: Boolean(selectedMailingList?.dynamic),
+					deleteLabel: t('label.delete', 'Delete'),
+					onDelete: (member): void => {
+						setMemberToDelete(member);
+						setIsOpenDeleteMemberDialog(true);
+					},
+					onSelect: (member): void => {
+						setSelectedDistributionListMember([member]);
+					}
+				})
+			)
+		: [];
 
 	const onAdd = (): void => {
 		const resolution = resolveNewMembers(searchMember, dlm);
@@ -350,7 +351,7 @@ export const MembersTab: FC<MembersTabProps> = ({
 								{t('domain.distributionList.members.membersList', 'Members List')}
 							</ds-text>
 						</Row>
-						{(dlmTableRows.length > 0 || filterMember !== '') && (
+						{(memberCount > 0 || filterMember !== '') && (
 							<ListRow>
 								<Row width="100%" mainAlignment="flex-start" padding={{ bottom: 'large' }}>
 									<Input
@@ -390,7 +391,7 @@ export const MembersTab: FC<MembersTabProps> = ({
 							>
 								<Container crossAlignment="flex-start">
 									<Paging
-										totalItem={dlmTableRows.length}
+										totalItem={memberCount}
 										setOffset={setOffset}
 										pageSize={limit}
 										currentPageProp={dlmCurrentPage}
@@ -402,7 +403,7 @@ export const MembersTab: FC<MembersTabProps> = ({
 					</Container>
 				</ListRow>
 
-				{dlmTableRows.length === 0 && !selectedMailingList?.dynamic && filterMember !== '' && (
+				{memberCount === 0 && !selectedMailingList?.dynamic && filterMember !== '' && (
 					<ListRow padding={{ all: 'small' }}>
 						<Container
 							background="gray6"

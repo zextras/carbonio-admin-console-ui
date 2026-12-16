@@ -47,6 +47,7 @@ type EditViewSetupOptions = {
   grants?: EditViewGrants;
   includeDisplayName?: boolean;
   language?: string;
+  members?: Array<string>;
 };
 
 /** i18n instance without translations: every `t(key, default)` resolves to its default text. */
@@ -68,13 +69,14 @@ function registerEditViewData({
     },
   ],
   includeDisplayName = true,
+  members = ['user1@example.com', 'user2@example.com'],
 }: EditViewSetupOptions = {}): void {
   createBrowserSoapAPIInterceptor('GetDistributionList', {
     dl: [
       {
         id: DL_ID,
         name: DL_EMAIL,
-        dlm: [{ _content: 'user1@example.com' }, { _content: 'user2@example.com' }],
+        dlm: members.map((member) => ({ _content: member })),
         a: [
           ...(includeDisplayName ? [{ n: 'displayName', _content: DL_DISPLAY_NAME }] : []),
           { n: 'zimbraHideInGal', _content: 'FALSE' },
@@ -261,6 +263,39 @@ describe('EditDistributionList (browser)', () => {
         .toBeInTheDocument();
       await page.getByText('SEND TO', { exact: true }).click();
       await expect.element(page.getByText('Everyone')).toBeInTheDocument();
+    });
+  });
+
+  describe('Members tab pagination', () => {
+    const MEMBERS = Array.from(
+      { length: 40 },
+      (_, i) => `member${String(i).padStart(2, '0')}@example.com`,
+    );
+
+    it('pages through a long member list and filters it from the first page', async () => {
+      await setupEditView({ members: MEMBERS });
+      await waitForLoad();
+      await page.getByText('MEMBERS', { exact: true }).click();
+      await expect.element(page.getByText('member00@example.com')).toBeInTheDocument();
+      await expect.element(page.getByText('member14@example.com')).toBeInTheDocument();
+      await expect.element(page.getByText('member15@example.com')).not.toBeInTheDocument();
+      await expect.element(page.getByText(/of 3/)).toBeInTheDocument();
+
+      await page.getByRole('button', { name: 'Next page' }).click();
+      await expect.element(page.getByText('member15@example.com')).toBeInTheDocument();
+      await expect.element(page.getByText('member14@example.com')).not.toBeInTheDocument();
+
+      await page.getByRole('button', { name: 'Last page' }).click();
+      await expect.element(page.getByText('member30@example.com')).toBeInTheDocument();
+      await expect.element(page.getByText('member39@example.com')).toBeInTheDocument();
+      await expect.element(page.getByText('member29@example.com')).not.toBeInTheDocument();
+      await expect.element(page.getByRole('button', { name: 'Next page' })).toBeDisabled();
+
+      await userEvent.type(page.getByLabelText('Filter Address'), 'member3');
+      await expect.element(page.getByText('member30@example.com')).toBeInTheDocument();
+      await expect.element(page.getByText(/of 1/)).toBeInTheDocument();
+      await expect.poll(() => document.querySelectorAll('tbody tr').length).toBe(10);
+      await expect.element(page.getByText('member00@example.com')).not.toBeInTheDocument();
     });
   });
 
