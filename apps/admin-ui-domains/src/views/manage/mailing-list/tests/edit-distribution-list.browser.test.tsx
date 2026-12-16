@@ -189,6 +189,51 @@ describe('EditDistributionList (browser)', () => {
       await expect.element(page.getByText('SEND AS', { exact: true })).not.toBeInTheDocument();
       await expect.element(page.getByText('SEND TO', { exact: true })).not.toBeInTheDocument();
     });
+
+    it('shows the Italian texts of the send as tab and its remove sender modal', async () => {
+      await setupEditView({ language: 'it' });
+      await page.getByText('DELEGATI', { exact: true }).click();
+      await expect.element(page.getByText('Mittenti autorizzati', { exact: true })).toBeInTheDocument();
+      await expect.element(page.getByText('Livello di permesso').first()).toBeInTheDocument();
+      await expect.element(page.getByText('Cerca mittenti')).toBeInTheDocument();
+      await expect.element(page.getByText('sender@example.com')).toBeInTheDocument();
+      await page.getByRole('button', { name: 'Delete', exact: true }).click();
+      await expect.element(page.getByText('Rimuovi mittente autorizzato')).toBeInTheDocument();
+      await expect
+        .element(
+          page.getByText(
+            /^Sei sicuro di voler rimuovere sender@example\.com con livello di permesso Invia come dalla lista\?/,
+          ),
+        )
+        .toBeInTheDocument();
+    });
+
+    it('shows the Italian texts of the send to tab', async () => {
+      await setupEditView({
+        language: 'it',
+        grants: [
+          {
+            right: [{ _content: 'sendToDistList' }],
+            grantee: [{ id: 'to-1', name: 'authorized@example.com', type: 'usr' }],
+          },
+        ],
+      });
+      await page.getByText('PERMESSI INVIO', { exact: true }).click();
+      await expect.element(page.getByText('Accetta messaggi da')).toBeInTheDocument();
+      await expect
+        .element(page.getByText('Controlla chi può inviare e-mail a questa lista di distribuzione'))
+        .toBeInTheDocument();
+      await expect
+        .element(page.getByText('Aggiungi mittenti tramite indirizzo e-mail'))
+        .toBeInTheDocument();
+      await expect.element(page.getByText('Cerca mittenti')).toBeInTheDocument();
+      await expect
+        .element(
+          page.getByText('Mittenti autorizzati a inviare a questa lista di distribuzione'),
+        )
+        .toBeInTheDocument();
+      await expect.element(page.getByText('authorized@example.com')).toBeInTheDocument();
+    });
   });
 
   describe('Tab navigation', () => {

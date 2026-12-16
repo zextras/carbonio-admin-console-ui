@@ -6,7 +6,8 @@
 
 import { Radio, RadioGroup } from '@zextras/ui-components';
 import { type FC } from 'react';
-import { useTranslation } from 'react-i18next';
+
+import { useSendTabTranslation } from '../send-tab-texts';
 
 export type PermissionLevelValue = 'sendAs' | 'sendOnBehalfOf';
 
@@ -19,7 +20,7 @@ export const PermissionLevelRadioGroup: FC<PermissionLevelRadioGroupProps> = ({
 	value,
 	onChange
 }) => {
-	const [t] = useTranslation();
+	const { t } = useSendTabTranslation();
 
 	return (
 		<RadioGroup
@@ -48,7 +49,7 @@ export const PermissionLevelRadioGroup: FC<PermissionLevelRadioGroupProps> = ({
 			</ds-text>
 			<Radio
 				key="sendOnBehalfOf"
-				label={t('domain.distributionList.sendAs.sendOnBehalfOf', 'Send on behalf of')}
+				label={t('account_details.send_on_behalf_of_check', 'Send on behalf of')}
 				value="sendOnBehalfOf"
 				iconColor="primary"
 			/>

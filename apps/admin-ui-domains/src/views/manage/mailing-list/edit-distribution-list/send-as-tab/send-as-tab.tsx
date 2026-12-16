@@ -19,13 +19,13 @@ import {
 } from '@zextras/ui-components';
 import { sortedUniq, uniq } from 'lodash';
 import { type ChangeEvent, type FC, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 
 import helmetLogo from '../../../../../assets/helmet_logo.svg';
 import { useDistributionListAction } from '../../../../../services/use-distribution-list-action';
 import { useTableFilter } from '../../edit-mailing-detail/hooks/use-table-filter';
 import { FilterColumnIcon } from '../../filter-column-icon';
 import { resolveNewMembers } from '../members-tab/filter-members';
+import { useSendTabTranslation } from '../send-tab-texts';
 import type { EditDistributionListFormApi } from '../types';
 import { useGalEmailSearch } from '../use-gal-email-search';
 import { EditPermissionModal } from './edit-permission-modal';
@@ -56,7 +56,7 @@ export const SendAsTab: FC<SendAsTabProps> = ({
 	setIsRequestInProgress,
 	searchUserLabelValue
 }) => {
-	const [t] = useTranslation();
+	const { t } = useSendTabTranslation();
 	const createSnackbar = useSnackbar();
 	const sendEmailsList = useSelector(form.store, (state) => state.values.sendEmails);
 
@@ -78,7 +78,7 @@ export const SendAsTab: FC<SendAsTabProps> = ({
 			editLabel: t('label.edit', 'Edit'),
 			deleteLabel: t('label.delete', 'Delete'),
 			sendAsLabel: t('domain.distributionList.sendAs.sendAs', 'Send As'),
-			sendOnBehalfOfLabel: t('domain.distributionList.sendAs.sendOnBehalfOf', 'Send on behalf of'),
+			sendOnBehalfOfLabel: t('account_details.send_on_behalf_of_check', 'Send on behalf of'),
 			onEdit: (emailItem): void => {
 				setEditingEmailItem(emailItem);
 				setEditPermissionValue(emailItem?.sendAcl === 'sendAsDistList' ? 'sendAs' : 'sendOnBehalfOf');

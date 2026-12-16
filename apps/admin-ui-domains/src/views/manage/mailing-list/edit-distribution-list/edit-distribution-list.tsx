@@ -47,7 +47,7 @@ import {
   parseDistributionListMembership,
 } from './parse-distribution-list-detail';
 import { SendAsTab } from './send-as-tab/send-as-tab';
-import { getItalianSendTabLabel } from './send-tab-labels';
+import { getItalianSendTabText } from './send-tab-texts';
 import { SendToTab } from './send-to-tab/send-to-tab';
 import { TabDirtyGuardModal } from './tab-dirty-guard-modal';
 import type { EditDistributionListFormValues } from './types';
@@ -356,7 +356,7 @@ function EditDistributionListContent({
     {
       id: 'sendas',
       label: (
-        getItalianSendTabLabel(i18n.language, 'sendAs') ??
+        getItalianSendTabText(i18n.language, 'domain.distributionList.sendAs') ??
         t('domain.distributionList.sendAs', 'SEND AS')
       ).toLocaleUpperCase(),
       CustomComponent: ReusedDefaultTabBar,
@@ -364,7 +364,7 @@ function EditDistributionListContent({
     {
       id: 'sendto',
       label: (
-        getItalianSendTabLabel(i18n.language, 'sendTo') ??
+        getItalianSendTabText(i18n.language, 'domain.distributionList.sendTo') ??
         t('domain.distributionList.sendTo', 'SEND TO')
       ).toLocaleUpperCase(),
       CustomComponent: ReusedDefaultTabBar,

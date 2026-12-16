@@ -6,7 +6,9 @@
 
 import { Button, Container, Modal, Row } from '@zextras/ui-components';
 import { type FC } from 'react';
-import { Trans, useTranslation } from 'react-i18next';
+import { Trans } from 'react-i18next';
+
+import { getItalianSendTabText, useSendTabTranslation } from '../send-tab-texts';
 
 type RemoveSenderModalProps = {
 	open: boolean;
@@ -23,7 +25,9 @@ export const RemoveSenderModal: FC<RemoveSenderModalProps> = ({
 	onCancel,
 	onConfirm
 }) => {
-	const [t] = useTranslation();
+	const { t, language } = useSendTabTranslation();
+	const removeMessageKey = 'domain.distributionList.sendAs.removeAuthorizedSenderMsg';
+	const italianRemoveMessage = getItalianSendTabText(language, removeMessageKey);
 
 	return (
 		<Modal
@@ -58,15 +62,18 @@ export const RemoveSenderModal: FC<RemoveSenderModalProps> = ({
 			<Container padding={{ top: 'extralarge', bottom: 'extralarge' }} mainAlignment="flex-start">
 				<ds-text as="p" size={'large'} overflow="break-word">
 					<Trans
-						i18nKey="domain.distributionList.sendAs.removeAuthorizedSenderMsg"
-						defaults="Are you sure you want to remove <bold>{{name}}</bold> with permission level <bold>{{permission}}</bold> from the list?"
+						i18nKey={italianRemoveMessage ? undefined : removeMessageKey}
+						defaults={
+							italianRemoveMessage ??
+							'Are you sure you want to remove <bold>{{name}}</bold> with permission level <bold>{{permission}}</bold> from the list?'
+						}
 						components={{ bold: <strong /> }}
 						values={{
 							name: sender?.name,
 							permission:
 								sender?.sendAcl === 'sendAsDistList'
 									? t('domain.distributionList.sendAs.sendAs', 'Send As')
-									: t('domain.distributionList.sendAs.sendOnBehalfOf', 'Send on behalf of')
+									: t('account_details.send_on_behalf_of_check', 'Send on behalf of')
 						}}
 					/>
 				</ds-text>

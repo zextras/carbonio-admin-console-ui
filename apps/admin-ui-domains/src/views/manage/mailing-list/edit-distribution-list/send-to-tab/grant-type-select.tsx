@@ -6,7 +6,8 @@
 
 import { Container, Select } from '@zextras/ui-components';
 import { type FC } from 'react';
-import { useTranslation } from 'react-i18next';
+
+import { useSendTabTranslation } from '../send-tab-texts';
 
 type GrantTypeSelectProps = {
 	items: Array<any>;
@@ -15,7 +16,7 @@ type GrantTypeSelectProps = {
 };
 
 export const GrantTypeSelect: FC<GrantTypeSelectProps> = ({ items, selection, onChange }) => {
-	const [t] = useTranslation();
+	const { t } = useSendTabTranslation();
 
 	return (
 		<Container>

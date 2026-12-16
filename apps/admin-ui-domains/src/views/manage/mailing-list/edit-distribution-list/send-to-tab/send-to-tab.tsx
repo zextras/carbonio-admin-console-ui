@@ -19,13 +19,13 @@ import {
 } from '@zextras/ui-components';
 import { uniq } from 'lodash';
 import { type ChangeEvent, type FC, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 
 import helmetLogo from '../../../../../assets/helmet_logo.svg';
 import { ALL, EMAIL, GRP, PUB } from '../../../../../constants';
 import { useTableFilter } from '../../edit-mailing-detail/hooks/use-table-filter';
 import { FilterColumnIcon } from '../../filter-column-icon';
 import { resolveNewMembers } from '../members-tab/filter-members';
+import { useSendTabTranslation } from '../send-tab-texts';
 import type { EditDistributionListFormApi } from '../types';
 import { useGalEmailSearch } from '../use-gal-email-search';
 import { buildGrantEmailRow } from './grant-email-row';
@@ -37,7 +37,7 @@ type SendToTabProps = {
 };
 
 export const SendToTab: FC<SendToTabProps> = ({ form, searchUserLabelValue }) => {
-	const [t] = useTranslation();
+	const { t } = useSendTabTranslation();
 	const createSnackbar = useSnackbar();
 
 	const grantTypeValue = useSelector(form.store, (state) => state.values.grantTypeValue);
@@ -98,7 +98,7 @@ export const SendToTab: FC<SendToTabProps> = ({ form, searchUserLabelValue }) =>
 	const grantEmailHeaders: Array<any> = [
 		{
 			id: 'grantEmail',
-			label: t('domain.distributionList.sendTo.account', 'Account'),
+			label: t('label.account', 'Account'),
 			width: '80%',
 			bold: true
 		},

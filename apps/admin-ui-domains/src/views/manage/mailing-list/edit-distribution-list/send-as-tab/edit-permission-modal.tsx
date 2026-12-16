@@ -6,8 +6,8 @@
 
 import { Button, Container, Modal, Radio, RadioGroup, Row } from '@zextras/ui-components';
 import { type FC } from 'react';
-import { useTranslation } from 'react-i18next';
 
+import { useSendTabTranslation } from '../send-tab-texts';
 import type { PermissionLevelValue } from './permission-level-radio-group';
 
 type EditPermissionModalProps = {
@@ -27,7 +27,7 @@ export const EditPermissionModal: FC<EditPermissionModalProps> = ({
 	onCancel,
 	onSaveChanges
 }) => {
-	const [t] = useTranslation();
+	const { t } = useSendTabTranslation();
 
 	return (
 		<Modal
@@ -74,7 +74,7 @@ export const EditPermissionModal: FC<EditPermissionModalProps> = ({
 				/>
 				<Radio
 					key={'send-on-behalf-of-option'}
-					label={t('domain.distributionList.sendAs.sendOnBehalfOf', 'Send on behalf of')}
+					label={t('account_details.send_on_behalf_of_check', 'Send on behalf of')}
 					value="sendOnBehalfOf"
 					iconColor="primary"
 				/>
