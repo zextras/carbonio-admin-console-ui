@@ -195,6 +195,14 @@ describe('EditDistributionList (browser)', () => {
       await page.getByText('DELEGATI', { exact: true }).click();
       await expect.element(page.getByText('Mittenti autorizzati', { exact: true })).toBeInTheDocument();
       await expect.element(page.getByText('Livello di permesso').first()).toBeInTheDocument();
+      const sendAsDescription = page.getByText(/^Consente a un utente di inviare e-mail che sembrano/);
+      await expect.element(sendAsDescription).toBeInTheDocument();
+      const onBehalfDescription = page.getByText(/^Consente a un utente di inviare un/);
+      await expect.element(onBehalfDescription).toBeInTheDocument();
+      for (const description of [sendAsDescription, onBehalfDescription]) {
+        const { right } = (description.element() as HTMLElement).getBoundingClientRect();
+        expect(right).toBeLessThanOrEqual(globalThis.innerWidth);
+      }
       await expect.element(page.getByText('Cerca mittenti')).toBeInTheDocument();
       await expect.element(page.getByText('sender@example.com')).toBeInTheDocument();
       await page.getByRole('button', { name: 'Delete', exact: true }).click();

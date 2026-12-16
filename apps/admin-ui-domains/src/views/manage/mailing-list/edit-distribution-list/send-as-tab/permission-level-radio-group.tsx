@@ -39,6 +39,7 @@ export const PermissionLevelRadioGroup: FC<PermissionLevelRadioGroupProps> = ({
 				as="p"
 				key="sendAs-description"
 				size="small"
+				overflow="break-word"
 				color="gray0"
 				style={{ marginBottom: '1rem', marginLeft: '1.8rem' }}
 			>
@@ -57,6 +58,7 @@ export const PermissionLevelRadioGroup: FC<PermissionLevelRadioGroupProps> = ({
 				as="p"
 				key="sendOnBehalfOf-description"
 				size="small"
+				overflow="break-word"
 				color="gray0"
 				style={{ marginBottom: '1rem', marginLeft: '1.8rem' }}
 			>
