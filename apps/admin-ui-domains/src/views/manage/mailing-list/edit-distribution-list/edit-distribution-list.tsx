@@ -47,6 +47,7 @@ import {
   parseDistributionListMembership,
 } from './parse-distribution-list-detail';
 import { SendAsTab } from './send-as-tab/send-as-tab';
+import { getItalianSendTabLabel } from './send-tab-labels';
 import { SendToTab } from './send-to-tab/send-to-tab';
 import { TabDirtyGuardModal } from './tab-dirty-guard-modal';
 import type { EditDistributionListFormValues } from './types';
@@ -150,7 +151,7 @@ function EditDistributionListContent({
   dlCreateDate,
   setShowMailingListDetailView,
 }: EditDistributionListContentProps) {
-  const [t] = useTranslation();
+  const [t, i18n] = useTranslation();
   const searchUserLabelValue = t(
     'label.search_for_user_and_clic_to_add',
     'Search for a user and click on the ADD button.',
@@ -354,12 +355,18 @@ function EditDistributionListContent({
     },
     {
       id: 'sendas',
-      label: t('domain.distributionList.sendAs', 'SEND AS').toLocaleUpperCase(),
+      label: (
+        getItalianSendTabLabel(i18n.language, 'sendAs') ??
+        t('domain.distributionList.sendAs', 'SEND AS')
+      ).toLocaleUpperCase(),
       CustomComponent: ReusedDefaultTabBar,
     },
     {
       id: 'sendto',
-      label: t('domain.distributionList.sendTo', 'SEND TO').toLocaleUpperCase(),
+      label: (
+        getItalianSendTabLabel(i18n.language, 'sendTo') ??
+        t('domain.distributionList.sendTo', 'SEND TO')
+      ).toLocaleUpperCase(),
       CustomComponent: ReusedDefaultTabBar,
     },
   ];

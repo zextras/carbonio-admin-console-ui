@@ -11,8 +11,10 @@ import {
   setupBrowserTest as _setupBrowserTest,
   worker,
 } from 'admin-ui-test-utils';
+import i18next, { type i18n } from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { type ReactElement } from 'react';
+import { I18nextProvider } from 'react-i18next';
 import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
@@ -44,7 +46,15 @@ type EditViewGrants = Array<{
 type EditViewSetupOptions = {
   grants?: EditViewGrants;
   includeDisplayName?: boolean;
+  language?: string;
 };
+
+/** i18n instance without translations: every `t(key, default)` resolves to its default text. */
+function createLanguageI18n(language: string): i18n {
+  const instance = i18next.createInstance();
+  void instance.init({ lng: language, fallbackLng: 'en', initAsync: false, resources: {} });
+  return instance;
+}
 
 function registerEditViewData({
   grants = [
@@ -88,7 +98,8 @@ function registerEditViewData({
 }
 
 async function setupEditView(options: EditViewSetupOptions = {}): Promise<EditViewSetup> {
-  registerEditViewData(options);
+  const { language, ...dataOptions } = options;
+  registerEditViewData(dataOptions);
 
   const queryClient = getQueryClient();
   queryClient.setQueryData(domainByIdKey(DOMAIN_ID, 1), {
@@ -99,11 +110,16 @@ async function setupEditView(options: EditViewSetupOptions = {}): Promise<EditVi
   queryClient.setQueryData(domainQueryKeys.list(), [{ name: DOMAIN_NAME, id: DOMAIN_ID, a: [] }]);
 
   const setShowMailingListDetailView = vi.fn();
-  const ui: ReactElement = (
+  const content: ReactElement = (
     <EditDistributionList
       selectedMailingList={SELECTED_MAILING_LIST}
       setShowMailingListDetailView={setShowMailingListDetailView}
     />
+  );
+  const ui: ReactElement = language ? (
+    <I18nextProvider i18n={createLanguageI18n(language)}>{content}</I18nextProvider>
+  ) : (
+    content
   );
   await _setupBrowserTest(ui, {
     queryClient,
@@ -164,6 +180,14 @@ describe('EditDistributionList (browser)', () => {
       await expect.element(page.getByText('SEND TO', { exact: true })).toBeInTheDocument();
       await expect.element(page.getByLabelText('Display Name')).toHaveValue(DL_DISPLAY_NAME);
       await expect.element(page.getByLabelText('Address')).toHaveValue(DL_EMAIL);
+    });
+
+    it('shows the Italian send as and send to tab labels when the language is Italian', async () => {
+      await setupEditView({ language: 'it' });
+      await expect.element(page.getByText('DELEGATI', { exact: true })).toBeInTheDocument();
+      await expect.element(page.getByText('PERMESSI INVIO', { exact: true })).toBeInTheDocument();
+      await expect.element(page.getByText('SEND AS', { exact: true })).not.toBeInTheDocument();
+      await expect.element(page.getByText('SEND TO', { exact: true })).not.toBeInTheDocument();
     });
   });
 
