@@ -45,9 +45,12 @@ test.describe('Admin. Storage tests. @AdminTests @shallow', () => {
   });
 
   // does not work locally
-  test('ATC03-02-06. Verify "Filter S3 connectors List" input should be visible', async ({adminPage}) => {
+  test('ATC03-02-06. Verify "Search for a connector or bucket" input should be visible', async ({adminPage}) => {
     await storageSideMenu(adminPage).s3ConnectorsItem.click();
-    await expect(s3Connectors(adminPage).input, '"Filter S3 connetors List" input should be visible').toBeVisible();
+    await expect(
+      s3Connectors(adminPage).input,
+      '"Search for a connector or bucket" input should be visible',
+    ).toBeVisible();
   });
 
   test('ATC03-02-07. Verify storage s3 connector create modal should be visible after clicking Create button', async ({adminPage}) => {
