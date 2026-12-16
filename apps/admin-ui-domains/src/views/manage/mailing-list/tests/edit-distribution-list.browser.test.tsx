@@ -734,10 +734,10 @@ describe('EditDistributionList (browser)', () => {
     });
   });
 
-  describe('Long sender lists', () => {
-    const SENDERS = 40;
+  describe('Long lists', () => {
+    const ROWS = 40;
     const grantsFor = (right: string, prefix: string): EditViewGrants =>
-      Array.from({ length: SENDERS }, (_, i) => ({
+      Array.from({ length: ROWS }, (_, i) => ({
         right: [{ _content: right }],
         grantee: [
           { id: `${prefix}-${i}`, name: `${prefix}${String(i).padStart(2, '0')}@example.com`, type: 'usr' },
@@ -756,14 +756,14 @@ describe('EditDistributionList (browser)', () => {
     }
 
     it.each([
-      ['SEND AS', 'sendas'],
-      ['SEND TO', 'sendto'],
-    ])('keeps the last row of the %s list inside the window once scrolled', async (tab, prefix) => {
-      const right = prefix === 'sendas' ? 'sendAsDistList' : 'sendToDistList';
+      ['SEND AS', 'sendas', 'sendAsDistList'],
+      ['SEND TO', 'sendto', 'sendToDistList'],
+      ['OWNERS', 'owner', 'ownDistList'],
+    ])('keeps the last row of the %s list inside the window once scrolled', async (tab, prefix, right) => {
       await setupEditView({ grants: grantsFor(right, prefix) });
       await waitForLoad();
       await page.getByText(tab, { exact: true }).click();
-      const lastAddress = `${prefix}${SENDERS - 1}@example.com`;
+      const lastAddress = `${prefix}${ROWS - 1}@example.com`;
       await expect.element(page.getByText(lastAddress)).toBeInTheDocument();
 
       const lastRow = page.getByText(lastAddress).element() as HTMLElement;
