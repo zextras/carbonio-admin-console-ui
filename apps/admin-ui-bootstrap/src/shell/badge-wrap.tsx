@@ -45,7 +45,7 @@ export function BadgeWrap({ badge, children, isExpanded, ref }: BadgeWrapProps) 
             <ds-text
               as="span"
               size="extrasmall"
-              color="gray6"
+              color="on-accent"
               style={{ padding: '2px 4px', fontSize: '10px' }}
             >
               {badge.count ?? 0}

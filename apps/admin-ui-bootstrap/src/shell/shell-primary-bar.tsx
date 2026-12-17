@@ -189,7 +189,7 @@ const ShellPrimaryBar = ({ activeRoute }: ShellPrimaryBarProps) => {
                       width="100%"
                       padding={{ left: 'large', right: 'large' }}
                     >
-                      <ds-text as="strong" size="small" weight="bold" color="#CFD5DC">
+                      <ds-text as="strong" size="small" weight="bold" color="gray2">
                         <Padding top="large" bottom="small">
                           {view?.section?.label}
                         </Padding>

@@ -17,7 +17,7 @@
 
 .trigger:hover {
   background-color: var(--color-primary-highlight);
-  color: var(--color-primary-regular);
+  color: var(--color-primary-text-regular);
 }
 
 .trigger:focus-visible {

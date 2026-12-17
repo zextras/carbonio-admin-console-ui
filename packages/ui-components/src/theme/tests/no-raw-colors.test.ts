@@ -17,14 +17,10 @@ const EXEMPT_FILES = new Set([
   'packages/ui-components/src/theme/theme.css',
   'packages/ui-components/src/theme/c6-tokens.css',
   'packages/ui-components/src/web-components/theme-figma.css',
-  'apps/admin-ui-bootstrap/src/splash.css',
-  'apps/admin-ui-bootstrap/src/index.css',
   'packages/ui-shared/src/index.css',
 ]);
 
 const RAW_COLOR_ALLOWLIST: Array<string> = [
-  'apps/admin-ui-bootstrap/src/boot/splash.tsx',
-  'apps/admin-ui-bootstrap/src/shell/shell-primary-bar.tsx',
   'apps/admin-ui-domains/src/views/details/domain-saml/saml-banner.tsx',
   'apps/admin-ui-domains/src/views/details/virtual-hosts-certificates/alert-banner.tsx',
   'apps/admin-ui-domains/src/views/edit-account/delegates-section/advanced-delegates-table.tsx',
