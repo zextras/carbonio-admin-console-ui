@@ -424,6 +424,28 @@ describe('ManageDelegates (browser)', () => {
 
       await expect.element(page.getByText('Failed to fetch')).toBeVisible();
     });
+
+    it('should show RE-INIT DOMAIN once the domain has been initialized', async () => {
+      let initialized = false;
+      setupSearchDirectoryHandler();
+      const qc = setupGlobalAdminWithCosLimits();
+      worker.use(
+        http.post('/service/extension/zextras_admin/admin/getInitializedDomains', () => {
+          const domain = initialized ? [{ name: DOMAIN_NAME, id: DOMAIN_ID }] : [];
+          return HttpResponse.json({ domain, searchTotal: domain.length });
+        }),
+        http.post('/service/extension/zextras_admin/admin/initDomainForDelegation', () => {
+          initialized = true;
+          return HttpResponse.json({ message: 'Domain initialized' });
+        }),
+      );
+      await setupBrowserTest(<ManageDelegates />, { queryClient: qc });
+
+      await userEvent.click(page.getByRole('button', { name: 'INIT DOMAIN' }));
+
+      await expect.element(page.getByText('Domain initialized')).toBeVisible();
+      await expect.element(page.getByRole('button', { name: 'RE-INIT DOMAIN' })).toBeVisible();
+    });
   });
 
   describe('Init domain while the domain is loading', () => {
