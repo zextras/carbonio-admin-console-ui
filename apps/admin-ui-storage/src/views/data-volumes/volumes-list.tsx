@@ -219,7 +219,7 @@ function VolumeListTable({
             alignItems: 'center',
           }}
         >
-          <ds-icon icon="ArrowForwardOutline" size="18px" color="primary" />
+          <ds-icon icon="ArrowForwardOutline" size="18px" color="primary-text" />
         </button>
       </Row>,
     ];

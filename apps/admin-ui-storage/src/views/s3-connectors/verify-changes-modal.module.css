@@ -12,7 +12,7 @@
   background: var(--color-gray6-regular, white);
   padding: 2rem;
   width: calc(550px - 5.5rem);
-  box-shadow: 0 0.25rem 1.5rem rgba(0, 0, 0, 0.08);
+  box-shadow: 0 0.25rem 1.5rem color-mix(in srgb, var(--color-black) 8%, transparent);
   color: var(--color-gray0-regular);
 }
 
@@ -22,7 +22,7 @@
 }
 
 .popover::backdrop {
-  background: rgba(0, 0, 0, 0.04);
+  background: color-mix(in srgb, var(--color-black) 4%, transparent);
 }
 
 .header {
@@ -52,13 +52,13 @@
 }
 
 .closeButton:hover {
-  background: var(--color-gray5-regular, #f5f5f5);
+  background: var(--color-gray5-regular);
 }
 
 .topDivider {
   width: 100%;
   height: 1px;
-  background: var(--color-gray4-regular, #e0e0e0);
+  background: var(--color-gray4-regular);
   margin-top: 0.5rem;
   margin-bottom: 1rem;
 }
@@ -104,7 +104,7 @@
 .divider {
   width: 100%;
   height: 1px;
-  background: var(--color-gray4-regular, #e0e0e0);
+  background: var(--color-gray4-regular);
   margin: 1.5rem 0;
 }
 

@@ -15,7 +15,7 @@
   width: min(31.25rem, calc(100vw - 2rem));
   min-height: 17rem;
   max-height: min(calc(100vh - 2rem), 28rem);
-  box-shadow: 0 0.25rem 1.5rem rgba(0, 0, 0, 0.08);
+  box-shadow: 0 0.25rem 1.5rem color-mix(in srgb, var(--color-black) 8%, transparent);
   color: var(--color-gray0-regular);
 }
 
@@ -25,7 +25,7 @@
 }
 
 .popover::backdrop {
-  background: rgba(0, 0, 0, 0.04);
+  background: color-mix(in srgb, var(--color-black) 4%, transparent);
 }
 
 .imageCircle {
@@ -88,7 +88,7 @@
 .detailsToggle {
   border: none;
   background: transparent;
-  color: var(--color-primary-regular);
+  color: var(--color-primary-text-regular);
   padding: 0;
   margin-bottom: 0.75rem;
   cursor: pointer;
@@ -116,7 +116,7 @@
 .divider {
   width: 100%;
   height: 1px;
-  background: var(--color-gray4-regular, #e0e0e0);
+  background: var(--color-gray4-regular);
   margin: 1.5rem 0;
 }
 
