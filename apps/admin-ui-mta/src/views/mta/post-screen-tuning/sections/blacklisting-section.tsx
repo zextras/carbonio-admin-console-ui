@@ -17,7 +17,7 @@ type BlacklistingSectionProps = Readonly<{
 
 const containerStyle = {
   borderRadius: '0.125rem 0.125rem 0 0',
-  borderBottom: '0.063rem solid #2196D3',
+  borderBottom: '0.063rem solid var(--color-info-regular)',
   marginTop: '0.938rem',
   marginBottom: '0.938rem',
 };

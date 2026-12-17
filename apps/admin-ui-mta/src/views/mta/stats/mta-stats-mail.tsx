@@ -286,7 +286,7 @@ export const MTAStatsMail = ({
         mainAlignment="flex-start"
         crossAlignment="center"
         orientation="horizontal"
-        background="white"
+        background="gray6"
         width="fill"
         height="3.5rem"
       >
@@ -318,7 +318,7 @@ export const MTAStatsMail = ({
         height="calc(100vh - 3.5rem)"
         minWidth={0}
         style={{ overflow: 'auto' }}
-        background="white"
+        background="gray6"
       >
         <Container mainAlignment="flex-end" crossAlignment="flex-end" height="auto" width="100%">
           <TabBar
