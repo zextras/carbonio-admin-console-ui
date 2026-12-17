@@ -162,7 +162,7 @@ export function EditHsmPolicy({
         mainAlignment="flex-start"
         crossAlignment="center"
         orientation="horizontal"
-        background="white"
+        background="gray6"
         width="fill"
         height="3rem"
       >
@@ -216,7 +216,7 @@ export function EditHsmPolicy({
         mainAlignment="flex-start"
         crossAlignment="flex-start"
         height="calc(100vh - 9.5rem)"
-        background="white"
+        background="gray6"
         style={{ overflow: 'auto' }}
       >
         <Row width="100%" mainAlignment="flex-end" crossAlignment="flex-end">

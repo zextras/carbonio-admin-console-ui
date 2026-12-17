@@ -10,7 +10,7 @@
   position: relative;
   border: none;
   border-radius: 1.5rem;
-  background: var(--color-gray6-regular, white);
+  background: var(--color-gray6-regular);
   padding: 2rem 2rem 2rem;
   width: min(31.25rem, calc(100vw - 2rem));
   min-height: 17rem;

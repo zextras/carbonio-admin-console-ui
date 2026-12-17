@@ -318,7 +318,7 @@ export function HSMpolicySettings() {
       mainAlignment="flex-start"
       crossAlignment="flex-start"
       height="calc(100vh - 12.5rem)"
-      background="white"
+      background="gray6"
       style={{ overflow: 'auto', padding: '1rem' }}
     >
       <ListRow>
@@ -560,7 +560,7 @@ export function HSMpolicySettings() {
         <ds-divider></ds-divider>
       </Container>
 
-      <Container mainAlignment="flex-start" crossAlignment="flex-start" background="white">
+      <Container mainAlignment="flex-start" crossAlignment="flex-start" background="gray6">
         <ListRow>
           <Padding bottom="large">
             <ds-text as="h3" size="medium" weight="bold" color="gray0">

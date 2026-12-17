@@ -127,7 +127,7 @@ export function EditHsmPolicyVolumesSection({
       mainAlignment="flex-start"
       crossAlignment="flex-start"
       height="calc(100vh - 18.75rem)"
-      background="white"
+      background="gray6"
       style={{ overflow: 'auto', padding: '1rem' }}
     >
       <ListRow>

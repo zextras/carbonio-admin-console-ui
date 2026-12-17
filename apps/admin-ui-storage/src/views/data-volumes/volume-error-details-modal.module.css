@@ -20,7 +20,7 @@
   border: none;
   padding: 0;
   border-radius: 1.5rem;
-  background: var(--color-gray6-regular, white);
+  background: var(--color-gray6-regular);
   width: min(34rem, calc(100vw - 2rem));
   max-height: min(calc(100vh - 2rem), 32rem);
   overflow: auto;

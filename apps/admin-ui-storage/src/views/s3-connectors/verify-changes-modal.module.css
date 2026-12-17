@@ -9,7 +9,7 @@
   margin: auto;
   border: none;
   border-radius: 2rem;
-  background: var(--color-gray6-regular, white);
+  background: var(--color-gray6-regular);
   padding: 2rem;
   width: calc(550px - 5.5rem);
   box-shadow: 0 0.25rem 1.5rem color-mix(in srgb, var(--color-black) 8%, transparent);

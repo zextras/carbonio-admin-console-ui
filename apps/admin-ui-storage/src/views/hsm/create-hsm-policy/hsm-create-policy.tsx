@@ -27,7 +27,7 @@ export function HSMcreatePolicy() {
       mainAlignment="flex-start"
       crossAlignment="flex-start"
       height="calc(100vh - 300px)"
-      background="white"
+      background="gray6"
       style={{ overflow: 'auto' }}
       padding={{ all: 'large' }}
     >
