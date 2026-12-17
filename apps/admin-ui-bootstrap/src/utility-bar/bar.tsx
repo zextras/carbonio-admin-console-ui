@@ -4,10 +4,19 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { Button, Container, Dropdown, type IconName, Tooltip } from '@zextras/ui-components';
+import {
+  Button,
+  Container,
+  Dropdown,
+  type DropdownItem,
+  type IconName,
+  Tooltip,
+} from '@zextras/ui-components';
 import {
   CARBONIO_CE_ADMIN_DOCUMENTATION_URL,
+  type ColorSchemePreference,
   logout,
+  useColorScheme,
   useIsAdvanced,
   useServerVersion,
   useUserAccount,
@@ -47,6 +56,16 @@ const UtilityBarItem = ({ view }: { view: UtilityView }) => {
   return <view.button mode={mode} setMode={setMode} />;
 };
 
+const COLOR_SCHEME_OPTIONS: Array<{
+  value: ColorSchemePreference;
+  labelKey: string;
+  fallback: string;
+}> = [
+  { value: 'system', labelKey: 'label.color_scheme_system', fallback: 'System' },
+  { value: 'light', labelKey: 'label.color_scheme_light', fallback: 'Light' },
+  { value: 'dark', labelKey: 'label.color_scheme_dark', fallback: 'Dark' },
+];
+
 function clipTextAfterWords(text: string): string {
   const words = text?.split('');
   const clippedText = words?.slice(0, 32).join('');
@@ -74,7 +93,20 @@ export const ShellUtilityBar = () => {
   const helpTooltipLabel = t('label.documentation_for_module', 'Documentation: {{module}}', {
     module: moduleLabel,
   });
-  const accountItems = [
+  const { preference, setPreference } = useColorScheme();
+  const appearanceItems: Array<DropdownItem> = COLOR_SCHEME_OPTIONS.map(
+    ({ value, labelKey, fallback }) => ({
+      id: `color-scheme-${value}`,
+      label: t(labelKey, fallback),
+      selected: preference === value,
+      onClick: (): void => {
+        setPreference(value);
+      },
+    }),
+  );
+  const accountItems: Array<DropdownItem> = [
+    ...appearanceItems,
+    { type: 'divider', id: 'appearance-divider' },
     {
       id: 'logout',
       label: t('label.logout', 'Logout'),

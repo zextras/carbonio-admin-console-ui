@@ -22,19 +22,37 @@ vi.mock('@zextras/ui-components', () => ({
 		items,
 		children,
 	}: {
-		items?: Array<{ id: string; label: string; onClick: () => void }>;
+		items?: Array<{
+			id: string;
+			type?: 'divider';
+			label?: string;
+			selected?: boolean;
+			onClick?: () => void;
+		}>;
 		children?: ReactNode;
 	}) => (
 		<div>
 			{children}
 			<ul>
-				{items?.map((item) => (
-					<li key={item.id}>
-						<button type="button" onClick={item.onClick}>
-							{item.label}
-						</button>
-					</li>
-				))}
+				{items?.map((item) =>
+					item.type === 'divider' ? (
+						<li key={item.id}>
+							<hr />
+						</li>
+					) : (
+						<li key={item.id}>
+							{/* Mirrors the real Dropdown: items with `selected` are menuitemradio */}
+							<button
+								type="button"
+								role={item.selected === undefined ? undefined : 'menuitemradio'}
+								aria-checked={item.selected}
+								onClick={item.onClick}
+							>
+								{item.label}
+							</button>
+						</li>
+					),
+				)}
 			</ul>
 		</div>
 	),
@@ -44,6 +62,7 @@ vi.mock('@zextras/ui-components', () => ({
 vi.mock('@zextras/ui-shared', () => ({
 	CARBONIO_CE_ADMIN_DOCUMENTATION_URL: 'https://docs.example.com/ce',
 	logout: vi.fn(),
+	useColorScheme: vi.fn(),
 	useIsAdvanced: vi.fn(),
 	useServerVersion: vi.fn(),
 	useUserAccount: vi.fn(),
@@ -76,6 +95,7 @@ vi.mock('../utils', () => ({
 
 import {
 	logout,
+	useColorScheme,
 	useIsAdvanced,
 	useServerVersion,
 	useUserAccount,
@@ -105,6 +125,53 @@ describe('ShellUtilityBar', () => {
 			current: undefined,
 			setMode: vi.fn(),
 			setCurrent: vi.fn(),
+		});
+		vi.mocked(useColorScheme).mockReturnValue({
+			preference: 'system',
+			resolved: 'light',
+			setPreference,
+		});
+	});
+
+	const setPreference = vi.fn();
+
+	describe('Appearance', () => {
+		it('lists System, Light and Dark, then a divider, before Logout', () => {
+			render(<ShellUtilityBar />);
+			const options = screen.getAllByRole('menuitemradio');
+			expect(options.map((option) => option.textContent)).toEqual(['System', 'Light', 'Dark']);
+			const separator = screen.getByRole('separator');
+			const logoutButton = screen.getByRole('button', { name: 'Logout' });
+			expect(
+				options[2].compareDocumentPosition(separator) & Node.DOCUMENT_POSITION_FOLLOWING,
+			).toBeTruthy();
+			expect(
+				separator.compareDocumentPosition(logoutButton) & Node.DOCUMENT_POSITION_FOLLOWING,
+			).toBeTruthy();
+		});
+
+		it('checks the option matching the current preference', () => {
+			vi.mocked(useColorScheme).mockReturnValue({
+				preference: 'dark',
+				resolved: 'dark',
+				setPreference,
+			});
+			render(<ShellUtilityBar />);
+			expect(
+				screen.getByRole('menuitemradio', { name: 'Dark' }).getAttribute('aria-checked'),
+			).toBe('true');
+			expect(
+				screen.getByRole('menuitemradio', { name: 'System' }).getAttribute('aria-checked'),
+			).toBe('false');
+			expect(
+				screen.getByRole('menuitemradio', { name: 'Light' }).getAttribute('aria-checked'),
+			).toBe('false');
+		});
+
+		it('sets the dark preference when Dark is clicked', () => {
+			render(<ShellUtilityBar />);
+			fireEvent.click(screen.getByRole('menuitemradio', { name: 'Dark' }));
+			expect(setPreference).toHaveBeenCalledWith('dark');
 		});
 	});
 
