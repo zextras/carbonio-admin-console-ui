@@ -21,7 +21,6 @@ const EXEMPT_FILES = new Set([
 ]);
 
 const RAW_COLOR_ALLOWLIST: Array<string> = [
-  'apps/admin-ui-legalhold/src/views/legal-hold/restore/restore-account.tsx',
   'apps/admin-ui-mta/src/views/mta/post-screen-tuning/sections/blacklisting-section.tsx',
   'apps/admin-ui-mta/src/views/mta/stats/mta-stats-mail.tsx',
   'apps/admin-ui-mta/src/views/mta/stats/mta-stats.tsx',

@@ -5,5 +5,5 @@
  */
 
 export const FunnelSearchIcon = () => (
-  <ds-icon icon="FunnelOutline" size="large" color="primary"></ds-icon>
+  <ds-icon icon="FunnelOutline" size="large" color="primary-text"></ds-icon>
 );
