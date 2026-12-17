@@ -13,6 +13,7 @@ export const DARK = {
   onStatus: 'rgb(30, 33, 36)',
   primary: 'rgb(40, 110, 203)',
   primaryText: 'rgb(127, 176, 245)',
+  text: 'rgb(232, 234, 237)',
 } as const;
 
 function setMetaScheme(content: string): void {

@@ -111,7 +111,7 @@
   --color-transparent-disabled: var(--color-transparent-disabled);
 
   --color-black: var(--color-black);
-  --color-white: var(--color-white);
+  --color-white: var(--color-gray6-regular);
   --color-current: var(--color-currentColor);
 
   --color-on-accent: var(--color-on-accent-regular);

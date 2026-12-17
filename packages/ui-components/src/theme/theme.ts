@@ -233,7 +233,7 @@ export const theme: Theme = {
       disabled: 'var(--color-transparent-disabled)',
     },
     black: 'var(--color-black)',
-    white: 'var(--color-white)',
+    white: 'var(--color-gray6-regular)',
     successBanner: 'var(--color-success-banner)',
     warningBanner: 'var(--color-warning-banner)',
     infoBanner: 'var(--color-info-banner)',
