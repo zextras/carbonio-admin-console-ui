@@ -23,7 +23,6 @@ const EXEMPT_FILES = new Set([
 ]);
 
 const RAW_COLOR_ALLOWLIST: Array<string> = [
-  'apps/admin-ui-backup/src/icons/outline/backup-outline.tsx',
   'apps/admin-ui-bootstrap/src/boot/splash.tsx',
   'apps/admin-ui-bootstrap/src/shell/shell-primary-bar.tsx',
   'apps/admin-ui-domains/src/views/details/domain-saml/saml-banner.tsx',

@@ -52,7 +52,7 @@ export const ServiceStatus = ({
           </ds-text>
         )}
         {serviceRunning && (
-          <ds-text as="span" color="primary">
+          <ds-text as="span" color="primary-text">
             {t('backup.running', 'running')}
           </ds-text>
         )}
