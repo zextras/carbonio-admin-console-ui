@@ -14,12 +14,12 @@
   padding: 2rem;
   width: calc(500px - 4rem);
   height: calc(260px - 4rem);
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 24px color-mix(in srgb, var(--color-black) 15%, transparent);
   text-align: center;
 }
 
 .popover::backdrop {
-  background: rgba(0, 0, 0, 0.5);
+  background: color-mix(in srgb, var(--color-black) 50%, transparent);
 }
 
 .spinnerContainer {
@@ -64,7 +64,7 @@
   width: 100%;
   height: 8px;
   border-radius: 4px;
-  background: var(--color-gray3-regular, #e0e0e0);
+  background: var(--color-gray3-regular);
   overflow: hidden;
   margin-top: 2rem;
 }
@@ -72,6 +72,10 @@
 .progressBarFill {
   height: 100%;
   border-radius: 4px;
-  background: linear-gradient(90deg, #ebf4ff -34.98%, var(--color-primary-regular) 100%);
+  background: linear-gradient(
+    90deg,
+    var(--color-highlight-regular) -34.98%,
+    var(--color-primary-regular) 100%
+  );
   transition: width 200ms ease-out;
 }

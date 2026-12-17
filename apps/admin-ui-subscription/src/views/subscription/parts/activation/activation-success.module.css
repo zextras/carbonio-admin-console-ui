@@ -14,7 +14,7 @@
   padding: 2rem;
   width: calc(500px - 4rem);
   height: calc(312px - 4rem);
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 24px color-mix(in srgb, var(--color-black) 15%, transparent);
   text-align: center;
 }
 
@@ -35,7 +35,7 @@
 }
 
 .popover::backdrop {
-  background: rgba(0, 0, 0, 0.5);
+  background: color-mix(in srgb, var(--color-black) 50%, transparent);
 }
 
 .description {

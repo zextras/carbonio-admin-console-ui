@@ -41,7 +41,7 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  background: #fff7ed;
+  background: var(--trial-box-bg);
   border-radius: 2px;
   border: 1px solid var(--trial-box-text);
 }

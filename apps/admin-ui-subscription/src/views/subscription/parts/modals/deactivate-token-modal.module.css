@@ -18,7 +18,7 @@
 }
 
 .popover::backdrop {
-  background: rgba(0, 0, 0, 0.04);
+  background: color-mix(in srgb, var(--color-black) 4%, transparent);
 }
 
 .header {
@@ -44,7 +44,7 @@
 }
 
 .closeButton:hover {
-  background: var(--color-gray5-regular, #f5f5f5);
+  background: var(--color-gray5-regular);
 }
 
 .topDivider {

@@ -21,17 +21,6 @@ const EXEMPT_FILES = new Set([
 ]);
 
 const RAW_COLOR_ALLOWLIST: Array<string> = [
-  'apps/admin-ui-subscription/src/views/subscription/activate-subscription.module.css',
-  'apps/admin-ui-subscription/src/views/subscription/parts/activation/activation-error.module.css',
-  'apps/admin-ui-subscription/src/views/subscription/parts/activation/activation-progress.module.css',
-  'apps/admin-ui-subscription/src/views/subscription/parts/activation/activation-success.module.css',
-  'apps/admin-ui-subscription/src/views/subscription/parts/cards/addons-card.module.css',
-  'apps/admin-ui-subscription/src/views/subscription/parts/cards/card.module.css',
-  'apps/admin-ui-subscription/src/views/subscription/parts/cards/edition-card.module.css',
-  'apps/admin-ui-subscription/src/views/subscription/parts/modals/change-token-modal.module.css',
-  'apps/admin-ui-subscription/src/views/subscription/parts/modals/deactivate-token-modal.module.css',
-  'apps/admin-ui-subscription/src/views/subscription/parts/sections/sections.module.css',
-  'apps/admin-ui-subscription/src/views/subscription/parts/trial-banner.module.css',
   'packages/test-utils/src/api-mocks/get-info-response-mock.ts',
 ];
 
