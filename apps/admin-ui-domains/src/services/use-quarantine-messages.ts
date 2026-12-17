@@ -13,31 +13,74 @@ import {
 } from '../views/global/global-quarantine/quarantine-message-normalizer';
 import type { IncompleteMessage } from '../views/global/global-quarantine/quarantine-types';
 import { domainQueryKeys } from './domain-query-keys';
-import { getQuarantineMessages } from './get-quarantine-messages-service';
+import {
+  countQuarantineMessages,
+  getQuarantineMessages,
+  readQuarantineSearchPage,
+} from './get-quarantine-messages-service';
 
-export const useQuarantineMessages = (accountId: string | undefined) =>
-  useQuery({
-    queryKey: domainQueryKeys.quarantineMessages(),
-    queryFn: async (): Promise<Array<IncompleteMessage>> => {
-      const response = await getQuarantineMessages(accountId!);
-      const searchResults = response?.Body?.SearchResponse?.m ?? [];
-      const msgBatchData = await batchService({
-        GetMsgRequest: buildGetMsgBatch(searchResults),
-        _jsns: 'urn:zimbra',
-      });
-      return ((msgBatchData?.GetMsgResponse as Array<unknown> | undefined) ?? [])
-        .map((item: unknown) =>
-          normalizeMessage(
-            (item as { m?: Array<Parameters<typeof normalizeMessage>[0]> })?.m?.[0] as Parameters<
-              typeof normalizeMessage
-            >[0],
-          ),
-        )
-        .filter((m: IncompleteMessage | undefined): m is IncompleteMessage => !!m);
-    },
+async function loadQuarantineMessagePage(
+  accountId: string,
+  offset: number,
+  limit: number,
+): Promise<Array<IncompleteMessage>> {
+  const response = await getQuarantineMessages(accountId, {
+    offset,
+    limit,
+  });
+  const searchResults = readQuarantineSearchPage(response).hits;
+  if (searchResults.length === 0) {
+    return [];
+  }
+  const msgBatchData = await batchService({
+    GetMsgRequest: buildGetMsgBatch(searchResults),
+    _jsns: 'urn:zimbra',
+  });
+  return ((msgBatchData?.GetMsgResponse as Array<unknown> | undefined) ?? [])
+    .map((item: unknown) =>
+      normalizeMessage(
+        (item as { m?: Array<Parameters<typeof normalizeMessage>[0]> })?.m?.[0] as Parameters<
+          typeof normalizeMessage
+        >[0],
+      ),
+    )
+    .filter((m: IncompleteMessage | undefined): m is IncompleteMessage => !!m);
+}
+
+export const useQuarantineMessages = (
+  accountId: string | undefined,
+  pageIndex: number,
+  pageSize: number,
+) => {
+  const offset = pageIndex * pageSize;
+  const pageQuery = useQuery({
+    queryKey: domainQueryKeys.quarantineMessagePage(offset, pageSize),
+    queryFn: () => loadQuarantineMessagePage(accountId!, offset, pageSize),
     enabled: !!accountId,
     placeholderData: keepPreviousData,
     staleTime: 30_000,
     retry: 1,
     refetchOnWindowFocus: false,
   });
+  const totalQuery = useQuery({
+    queryKey: domainQueryKeys.quarantineMessageTotal(),
+    queryFn: () => countQuarantineMessages(accountId!),
+    enabled: !!accountId,
+    staleTime: 30_000,
+    retry: 1,
+    refetchOnWindowFocus: false,
+  });
+
+  function refetch(): void {
+    void pageQuery.refetch();
+    void totalQuery.refetch();
+  }
+
+  return {
+    messages: pageQuery.data ?? [],
+    total: totalQuery.data,
+    isPending: pageQuery.isPending,
+    isError: pageQuery.isError,
+    refetch,
+  };
+};

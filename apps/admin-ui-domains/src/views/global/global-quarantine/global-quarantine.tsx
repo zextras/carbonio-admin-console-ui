@@ -5,11 +5,14 @@
  */
 
 import { keepPreviousData, useQueryClient } from '@tanstack/react-query';
+import type { PaginationState } from '@tanstack/react-table';
 import { Button, Container, Row } from '@zextras/ui-components';
 import { useAllConfig } from '@zextras/ui-shared';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { RECORD_DISPLAY_LIMIT } from '../../../constants';
+import { clampPaginationToRowCount } from '../../../hooks/use-server-table-state';
 import { domainQueryKeys } from '../../../services/domain-query-keys';
 import { useQuarantineAccount } from '../../../services/use-quarantine-account';
 import { useQuarantineMessages } from '../../../services/use-quarantine-messages';
@@ -27,13 +30,23 @@ export const GlobalQuarantine = () => {
   const queryClient = useQueryClient();
   const { isPending: configPending } = useAllConfig({ placeholderData: keepPreviousData });
   const { data: account } = useQuarantineAccount();
+  const [pagination, setPagination] = useState<PaginationState>({
+    pageIndex: 0,
+    pageSize: RECORD_DISPLAY_LIMIT,
+  });
   const {
-    data: messages = [],
+    messages,
+    total,
     isPending: messagesPending,
     isError: messagesError,
     refetch: refetchMessages,
-  } = useQuarantineMessages(account?.id);
+  } = useQuarantineMessages(account?.id, pagination.pageIndex, pagination.pageSize);
   const [selectedMessage, setSelectedMessage] = useState<IncompleteMessage | null>(null);
+  const rowCount = total ?? messages.length;
+  const clampedPagination = clampPaginationToRowCount(pagination, total);
+  if (clampedPagination.pageIndex !== pagination.pageIndex) {
+    setPagination(clampedPagination);
+  }
 
   const onRefreshList = (): void => {
     void queryClient.invalidateQueries({ queryKey: domainQueryKeys.quarantineMessages() });
@@ -124,6 +137,9 @@ export const GlobalQuarantine = () => {
                     <Row width="100%" padding={{ bottom: 'extralarge' }}>
                       <MessageListTable
                         messages={messages}
+                        total={rowCount}
+                        pagination={clampedPagination}
+                        onPaginationChange={setPagination}
                         isPending={messagesPending}
                         isError={messagesError}
                         onRetry={() => {
