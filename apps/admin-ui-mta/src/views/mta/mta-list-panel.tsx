@@ -116,6 +116,7 @@ export const MTAListPanel = () => {
       />
       {isMtaSettingsExpanded && (
         <ListItems
+          label={t('mta.mail_transfer_agent_mta', 'Mail Transfer Agent (MTA)')}
           items={mailTransferAgentOptions}
           selectedOperationItem={selectedOperationItem}
           setSelectedOperationItem={handleSelectOperation}
@@ -152,6 +153,7 @@ export const MTAListPanel = () => {
 
         {isServerSpecificsExpanded && (
           <ListItems
+            label={t('label.single_server', 'Single Server')}
             items={serverOptions}
             selectedOperationItem={selectedOperationItem}
             setSelectedOperationItem={handleSelectOperation}

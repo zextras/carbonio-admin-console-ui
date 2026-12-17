@@ -149,6 +149,20 @@ describe('GlobalTwoFactorAuth (browser)', () => {
       }
     });
 
+    it('names each service row and the apply-to-all row as groups', async () => {
+      await setup();
+
+      for (const name of ['All services', 'Admin API', 'ActiveSync']) {
+        await expect
+          .element(
+            page
+              .getByRole('group', { name, exact: true })
+              .getByRole('textbox', { name: 'Trusted Networks (IP ranges)', exact: true }),
+          )
+          .toBeVisible();
+      }
+    });
+
     it('loads the saved trusted values into the service rows', async () => {
       await setup([
         { WebAdminUI: { trustedDevice: 1, trustedIpRange: ['10.0.0.1', '192.168.1.0/24'] } },

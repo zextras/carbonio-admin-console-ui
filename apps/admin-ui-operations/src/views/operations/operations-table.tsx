@@ -27,6 +27,7 @@ export type OperationTableHeader = {
 };
 
 type OperationsTableProps = {
+  label: string;
   operations: Array<Operation> | undefined;
   headers: Array<OperationTableHeader>;
   donePanel?: boolean;
@@ -222,6 +223,7 @@ export function buildOperationRows(
 
 export const OperationsTable = ({
   operations,
+  label,
   headers,
   donePanel,
   selectedRows,
@@ -234,6 +236,7 @@ export const OperationsTable = ({
   return (
     <Container crossAlignment="flex-start">
       <Table
+        label={label}
         headers={headers}
         rows={tableRows}
         showCheckbox={false}

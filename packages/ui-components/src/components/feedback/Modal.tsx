@@ -7,7 +7,7 @@
 import '../../web-components/ds-divider';
 
 import { noop } from 'lodash-es';
-import React, { HTMLAttributes, useRef } from 'react';
+import React, { HTMLAttributes, useId, useRef } from 'react';
 
 import { CustomModal, CustomModalProps } from './CustomModal';
 import { ModalBody } from './modal-components/ModalBody';
@@ -66,11 +66,12 @@ const Modal = ({
   ...rest
 }: ModalProps) => {
   const modalBodyRef = useRef<HTMLDivElement | null>(null);
+  const titleId = useId();
 
   const onCopyClipboard = () => copyToClipboard(modalBodyRef.current, window);
 
   return (
-    <CustomModal onClose={onClose} ref={ref} {...rest}>
+    <CustomModal onClose={onClose} ref={ref} labelledBy={Title ? titleId : undefined} {...rest}>
       <ModalHeader
         centered={centered}
         type={type}
@@ -78,6 +79,7 @@ const Modal = ({
         showCloseIcon={showCloseIcon}
         onClose={onClose}
         closeIconTooltip={closeIconTooltip}
+        titleId={titleId}
       />
       <ds-divider></ds-divider>
       <ModalBody centered={centered} ref={modalBodyRef}>

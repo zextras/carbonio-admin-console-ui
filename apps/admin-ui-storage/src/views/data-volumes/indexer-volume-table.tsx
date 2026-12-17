@@ -17,6 +17,7 @@ import type { IndexerVolumeTableProps } from '../../../types';
 import { FLEX_START, LOCAL_VALUE, NO, YES } from '../../constants';
 
 export function IndexerVolumeTable({
+  label,
   volumes,
   selectedRows,
   onSelectionChange,
@@ -115,6 +116,7 @@ export function IndexerVolumeTable({
   return (
     <Container crossAlignment="flex-start">
       <Table
+        label={label}
         headers={headers}
         rows={tableRows}
         showCheckbox={false}

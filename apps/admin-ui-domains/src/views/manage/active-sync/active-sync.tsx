@@ -234,7 +234,7 @@ export const ActiveSync = () => {
         </div>
       </div>
       {detailDevice && (
-        <ModalOverlay open maxWidth="42.5rem">
+        <ModalOverlay open label={detailDevice.accountName} maxWidth="42.5rem">
           <ActiveDeviceDetail
             key={deviceRowId(detailDevice)}
             selectedDevice={detailDevice}

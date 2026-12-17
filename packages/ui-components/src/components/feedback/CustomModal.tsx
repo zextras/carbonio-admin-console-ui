@@ -40,6 +40,10 @@ type BareModalProps = {
   children?: React.ReactNode | React.ReactNode[];
   /** Callback to close the Modal */
   onClose?: (event: React.MouseEvent | KeyboardEvent) => void;
+  /** Accessible name of the dialog, used when no element names it through `labelledBy` */
+  label?: string;
+  /** Id of the element that names the dialog, such as its title */
+  labelledBy?: string;
   ref?: React.Ref<HTMLDivElement>;
 };
 
@@ -54,6 +58,8 @@ const CustomModal = ({
   disablePortal = false,
   zIndex = 999,
   onClick,
+  label,
+  labelledBy,
   ref,
   ...rest
 }: CustomModalProps) => {
@@ -160,7 +166,14 @@ const CustomModal = ({
         <button type="button" ref={startSentinelRef} className={styles.focusSentinel} />
         <Transition type="scale-in" apply={delayedOpen}>
           <ModalWrapper>
-            <ModalContent $size={size} onClick={onClick}>
+            <ModalContent
+              $size={size}
+              onClick={onClick}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby={labelledBy}
+              aria-label={labelledBy ? undefined : label}
+            >
               {children}
             </ModalContent>
           </ModalWrapper>

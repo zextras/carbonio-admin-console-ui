@@ -150,6 +150,8 @@ type TableProps = HTMLAttributes<HTMLDivElement> & {
    * to the container width. Use when headers specify absolute widths that may exceed the viewport.
    */
   horizontalScroll?: boolean;
+  /** Accessible name of the table: the title of the section that shows it */
+  label?: string;
 
   ref?: React.Ref<HTMLDivElement>;
 } & (ControlledTableProps | UncontrolledTableProps);
@@ -165,6 +167,7 @@ const Table = ({
   selectedRows,
   multiSelect = true,
   horizontalScroll = false,
+  label,
   className,
   style,
   ref,
@@ -241,6 +244,7 @@ const Table = ({
       }}
     >
       <table
+        aria-label={label}
         className={clsx(styles.table, horizontalScroll && styles.horizontalScrollTable)}
         style={horizontalScroll ? { width: 'max-content' } : undefined}
       >

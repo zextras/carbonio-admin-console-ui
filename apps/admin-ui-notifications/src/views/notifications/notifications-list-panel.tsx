@@ -52,6 +52,7 @@ export const NotificationsListPanel = () => {
       />
       {isManageOptionsExpanded && (
         <ListItems
+          label={t('notification.manage', 'Manage')}
           items={manageOptions}
           selectedOperationItem={selectedOperationItem}
           setSelectedOperationItem={handleSelectOperation}

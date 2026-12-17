@@ -148,6 +148,7 @@ const BackupServersListTable = ({ serverList }: BackupServersListTableProps) => 
 
   return (
     <Table
+      label={t('label.server_list', 'Server List')}
       headers={headers}
       rows={tableRows}
       showCheckbox={false}

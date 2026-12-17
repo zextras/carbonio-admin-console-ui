@@ -73,6 +73,7 @@ describe('OperationsTable', () => {
 	it('renders running/queued rows with host, name and author', async () => {
 		await setupBrowserTest(
 			<OperationsTable
+				label="Operations"
 				operations={UNDONE_OPERATIONS}
 				headers={HEADERS}
 				donePanel={false}
@@ -87,10 +88,27 @@ describe('OperationsTable', () => {
 		await expect.element(page.getByText('admin@test.com')).toBeVisible();
 	});
 
+	it('names the table with its label', async () => {
+		await setupBrowserTest(
+			<OperationsTable
+				label="Operations"
+				operations={UNDONE_OPERATIONS}
+				headers={HEADERS}
+				donePanel={false}
+				selectedRows={[]}
+				onSelectionChange={vi.fn()}
+				onClick={vi.fn()}
+			/>,
+		);
+
+		await expect.element(page.getByRole('table', { name: 'Operations', exact: true })).toBeVisible();
+	});
+
 	it('calls onClick with the row index when a running/queued cell is clicked', async () => {
 		const onClick = vi.fn();
 		await setupBrowserTest(
 			<OperationsTable
+				label="Operations"
 				operations={UNDONE_OPERATIONS}
 				headers={HEADERS}
 				donePanel={false}
@@ -108,6 +126,7 @@ describe('OperationsTable', () => {
 	it('renders done rows with server name for every status type', async () => {
 		await setupBrowserTest(
 			<OperationsTable
+				label="Operations"
 				operations={DONE_OPERATIONS}
 				headers={HEADERS}
 				donePanel
@@ -126,6 +145,7 @@ describe('OperationsTable', () => {
 		const onClick = vi.fn();
 		await setupBrowserTest(
 			<OperationsTable
+				label="Operations"
 				operations={DONE_OPERATIONS}
 				headers={HEADERS}
 				donePanel
@@ -143,6 +163,7 @@ describe('OperationsTable', () => {
 	it('renders Empty Table when there are no done operations', async () => {
 		await setupBrowserTest(
 			<OperationsTable
+				label="Operations"
 				operations={[]}
 				headers={HEADERS}
 				donePanel
@@ -158,6 +179,7 @@ describe('OperationsTable', () => {
 	it('renders Empty Table when there are no running/queued operations', async () => {
 		await setupBrowserTest(
 			<OperationsTable
+				label="Operations"
 				operations={[]}
 				headers={HEADERS}
 				donePanel={false}
@@ -179,6 +201,7 @@ describe('OperationsTable', () => {
 
 		await setupBrowserTest(
 			<OperationsTable
+				label="Operations"
 				operations={[]}
 				headers={MULTI_HEADERS}
 				donePanel={false}

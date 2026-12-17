@@ -563,7 +563,11 @@ export const ManageAccounts = () => {
 									))}
 							</DataTableRoot>
 							{showEditAccountView && (
-								<ModalOverlay open={showEditAccountView} maxWidth="58.75rem">
+								<ModalOverlay
+									open={showEditAccountView}
+									label={selectedAccount?.name ?? ''}
+									maxWidth="58.75rem"
+								>
 									<EditAccount
 										account={selectedAccount}
 										onClose={(): void => {
@@ -581,7 +585,11 @@ export const ManageAccounts = () => {
 				</div>
 			</div>
 			{showCreateAccountView && (
-				<ModalOverlay open={showCreateAccountView} maxWidth="58.75rem">
+				<ModalOverlay
+									open={showCreateAccountView}
+									label={t('account.new.create_account_wizard', 'Create Account Wizard')}
+									maxWidth="58.75rem"
+								>
 					<CreateAccount
 						setShowCreateAccountView={setShowCreateAccountView}
 						setIsAccountCreated={handleAccountCreated}

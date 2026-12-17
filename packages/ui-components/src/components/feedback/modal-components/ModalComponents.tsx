@@ -81,7 +81,7 @@ function ModalContainer({
 	);
 }
 
-type ModalWrapperProps = React.HTMLAttributes<HTMLDivElement>;
+type ModalWrapperProps = Readonly<React.HTMLAttributes<HTMLDivElement>>;
 
 function ModalWrapper({ className, ...props }: ModalWrapperProps) {
 	return <div className={clsx(styles.modalWrapper, className)} {...props} />;

@@ -64,7 +64,8 @@ export function useCreateDomainForm() {
   const initDelegationMutation = useInitDomainForDelegation();
   const [currentStep, setCurrentStep] = useState<number>(0);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-  const { data: allMailStoreList = [] } = useMailstoreServers();
+  const { data: allMailStoreList = [], isPending: isMailServerListPending } =
+    useMailstoreServers();
   const {
     data: cosData,
     isPending: isCosListPending,
@@ -192,6 +193,7 @@ export function useCreateDomainForm() {
     mailServerItems,
     cosItems,
     isCosListPending,
+    isMailServerListPending,
     isSubmitting,
     handleCancel,
     handleBack,

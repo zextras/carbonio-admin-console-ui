@@ -258,4 +258,60 @@ describe('RegularSubscription', () => {
       await expect.element(page.getByText('Show token')).toBeVisible();
     });
   });
+
+  describe('accessible structure', () => {
+    it('exposes each summary and edition card as a region named by its title', async () => {
+      setupTest(<RegularSubscription />, createMockLicense());
+
+      await expect
+        .element(page.getByRole('region', { name: 'Subscription status', exact: true }))
+        .toBeVisible();
+      await expect
+        .element(page.getByRole('region', { name: 'Expires on', exact: true }))
+        .toBeVisible();
+      await expect.element(page.getByRole('region', { name: 'Email', exact: true })).toBeVisible();
+      await expect
+        .element(page.getByRole('region', { name: 'Workspace', exact: true }))
+        .toBeVisible();
+    });
+
+    it('marks the Details and Activation token toggles as expanded or collapsed', async () => {
+      setupTest(<RegularSubscription />, createMockLicense());
+
+      const details = page.getByRole('button', { name: 'Details', exact: true });
+      await expect.element(details).toHaveAttribute('aria-expanded', 'true');
+      await expect
+        .element(page.getByRole('button', { name: 'Activation token', exact: true }))
+        .toHaveAttribute('aria-expanded', 'true');
+
+      await details.click();
+
+      await expect.element(details).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('exposes each detail value as the definition in a group named by its label', async () => {
+      setupTest(<RegularSubscription />, createMockLicense());
+
+      await expect
+        .element(
+          page.getByRole('group', { name: 'Company Name', exact: true }).getByRole('definition'),
+        )
+        .toHaveTextContent('Test End User');
+      await expect
+        .element(page.getByRole('group', { name: 'Partner', exact: true }).getByRole('definition'))
+        .toHaveTextContent('Test Customer');
+    });
+
+    it('exposes the activation options as a menu', async () => {
+      setupTest(<RegularSubscription />, createMockLicense());
+
+      await page.getByRole('button', { name: 'More options', exact: true }).click();
+
+      const menu = page.getByRole('menu');
+      await expect.element(menu).toBeVisible();
+      await expect
+        .element(menu.getByRole('menuitem', { name: 'Change token', exact: true }))
+        .toBeVisible();
+    });
+  });
 });

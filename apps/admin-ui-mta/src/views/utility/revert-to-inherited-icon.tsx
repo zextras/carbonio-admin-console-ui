@@ -4,7 +4,9 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { IconCheckbox, Padding, Tooltip } from '@zextras/ui-components';
+import { Tooltip } from '@zextras/ui-components';
+
+import styles from './revert-to-inherited-icon.module.css';
 
 type RevertToInheritedIconProps = {
   label: string;
@@ -14,20 +16,21 @@ type RevertToInheritedIconProps = {
 export const RevertToInheritedIcon = ({ label, onClick }: RevertToInheritedIconProps) => (
   <Tooltip
     label={
-      <Padding top="small">
+      <div className="pt-sm">
         <ds-text as="strong" weight="bold">
           {label}
         </ds-text>
-      </Padding>
+      </div>
     }
   >
-    <IconCheckbox
-      icon="RefreshOutline"
+    <button
+      type="button"
+      aria-label={label}
+      className={styles.revertButton}
       onClick={onClick}
-      style={{ cursor: 'pointer' }}
-      onChange={(): null => null}
-      iconAriaLabel={label}
       onMouseDown={(e) => e.preventDefault()}
-    />
+    >
+      <ds-icon size="large" icon="RefreshOutline" aria-hidden="true"></ds-icon>
+    </button>
   </Tooltip>
 );

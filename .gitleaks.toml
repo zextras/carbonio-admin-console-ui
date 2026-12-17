@@ -26,3 +26,12 @@ description = "Test files may contain fixture passwords/secrets that are not rea
 paths = [
   '''\.test\.(ts|tsx|js|jsx)$''',
 ]
+
+[[allowlists]]
+description = "Shared password of the testNNN@demo.zextras.io accounts, same entry as qa-automation-testing"
+regexes = ['''812feee9-c08e-4ec5-9734-07f6e7a6b096''']
+
+[[allowlists]]
+description = "Storage-state templates of the e2e package; tokens expired in 2022"
+targetRules = ["jwt"]
+paths = ['''packages/e2e/TestData/StorageStates/''']

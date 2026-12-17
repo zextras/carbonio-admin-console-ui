@@ -13,12 +13,14 @@ import { Row } from '../../layout/Row';
 import styles from './ModalHeader.module.css';
 
 type ModalHeaderProps = {
-  centered?: boolean;
-  type?: 'default' | 'error';
-  title?: string | React.ReactElement;
-  showCloseIcon?: boolean;
-  onClose?: (event: React.MouseEvent | KeyboardEvent) => void;
-  closeIconTooltip?: string;
+  readonly centered?: boolean;
+  readonly type?: 'default' | 'error';
+  readonly title?: string | React.ReactElement;
+  readonly showCloseIcon?: boolean;
+  readonly onClose?: (event: React.MouseEvent | KeyboardEvent) => void;
+  readonly closeIconTooltip?: string;
+  /** Id set on the title, so that the modal can be named by it */
+  readonly titleId?: string;
 };
 
 function ModalHeader({
@@ -28,11 +30,13 @@ function ModalHeader({
   title,
   type,
   closeIconTooltip,
+  titleId,
 }: ModalHeaderProps): React.JSX.Element {
   const { t } = useTranslation();
   return (
     <Row width="100%" padding={{ bottom: 'small' }}>
       <ds-text
+        id={titleId}
         as="h2"
         className={clsx(styles.modalTitle, centered && styles.centered)}
         color={type === 'error' ? 'error' : undefined}

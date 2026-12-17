@@ -75,6 +75,21 @@ describe('MessageListTable', () => {
     await expect.element(page.getByText('bad content')).toBeVisible();
   });
 
+  it('names the table after the Messages section', async () => {
+    await setupBrowserTest(
+      <MessageListTable
+        messages={[createMessage()]}
+        total={1}
+        pagination={FIRST_PAGE}
+        onPaginationChange={() => {}}
+        isPending={false}
+        onOpenMessage={vi.fn()}
+      />,
+    );
+
+    await expect.element(page.getByRole('table', { name: 'Messages', exact: true })).toBeVisible();
+  });
+
   it('calls onOpenMessage with the message when a row is clicked', async () => {
     const onOpenMessage = vi.fn();
     await setupBrowserTest(

@@ -38,6 +38,9 @@ type MessageViewModalProps = {
 
 export const MessageViewModal = ({ message, accountId, onClose }: MessageViewModalProps) => {
   const [t] = useTranslation();
+  const messageTitle = `${find(message?.participants, { type: 'f' })?.address} <${
+    message?.subject
+  }>`;
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isDeliverDialogOpen, setIsDeliverDialogOpen] = useState(false);
   const [showSource, setShowSource] = useState(false);
@@ -124,7 +127,7 @@ export const MessageViewModal = ({ message, accountId, onClose }: MessageViewMod
           {t('quarantine.delete_msg_warning', `Are you sure you want to delete message?`)}
         </ds-text>
       </Modal>
-      <ModalOverlay open maxWidth="58.75rem">
+      <ModalOverlay open label={messageTitle} maxWidth="58.75rem">
         {(deleteMutation.isPending || deliverMutation.isPending) && <ds-spinner></ds-spinner>}
         <Container background="white" mainAlignment="flex-start">
           <Row
@@ -139,7 +142,7 @@ export const MessageViewModal = ({ message, accountId, onClose }: MessageViewMod
             <Row padding={{ horizontal: 'small' }}></Row>
             <Row takeAvailableSpace mainAlignment="flex-start">
               <ds-text as="h2" size="medium" overflow="ellipsis" weight="bold">
-                {`${find(message?.participants, { type: 'f' })?.address} <${message?.subject}>`}
+                {messageTitle}
               </ds-text>
             </Row>
             <Row padding={{ right: 'extrasmall' }}>

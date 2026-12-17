@@ -296,6 +296,45 @@ describe('CreateDomain (characterization)', () => {
     await expect.element(page.getByText('example.com has been created successfully')).toBeVisible();
   }, 20_000);
 
+  // Submitting before the mail servers arrive created the domain without its GAL sync account.
+  it('keeps Create disabled until the mail servers load, then creates the GAL sync account', async () => {
+    let releaseServers: () => void = () => undefined;
+    const serversReleased = new Promise<void>((resolve) => {
+      releaseServers = resolve;
+    });
+    worker.use(
+      http.post('/service/admin/soap/GetAllServersRequest', async () => {
+        await serversReleased;
+        return HttpResponse.json({ Body: { GetAllServersResponse: MAIL_SERVERS } });
+      }),
+    );
+    createBrowserSoapAPIInterceptor('SearchDirectory', { cos: [] });
+    createBrowserSoapAPIInterceptor('CreateDomain', mockCreateDomainResponse);
+    const galSyncInterceptor = createBrowserSoapAPIInterceptor('CreateGalSyncAccount', {});
+    await setupBrowserTest(
+      <Routes>
+        <Route path="/create-new-domain" element={<CreateDomain />} />
+      </Routes>,
+      { initialRouterEntry: '/create-new-domain' },
+    );
+    await expect.element(page.getByText('New Domain', { exact: true })).toBeVisible();
+
+    await fillDomainName('example.com');
+    await advanceToFinalStep();
+    const createButton = page.getByRole('button', { name: 'Create' }).first();
+    await expect.element(createButton).toBeDisabled();
+
+    releaseServers();
+    await expect.element(createButton).toBeEnabled();
+    await clickCreate();
+
+    const galSyncParams = (await galSyncInterceptor) as { server: string };
+    expect(galSyncParams.server).toBe('mail1.example.com');
+    await expect
+      .element(page.getByText('example.com has been created successfully'))
+      .toBeVisible();
+  }, 20_000);
+
   it('uses the custom GAL folder name and datasource name in the GAL sync request', async () => {
     const galSyncInterceptor = createBrowserSoapAPIInterceptor('CreateGalSyncAccount', {});
     await setupCreateDomainTest({ servers: MAIL_SERVERS });

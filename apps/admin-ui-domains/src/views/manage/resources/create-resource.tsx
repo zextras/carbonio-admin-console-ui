@@ -204,6 +204,8 @@ export const CreateResource = ({ onClose }: CreateResourceProps) => {
 
   return (
     <Container
+      role="dialog"
+      aria-label={t('label.create_resource', 'Create Resource')}
       background="gray5"
       mainAlignment="flex-start"
       style={{

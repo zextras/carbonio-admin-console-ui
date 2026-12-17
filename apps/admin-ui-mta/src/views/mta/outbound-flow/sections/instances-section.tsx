@@ -77,6 +77,7 @@ export const InstancesSection = ({
           mainAlignment="flex-start"
         >
           <Table
+            label={t('mta.instances', 'Instances')}
             multiSelect={false}
             rows={instancesTableRows}
             headers={instanceTableHeader}

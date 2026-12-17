@@ -17,8 +17,9 @@ import { useDistributionListsSearch } from './use-distribution-lists-search';
 
 export const DomainMailingList: FC = () => {
   const [t] = useTranslation();
-  const { data: domain } = useSelectedDomain();
+  const { data: domain, isPlaceholderData } = useSelectedDomain();
   const domainName = domain?.name;
+  const domainLoading = !domain || isPlaceholderData;
 
   const {
     lists,
@@ -102,6 +103,7 @@ export const DomainMailingList: FC = () => {
                   color="primary"
                   icon="Plus"
                   aria-label={t('label.create_mailing_list', 'Create mailing list')}
+                  disabled={domainLoading}
                   onClick={(): void => setShowCreateMailingListView(true)}
                 />
               </Padding>
@@ -139,7 +141,11 @@ export const DomainMailingList: FC = () => {
         />
       </Container>
       {showMailingListDetailView && (
-        <ModalOverlay open={showMailingListDetailView} maxWidth="58.75rem">
+        <ModalOverlay
+          open={showMailingListDetailView}
+          label={selectedMailingList?.name ?? ''}
+          maxWidth="58.75rem"
+        >
           <EditDistributionList
             selectedMailingList={selectedMailingList}
             setShowMailingListDetailView={setShowMailingListDetailView}
@@ -148,7 +154,11 @@ export const DomainMailingList: FC = () => {
       )}
 
       {showCreateMailingListView && (
-        <ModalOverlay open={showCreateMailingListView} maxWidth="58.75rem">
+        <ModalOverlay
+          open={showCreateMailingListView}
+          label={t('label.new_distribution_list', 'New Distribution List')}
+          maxWidth="58.75rem"
+        >
           <CreateMailingList
             setShowCreateMailingListView={setShowCreateMailingListView}
             createList={createList}

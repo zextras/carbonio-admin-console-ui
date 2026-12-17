@@ -183,6 +183,22 @@
   flex-direction: column;
   gap: 0.25rem;
   min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.detailList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  margin: 0;
+}
+
+.detailTerm,
+.detailDefinition {
+  margin: 0;
 }
 
 .detailLabel {

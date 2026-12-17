@@ -8,7 +8,6 @@ import {
   Container,
   ListRow,
   Padding,
-  Row,
   Switch,
   type THeader,
   type TRow,
@@ -24,6 +23,7 @@ import { COS, ZIMBRA_ADMIN_URN } from '../../../constants';
 import { ModifyCosBody } from '../../../services/modify-cos-service';
 import { useCosDetail } from '../../../services/use-cos-detail';
 import { useModifyCos } from '../../../services/use-modify-cos';
+import styles from './cos-server-pools.module.css';
 import { DisablePoolModal } from './disable-pool-modal';
 import { ServerPoolTable } from './server-pool-table';
 
@@ -208,13 +208,11 @@ export const CosServerPools = () => {
           paddingTop: '0.75rem',
         }}
       >
-        <Container orientation="horizontal" height="fit" padding={{ all: 'medium' }}>
-          <Row takeAvailableSpace mainAlignment="flex-start" minHeight="35px">
-            <ds-text as="strong" weight="bold" color="gray0">
-              {t('label.server_pools', 'Server Pools')}
-            </ds-text>
-          </Row>
-        </Container>
+        <div className={styles.titleRow}>
+          <ds-text as="h2" weight="bold" color="gray0">
+            {t('label.server_pools', 'Server Pools')}
+          </ds-text>
+        </div>
         <ds-divider></ds-divider>
       </div>
       <Container
