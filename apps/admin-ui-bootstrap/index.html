@@ -7,6 +7,19 @@ SPDX-License-Identifier: AGPL-3.0-only
 <!DOCTYPE html>
 <html lang="">
   <head>
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Pre-paint colour scheme: mirrors packages/ui-shared/src/color-scheme/color-scheme.ts.
+      {
+        let p = 'light';
+        try {
+          const s = localStorage.getItem('carbonio-admin-color-scheme');
+          if (s === 'system' || s === 'light' || s === 'dark') p = s;
+        } catch {}
+        document.querySelector('meta[name="color-scheme"]').content =
+          p === 'system' ? 'light dark' : p;
+      }
+    </script>
     <title>Carbonio Admin Panel</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" id="favicon" />

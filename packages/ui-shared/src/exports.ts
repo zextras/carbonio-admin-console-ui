@@ -82,6 +82,7 @@ export type { LicenseV1Feature } from './utils/license-v1-features';
 import type { AppRouteDescriptor, CarbonioModule } from '../types';
 import { getAppContext, registerApp } from './apps/loader';
 
+export * from './color-scheme/color-scheme';
 export * from './constants/route-ids';
 import {
   ACTION_TYPES,
