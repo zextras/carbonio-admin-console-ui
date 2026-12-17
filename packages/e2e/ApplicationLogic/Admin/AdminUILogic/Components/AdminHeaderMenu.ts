@@ -12,17 +12,21 @@ export function adminHeaderMenu(page: Page) {
   const createButton = banner.getByRole('button', {name: 'Create', exact: true});
 
   const accountMenuLogout = accountMenu.getByRole('menuitem', {name: 'Logout', exact: true});
+  const accountMenuColorScheme = (name: 'System' | 'Light' | 'Dark') =>
+    accountMenu.getByRole('menuitemradio', {name, exact: true});
 
   const createMenuNewDomain = createMenu.getByRole('menuitem', {name: 'Create New Domain', exact: true});
   const createMenuNewCos = createMenu.getByRole('menuitem', {name: 'Create New COS', exact: true});
 
   return {
+    banner,
     createMenu,
     accountMenu,
     accountMenuButton,
     signedInAccount,
     createButton,
     accountMenuLogout,
+    accountMenuColorScheme,
     createMenuNewDomain,
     createMenuNewCos,
   };

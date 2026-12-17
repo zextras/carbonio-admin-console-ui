@@ -1,6 +1,6 @@
 # Admin console end-to-end tests
 
-Playwright tests of the admin console against a real Carbonio server. The suite has 24 spec files with 305 tests, and every test runs in three browser projects (Chromium, Firefox, WebKit). Nothing is mocked, so the tests need a real server: a k3d cluster or a QA server.
+Playwright tests of the admin console against a real Carbonio server. The suite has 25 spec files with 308 tests, and every test runs in three browser projects (Chromium, Firefox, WebKit). Nothing is mocked, so the tests need a real server: a k3d cluster or a QA server.
 
 ## Run
 
@@ -136,7 +136,7 @@ Every admin console screen and spec uses user-facing locators, enforced by `pnpm
 8. A string name or text is always `exact: true`. A name that changes with the screen's state is an anchored RegExp of its alternatives (`/^(RE-)?INIT DOMAIN$/`); data inside a RegExp goes through `escapeRegExp` (`adminActions.ts`).
 9. Never `.filter({visible: …})` (find by role, which skips hidden elements, or assert with `toMatchAriaSnapshot`), never `page.mouse` (use the element or the keyboard), never `getByRole('img' | 'strong' | 'generic' | 'presentation' | 'none')` (give the element a real role in the console).
 
-**Accepted as they are:** reading COS list columns by header name (`COSList.getColumnCellsTexts`), the dark-mode check on `data-darkreader-scheme` (dark mode has no accessible state), the two `toHaveCSS('background-image')` checks (a background is only visible as style), the unnamed `getByRole('listbox')` (one dropdown is open at a time), the account dialog found through its tab list (`accountDialog`), the recipient chip of Domains settings found by its text (chips have no role), and the comboboxes whose name changes once a value is picked.
+**Accepted as they are:** reading COS list columns by header name (`COSList.getColumnCellsTexts`), the dark-mode check on `data-darkreader-scheme` (dark mode has no accessible state), the admin colour-scheme checks in `DarkMode.spec.ts` (computed `color-scheme` and header background: the console's own dark mode is only visible as style), the two `toHaveCSS('background-image')` checks (a background is only visible as style), the unnamed `getByRole('listbox')` (one dropdown is open at a time), the account dialog found through its tab list (`accountDialog`), the recipient chip of Domains settings found by its text (chips have no role), and the comboboxes whose name changes once a value is picked.
 
 **End-user screens exception:** `ApplicationLogic/Application/ApplicationUILogic/**` drives the end-user web app (whose markup lives in separate repositories), so it is excluded from the locator lint rules in `eslint.config.mjs`. Where the end-user accessibility tree exposes a role and name, use it; every raw, positional, or `getByTestId` locator that remains carries a comment above it (`// No accessible name in <shell|mails>: <what is missing>`).
 
