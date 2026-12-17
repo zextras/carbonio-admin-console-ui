@@ -165,7 +165,9 @@ function getThemeColorVar(colorName: string, state: string): string {
     return colorName;
   }
   const sanitized = colorName.replaceAll(/[^a-zA-Z0-9-]/g, '');
-  return `var(--color-${sanitized}-${state}, var(--color-${sanitized}-regular, ${colorName}))`;
+  const token = `--color-${sanitized}`;
+  // Single-valued tokens (e.g. --color-info-banner) have no -regular/-<state> variants.
+  return `var(${token}-${state}, var(${token}-regular, var(${token}, ${colorName})))`;
 }
 
 const COLOR_STATES = ['regular', 'hover', 'active', 'focus', 'disabled'] as const;

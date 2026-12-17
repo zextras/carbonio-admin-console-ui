@@ -285,6 +285,11 @@
   /* Breadcrumb bar border - not yet defined in Theme.palette */
   --breadcrumb-bar-border: light-dark(#e2e6ec, #33383d);
 
+  /* Quota bar series (categorical; same hue in both schemes) */
+  --quota-mailbox: #10789f;
+  --quota-chats: #fd830b;
+  --quota-files: #2eaf96;
+
   /* Breakpoints */
   --breakpoint-lg: 992px;
   --breakpoint-xl: 1200px;
