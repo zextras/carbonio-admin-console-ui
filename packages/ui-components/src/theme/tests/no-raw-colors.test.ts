@@ -6,10 +6,9 @@
 /// <reference types="vite/client" />
 
 /**
- * Ratchet guard for dark mode: colours must come from theme tokens (theme.css), which carry
+ * Raw-colour guard for dark mode: colours must come from theme tokens (theme.css), which carry
  * both a light and a dark value. A raw hex/rgb literal renders the same in both schemes.
- * Files that still contain raw colours are listed in RAW_COLOR_ALLOWLIST; the list may only
- * shrink — remove a file from it when you migrate it.
+ * Token sources (EXEMPT_FILES) are the only place raw colours may live.
  */
 
 /** Token sources and pre-theme shell styles that legitimately hold raw colours. */
@@ -17,19 +16,18 @@ const EXEMPT_FILES = new Set([
   'packages/ui-components/src/theme/theme.css',
   'packages/ui-components/src/theme/c6-tokens.css',
   'packages/ui-components/src/web-components/theme-figma.css',
+  'apps/admin-ui-bootstrap/src/splash.css',
+  'apps/admin-ui-bootstrap/src/index.css',
   'packages/ui-shared/src/index.css',
 ]);
-
-const RAW_COLOR_ALLOWLIST: Array<string> = [
-  'packages/test-utils/src/api-mocks/get-info-response-mock.ts',
-];
 
 const CSS_RAW_COLOR = /#[0-9a-f]{3,8}\b|rgba?\(\s*\d/i;
 const TS_RAW_COLOR = /(['"`])#[0-9a-f]{3,8}\1|rgba?\(\s*\d/i;
 
 /**
  * Every app/package source file as text, keyed by repo-relative path. Tests and type
- * declarations are excluded here; the glob is resolved at build time by Vite, so no Node APIs are needed.
+ * declarations are excluded here; the glob is resolved at build time by Vite, so no Node APIs
+ * are needed.
  */
 const SOURCES = import.meta.glob<string>(
   [
@@ -37,6 +35,7 @@ const SOURCES = import.meta.glob<string>(
     '../../../../*/src/**/*.{css,ts,tsx}',
     '!**/tests/**',
     '!**/mocks/**',
+    '!**/api-mocks/**',
     '!**/*.test.{ts,tsx}',
     '!**/*.d.ts',
     '!../../../../e2e/**',
@@ -70,16 +69,8 @@ function filesWithRawColors(): Array<string> {
     .sort();
 }
 
-describe('raw colour ratchet', () => {
-  const offenders = filesWithRawColors();
-
-  it('no raw colours outside the allowlist', () => {
-    const allowed = new Set(RAW_COLOR_ALLOWLIST);
-    expect(offenders.filter((file) => !allowed.has(file))).toEqual([]);
-  });
-
-  it('allowlist has no stale entries', () => {
-    const offending = new Set(offenders);
-    expect(RAW_COLOR_ALLOWLIST.filter((file) => !offending.has(file))).toEqual([]);
+describe('raw colour guard', () => {
+  it('no raw colours outside the token sources', () => {
+    expect(filesWithRawColors()).toEqual([]);
   });
 });
