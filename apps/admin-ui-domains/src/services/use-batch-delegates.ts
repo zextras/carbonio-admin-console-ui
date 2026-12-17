@@ -7,6 +7,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { batchService } from '@zextras/ui-shared';
 
+import { assertNoBatchFault } from './assert-no-fault';
 import { domainQueryKeys } from './domain-query-keys';
 
 type BatchDelegatesVars = {
@@ -17,8 +18,14 @@ type BatchDelegatesVars = {
 export const useBatchDelegates = (accountId: string) => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (vars: BatchDelegatesVars) => batchService(vars.reqObject, vars.otherAccount),
-    onSuccess: () => {
+    mutationFn: async (vars: BatchDelegatesVars) => {
+      const response = await batchService(vars.reqObject, vars.otherAccount);
+      assertNoBatchFault(response, 'changing the delegates failed');
+      return response;
+    },
+    // Invalidated on failure too: the requests of the batch before the failed
+    // one were applied.
+    onSettled: () => {
       void queryClient.invalidateQueries({
         queryKey: domainQueryKeys.accountGrants(accountId),
       });
