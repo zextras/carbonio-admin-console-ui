@@ -7,7 +7,7 @@
 .popover {
   border: none;
   border-radius: 1.5rem;
-  background: var(--color-gray6-regular, white);
+  background: var(--color-gray6-regular);
   padding: 2rem;
   width: 500px;
 }

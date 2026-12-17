@@ -10,7 +10,7 @@
   border: none;
   border-radius: 0.5rem;
   align-items: center;
-  background: var(--color-gray6-regular, white);
+  background: var(--color-gray6-regular);
   padding: 2rem;
   width: calc(500px - 4rem);
   height: calc(312px - 4rem);
