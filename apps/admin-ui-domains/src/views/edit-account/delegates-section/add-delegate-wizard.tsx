@@ -6,22 +6,30 @@
 import { HorizontalWizard, WizardInSection } from '@zextras/ui-components';
 import { useTranslation } from 'react-i18next';
 
+import { useAccountForm } from '../account-form-context';
 import { DelegateAddSection } from '../add-delegate-section/delegate-add-section';
 import { DelegateSelectModeSection } from '../add-delegate-section/delegate-selectmode-section';
 import { DelegateSetRightsSection } from '../add-delegate-section/delegate-setright-section';
+import { isDelegateChosen, isDelegateRightsComplete } from './utils';
 import { createWizardStepButtons } from './wizard-step-buttons';
 
 type AddDelegateWizardProps = {
 	onCancel: () => void;
 	onAdd: () => void;
+	/** While the delegate is being saved, ADD is disabled. */
+	isSaving: boolean;
 };
 
 /** The three-step add-delegate wizard (mode, rights, confirm). */
-export const AddDelegateWizard = ({ onCancel, onAdd }: AddDelegateWizardProps) => {
+export const AddDelegateWizard = ({ onCancel, onAdd, isSaving }: AddDelegateWizardProps) => {
 	const [t] = useTranslation();
+	const { deligateDetail, folderList } = useAccountForm();
 
 	const { CancelButton, EmptyPrevButton, NextButton, PrevButton, AddButton } =
-		createWizardStepButtons(t, onCancel, onAdd);
+		createWizardStepButtons(t, onCancel, onAdd, isSaving);
+
+	const delegateChosen = isDelegateChosen(deligateDetail);
+	const rightsComplete = isDelegateRightsComplete(deligateDetail, folderList);
 
 	const wizardSteps = [
 		{
@@ -30,6 +38,7 @@ export const AddDelegateWizard = ({ onCancel, onAdd }: AddDelegateWizardProps) =
 			icon: 'PlusOutline',
 			view: DelegateSelectModeSection,
 			clickDisabled: true,
+			canGoNext: (): boolean => delegateChosen,
 			CancelButton,
 			PrevButton: EmptyPrevButton,
 			NextButton,
@@ -40,6 +49,7 @@ export const AddDelegateWizard = ({ onCancel, onAdd }: AddDelegateWizardProps) =
 			icon: 'OptionsOutline',
 			view: DelegateSetRightsSection,
 			clickDisabled: true,
+			canGoNext: (): boolean => rightsComplete,
 			CancelButton,
 			PrevButton,
 			NextButton,
@@ -50,6 +60,7 @@ export const AddDelegateWizard = ({ onCancel, onAdd }: AddDelegateWizardProps) =
 			icon: 'KeyOutline',
 			view: DelegateAddSection,
 			clickDisabled: true,
+			canGoNext: (): boolean => delegateChosen && rightsComplete,
 			CancelButton,
 			PrevButton,
 			NextButton: AddButton,

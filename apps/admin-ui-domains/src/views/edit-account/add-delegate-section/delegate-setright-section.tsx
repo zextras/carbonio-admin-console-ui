@@ -27,8 +27,13 @@ export const DelegateSetRightsSection: FC = () => {
   const values = useSelector(form.store, (s) => s.values as Record<string, any>);
   const accountDetail = values;
 
+  // Options that read folders share all folders unless the admin chooses otherwise.
   const onWhoDelegateChange = (v: any): any => {
-    setDeligateDetail((prev: any) => ({ ...prev, delegeteRights: v }));
+    setDeligateDetail((prev: any) => ({
+      ...prev,
+      delegeteRights: v,
+      folderSelection: prev.folderSelection ?? 'all_folders',
+    }));
   };
 
   const onFolderSelect = (v: any, index: number): any => {

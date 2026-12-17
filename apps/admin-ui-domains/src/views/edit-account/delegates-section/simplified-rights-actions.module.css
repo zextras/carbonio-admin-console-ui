@@ -1,0 +1,18 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Zextras <https://www.zextras.com>
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+/* The rights checkboxes: a fieldset laid out like the Row it replaces. */
+.rights {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: var(--padding-size-large) 0 0;
+}

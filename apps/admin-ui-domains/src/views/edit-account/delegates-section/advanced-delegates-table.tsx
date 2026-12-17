@@ -22,14 +22,16 @@ import { useBatchDelegates } from '../../../services/use-batch-delegates';
 import { useAccountForm } from '../account-form-context';
 import { AddDelegateWizard } from './add-delegate-wizard';
 import {
-	buildAdminRightEnvelope,
-	buildFolderGrant,
-	buildFolderRevoke,
+	buildDelegateSaveBatch,
+	delegateErrorSnackbar,
+	type DelegateIdentity,
 	type DelegateRow,
-	getFolderPermForRights,
 	getRightsFromGrant,
-	rightsIncludeSend,
+	isEmptyBatch,
 } from './utils';
+
+/** The table selects one delegate at a time. */
+type SingleSelection = [string] | [];
 
 type AdvancedDelegatesTableProps = {
 	identitiesList: Array<any>;
@@ -53,8 +55,9 @@ export const AdvancedDelegatesTable = ({
 	const batchDelegates = useBatchDelegates(accountDetail?.zimbraId);
 
 	const [showCreateIdentity, setShowCreateIdentity] = useState<boolean>(false);
-	const [editMode, setEditMode] = useState<boolean>(false);
-	const [selectedRows, setSelectedRows] = useState<string[]>([]);
+	// The delegate opened with EDIT, as loaded; undefined while adding a new one.
+	const [editedDelegate, setEditedDelegate] = useState<DelegateIdentity | undefined>(undefined);
+	const [selectedRows, setSelectedRows] = useState<SingleSelection>([]);
 
 	const headers = [
 		{ id: 'accounts', label: t('label.Accounts', 'Accounts'), width: '30%', bold: true },
@@ -64,132 +67,109 @@ export const AdvancedDelegatesTable = ({
 	];
 
 	const handleCreateDelegate = (): void => {
-		setEditMode(false);
-		setDeligateDetail({});
+		setEditedDelegate(undefined);
+		// "Who will be the delegates?" starts on A User.
+		setDeligateDetail({ grantee: [{ name: '', type: 'usr' }] });
 		setShowCreateIdentity(true);
 	};
 
 	const handleEditDelegate = (): void => {
-		setEditMode(true);
-		const selectedDelegate = identitiesList.find((o) => o?.grantee?.[0].id === selectedRows[0]);
-		selectedDelegate.folderSelection = selectedDelegate?.folder?.length ? 'all_folders' : '';
-		selectedDelegate.delegeteRights = getRightsFromGrant(
-			selectedDelegate?.folder?.[0]?.perm,
-			!!selectedDelegate?.right?.length,
+		const selectedDelegate: DelegateIdentity | undefined = identitiesList.find(
+			(o) => o?.grantee?.[0].id === selectedRows[0],
 		);
-		setDeligateDetail(selectedDelegate);
+		if (!selectedDelegate) {
+			return;
+		}
+		setEditedDelegate(selectedDelegate);
+		// A copy: the loaded delegates belong to the grants query and stay as loaded.
+		setDeligateDetail({
+			...selectedDelegate,
+			// No folder choice yet for a delegate without folders: a read option defaults it.
+			folderSelection: selectedDelegate.folder?.length ? 'all_folders' : undefined,
+			delegeteRights: getRightsFromGrant(
+				selectedDelegate.folder?.[0]?.perm,
+				!!selectedDelegate.right?.length,
+			),
+		});
 		setShowCreateIdentity(true);
 	};
 
-	const handleDeleteeDelegate = (): void => {
-		const selectedDelegate = identitiesList.find((o) => o?.grantee?.[0].id === selectedRows[0]);
-		const revokeUsrRigths: any[] = [];
-		const folderUsrRights: any[] = [];
-
-		if (selectedDelegate) {
-			if (selectedDelegate?.folder?.length) {
-				selectedDelegate.folder.forEach((ele: any) => {
-					folderUsrRights.push(buildFolderRevoke(ele));
-				});
-			}
-			if (selectedDelegate?.right?.[0]?._content) {
-				revokeUsrRigths.push(
-					buildAdminRightEnvelope({
-						targetName: accountDetail?.zimbraMailDeliveryAddress,
-						granteeType: selectedDelegate?.grantee?.[0]?.type,
-						granteeName: selectedDelegate?.grantee?.[0]?.name,
-						right: selectedDelegate?.right?.[0]?._content,
-					}),
-				);
-			}
-
-			if (revokeUsrRigths.length > 0 || folderUsrRights.length > 0) {
-				batchDelegates.mutate({
-					reqObject: {
-						RevokeRightRequest: revokeUsrRigths,
-						FolderActionRequest: folderUsrRights,
-						_jsns: 'urn:zimbra',
-					},
-					otherAccount: accountDetail?.zimbraMailDeliveryAddress,
-				});
-
-				if (revokeUsrRigths.length > 0) setShowCreateIdentity(false);
-
-				refetchGrants();
-			}
-
-			if (!editMode) {
-				createSnackbar({
-					severity: 'success',
-					label: t(
-						'account_details.delegate_deleted_successfully',
-						'Delegate`s rights deleted successfully',
-					),
-				});
-			}
+	const handleRemoveDelegate = (): void => {
+		const selectedDelegate: DelegateIdentity | undefined = identitiesList.find(
+			(o) => o?.grantee?.[0].id === selectedRows[0],
+		);
+		if (!selectedDelegate) {
+			return;
 		}
-	};
-
-	const handleCreateDelegateAPI = (): void => {
-		if (editMode) {
-			handleDeleteeDelegate();
+		// Removing a delegate is saving it with no rights.
+		const batch = buildDelegateSaveBatch({
+			original: selectedDelegate,
+			draft: { grantee: selectedDelegate.grantee },
+			selectedFolderIds: [],
+			targetName: accountDetail?.zimbraMailDeliveryAddress,
+		});
+		if (isEmptyBatch(batch)) {
+			return;
 		}
-
-		const grantUsrRigths: any[] = [];
-		const folderUsrRights: any[] = [];
-
-		if (rightsIncludeSend(deligateDetail?.delegeteRights)) {
-			grantUsrRigths.push(
-				buildAdminRightEnvelope({
-					targetName: accountDetail?.zimbraMailDeliveryAddress,
-					granteeType: deligateDetail?.grantee?.[0]?.type,
-					granteeName: deligateDetail?.grantee?.[0]?.name,
-					right: deligateDetail?.right?.[0]?._content,
-				}),
-			);
-		}
-		const folderPerm = getFolderPermForRights(deligateDetail?.delegeteRights);
-		if (folderPerm) {
-			const selectedFolders = folderList.filter((entry: any) => entry.selected);
-			const folderIds = selectedFolders.map((obj: any) => obj.id);
-
-			folderUsrRights.push(
-				buildFolderGrant({
-					folderIds: deligateDetail?.folderSelection === 'all_folders' ? '1' : folderIds.join(','),
-					granteeType: deligateDetail?.grantee?.[0]?.type,
-					granteeName: deligateDetail?.grantee?.[0]?.name,
-					perm: folderPerm,
-				}),
-			);
-		}
-
-		if (folderUsrRights.length > 0 || grantUsrRigths.length > 0) {
-			batchDelegates.mutate(
-				{
-					reqObject: {
-						GrantRightRequest: grantUsrRigths,
-						FolderActionRequest: folderUsrRights,
-						_jsns: 'urn:zimbra',
-					},
+		batchDelegates.mutate(
+			{
+				reqObject: { ...batch, _jsns: 'urn:zimbra' },
 				otherAccount: accountDetail?.zimbraMailDeliveryAddress,
+			},
+			{
+				onSuccess: (): void => {
+					setSelectedRows([]);
+					refetchGrants();
+					createSnackbar({
+						severity: 'success',
+						label: t(
+							'account_details.delegate_deleted_successfully',
+							'Delegate`s rights deleted successfully',
+						),
+					});
 				},
-				{
-					onSuccess: (): void => {
-						refetchGrants();
-						setShowCreateIdentity(false);
-
-						createSnackbar({
-							severity: 'success',
-							label: editMode
-								? t('account_details.delegate_updated_successfully', 'Delegate`s rights updated successfully')
-								: t('account_details.delegate_created_successfully', 'Delegate`s rights created successfully'),
-						});
-					},
+				onError: (error): void => {
+					createSnackbar(delegateErrorSnackbar(t, error));
 				},
-			);
-		}
+			},
+		);
 	};
 
+	const handleSaveDelegate = (): void => {
+		const batch = buildDelegateSaveBatch({
+			original: editedDelegate,
+			draft: deligateDetail,
+			selectedFolderIds: folderList.filter((entry: any) => entry.selected).map((entry: any) => entry.id),
+			targetName: accountDetail?.zimbraMailDeliveryAddress,
+		});
+		const onSaved = (): void => {
+			refetchGrants();
+			setShowCreateIdentity(false);
+			createSnackbar({
+				severity: 'success',
+				label: editedDelegate
+					? t('account_details.delegate_updated_successfully', 'Delegate`s rights updated successfully')
+					: t('account_details.delegate_created_successfully', 'Delegate`s rights created successfully'),
+			});
+		};
+
+		if (isEmptyBatch(batch)) {
+			onSaved();
+			return;
+		}
+		batchDelegates.mutate(
+			{
+				reqObject: { ...batch, _jsns: 'urn:zimbra' },
+				otherAccount: accountDetail?.zimbraMailDeliveryAddress,
+			},
+			{
+				onSuccess: onSaved,
+				onError: (error): void => {
+					createSnackbar(delegateErrorSnackbar(t, error));
+				},
+			},
+		);
+	};
 
 
 	return (
@@ -219,6 +199,7 @@ export const AdvancedDelegatesTable = ({
 								icon="Edit2Outline"
 								iconPlacement="right"
 								color="secondary"
+								disabled={!selectedRows.length}
 								onClick={(): void => handleEditDelegate()}
 							/>
 						</Padding>
@@ -228,8 +209,8 @@ export const AdvancedDelegatesTable = ({
 							icon="CloseOutline"
 							iconPlacement="right"
 							color="error"
-							disabled={!selectedRows?.length}
-							onClick={(): void => handleDeleteeDelegate()}
+							disabled={!selectedRows.length}
+							onClick={(): void => handleRemoveDelegate()}
 						/>
 					</Row>
 					<Row
@@ -243,7 +224,8 @@ export const AdvancedDelegatesTable = ({
 								rows={identityRows}
 								headers={headers}
 								multiSelect={false}
-								onSelectionChange={setSelectedRows}
+								selectedRows={selectedRows}
+								onSelectionChange={(ids): void => setSelectedRows(ids[0] ? [ids[0]] : [])}
 								style={{ overflow: 'auto', height: '100%' }}
 								RowFactory={HoverableRowFactory}
 								HeaderFactory={CustomHeaderFactory}
@@ -288,7 +270,8 @@ export const AdvancedDelegatesTable = ({
 				<Row mainAlignment="flex-start" padding={{ left: 'small' }} width="100%">
 					<AddDelegateWizard
 						onCancel={(): void => setShowCreateIdentity(false)}
-						onAdd={(): void => handleCreateDelegateAPI()}
+						onAdd={(): void => handleSaveDelegate()}
+						isSaving={batchDelegates.isPending}
 					/>
 				</Row>
 			)}
