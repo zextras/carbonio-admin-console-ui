@@ -26,7 +26,11 @@ type MessageListTableProps = {
   onOpenMessage: (message: IncompleteMessage) => void;
 };
 
-export const MessageListTable = ({ messages, isFetching, onOpenMessage }: MessageListTableProps) => {
+export const MessageListTable = ({
+  messages,
+  isFetching,
+  onOpenMessage,
+}: MessageListTableProps) => {
   const [t] = useTranslation();
   const [messageSelection, setMessageSelection] = useState<Array<string>>([]);
   const tableRows = messages.map((v, i) => ({
@@ -132,7 +136,7 @@ export const MessageListTable = ({ messages, isFetching, onOpenMessage }: Messag
                 crossAlignment="center"
                 style={{ textAlign: 'center' }}
               >
-                <ds-text as="p" weight="light" color="#828282" size="large" overflow="break-word">
+                <ds-text as="p" weight="light" color="secondary" size="large" overflow="break-word">
                   {t('label.this_list_is_empty', 'This list is empty.')}
                 </ds-text>
               </Row>

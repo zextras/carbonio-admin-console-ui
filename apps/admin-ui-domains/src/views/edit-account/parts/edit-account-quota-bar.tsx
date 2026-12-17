@@ -8,11 +8,7 @@ import { useIsAdvanced } from '@zextras/ui-shared';
 import React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import {
-  ComputedLimit,
-  QuotaSource,
-  QuotaStatus,
-} from '../../../services/account-quota';
+import { ComputedLimit, QuotaSource, QuotaStatus } from '../../../services/account-quota';
 import { useAccountQuota } from '../../../services/use-account-quota';
 import { useAccountForm } from '../account-form-context';
 import { EditAccountQuotaWarnings } from './edit-account-quota-warnings';
@@ -40,17 +36,17 @@ export const QuotaBarBreakdown = ({
   const quotaModules: QuotaBarEntry[] = [
     {
       label: t('quota.module.mailbox', 'Mails, Calendars, Contacts'),
-      color: '#10789F',
+      color: 'var(--quota-mailbox)',
       used: usedByModule.mailbox,
     },
     {
       label: t('quota.module.wsc', 'Chats'),
-      color: '#FD830B',
+      color: 'var(--quota-chats)',
       used: usedByModule.wsc,
     },
     {
       label: t('quota.module.files', 'Files'),
-      color: '#2EAF96',
+      color: 'var(--quota-files)',
       used: usedByModule.files,
     },
   ];

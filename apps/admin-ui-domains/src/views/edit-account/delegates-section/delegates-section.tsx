@@ -62,7 +62,7 @@ export const EditAccountDelegatesSection = () => {
           {!isSimplified && (
             <ds-text
               as="span"
-              color="primary"
+              color="primary-text"
               size="small"
               weight="bold"
               onClick={(): void => setIsSimplified(true)}
@@ -74,7 +74,7 @@ export const EditAccountDelegatesSection = () => {
           {isSimplified && (
             <ds-text
               as="span"
-              color="primary"
+              color="primary-text"
               size="small"
               weight="bold"
               onClick={(): void => setIsSimplified(false)}

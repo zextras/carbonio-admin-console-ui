@@ -50,7 +50,7 @@ export const AccountOtpSection: FC<{
             height="fit"
             crossAlignment="center"
             mainAlignment="space-between"
-            background="#E6F2D8"
+            background="success-banner"
             padding={{
               top: 'large',
               bottom: 'large',

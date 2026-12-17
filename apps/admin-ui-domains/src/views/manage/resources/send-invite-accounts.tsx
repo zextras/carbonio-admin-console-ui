@@ -38,7 +38,7 @@ type SendInviteAccountsProps = {
 };
 
 const SearchFunnelIcon = (): ReactElement => (
-  <ds-icon icon="FunnelOutline" size="large" color="primary"></ds-icon>
+  <ds-icon icon="FunnelOutline" size="large" color="primary-text"></ds-icon>
 );
 
 const SEARCH_MEMBER_CONFIG: DirectorySearchConfig = {
@@ -241,7 +241,7 @@ export const SendInviteAccounts = ({
               crossAlignment="center"
               style={{ textAlign: 'center' }}
             >
-              <ds-text as="p" weight="light" color="#828282" size="large" overflow="break-word">
+              <ds-text as="p" weight="light" color="secondary" size="large" overflow="break-word">
                 {t('label.this_list_is_empty', 'This list is empty.')}
               </ds-text>
             </Row>

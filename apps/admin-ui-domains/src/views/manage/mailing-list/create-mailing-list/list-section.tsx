@@ -155,7 +155,7 @@ export const ListSection: FC<any> = () => {
   ).map((item: any) => ({
     id: item?.name,
     columns: [
-      <ds-text as="span" size="medium" weight="light" key={item?.id} color="#828282">
+      <ds-text as="span" size="medium" weight="light" key={item?.id} color="secondary">
         {item?.name}
       </ds-text>,
       '',
@@ -235,7 +235,6 @@ export const ListSection: FC<any> = () => {
             <LabeledValue
               label={t('domain.type_here_a_domain', 'Type here a domain')}
               value={mailingListDetail?.suffixName}
-              
             />
           </Container>
         </ListRow>

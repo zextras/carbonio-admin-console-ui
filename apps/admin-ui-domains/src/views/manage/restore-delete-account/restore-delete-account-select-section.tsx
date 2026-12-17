@@ -24,7 +24,7 @@ import { getFormatedShortDate } from '../../utility/utils';
 import { RestoreDeleteAccountContext } from './restore-delete-account-context';
 
 const SearchFilterIcon = (): ReactElement => (
-	<ds-icon icon="FunnelOutline" size="large" color="primary"></ds-icon>
+	<ds-icon icon="FunnelOutline" size="large" color="primary-text"></ds-icon>
 );
 
 const ACCOUNT_LIMIT = 10;

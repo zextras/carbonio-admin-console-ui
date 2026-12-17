@@ -118,7 +118,7 @@ export const DistributionListTable: FC<DistributionListTableProps> = ({
                 crossAlignment="center"
                 style={{ textAlign: 'center' }}
               >
-                <ds-text as="p" weight="light" color="#828282" size="large" overflow="break-word">
+                <ds-text as="p" weight="light" color="secondary" size="large" overflow="break-word">
                   {t('label.this_list_is_empty', 'This list is empty.')}
                 </ds-text>
               </Row>
@@ -129,7 +129,7 @@ export const DistributionListTable: FC<DistributionListTableProps> = ({
                 padding={{ top: 'small' }}
                 width="53%"
               >
-                <ds-text as="p" weight="light" color="#828282" size="large" overflow="break-word">
+                <ds-text as="p" weight="light" color="secondary" size="large" overflow="break-word">
                   <Trans
                     i18nKey="label.create_distribution_list_msg"
                     defaults="You can create a new Distribution List by clicking on <bold>Create</bold> button (upper left corner) or on the Add (<bold>+</bold>) button up here"

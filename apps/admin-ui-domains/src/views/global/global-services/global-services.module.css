@@ -87,12 +87,12 @@
 
 .statusDotRunning {
   background: var(--color-success-regular);
-  box-shadow: 0 0 0 4px rgba(139, 195, 74, 0.15);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-success-regular) 15%, transparent);
 }
 
 .statusDotStopped {
   background: var(--color-error-regular);
-  box-shadow: 0 0 0 4px rgba(215, 73, 66, 0.12);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-error-regular) 12%, transparent);
 }
 
 .statusText {

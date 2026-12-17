@@ -151,14 +151,14 @@ const AccountAliasesCell = ({ row }: AccountCellProps) => {
 	if (aliasCount > 0) {
 		return (
 			<Tooltip placement="bottom" label={mailAddresses.slice(1).join(', ')} maxWidth="auto">
-				<ds-text as="span" size="small" weight="light" color="#828282">
+				<ds-text as="span" size="small" weight="light" color="secondary">
 					{aliasCount}
 				</ds-text>
 			</Tooltip>
 		);
 	}
 	return (
-		<ds-text as="span" size="small" color="#828282" weight="light">
+		<ds-text as="span" size="small" color="secondary" weight="light">
 			0
 		</ds-text>
 	);

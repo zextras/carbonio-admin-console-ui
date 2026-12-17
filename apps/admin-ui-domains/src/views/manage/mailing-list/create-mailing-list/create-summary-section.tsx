@@ -53,7 +53,7 @@ export const CreateSummarySection: FC<any> = () => {
   const memberList: Array<any> = (mailingListDetail?.members ?? []).map((item: any) => ({
     id: item,
     columns: [
-      <ds-text as="span" size="medium" weight="light" key={item} color="#828282">
+      <ds-text as="span" size="medium" weight="light" key={item} color="secondary">
         {item}
       </ds-text>,
     ],
@@ -62,7 +62,7 @@ export const CreateSummarySection: FC<any> = () => {
   const ownerMember: Array<any> = (mailingListDetail?.owners ?? []).map((item: any) => ({
     id: item,
     columns: [
-      <ds-text as="span" size="medium" weight="light" key={item?.id} color="#828282">
+      <ds-text as="span" size="medium" weight="light" key={item?.id} color="secondary">
         {item}
       </ds-text>,
     ],
@@ -72,7 +72,7 @@ export const CreateSummarySection: FC<any> = () => {
     (item: any) => ({
       id: item,
       columns: [
-        <ds-text as="span" size="medium" weight="light" key={item?.id} color="#828282">
+        <ds-text as="span" size="medium" weight="light" key={item?.id} color="secondary">
           {item}
         </ds-text>,
       ],

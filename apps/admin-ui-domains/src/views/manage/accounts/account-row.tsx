@@ -104,7 +104,7 @@ export function buildAccountRow(
           size="small"
           weight="light"
           key={`${item.id}-aliases-count`}
-          color="#828282"
+          color="secondary"
           onClick={openAccount}
         >
           {aliasCount}
@@ -115,7 +115,7 @@ export function buildAccountRow(
         as="span"
         size="small"
         key={`${item.id}-aliases`}
-        color="#828282"
+        color="secondary"
         weight="light"
         onClick={openAccount}
       >
