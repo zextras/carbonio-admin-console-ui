@@ -1,6 +1,5 @@
 import {expect} from '@playwright/test';
 import {clickAndAwaitNotification, openAdminTab} from '../../../ApplicationLogic/Admin/adminActions';
-import {accountApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/AccountAPI';
 import {baseAdminApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/BaseAdminAPI';
 import {cosApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/CosApi';
 import {delegatesApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/DelegatesAPI';
@@ -164,11 +163,10 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
       await mailsApi(secondUserPage).deleteMailsViaApi(delegatedUser);
     });
 
-    test.afterEach(async ({adminPage, userPage, secondUserPage, server}) => {
+    test.afterEach(async ({adminPage, userPage, secondUserPage}) => {
       await mailsApi(userPage).deleteMailsViaApi(delegatingUser);
       await mailsApi(secondUserPage).deleteMailsViaApi(delegatedUser);
-      const delegatedId = await accountApi(adminPage, server.domain).getAccountId(delegatedUser);
-      await delegatesApi(adminPage).clearDelegateRights(delegatingUser, delegatedUser, delegatedId);
+      await delegatesApi(adminPage).clearDelegateRights(delegatingUser, delegatedUser);
     });
 
     // The sent mail is looked for in Sent, so Save to sent must be on in the default COS.
