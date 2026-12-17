@@ -417,7 +417,7 @@ const ResourceEditForm = ({ selectedResource, rawResource, onClose }: ResourceEd
         mainAlignment="flex-start"
         crossAlignment="center"
         orientation="horizontal"
-        background="white"
+        background="gray6"
         width="fill"
         height="56px"
       >
@@ -471,7 +471,7 @@ const ResourceEditForm = ({ selectedResource, rawResource, onClose }: ResourceEd
         mainAlignment="flex-start"
         crossAlignment="flex-start"
         height="calc(100% - 64px)"
-        background="white"
+        background="gray6"
         style={{ overflow: 'auto' }}
       >
         <>

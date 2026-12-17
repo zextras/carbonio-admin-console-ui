@@ -179,7 +179,7 @@ export const ResourceDetailSection = () => {
         mainAlignment="flex-start"
         crossAlignment="flex-start"
         height="calc(100vh - 300px)"
-        background="white"
+        background="gray6"
         style={{ overflow: 'auto', padding: '16px' }}
       >
         <Row>

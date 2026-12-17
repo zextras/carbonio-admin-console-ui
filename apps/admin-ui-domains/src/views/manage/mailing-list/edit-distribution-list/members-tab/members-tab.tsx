@@ -271,7 +271,7 @@ export const MembersTab: FC<MembersTabProps> = ({
         mainAlignment="flex-start"
         crossAlignment="flex-start"
         height="calc(100vh - 6.6rem)"
-        background="white"
+        background="gray6"
         width={'58.75rem'}
         style={{ overflow: 'auto' }}
       >

@@ -130,7 +130,7 @@ export const SendInviteAccounts = ({
             mainAlignment="flex-start"
             crossAlignment="center"
             orientation="horizontal"
-            background="white"
+            background="gray6"
             width="100%"
             padding={{ top: 'large' }}
           >

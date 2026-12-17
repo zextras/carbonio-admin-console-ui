@@ -182,7 +182,7 @@ const HtmlMessageRenderer: FC<_HtmlMessageRendererType> = ({
 				font-family: Roboto, sans-serif;
 				font-size: 0.875rem;
 				${/* visibility: ${darkMode && darkMode !== 'disabled' ? 'hidden' : 'visible'}; */ ''}
-				background-color: #ffffff;
+				background-color: Canvas; /* the iframe's own (light) canvas */
 			}
 			body pre, body pre * {
 				white-space: pre-wrap;

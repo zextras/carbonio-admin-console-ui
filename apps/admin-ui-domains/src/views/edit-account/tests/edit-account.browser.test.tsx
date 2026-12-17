@@ -8,6 +8,7 @@ import {
   createBrowserSoapAPIInterceptor,
   getQueryClient,
   setupBrowserTest,
+  useDarkScheme,
 } from 'admin-ui-test-utils';
 import { HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -312,5 +313,48 @@ describe('EditAccount (browser)', () => {
       .not.toBeInTheDocument();
     await expect.element(saveButton).toBeVisible();
     expect(modifyAccountInterceptor.getCalledTimes()).toBe(1);
+  });
+});
+
+/** Dark value of the surface token (--color-gray6-regular). */
+const DARK_SURFACE = 'rgb(30, 33, 36)';
+
+/** Background actually painted behind an element: its nearest non-transparent ancestor. */
+function paintedSurface(element: Element | null): string {
+  for (let node = element; node; node = node.parentElement) {
+    const background = getComputedStyle(node).backgroundColor;
+    if (background !== 'rgba(0, 0, 0, 0)' && background !== 'transparent') return background;
+  }
+  return 'none';
+}
+
+describe('EditAccount in dark mode', () => {
+  useDarkScheme();
+
+  it('paints the header, the tab bar and the content panel with the dark surface', async () => {
+    setupAdvancedEditAccountMocks();
+    const queryClient = getQueryClient();
+    queryClient.setQueryData(['advanced-supported'], { supported: true });
+
+    await setupBrowserTest(
+      <EditAccount
+        account={{ id: ACCOUNT_ID, name: ACCOUNT_NAME }}
+        onClose={(): void => {}}
+        onSaved={(): void => {}}
+        onDeleted={(): void => {}}
+        defaultTab={GENERAL_SECTION}
+      />,
+      { queryClient, withDomainIdRoute: true, initialRouterEntry: '/domain-id' },
+    );
+    await expect.element(page.getByText('Storage usage')).toBeVisible();
+
+    const header = page.getByRole('button', { name: 'Close' }).element();
+    const tabBarSection = page.getByRole('tablist').element().parentElement;
+    const content = page.getByText('Storage usage').element();
+    expect({
+      header: paintedSurface(header),
+      tabBar: paintedSurface(tabBarSection),
+      content: paintedSurface(content),
+    }).toEqual({ header: DARK_SURFACE, tabBar: DARK_SURFACE, content: DARK_SURFACE });
   });
 });

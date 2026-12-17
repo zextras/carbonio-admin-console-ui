@@ -59,7 +59,7 @@ export const DomainSidebar = () => {
       crossAlignment="flex-start"
       mainAlignment="flex-start"
       background="gray5"
-      style={{ overflow: 'auto', borderTop: '0.063rem solid #FFFFFF' }}
+      style={{ overflow: 'auto', borderTop: '0.063rem solid var(--color-gray6-regular)' }}
     >
       {isShowGlobalConfig && globalOptionsItems.length > 0 && (
         <GlobalOptionsSection

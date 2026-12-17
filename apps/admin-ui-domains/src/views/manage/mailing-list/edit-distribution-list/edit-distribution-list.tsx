@@ -120,7 +120,7 @@ export const EditDistributionList: FC<any> = ({
           mainAlignment="flex-start"
           crossAlignment="center"
           orientation="horizontal"
-          background="white"
+          background="gray6"
           width="fill"
           height="56px"
         >
@@ -380,7 +380,7 @@ function EditDistributionListContent({
           mainAlignment="flex-start"
           crossAlignment="center"
           orientation="horizontal"
-          background="white"
+          background="gray6"
           width="fill"
           height="56px"
         >
@@ -447,7 +447,7 @@ function EditDistributionListContent({
           padding={{ all: 'small' }}
           mainAlignment="flex-start"
           crossAlignment="flex-start"
-          background="white"
+          background="gray6"
         >
           <TabBar
             items={items}
