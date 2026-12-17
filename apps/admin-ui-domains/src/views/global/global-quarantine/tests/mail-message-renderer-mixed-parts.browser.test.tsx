@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { setupBrowserTest } from 'admin-ui-test-utils';
+import { setupBrowserTest, useDarkScheme } from 'admin-ui-test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 
@@ -101,5 +101,22 @@ describe('MailMessageRenderer XSS', () => {
       setTimeout(resolve, 1000);
     });
     expect((globalThis as unknown as XssWindow).__xss).toBeUndefined();
+  });
+});
+
+describe('MailMessageRenderer dark mode', () => {
+  useDarkScheme();
+
+  it('renders the message on a light surface', async () => {
+    await setupBrowserTest(
+      <MailMessageRenderer
+        mailMsg={createMessage('text/html', '<html><body><p>Hello</p></body></html>')}
+      />,
+    );
+    const frame = page.getByTitle('msg-xss');
+    await expect.element(frame).toBeInTheDocument();
+    const container = frame.element().parentElement as HTMLElement;
+    expect(getComputedStyle(container).colorScheme).toBe('light only');
+    expect(getComputedStyle(container).backgroundColor).toBe('rgb(255, 255, 255)');
   });
 });

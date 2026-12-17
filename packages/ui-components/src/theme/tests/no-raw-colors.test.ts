@@ -37,7 +37,6 @@ const RAW_COLOR_ALLOWLIST: Array<string> = [
   'apps/admin-ui-domains/src/views/edit-account/signature-detail/signature-table.tsx',
   'apps/admin-ui-domains/src/views/global/global-administrators/administrators-empty-state.tsx',
   'apps/admin-ui-domains/src/views/global/global-quarantine/attachments-block.module.css',
-  'apps/admin-ui-domains/src/views/global/global-quarantine/mail-message-renderer.tsx',
   'apps/admin-ui-domains/src/views/global/global-quarantine/message-list-table.tsx',
   'apps/admin-ui-domains/src/views/global/global-services/global-services.module.css',
   'apps/admin-ui-domains/src/views/manage/accounts/account-row.tsx',

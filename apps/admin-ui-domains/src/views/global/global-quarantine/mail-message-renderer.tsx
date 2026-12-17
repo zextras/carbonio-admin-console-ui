@@ -11,6 +11,7 @@ import { filter, forEach, isArray, isNull, reduce, some } from 'lodash-es';
 import { FC, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import rendererStyles from './mail-message-renderer.module.css';
 import {
   EditorAttachmentFiles,
   IncompleteMessage,
@@ -28,7 +29,7 @@ export type {
 } from './quarantine-types';
 
 const bannerContainerStyle: React.CSSProperties = {
-  borderBottom: '0.0625rem solid #f7a538',
+  borderBottom: '0.0625rem solid var(--color-warning-regular)',
   padding: '0.5rem 1rem',
   display: 'flex',
   flexDirection: 'row',
@@ -241,7 +242,7 @@ const HtmlMessageRenderer: FC<_HtmlMessageRendererType> = ({
   }, [msgId, orignalText, parts, showImage]);
   const [t] = useTranslation();
   return (
-    <div ref={divRef} className="force-white-bg" style={{ width: '100%' }}>
+    <div ref={divRef} className={rendererStyles.pinLight} style={{ width: '100%' }}>
       {showBanner && !showExternalImage && (
         <Container
           style={bannerContainerStyle}
@@ -250,7 +251,7 @@ const HtmlMessageRenderer: FC<_HtmlMessageRendererType> = ({
           crossAlignment="center"
           padding={{ all: 'large' }}
           height="3.625rem"
-          background="#FFF7DE"
+          background="warning-banner"
           width="100%"
         >
           <Row

@@ -40,6 +40,7 @@ import { Container } from '@zextras/ui-components';
 import { getLocale } from '@zextras/ui-shared';
 import React from 'react';
 
+import styles from './composer.module.css';
 import {
   DEFAULT_FONT_SIZE_FORMATS,
   DEFAULT_PLUGINS,
@@ -118,6 +119,7 @@ export const Composer = ({
 
   return (
     <Container
+      className={styles.pinLight}
       height="100%"
       crossAlignment="baseline"
       mainAlignment="flex-start"
