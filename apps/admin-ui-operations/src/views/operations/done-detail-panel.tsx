@@ -94,7 +94,7 @@ export const DoneDetailPanel = () => {
         orientation="column"
         crossAlignment="flex-start"
         mainAlignment="flex-start"
-        background="white"
+        background="gray6"
         style={{ position: 'relative' }}
       >
         <Row mainAlignment="flex-start" padding={{ all: 'large' }}>
