@@ -21,10 +21,6 @@ const EXEMPT_FILES = new Set([
 ]);
 
 const RAW_COLOR_ALLOWLIST: Array<string> = [
-  'apps/admin-ui-mta/src/views/mta/post-screen-tuning/sections/blacklisting-section.tsx',
-  'apps/admin-ui-mta/src/views/mta/stats/mta-stats-mail.tsx',
-  'apps/admin-ui-mta/src/views/mta/stats/mta-stats.tsx',
-  'apps/admin-ui-mta/src/views/mta/stats/sections/mail-queue-table.tsx',
   'apps/admin-ui-storage/src/views/data-volumes/create-volume/advanced-create-volume/create-volume.module.css',
   'apps/admin-ui-storage/src/views/data-volumes/modify-volume/modify-volume.module.css',
   'apps/admin-ui-storage/src/views/data-volumes/volume-error-details-modal.module.css',

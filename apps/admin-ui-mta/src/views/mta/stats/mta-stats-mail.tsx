@@ -276,7 +276,8 @@ export const MTAStatsMail = ({
         width: '62rem',
         overflow: 'hidden',
         transition: 'left 0.2s ease-in-out',
-        boxShadow: '-0.375rem 0.25rem 0.313rem 0 rgba(0, 0, 0, 0.1)',
+        boxShadow:
+          '-0.375rem 0.25rem 0.313rem 0 color-mix(in srgb, var(--color-black) 10%, transparent)',
         right: 0,
         background: 'red',
       }}
