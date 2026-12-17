@@ -100,10 +100,35 @@ const preferOptionalChaining = {
   },
 };
 
+const intrinsicElementPattern = /^[a-z][a-z0-9]*$/;
+
+// SonarQube S6819 is eslint-plugin-jsx-a11y's `prefer-tag-over-role`, but Sonar only reports
+// the ARIA `role` when it sits on an intrinsic HTML element: roles set on React components
+// (<Container role="group">) or custom elements (<ds-text role="term">) are not reported.
+// This wrapper runs the upstream rule unchanged and forwards only those intrinsic-element
+// reports, so lint flags exactly what Sonar would flag.
+const preferTagOverRole = {
+  meta: jsxA11y.rules['prefer-tag-over-role'].meta,
+  create(context) {
+    const intrinsicOnlyContext = Object.create(context, {
+      report: {
+        value: (descriptor) => {
+          const name = descriptor.node?.name;
+          if (name?.type === 'JSXIdentifier' && intrinsicElementPattern.test(name.name)) {
+            context.report(descriptor);
+          }
+        },
+      },
+    });
+    return jsxA11y.rules['prefer-tag-over-role'].create(intrinsicOnlyContext);
+  },
+};
+
 const localPlugin = {
   rules: {
     'use-state-symmetric-naming': useStateSymmetricNaming,
     'prefer-optional-chaining': preferOptionalChaining,
+    'prefer-tag-over-role': preferTagOverRole,
   },
 };
 
@@ -235,6 +260,20 @@ export default defineConfig(
       'local/prefer-optional-chaining': 'error',
       ...jsxA11y.configs.recommended.rules,
       ...reactYouMightNotNeedAnEffect.configs.strict.rules,
+    },
+  },
+
+  // SonarQube rules that lint must catch before the SonarQube analysis runs. The scope mirrors
+  // `sonar.sources`: Sonar never analyses tests, test helpers and mocks, so neither does this
+  // block (it also keeps the dozens of test-only `readonly` props findings out of lint).
+  {
+    files: ['packages/*/src/**/*.{ts,tsx}', 'apps/*/src/**/*.{ts,tsx}'],
+    ignores: ['**/*.test.*', '**/tests/**', '**/mocks/**'],
+    rules: {
+      // SonarQube S6819: use the native HTML element instead of an equivalent ARIA role
+      'local/prefer-tag-over-role': 'error',
+      // SonarQube S6759: `function`-declared components must have read-only props
+      'sonarjs/prefer-read-only-props': 'error',
     },
   },
 

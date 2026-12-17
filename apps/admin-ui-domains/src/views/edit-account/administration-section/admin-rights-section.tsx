@@ -272,6 +272,10 @@ export const AdminRightsSection = ({
           </div>
           <div className={styles.tableRow}>
             <Table
+              label={t(
+                'label.This account has Administration rights for',
+                'This account has Administration rights for',
+              )}
               rows={buildAdminGroupRows(adminGroups)}
               headers={headers}
               showCheckbox={false}

@@ -1,0 +1,19 @@
+{
+  "name": "@zextras/admin-ui-e2e",
+  "private": true,
+  "description": "End-to-end tests of the admin console against a real Carbonio server",
+  "scripts": {
+    "e2e": "playwright test --grep-invert @shallow",
+    "e2e:shallow": "playwright test",
+    "e2e:browsers": "playwright install chromium",
+    "e2e:report": "playwright show-report",
+    "lint:e2e": "eslint TestsLogic ApplicationLogic",
+    "type-check": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-playwright": "^2.12.2",
+    "typescript-eslint": "^8.75.0"
+  }
+}

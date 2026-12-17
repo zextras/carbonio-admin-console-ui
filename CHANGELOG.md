@@ -1,3 +1,10 @@
+## [0.41.2](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.41.1...v0.41.2) (2026-12-16)
+
+### Bug Fixes
+
+* **admin-ui-domains/use-cos-detail:** read edition from _attrs ([#1468](https://github.com/zextras/carbonio-admin-console-ui/issues/1468)) ([ec401c6](https://github.com/zextras/carbonio-admin-console-ui/commit/ec401c6e531090ab2e703442ca03808032dcc484))
+* CO-5011 ce pass loginAs to changeAdminOption ([#1464](https://github.com/zextras/carbonio-admin-console-ui/issues/1464)) ([#1465](https://github.com/zextras/carbonio-admin-console-ui/issues/1465)) ([7fb43e4](https://github.com/zextras/carbonio-admin-console-ui/commit/7fb43e4f5400c94b454da3ae2d6409b3055a8ce6))
+
 ## [0.41.1](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.41.0...v0.41.1) (2026-12-10)
 
 ### Bug Fixes

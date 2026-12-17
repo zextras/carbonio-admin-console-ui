@@ -334,6 +334,19 @@ function buildSelectColumn<TData extends RowData>(options: {
   };
 }
 
+function resolveRowActions(
+  actions: Array<DataTableRowAction>,
+  row: unknown,
+): Array<DataTableRowAction> {
+  return actions.map((action) => ({
+    id: action.id,
+    label: action.label,
+    danger: action.danger,
+    disabled: action.disabled === true || action.isDisabled?.(row) === true,
+    disabledTooltip: action.disabledTooltip,
+  }));
+}
+
 type RowActionsCellProps<TData extends RowData> = {
   row: TData;
   actions: Array<DataTableRowAction>;
@@ -355,8 +368,9 @@ const RowActionsCell = <TData extends RowData>({
   mode,
 }: RowActionsCellProps<TData>) => {
   const rowLabel = getRowLabel(row);
+  const resolvedActions = resolveRowActions(actions, row);
   if (mode === 'direct') {
-    const action = actions[0];
+    const action = resolvedActions[0];
     if (!action) {
       return null;
     }
@@ -374,7 +388,7 @@ const RowActionsCell = <TData extends RowData>({
   return (
     <RowActionsMenuCell
       row={row}
-      actions={actions}
+      actions={resolvedActions}
       rowLabel={rowLabel}
       onSelectAction={onSelectAction}
     />

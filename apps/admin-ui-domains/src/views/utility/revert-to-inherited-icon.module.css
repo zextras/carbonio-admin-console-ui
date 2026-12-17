@@ -1,0 +1,42 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Zextras <https://www.zextras.com>
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+.revertButton {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 var(--padding-size-extrasmall);
+  padding: var(--padding-size-small);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 0;
+  cursor: pointer;
+  transition: background 0.2s ease-out;
+}
+
+.revertButton svg {
+  fill: currentColor;
+  transition: fill 0.2s ease-out;
+}
+
+.revertButton:hover,
+.revertButton:focus-visible {
+  outline: none;
+  background: var(--color-transparent-hover);
+}
+
+.revertButton:hover svg,
+.revertButton:focus-visible svg {
+  fill: var(--color-primary-hover);
+}
+
+.revertButton:active {
+  background: var(--color-transparent-active);
+}

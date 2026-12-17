@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import type { AnyFormApi } from '@tanstack/react-form';
+import { useId } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
 import { themeConfigStore } from '../../../types';
@@ -25,6 +26,7 @@ export const EndUserThemeConfigs = ({
   hasModifyRights,
 }: EndUserThemeConfigsProps) => {
   const [t] = useTranslation();
+  const fieldId = useId();
 
   return (
     <>
@@ -97,7 +99,7 @@ export const EndUserThemeConfigs = ({
       </div>
       <div className={styles.listRow}>
         <div className={styles.fieldLabel}>
-          <ds-text as="label" size="small" color="gray0">
+          <ds-text as="label" id={`${fieldId}-light-login-logo`} size="small" color="gray0">
             <Trans
               i18nKey="label.light_mode"
               defaults="<bold>Light</bold> Mode"
@@ -107,7 +109,7 @@ export const EndUserThemeConfigs = ({
           </ds-text>
         </div>
         <div className={styles.fieldLabel}>
-          <ds-text as="label" size="small" color="gray0">
+          <ds-text as="label" id={`${fieldId}-dark-login-logo`} size="small" color="gray0">
             <Trans
               i18nKey="label.dark_mode"
               defaults="<bold>Dark</bold> Mode"
@@ -118,10 +120,11 @@ export const EndUserThemeConfigs = ({
         </div>
       </div>
       <div className={styles.listRow}>
-        <div className={styles.fieldWrapper}>
+        <fieldset className={styles.fieldWrapper} aria-labelledby={`${fieldId}-light-login-logo`}>
           <ThemeFieldInput
             form={form}
             name="carbonioWebUiLoginLogo"
+            labelledBy={`${fieldId}-light-login-logo`}
             label="Ex. https://upload.yourlogo.com/"
             globalTheme={globalTheme}
             isGlobalTheme={isGlobalTheme}
@@ -130,11 +133,12 @@ export const EndUserThemeConfigs = ({
             errorLabel={HTTPS_URL_ERROR_LABEL}
             errorLabelDefault="You need to use the HTTPS protocol"
           />
-        </div>
-        <div className={styles.fieldWrapper}>
+        </fieldset>
+        <fieldset className={styles.fieldWrapper} aria-labelledby={`${fieldId}-dark-login-logo`}>
           <ThemeFieldInput
             form={form}
             name="carbonioWebUiDarkLoginLogo"
+            labelledBy={`${fieldId}-dark-login-logo`}
             label="Ex. https://upload.yourlogo.com/"
             globalTheme={globalTheme}
             isGlobalTheme={isGlobalTheme}
@@ -143,11 +147,11 @@ export const EndUserThemeConfigs = ({
             errorLabel={HTTPS_URL_ERROR_LABEL}
             errorLabelDefault="You need to use the HTTPS protocol"
           />
-        </div>
+        </fieldset>
       </div>
       <div className={styles.listRow}>
         <div className={styles.fieldLabel}>
-          <ds-text as="label" size="small" color="gray0">
+          <ds-text as="label" id={`${fieldId}-light-app-logo`} size="small" color="gray0">
             <Trans
               i18nKey="label.light_mode"
               defaults="<bold>Light</bold> Mode"
@@ -157,7 +161,7 @@ export const EndUserThemeConfigs = ({
           </ds-text>
         </div>
         <div className={styles.fieldLabel}>
-          <ds-text as="label" size="small" color="gray0">
+          <ds-text as="label" id={`${fieldId}-dark-app-logo`} size="small" color="gray0">
             <Trans
               i18nKey="label.dark_mode"
               defaults="<bold>Dark</bold> Mode"
@@ -168,10 +172,11 @@ export const EndUserThemeConfigs = ({
         </div>
       </div>
       <div className={styles.listRow}>
-        <div className={styles.fieldWrapper}>
+        <fieldset className={styles.fieldWrapper} aria-labelledby={`${fieldId}-light-app-logo`}>
           <ThemeFieldInput
             form={form}
             name="carbonioWebUiAppLogo"
+            labelledBy={`${fieldId}-light-app-logo`}
             label="Ex. https://upload.yourlogo.com/"
             globalTheme={globalTheme}
             isGlobalTheme={isGlobalTheme}
@@ -180,11 +185,12 @@ export const EndUserThemeConfigs = ({
             errorLabel={HTTPS_URL_ERROR_LABEL}
             errorLabelDefault="You need to use the HTTPS protocol"
           />
-        </div>
-        <div className={styles.fieldWrapper}>
+        </fieldset>
+        <fieldset className={styles.fieldWrapper} aria-labelledby={`${fieldId}-dark-app-logo`}>
           <ThemeFieldInput
             form={form}
             name="carbonioWebUiDarkAppLogo"
+            labelledBy={`${fieldId}-dark-app-logo`}
             label="Ex. https://upload.yourlogo.com/"
             globalTheme={globalTheme}
             isGlobalTheme={isGlobalTheme}
@@ -193,13 +199,13 @@ export const EndUserThemeConfigs = ({
             errorLabel={HTTPS_URL_ERROR_LABEL}
             errorLabelDefault="You need to use the HTTPS protocol"
           />
-        </div>
+        </fieldset>
       </div>
       <div className={styles.dividerContainer}>
         <ds-divider></ds-divider>
       </div>
       <div className={styles.groupHeader}>
-        <ds-text as="h4" size="small" color="gray0" weight="bold">
+        <ds-text as="h4" id={`${fieldId}-favicon`} size="small" color="gray0" weight="bold">
           {t('label.favicon', 'Favicon')}
         </ds-text>
       </div>
@@ -211,10 +217,11 @@ export const EndUserThemeConfigs = ({
           )}
         </ds-text>
       </div>
-      <div className={styles.fieldWrapper}>
+      <fieldset className={styles.fieldWrapper} aria-labelledby={`${fieldId}-favicon`}>
         <ThemeFieldInput
           form={form}
           name="carbonioWebUiFavicon"
+          labelledBy={`${fieldId}-favicon`}
           label="Ex. https://upload.yourlogo.com/"
           globalTheme={globalTheme}
           isGlobalTheme={isGlobalTheme}
@@ -223,7 +230,7 @@ export const EndUserThemeConfigs = ({
           errorLabel={HTTPS_URL_ERROR_LABEL}
           errorLabelDefault="You need to use the HTTPS protocol"
         />
-      </div>
+      </fieldset>
       <div className={styles.dividerContainer}>
         <ds-divider></ds-divider>
       </div>
@@ -242,7 +249,7 @@ export const EndUserThemeConfigs = ({
       </div>
       <div className={styles.listRow}>
         <div className={styles.fieldLabel}>
-          <ds-text as="label" size="small" color="gray0">
+          <ds-text as="label" id={`${fieldId}-light-background`} size="small" color="gray0">
             <Trans
               i18nKey="label.light_mode"
               defaults="<bold>Light</bold> Mode"
@@ -252,7 +259,7 @@ export const EndUserThemeConfigs = ({
           </ds-text>
         </div>
         <div className={styles.fieldLabel}>
-          <ds-text as="label" size="small" color="gray0">
+          <ds-text as="label" id={`${fieldId}-dark-background`} size="small" color="gray0">
             <Trans
               i18nKey="label.dark_mode"
               defaults="<bold>Dark</bold> Mode"
@@ -263,10 +270,11 @@ export const EndUserThemeConfigs = ({
         </div>
       </div>
       <div className={styles.listRow}>
-        <div className={styles.fieldWrapper}>
+        <fieldset className={styles.fieldWrapper} aria-labelledby={`${fieldId}-light-background`}>
           <ThemeFieldInput
             form={form}
             name="carbonioWebUiLoginBackground"
+            labelledBy={`${fieldId}-light-background`}
             label="Ex. https://upload.yourlogo.com/"
             globalTheme={globalTheme}
             isGlobalTheme={isGlobalTheme}
@@ -275,11 +283,12 @@ export const EndUserThemeConfigs = ({
             errorLabel={HTTPS_URL_ERROR_LABEL}
             errorLabelDefault="You need to use the HTTPS protocol"
           />
-        </div>
-        <div className={styles.fieldWrapper}>
+        </fieldset>
+        <fieldset className={styles.fieldWrapper} aria-labelledby={`${fieldId}-dark-background`}>
           <ThemeFieldInput
             form={form}
             name="carbonioWebUiDarkLoginBackground"
+            labelledBy={`${fieldId}-dark-background`}
             label="Ex. https://upload.yourlogo.com/"
             globalTheme={globalTheme}
             isGlobalTheme={isGlobalTheme}
@@ -288,7 +297,7 @@ export const EndUserThemeConfigs = ({
             errorLabel={HTTPS_URL_ERROR_LABEL}
             errorLabelDefault="You need to use the HTTPS protocol"
           />
-        </div>
+        </fieldset>
       </div>
       <div className={styles.dividerContainer}>
         <ds-divider></ds-divider>

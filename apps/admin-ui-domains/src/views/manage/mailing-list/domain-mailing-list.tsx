@@ -161,8 +161,9 @@ const DlDescriptionCell = ({ row }: DlCellProps) => {
 export const DomainMailingList = () => {
 	const [t] = useTranslation();
 	const { domainId } = useParams();
-	const { data: domain } = useSelectedDomain();
+	const { data: domain, isPlaceholderData } = useSelectedDomain();
 	const domainName = domain?.name;
+	const domainLoading = !domain || isPlaceholderData;
 
 	const [selectedMailingList, setSelectedMailingList] = useState<DistributionListRowItem>(
 		{} as DistributionListRowItem,
@@ -353,6 +354,7 @@ export const DomainMailingList = () => {
 								iconPlacement="left"
 								label={t('label.create_mailing_list', 'Create distribution list')}
 								style={{ textTransform: 'none' }}
+								disabled={domainLoading}
 								onClick={(): void => setShowCreateMailingListView(true)}
 							/>
 						</div>
@@ -452,7 +454,11 @@ export const DomainMailingList = () => {
 									))}
 							</DataTableRoot>
 							{showMailingListDetailView && (
-								<ModalOverlay open={showMailingListDetailView} maxWidth="58.75rem">
+								<ModalOverlay
+									open={showMailingListDetailView}
+									label={selectedMailingList.name}
+									maxWidth="58.75rem"
+								>
 									<EditDistributionList
 										selectedMailingList={selectedMailingList}
 										setShowMailingListDetailView={setShowMailingListDetailView}
@@ -464,7 +470,11 @@ export const DomainMailingList = () => {
 				</div>
 			</div>
 			{showCreateMailingListView && (
-				<ModalOverlay open={showCreateMailingListView} maxWidth="58.75rem">
+				<ModalOverlay
+					open={showCreateMailingListView}
+					label={t('label.new_distribution_list', 'New Distribution List')}
+					maxWidth="58.75rem"
+				>
 					<CreateMailingList
 						setShowCreateMailingListView={setShowCreateMailingListView}
 						createList={createList}

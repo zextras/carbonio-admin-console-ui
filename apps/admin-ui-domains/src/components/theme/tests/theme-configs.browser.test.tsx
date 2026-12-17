@@ -80,6 +80,23 @@ describe('ThemeConfigs (browser)', () => {
       await expect.element(page.getByText('Appearance')).toBeVisible();
     });
 
+    it('names each labelled field group, holding its revert button', async () => {
+      await setupBrowserTest(
+        <ThemeConfigsWrapper
+          initialTheme={{ ...EMPTY_THEME, carbonioWebUiPrimaryColor: '#111111' }}
+          globalTheme={EMPTY_THEME}
+        />,
+      );
+
+      await expect
+        .element(
+          page
+            .getByRole('group', { name: 'Primary Color for Light Mode', exact: true })
+            .getByRole('button', { name: 'Click to revert to the inherited value', exact: true }),
+        )
+        .toBeVisible();
+    });
+
     it('should render the Dark Mode select', async () => {
       setupBrowserTest(<ThemeConfigsWrapper />);
 
@@ -245,9 +262,10 @@ describe('ThemeConfigs (browser)', () => {
       await page.getByText('ADMIN PANEL').click();
       await expect.element(page.getByText('Admin Panel', { exact: true })).toBeVisible();
 
-      const firstLogoInput = page
-        .getByRole('textbox', { name: 'Ex. https://upload.yourlogo.com/' })
-        .nth(0);
+      const firstLogoInput = page.getByRole('textbox', {
+        name: 'Light Mode Logo for Login Page',
+        exact: true,
+      });
       await userEvent.fill(firstLogoInput, `https://${HOST}/logo.png`);
 
       await expect.element(page.getByText(PROXY_WARNING)).toBeVisible();
@@ -265,6 +283,46 @@ describe('ThemeConfigs (browser)', () => {
       await userEvent.fill(loginRedirect, `https://${HOST}/login`);
 
       await expect.element(page.getByText(PROXY_WARNING)).not.toBeInTheDocument();
+    });
+  });
+
+  describe('accessible names of the URL and colour fields', () => {
+    const URL_FIELD_NAMES = [
+      'Light Mode Logo for Login Page',
+      'Dark Mode Logo for Login Page',
+      'Light Mode Logo for WebApp',
+      'Dark Mode Logo for WebApp',
+      'Favicon',
+      'Light Mode Background Login Page',
+      'Dark Mode Background Login Page',
+    ];
+
+    it('names each primary colour input by the label above it', async () => {
+      await setupBrowserTest(<ThemeConfigsWrapper />);
+
+      await expect
+        .element(page.getByRole('textbox', { name: 'Primary Color for Light Mode', exact: true }))
+        .toBeVisible();
+      await expect
+        .element(page.getByRole('textbox', { name: 'Primary Color for Dark Mode', exact: true }))
+        .toBeVisible();
+    });
+
+    it('names each end user URL input by the label above it', async () => {
+      await setupBrowserTest(<ThemeConfigsWrapper />);
+
+      for (const name of URL_FIELD_NAMES) {
+        await expect.element(page.getByRole('textbox', { name, exact: true })).toBeInTheDocument();
+      }
+    });
+
+    it('names each admin panel URL input by the label above it', async () => {
+      await setupBrowserTest(<ThemeConfigsWrapper />);
+      await userEvent.click(page.getByRole('tab', { name: 'ADMIN PANEL', exact: true }));
+
+      for (const name of URL_FIELD_NAMES) {
+        await expect.element(page.getByRole('textbox', { name, exact: true })).toBeInTheDocument();
+      }
     });
   });
 });

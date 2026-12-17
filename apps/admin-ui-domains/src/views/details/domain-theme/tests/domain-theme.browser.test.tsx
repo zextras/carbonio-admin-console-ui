@@ -116,7 +116,7 @@ describe('DomainTheme', () => {
 
       await expect.element(page.getByText('Whitelabel Settings')).toBeVisible();
 
-      const primaryColorInput = page.getByRole('textbox', { name: 'ex. #225CA8' }).first();
+      const primaryColorInput = page.getByRole('textbox', { name: 'Primary Color for Light Mode', exact: true });
       await userEvent.clear(primaryColorInput);
       await userEvent.type(primaryColorInput, '#FF0000');
 
@@ -169,7 +169,7 @@ describe('DomainTheme', () => {
 
       await expect.element(page.getByText('Whitelabel Settings')).toBeVisible();
 
-      const primaryColorInput = page.getByRole('textbox', { name: 'ex. #225CA8' }).first();
+      const primaryColorInput = page.getByRole('textbox', { name: 'Primary Color for Light Mode', exact: true });
       await userEvent.clear(primaryColorInput);
       await userEvent.type(primaryColorInput, '#FF0000');
 
@@ -201,7 +201,7 @@ describe('DomainTheme', () => {
 
       await expect.element(page.getByText('Whitelabel Settings')).toBeVisible();
 
-      const primaryColorInput = page.getByRole('textbox', { name: 'ex. #225CA8' }).first();
+      const primaryColorInput = page.getByRole('textbox', { name: 'Primary Color for Light Mode', exact: true });
       await userEvent.clear(primaryColorInput);
       await userEvent.type(primaryColorInput, '#FF0000');
 
@@ -225,8 +225,7 @@ describe('DomainTheme', () => {
       await expect.element(page.getByText('Whitelabel Settings')).toBeVisible();
 
       const loginLogoInput = page
-        .getByRole('textbox', { name: 'Ex. https://upload.yourlogo.com/' })
-        .first();
+        .getByRole('textbox', { name: 'Light Mode Logo for Login Page', exact: true });
       await userEvent.clear(loginLogoInput);
       await userEvent.type(loginLogoInput, 'http://insecure.example.com/logo.png');
 
@@ -260,7 +259,7 @@ describe('DomainTheme', () => {
 
       await expect.element(page.getByText('Whitelabel Settings')).toBeVisible();
 
-      const primaryColorInput = page.getByRole('textbox', { name: 'ex. #225CA8' }).first();
+      const primaryColorInput = page.getByRole('textbox', { name: 'Primary Color for Light Mode', exact: true });
       await userEvent.clear(primaryColorInput);
       await userEvent.type(primaryColorInput, '#00FF00');
 

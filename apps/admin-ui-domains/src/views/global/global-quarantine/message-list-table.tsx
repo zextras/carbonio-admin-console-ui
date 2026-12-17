@@ -95,6 +95,7 @@ export const MessageListTable = ({ messages, isFetching, onOpenMessage }: Messag
       <ListRow>
         <Container mainAlignment="flex-start" crossAlignment="flex-start" height="auto">
           <Table
+            label={t('label.messages', 'Messages')}
             // @ts-expect-error - needs a fix // Need to fix it with custom soultion
             headers={MessageTableHeaders(t)}
             rows={tableRows}

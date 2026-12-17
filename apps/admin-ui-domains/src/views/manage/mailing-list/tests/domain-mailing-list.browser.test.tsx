@@ -8,12 +8,14 @@ import { domainByIdKey } from '@zextras/ui-shared';
 import {
 	createBrowserSoapAPIInterceptor,
 	getQueryClient,
+	heldSoapApiForBrowser,
 	resetMockWorker,
 	setupBrowserTest as _setupBrowserTest,
 	worker,
 } from 'admin-ui-test-utils';
 import { http, HttpResponse } from 'msw';
 import { type ReactElement } from 'react';
+import { useNavigate } from 'react-router';
 import { afterEach, describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { type RenderResult } from 'vitest-browser-react';
@@ -22,6 +24,23 @@ import { DomainMailingList } from '../domain-mailing-list';
 
 const DOMAIN_ID = 'test-domain-id';
 const DOMAIN_NAME = 'example.com';
+const OTHER_DOMAIN_ID = 'other-domain-id';
+const OTHER_DOMAIN_NAME = 'other.example.com';
+
+const OpenOtherDomain = () => {
+  const navigate = useNavigate();
+  return (
+    <button type="button" onClick={() => navigate(`/${OTHER_DOMAIN_ID}`)}>
+      Open other domain
+    </button>
+  );
+};
+
+function holdGetDomain(id: string, name: string): { release: () => void } {
+  return heldSoapApiForBrowser('GetDomain', {
+    domain: [{ id, name, a: [{ n: 'zimbraDomainName', _content: name }] }],
+  });
+}
 
 function setupBrowserTest(ui: ReactElement): Promise<RenderResult> {
 	const queryClient = getQueryClient();
@@ -396,6 +415,45 @@ describe('DomainMailingList (browser)', () => {
 			await page.getByRole('button', { name: 'Next page' }).click();
 
 			await expect.poll(() => calls.some((call) => call.offset === 10)).toBe(true);
+		});
+
+		it('keeps the add button disabled until the domain has loaded, then creates in that domain', async () => {
+			setupSearchDirectoryInterceptor();
+			const getDomain = holdGetDomain(DOMAIN_ID, DOMAIN_NAME);
+			await _setupBrowserTest(<DomainMailingList />, {
+				queryClient: getQueryClient(),
+				withDomainIdRoute: true,
+				initialRouterEntry: `/${DOMAIN_ID}`,
+			});
+			const addButton = page.getByRole('button', { name: 'Create distribution list' });
+
+			await expect.element(addButton).toBeDisabled();
+
+			getDomain.release();
+			await expect.element(addButton).toBeEnabled();
+			await addButton.click();
+			await expect.element(page.getByText(DOMAIN_NAME, { exact: true })).toBeVisible();
+		});
+
+		it('keeps the add button disabled while switching to another domain, then creates in the new one', async () => {
+			setupSearchDirectoryInterceptor();
+			const getOtherDomain = holdGetDomain(OTHER_DOMAIN_ID, OTHER_DOMAIN_NAME);
+			await setupBrowserTest(
+				<>
+					<OpenOtherDomain />
+					<DomainMailingList />
+				</>,
+			);
+			const addButton = page.getByRole('button', { name: 'Create distribution list' });
+			await expect.element(addButton).toBeEnabled();
+
+			await userEvent.click(page.getByRole('button', { name: 'Open other domain' }));
+
+			await expect.element(addButton).toBeDisabled();
+			getOtherDomain.release();
+			await expect.element(addButton).toBeEnabled();
+			await addButton.click();
+			await expect.element(page.getByText(OTHER_DOMAIN_NAME, { exact: true })).toBeVisible();
 		});
 	});
 });

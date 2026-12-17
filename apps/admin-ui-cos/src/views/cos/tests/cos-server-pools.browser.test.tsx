@@ -112,6 +112,20 @@ describe('CosServerPools', () => {
       await expect.element(page.getByText('mail-server-3')).toBeVisible();
     });
 
+    it('should render the page title as a level 2 heading', async () => {
+      await setupServerPoolsTest();
+      await expect
+        .element(page.getByRole('heading', { name: 'Server Pools', exact: true, level: 2 }))
+        .toBeVisible();
+    });
+
+    it('should name the server table after the page title', async () => {
+      await setupServerPoolsTest();
+      await expect
+        .element(page.getByRole('table', { name: 'Server Pools', exact: true }))
+        .toBeVisible();
+    });
+
     it('should show Enabled and Disabled status labels in the table', async () => {
       await setupServerPoolsTest();
       await expect.element(page.getByText('mail-server-1')).toBeVisible();

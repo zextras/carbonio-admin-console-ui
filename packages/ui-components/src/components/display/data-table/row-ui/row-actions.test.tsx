@@ -186,6 +186,37 @@ describe('DataTableRowActions', () => {
     });
   });
 
+  it('does not select a disabled menu item', async () => {
+    const onSelect = vi.fn();
+    const actions: Array<DataTableRowAction> = [
+      { id: 'open', label: 'Open details' },
+      {
+        id: 'delete',
+        label: 'Delete connector',
+        danger: true,
+        disabled: true,
+        disabledTooltip: 'S3 connector is in use and cannot be deleted',
+      },
+    ];
+    render(
+      <TableUiProvider>
+        <DataTableRowActions
+          rowLabel="Row 1"
+          actions={actions}
+          open
+          onToggle={vi.fn()}
+          onClose={vi.fn()}
+          onSelect={onSelect}
+        />
+      </TableUiProvider>,
+    );
+    const deleteItem = await screen.findByRole('menuitem', { name: 'Delete connector' });
+    expect(deleteItem).toHaveProperty('disabled', true);
+    fireEvent.click(deleteItem);
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(screen.getByRole('menu')).toBeTruthy();
+  });
+
   it('fires onSelect immediately in direct mode without opening a menu', () => {
     const onSelect = vi.fn();
     render(

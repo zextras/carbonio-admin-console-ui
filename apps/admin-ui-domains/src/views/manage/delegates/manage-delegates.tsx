@@ -24,7 +24,7 @@ import { InitDomainSection } from './init-domain-section';
 
 export const ManageDelegates = () => {
   const [t] = useTranslation();
-  const { data: domain } = useSelectedDomain();
+  const { data: domain, isPlaceholderData } = useSelectedDomain();
   const queryClient = useQueryClient();
   const [offset, setOffset] = useState(0);
   const [pageLimit, setPageLimit] = useState(RECORD_DISPLAY_LIMIT);
@@ -64,7 +64,11 @@ export const ManageDelegates = () => {
         <div className={styles.dividerRow}>
           <ds-divider></ds-divider>
         </div>
-        <InitDomainSection domainName={domain?.name} domainAttrs={domain?.a} />
+        <InitDomainSection
+          domainName={domain?.name}
+          domainAttrs={domain?.a}
+          domainLoading={!domain || isPlaceholderData}
+        />
       </div>
       <div className={styles.scrollArea}>
         <div className={styles.rightsTitleRow}>
@@ -89,7 +93,7 @@ export const ManageDelegates = () => {
               />
             )}
             {selectedAccount !== null && (
-              <ModalOverlay open maxWidth="58.75rem">
+              <ModalOverlay open label={selectedAccount.item.name ?? ''} maxWidth="58.75rem">
                 <EditAccount
                   account={selectedAccount.item}
                   onClose={closeDetailView}

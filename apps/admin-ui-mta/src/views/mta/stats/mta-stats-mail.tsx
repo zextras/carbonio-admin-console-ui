@@ -350,6 +350,7 @@ export const MTAStatsMail = ({
         />
 
         <MailQueueTable
+          label={items.find((item) => item.id === change)?.label ?? ''}
           mailRows={mailRows}
           selectedRow={selectedRow}
           isMailQueueLoading={isMailQueueLoading}

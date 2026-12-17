@@ -182,6 +182,7 @@ export const MembersSection: FC<any> = () => {
         <ListRow>
           <Container padding={{ top: 'large', right: 'small' }}>
             <Table
+              label={t('label.members', 'Members')}
               rows={dlmTableRows}
               headers={memberHeaders}
               showCheckbox={false}

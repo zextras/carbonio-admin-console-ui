@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { type BundleDisplayConfig } from '../sections/bundles-section';
@@ -14,14 +15,15 @@ type BundleCardProps = {
 };
 
 export const BundleCardActive = ({ config }: BundleCardProps) => {
+  const titleId = useId();
   const { t } = useTranslation();
 
   return (
-    <div key={config.name} className={styles.editionCard}>
+    <section key={config.name} className={styles.editionCard} aria-labelledby={titleId}>
       <div className={styles.editionCardHeader}>
         <ds-icon icon={config.icon} size="1.25rem" />
         <span style={{ width: '0.25rem' }} />
-        <ds-text weight="bold" size="medium" color="gray0">
+        <ds-text weight="bold" size="medium" color="gray0" id={titleId}>
           {t(config.labelKey, config.labelDefault)}
         </ds-text>
       </div>
@@ -36,6 +38,6 @@ export const BundleCardActive = ({ config }: BundleCardProps) => {
           </ds-text>
         </div>
       </div>
-    </div>
+    </section>
   );
 };

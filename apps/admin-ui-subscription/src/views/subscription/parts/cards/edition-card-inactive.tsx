@@ -5,6 +5,7 @@
  */
 
 import { theme } from '@zextras/ui-components';
+import { useId } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
 import { type EditionDisplayConfig } from '../sections/active-edition-section';
@@ -15,6 +16,7 @@ type EditionCardProps = {
 };
 
 export const EditionCardInactive = ({ config }: EditionCardProps) => {
+  const titleId = useId();
   const { t } = useTranslation();
   const activeLabel = t('label.inactive', 'not active').toUpperCase();
   const editionLabel = t(config.labelKey, config.labelDefault);
@@ -30,10 +32,14 @@ export const EditionCardInactive = ({ config }: EditionCardProps) => {
   );
 
   return (
-    <div key={config.name} className={`${styles.editionCard} ${styles.editionCardInactive}`}>
+    <section
+      key={config.name}
+      className={`${styles.editionCard} ${styles.editionCardInactive}`}
+      aria-labelledby={titleId}
+    >
       <div className={styles.editionCardHeader}>
         <ds-icon icon={config.icon} size="1.5rem" />
-        <ds-text weight="bold" size="large">
+        <ds-text weight="bold" size="large" id={titleId}>
           {editionLabel}
         </ds-text>
         <span style={{ width: '0.5rem' }} />
@@ -46,6 +52,6 @@ export const EditionCardInactive = ({ config }: EditionCardProps) => {
           {description}
         </ds-text>
       </div>
-    </div>
+    </section>
   );
 };

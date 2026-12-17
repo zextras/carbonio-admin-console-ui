@@ -123,6 +123,18 @@ describe('AppView', () => {
     await expect.element(page.getByText('Home').nth(0)).toBeVisible();
   });
 
+  it('exposes each quick access card as a region named by its operation', async () => {
+    await setupAppViewTest();
+
+    for (const name of ['Accounts', 'Distribution List']) {
+      await expect
+        .element(
+          page.getByRole('region', { name, exact: true }).getByRole('button', { name: /Open/ }),
+        )
+        .toBeVisible();
+    }
+  });
+
   it('renders Welcome section with username', async () => {
     await setupAppViewTest();
     await expect.element(page.getByText(/Welcome/i)).toBeVisible();

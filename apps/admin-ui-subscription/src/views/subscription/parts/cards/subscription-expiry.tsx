@@ -7,6 +7,7 @@
 import { useLicenseV1Info } from '@zextras/ui-shared';
 import { differenceInCalendarDays, format } from 'date-fns';
 import { TFunction } from 'i18next';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { DATE_FORMAT } from '../../constants';
@@ -29,6 +30,7 @@ function getDaysLeftLabel(t: TFunction, daysLeft: number): string {
 }
 
 export const SubscriptionExpiry = () => {
+  const titleId = useId();
   const { t } = useTranslation();
 
   const { data: licenseData } = useLicenseV1Info();
@@ -39,14 +41,14 @@ export const SubscriptionExpiry = () => {
   const daysLeft = endDate ? Math.max(0, differenceInCalendarDays(endDate, new Date())) : 0;
   const daysLeftLabel = getDaysLeftLabel(t, daysLeft);
   return (
-    <div className={styles.card}>
-      <ds-text size="small" as="span" color="gray0">
+    <section className={styles.card} aria-labelledby={titleId}>
+      <ds-text size="small" as="span" color="gray0" id={titleId}>
         {t('core.subscription.expiration', 'Expires on')}
       </ds-text>
       <ds-text weight="bold" color="gray0" style={{ fontSize: '1.5rem' }}>
         {expirationDateLabel}
       </ds-text>
       <ds-text style={{ paddingTop: '1rem' }}>{daysLeftLabel}</ds-text>
-    </div>
+    </section>
   );
 };

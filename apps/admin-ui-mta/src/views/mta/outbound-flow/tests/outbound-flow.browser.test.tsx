@@ -119,6 +119,12 @@ describe('MTAOutBoundFlow', () => {
     await expect.element(page.getByText('10.0.0.0/24')).toBeVisible();
   });
 
+  it('names the instances table after its section', async () => {
+    await setupBrowserTest(<MTAOutBoundFlow />, { grantRights: 'config' });
+
+    await expect.element(page.getByRole('table', { name: 'Instances', exact: true })).toBeVisible();
+  });
+
   it('renders the Instances section with table headers', async () => {
     await setupBrowserTest(<MTAOutBoundFlow />, { grantRights: 'config' });
 

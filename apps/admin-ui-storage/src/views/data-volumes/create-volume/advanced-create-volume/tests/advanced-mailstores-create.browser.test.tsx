@@ -95,6 +95,20 @@ describe('AdvancedMailstoresCreate (browser)', () => {
     await expect.element(page.getByText('Volume Name', { exact: true }).first()).toBeVisible();
   });
 
+  it('names each review card after its header', async () => {
+    await renderHarness().render();
+    await expect
+      .element(
+        page
+          .getByRole('region', { name: 'DEFINITION', exact: true })
+          .getByText('Volume Name', { exact: true }),
+      )
+      .toBeVisible();
+    await expect
+      .element(page.getByRole('region', { name: 'CONFIGURATION', exact: true }))
+      .toBeVisible();
+  });
+
   it('should render Bucket Name, Type, and ID labeled values', async () => {
     await renderHarness({
       initialAdvanced: { bucketName: 'bucket-a', unusedBucketType: 'Ceph', bucketId: 'b-1' },

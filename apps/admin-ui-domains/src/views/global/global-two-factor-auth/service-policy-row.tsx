@@ -12,6 +12,7 @@ import {
   Select,
   type SelectItem,
 } from '@zextras/ui-components';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { isValidIpRange } from '../../utility/utils';
@@ -38,6 +39,7 @@ export const ServicePolicyRow = ({
   whatToTrust,
 }: ServicePolicyRowProps) => {
   const [t] = useTranslation();
+  const labelId = useId();
   const entry = useSelector(
     form.store,
     (s) => (s.values as TwoFactorPoliciesFormValues)[serviceKey],
@@ -46,9 +48,11 @@ export const ServicePolicyRow = ({
   const hasInvalidIp = trustedIpRange.some((ip) => !isValidIpRange(ip));
 
   return (
-    <div className={styles.serviceRow}>
+    <fieldset className={styles.serviceRow} aria-labelledby={labelId}>
       <div className={styles.serviceLabel}>
-        <ds-text as="span">{serviceLabel}</ds-text>
+        <ds-text as="span" id={labelId}>
+          {serviceLabel}
+        </ds-text>
       </div>
       <div className={styles.serviceSelect}>
         <Select<number>
@@ -85,6 +89,6 @@ export const ServicePolicyRow = ({
           maxChips={null}
         />
       </div>
-    </div>
+    </fieldset>
   );
 };

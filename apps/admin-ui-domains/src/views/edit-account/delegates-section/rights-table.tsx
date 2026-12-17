@@ -17,6 +17,8 @@ import type { DelegateRow } from './utils';
 type RightsTableProps = {
   /** Title, e.g. the original <Trans> block with the bold segment. */
   title: React.ReactNode;
+  /** Plain-text name of the table, read by assistive technologies */
+  label: string;
   rows: Array<DelegateRow>;
   hasAny: boolean;
   selected: Array<string>;
@@ -28,6 +30,7 @@ type RightsTableProps = {
 /** One simplified-view rights column: title, table and REMOVE / REMOVE ALL. */
 export const RightsTable = ({
   title,
+  label,
   rows,
   hasAny,
   selected,
@@ -54,6 +57,7 @@ export const RightsTable = ({
         </ds-text>
       </Row>
       <Table
+        label={label}
         rows={rows}
         headers={simplifiedViewTableHeader}
         multiSelect={false}

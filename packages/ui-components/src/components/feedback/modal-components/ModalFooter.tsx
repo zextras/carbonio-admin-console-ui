@@ -16,39 +16,39 @@ import styles from './ModalFooter.module.css';
 
 type ModalFooterProps = {
   /** Modal type */
-  type?: 'default' | 'error';
+  readonly type?: 'default' | 'error';
   /** Centered Modal */
-  centered?: boolean;
+  readonly centered?: boolean;
   /** Callback for main action */
-  onConfirm?: (event: React.MouseEvent<HTMLButtonElement> | KeyboardEvent) => void;
+  readonly onConfirm?: (event: React.MouseEvent<HTMLButtonElement> | KeyboardEvent) => void;
   /** Label for the Main action Button */
-  confirmLabel?: string;
+  readonly confirmLabel?: string;
   /** Disabled status for main action Button */
-  confirmDisabled?: boolean;
+  readonly confirmDisabled?: boolean;
   /** Confirm tooltip label */
-  confirmTooltip?: string;
+  readonly confirmTooltip?: string;
   /** BackgroundColor for the Main action Button */
-  confirmColor?: AnyColor;
+  readonly confirmColor?: AnyColor;
   /** Callback for secondary action */
-  onSecondaryAction?: (event: React.MouseEvent<HTMLButtonElement> | KeyboardEvent) => void;
+  readonly onSecondaryAction?: (event: React.MouseEvent<HTMLButtonElement> | KeyboardEvent) => void;
   /** Label for the Secondary action Button */
-  secondaryActionLabel?: string;
+  readonly secondaryActionLabel?: string;
   /** Disabled status for secondary action Button */
-  secondaryActionDisabled?: boolean;
+  readonly secondaryActionDisabled?: boolean;
   /** Secondary action tooltip label */
-  secondaryActionTooltip?: string;
+  readonly secondaryActionTooltip?: string;
   /** Callback to close the Modal */
-  onClose?: (event: React.MouseEvent | KeyboardEvent) => void;
+  readonly onClose?: (event: React.MouseEvent | KeyboardEvent) => void;
   /** Label for the Modal close Button */
-  dismissLabel?: string;
+  readonly dismissLabel?: string;
   /** Optional element to show in the footer of the Modal */
-  optionalFooter?: React.ReactElement;
+  readonly optionalFooter?: React.ReactElement;
   /** Prop to override the default footer buttons */
-  customFooter?: React.ReactElement;
+  readonly customFooter?: React.ReactElement;
   /** Label for dismiss button in the Error Modal */
-  errorActionLabel?: string;
+  readonly errorActionLabel?: string;
   /** Action called on error dismiss button */
-  onErrorAction?: () => void;
+  readonly onErrorAction?: () => void;
 };
 
 type ModalFooterContentProps = Omit<ModalFooterProps, 'customFooter'>;

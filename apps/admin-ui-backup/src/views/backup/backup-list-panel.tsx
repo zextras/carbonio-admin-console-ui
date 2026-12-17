@@ -136,6 +136,7 @@ export const BackupListPanel = () => {
       />
       {isDefaultSettingsExpanded && (
         <ListItems
+          label={t('label.global_server_settings', 'Global Server Settings')}
           items={defaultOptions}
           selectedOperationItem={selectedOperationItem}
           setSelectedOperationItem={handleSelectOperationItem}
@@ -178,6 +179,7 @@ export const BackupListPanel = () => {
 
           {isServerSpecificsExpanded && (
             <ListItems
+              label={t('label.server_specifics', 'Server Specifics')}
               items={serverSettingsOptions}
               selectedOperationItem={selectedOperationItem}
               setSelectedOperationItem={handleSelectOperationItem}

@@ -122,6 +122,8 @@ export const AntivirusDefinitionsSection = ({
           orientation="horizontal"
           mainAlignment="space-between"
           height="auto"
+          role="group"
+          aria-label={t('mta.definition_mirrors', 'Definition Mirrors')}
         >
           <Container width="60%" padding={{ right: 'medium' }}>
             <TextInput
@@ -161,6 +163,8 @@ export const AntivirusDefinitionsSection = ({
             orientation="horizontal"
             mainAlignment="space-between"
             height="auto"
+            role="group"
+            aria-label={t('mta.additional_virus_definition', 'Additional Virus Definition')}
           >
             <Container width="60%" padding={{ right: 'medium' }}>
               <TextInput
@@ -212,6 +216,7 @@ export const AntivirusDefinitionsSection = ({
           mainAlignment="flex-start"
         >
           <Table
+            label={t('mta.definition_mirrors', 'Definition Mirrors')}
             rows={antiVirusMirrorTableRow}
             headers={antiVirusMirrorHeader}
             selectedRows={selectedAntivirusMirrors}
@@ -227,6 +232,7 @@ export const AntivirusDefinitionsSection = ({
           mainAlignment="flex-start"
         >
           <Table
+            label={t('mta.additional_virus_definition', 'Additional Virus Definition')}
             rows={additionalAntiVirusDefinitionTableRow}
             headers={additionalVirusDefinitionHeader}
             selectedRows={selectedAdditionalAntivirusDefinition}
