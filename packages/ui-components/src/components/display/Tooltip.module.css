@@ -5,11 +5,11 @@
  */
 
 .tooltip {
-	position: absolute;
-	z-index: 5000;
-	padding: var(--padding-size-small);
-	background: var(--color-gray3-regular);
-	border-radius: var(--border-radius);
-	user-select: none;
-	box-shadow: 0 0 0.25rem 0 rgba(65, 65, 65, 0.5);
+  position: absolute;
+  z-index: 5000;
+  padding: var(--padding-size-small);
+  background: var(--color-gray3-regular);
+  border-radius: var(--border-radius);
+  user-select: none;
+  box-shadow: var(--shadow-regular);
 }

@@ -83,6 +83,7 @@ const DARK_FAMILIES: Readonly<Record<string, StateSet>> = {
     active: C6_DARK.brandPressed,
     disabled: mix(C6_DARK.brand, C6_DARK.surface, FILL_DISABLED_ON_SURFACE),
   },
+  'primary-text': ink(C6_DARK.brandText),
   highlight: {
     regular: C6_DARK.brandSubtle,
     hover: C6_DARK.brandSubtleHover,

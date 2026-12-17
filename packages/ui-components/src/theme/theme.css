@@ -128,10 +128,25 @@
   /* Foregrounds on coloured surfaces (dark mode needs them distinct from gray6/primary) */
   /* text and icons on primary/brand fills */
   --color-on-accent-regular: light-dark(#ffffff, #ffffff);
+  --color-on-accent-hover: light-dark(#e6e6e6, #e6e6e6);
+  --color-on-accent-active: light-dark(#d9d9d9, #d9d9d9);
+  --color-on-accent-focus: light-dark(#e6e6e6, #e6e6e6);
+  --color-on-accent-disabled: light-dark(#ffffff, #6e757c);
   /* text and icons on error/warning/success/info fills: white fails contrast on dark fills */
   --color-on-status-regular: light-dark(#ffffff, #1e2124);
+  --color-on-status-hover: light-dark(#e6e6e6, #303336);
+  --color-on-status-active: light-dark(#d9d9d9, #393c3e);
+  --color-on-status-focus: light-dark(#e6e6e6, #303336);
+  --color-on-status-disabled: light-dark(#ffffff, #1e2124);
   /* primary used as text (links, ghost/outlined buttons): brand blue is 3.2:1 on dark surface */
   --color-primary-text-regular: light-dark(#2b73d2, #7fb0f5);
+  --color-primary-text-hover: light-dark(#225ca8, #92bcf7);
+  --color-primary-text-active: light-dark(#1e5092, #9fc4f8);
+  --color-primary-text-focus: light-dark(#225ca8, #92bcf7);
+  --color-primary-text-disabled: light-dark(#aac8ee, #6e757c);
+  /* success/error used as text on their banner tints (status badges) */
+  --color-success-text-regular: light-dark(#1f7a34, #6fd08f);
+  --color-error-text-regular: light-dark(#b3261e, #ff6b63);
 
   /* Black & White - matches Theme.palette.black/white */
   --color-black: #000000;

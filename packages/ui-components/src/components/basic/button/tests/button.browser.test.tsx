@@ -10,6 +10,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
+import { DARK, useDarkScheme } from '../../../../theme/tests/dark-scheme';
 import { Button } from '../button';
 
 describe('Button a11y', () => {
@@ -124,4 +125,33 @@ describe('Button a11y', () => {
 
     consoleError.mockRestore();
   });
+});
+
+describe('Button colours in dark mode', () => {
+  useDarkScheme();
+
+  function computed(name: string): CSSStyleDeclaration {
+    return getComputedStyle(page.getByRole('button', { name }).element());
+  }
+
+  it('labels a filled primary button with on-accent', async () => {
+    await render(<Button label="Save" onClick={() => {}} />);
+    expect(computed('Save').color).toBe(DARK.onAccent);
+  });
+
+  it('labels a filled error button with on-status', async () => {
+    await render(<Button label="Delete" color="error" onClick={() => {}} />);
+    expect(computed('Delete').color).toBe(DARK.onStatus);
+  });
+
+  it.each(['outlined', 'ghost'] as const)(
+    'labels a %s primary button with primary-text and keeps the primary border',
+    async (type) => {
+      await render(<Button type={type} label="Edit" onClick={() => {}} />);
+      expect(computed('Edit').color).toBe(DARK.primaryText);
+      if (type === 'outlined') {
+        expect(computed('Edit').borderTopColor).toBe(DARK.primary);
+      }
+    },
+  );
 });

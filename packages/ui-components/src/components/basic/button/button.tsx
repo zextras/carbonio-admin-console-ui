@@ -168,18 +168,41 @@ function getThemeColorVar(colorName: string, state: string): string {
   return `var(--color-${sanitized}-${state}, var(--color-${sanitized}-regular, ${colorName}))`;
 }
 
-function getColorStyles(colorName: string, bgName: string): Record<string, string> {
+const COLOR_STATES = ['regular', 'hover', 'active', 'focus', 'disabled'] as const;
+
+/** Label colour of a filled button by fill: brand fills take on-accent, status fills on-status. */
+const FILLED_LABEL_COLORS: Partial<Record<string, string>> = {
+  primary: 'on-accent',
+  error: 'on-status',
+  warning: 'on-status',
+  success: 'on-status',
+  info: 'on-status',
+};
+
+/** Colours whose text variant differs from their border/fill (brand blue is dim as dark text). */
+const TEXT_VARIANTS: Partial<Record<string, string>> = {
+  primary: 'primary-text',
+};
+
+function getStateVars(prefix: string, colorName: string): Record<string, string> {
+  return Object.fromEntries(
+    COLOR_STATES.map((state) => [
+      state === 'regular' ? prefix : `${prefix}-${state}`,
+      getThemeColorVar(colorName, state),
+    ]),
+  );
+}
+
+function getColorStyles(
+  type: ButtonType,
+  colorName: string,
+  bgName: string,
+): Record<string, string> {
+  const textName = type === 'default' ? colorName : (TEXT_VARIANTS[colorName] ?? colorName);
   return {
-    '--btn-color': getThemeColorVar(colorName, 'regular'),
-    '--btn-color-hover': getThemeColorVar(colorName, 'hover'),
-    '--btn-color-active': getThemeColorVar(colorName, 'active'),
-    '--btn-color-focus': getThemeColorVar(colorName, 'focus'),
-    '--btn-color-disabled': getThemeColorVar(colorName, 'disabled'),
-    '--btn-bg': getThemeColorVar(bgName, 'regular'),
-    '--btn-bg-hover': getThemeColorVar(bgName, 'hover'),
-    '--btn-bg-active': getThemeColorVar(bgName, 'active'),
-    '--btn-bg-focus': getThemeColorVar(bgName, 'focus'),
-    '--btn-bg-disabled': getThemeColorVar(bgName, 'disabled'),
+    ...getStateVars('--btn-color', textName),
+    ...getStateVars('--btn-border', colorName),
+    ...getStateVars('--btn-bg', bgName),
   };
 }
 
@@ -202,6 +225,9 @@ function getColors(
     } else if (type === 'outlined' || type === 'ghost') {
       colors.color = props.color;
     }
+  }
+  if (type === 'default' && !('labelColor' in props && props.labelColor)) {
+    colors.color = FILLED_LABEL_COLORS[colors.backgroundColor] ?? DEFAULT_COLORS.default.color;
   }
   return colors;
 }
@@ -338,7 +364,7 @@ const Button = ({
   const { padding, gap, icon: iconSize, label: textSize } = SIZES[size];
 
   const buttonClassName = getButtonClassName(type);
-  const colorStyles = getColorStyles(colors.color, colors.backgroundColor);
+  const colorStyles = getColorStyles(type, colors.color, colors.backgroundColor);
   const buttonStyle = getButtonStyle({ type, padding, gap, width, colorStyles });
   const gridStyle = getGridStyle(width, minWidth, padding);
 
