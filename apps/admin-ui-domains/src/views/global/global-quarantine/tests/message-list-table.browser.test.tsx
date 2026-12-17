@@ -71,7 +71,11 @@ describe('MessageListTable', () => {
     await expect.element(page.getByText('15/06/25 14:30')).toBeVisible();
     await expect.element(page.getByText('spammer@example.com')).toBeVisible();
     await expect.element(page.getByText('Spam subject')).toBeVisible();
-    await expect.element(page.getByText('42', { exact: true })).toBeVisible();
+    const score = page.getByText('42', { exact: true });
+    await expect.element(score).toBeVisible();
+    await expect
+      .poll(() => globalThis.getComputedStyle(score.element().closest('td')!).textAlign)
+      .toBe('right');
     await expect.element(page.getByText('bad content')).toBeVisible();
   });
 

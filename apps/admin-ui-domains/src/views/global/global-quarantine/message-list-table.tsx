@@ -116,7 +116,7 @@ export const MessageListTable = ({
       accessorFn: (row) => row.score ?? '',
       header: t('label.score', 'Score'),
       enableSorting: false,
-      meta: { width: '10%' },
+      meta: { width: '10%', align: 'right' },
       cell: MessageScoreCell,
     },
     {
