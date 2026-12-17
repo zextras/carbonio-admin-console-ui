@@ -13,3 +13,9 @@ declare module '*.css' {
   const content: string;
   export default content;
 }
+
+/** Vite `?raw` import: the file's source text. */
+declare module '*?raw' {
+  const source: string;
+  export default source;
+}

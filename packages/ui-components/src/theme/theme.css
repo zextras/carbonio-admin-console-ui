@@ -6,119 +6,148 @@
 
 /*  this file defines CSS variables that map to the colors defined in Theme.palette */
 
+/*
+ * Dark mode: every colour token is light-dark(<light>, <dark>). Light values are unchanged;
+ * dark values come from the C6 palette (c6-tokens.css) or are derived from it with
+ * scripts/dark-mode/c6-derive-states.ts. tests/theme-tokens.test.ts pins both halves.
+ * The scheme follows the OS unless <meta name="color-scheme"> pins "light" or "dark".
+ * Do NOT register these tokens with @property: light-dark() must stay live for descendants.
+ */
+
 :root {
+  color-scheme: light dark;
+  accent-color: var(--color-primary-regular);
+  /* CanvasText keeps today's light default; dark text uses the token */
+  color: light-dark(CanvasText, var(--color-text-regular));
+
+  &:has(> head > meta[name='color-scheme'][content='dark']) {
+    color-scheme: dark;
+  }
+
+  &:has(> head > meta[name='color-scheme'][content='light']) {
+    color-scheme: light;
+  }
+
   /* Primary palette - matches Theme.palette.primary */
-  --color-primary-regular: #2b73d2;
-  --color-primary-hover: #225ca8;
-  --color-primary-active: #1e5092;
-  --color-primary-focus: #225ca8;
-  --color-primary-disabled: #aac8ee;
-  --color-primary-highlight: #d5e3f6;
+  --color-primary-regular: light-dark(#2b73d2, #286ecb);
+  --color-primary-hover: light-dark(#225ca8, #1f63be);
+  --color-primary-active: light-dark(#1e5092, #1a55a6);
+  --color-primary-focus: light-dark(#225ca8, #1f63be);
+  --color-primary-disabled: light-dark(#aac8ee, #224067);
+  --color-primary-highlight: light-dark(#d5e3f6, #1d3352);
 
   /* Secondary palette - matches Theme.palette.secondary */
-  --color-secondary-regular: #828282;
-  --color-secondary-hover: #696969;
-  --color-secondary-active: #5c5c5c;
-  --color-secondary-focus: #696969;
-  --color-secondary-disabled: #cccccc;
+  --color-secondary-regular: light-dark(#828282, #a9b0b7);
+  --color-secondary-hover: light-dark(#696969, #b6bcc2);
+  --color-secondary-active: light-dark(#5c5c5c, #bfc4c9);
+  --color-secondary-focus: light-dark(#696969, #b6bcc2);
+  --color-secondary-disabled: light-dark(#cccccc, #6e757c);
 
   /* Header palette - matches Theme.palette.header */
-  --color-header-regular: #cfd5dc;
-  --color-header-hover: #b1bbc6;
-  --color-header-active: #a3aebc;
-  --color-header-focus: #b1bbc6;
-  --color-header-disabled: #cfd5dc;
+  --color-header-regular: light-dark(#cfd5dc, #2a2e32);
+  --color-header-hover: light-dark(#b1bbc6, #3b3f42);
+  --color-header-active: light-dark(#a3aebc, #44474b);
+  --color-header-focus: light-dark(#b1bbc6, #3b3f42);
+  --color-header-disabled: light-dark(#cfd5dc, #2a2e32);
 
   /* Gray scale - matches Theme.palette.gray0-6 */
-  --color-gray0-regular: #414141;
-  --color-gray0-hover: #282828;
-  --color-gray0-active: #1b1b1b;
-  --color-gray0-focus: #282828;
-  --color-gray0-disabled: #cccccc;
+  --color-gray0-regular: light-dark(#414141, #e8eaed);
+  --color-gray0-hover: light-dark(#282828, #ebedf0);
+  --color-gray0-active: light-dark(#1b1b1b, #eeeff2);
+  --color-gray0-focus: light-dark(#282828, #ebedf0);
+  --color-gray0-disabled: light-dark(#cccccc, #6e757c);
 
-  --color-gray1-regular: #5c5c5c;
-  --color-gray1-hover: #696969;
-  --color-gray1-active: #5c5c5c;
-  --color-gray1-focus: #696969;
-  --color-gray1-disabled: #cccccc;
+  --color-gray1-regular: light-dark(#5c5c5c, #a9b0b7);
+  --color-gray1-hover: light-dark(#696969, #b6bcc2);
+  --color-gray1-active: light-dark(#5c5c5c, #bfc4c9);
+  --color-gray1-focus: light-dark(#696969, #b6bcc2);
+  --color-gray1-disabled: light-dark(#cccccc, #6e757c);
 
-  --color-gray2-regular: #cfd5dc;
-  --color-gray2-hover: #b1bbc6;
-  --color-gray2-active: #a3aebc;
-  --color-gray2-focus: #b1bbc6;
-  --color-gray2-disabled: #cfd5dc;
+  --color-gray2-regular: light-dark(#cfd5dc, #474d53);
+  --color-gray2-hover: light-dark(#b1bbc6, #565b61);
+  --color-gray2-active: light-dark(#a3aebc, #5d6268);
+  --color-gray2-focus: light-dark(#b1bbc6, #565b61);
+  --color-gray2-disabled: light-dark(#cfd5dc, #474d53);
 
-  --color-gray3-regular: #e6e9ed;
-  --color-gray3-hover: #c8cfd8;
-  --color-gray3-active: #bac2cd;
-  --color-gray3-focus: #c8cfd8;
-  --color-gray3-disabled: #e6e9ed;
+  --color-gray3-regular: light-dark(#e6e9ed, #33383d);
+  --color-gray3-hover: light-dark(#c8cfd8, #43484d);
+  --color-gray3-active: light-dark(#bac2cd, #4b5054);
+  --color-gray3-focus: light-dark(#c8cfd8, #43484d);
+  --color-gray3-disabled: light-dark(#e6e9ed, #33383d);
 
-  --color-gray4-regular: #eeeff3;
-  --color-gray4-hover: #d0d3de;
-  --color-gray4-active: #c1c5d3;
-  --color-gray4-focus: #d0d3de;
-  --color-gray4-disabled: #eeeff3;
+  --color-gray4-regular: light-dark(#eeeff3, #2a2e32);
+  --color-gray4-hover: light-dark(#d0d3de, #3b3f42);
+  --color-gray4-active: light-dark(#c1c5d3, #44474b);
+  --color-gray4-focus: light-dark(#d0d3de, #3b3f42);
+  --color-gray4-disabled: light-dark(#eeeff3, #2a2e32);
 
-  --color-gray5-regular: #f5f6f8;
-  --color-gray5-hover: #d7dbe3;
-  --color-gray5-active: #c8ced9;
-  --color-gray5-focus: #d7dbe3;
-  --color-gray5-disabled: #f5f6f8;
+  --color-gray5-regular: light-dark(#f5f6f8, #16181a);
+  --color-gray5-hover: light-dark(#d7dbe3, #292a2c);
+  --color-gray5-active: light-dark(#c8ced9, #323435);
+  --color-gray5-focus: light-dark(#d7dbe3, #292a2c);
+  --color-gray5-disabled: light-dark(#f5f6f8, #16181a);
 
-  --color-gray6-regular: #ffffff;
-  --color-gray6-hover: #e6e6e6;
-  --color-gray6-active: #d9d9d9;
-  --color-gray6-focus: #e6e6e6;
-  --color-gray6-disabled: #ffffff;
+  --color-gray6-regular: light-dark(#ffffff, #1e2124);
+  --color-gray6-hover: light-dark(#e6e6e6, #303336);
+  --color-gray6-active: light-dark(#d9d9d9, #393c3e);
+  --color-gray6-focus: light-dark(#e6e6e6, #303336);
+  --color-gray6-disabled: light-dark(#ffffff, #1e2124);
 
   /* Semantic colors - matches Theme.palette */
-  --color-warning-regular: #ffc107;
-  --color-warning-hover: #d39e00;
-  --color-warning-active: #ba8b00;
-  --color-warning-focus: #d39e00;
-  --color-warning-disabled: #ffe699;
+  --color-warning-regular: light-dark(#ffc107, #f2c14e);
+  --color-warning-hover: light-dark(#d39e00, #d5aa45);
+  --color-warning-active: light-dark(#ba8b00, #c29a3e);
+  --color-warning-focus: light-dark(#d39e00, #d5aa45);
+  --color-warning-disabled: light-dark(#ffe699, #736135);
 
-  --color-error-regular: #d74942;
-  --color-error-hover: #be3028;
-  --color-error-active: #a92a24;
-  --color-error-focus: #be3028;
-  --color-error-disabled: #edaeab;
+  --color-error-regular: light-dark(#d74942, #ff6b63);
+  --color-error-hover: light-dark(#be3028, #e05e57);
+  --color-error-active: light-dark(#a92a24, #cc564f);
+  --color-error-focus: light-dark(#be3028, #e05e57);
+  --color-error-disabled: light-dark(#edaeab, #783f3d);
 
-  --color-success-regular: #8bc34a;
-  --color-success-hover: #71a436;
-  --color-success-active: #639030;
-  --color-success-focus: #71a436;
-  --color-success-disabled: #cee6b2;
+  --color-success-regular: light-dark(#8bc34a, #6fd08f);
+  --color-success-hover: light-dark(#71a436, #62b77e);
+  --color-success-active: light-dark(#639030, #59a672);
+  --color-success-focus: light-dark(#71a436, #62b77e);
+  --color-success-disabled: light-dark(#cee6b2, #3e674f);
 
-  --color-info-regular: #2196d3;
-  --color-info-hover: #1a75a7;
-  --color-info-active: #176691;
-  --color-info-focus: #1a75a7;
-  --color-info-disabled: #a7d7f1;
+  --color-info-regular: light-dark(#2196d3, #6cc2f0);
+  --color-info-hover: light-dark(#1a75a7, #5fabd3);
+  --color-info-active: light-dark(#176691, #569bc0);
+  --color-info-focus: light-dark(#1a75a7, #5fabd3);
+  --color-info-disabled: light-dark(#a7d7f1, #3d6176);
 
   /* Text - matches Theme.palette.text */
-  --color-text-regular: #333333;
-  --color-text-hover: #1a1a1a;
-  --color-text-active: #0d0d0d;
-  --color-text-focus: #1a1a1a;
-  --color-text-disabled: #cccccc;
+  --color-text-regular: light-dark(#333333, #e8eaed);
+  --color-text-hover: light-dark(#1a1a1a, #ebedf0);
+  --color-text-active: light-dark(#0d0d0d, #eeeff2);
+  --color-text-focus: light-dark(#1a1a1a, #ebedf0);
+  --color-text-disabled: light-dark(#cccccc, #6e757c);
+
+  /* Foregrounds on coloured surfaces (dark mode needs them distinct from gray6/primary) */
+  /* text and icons on primary/brand fills */
+  --color-on-accent-regular: light-dark(#ffffff, #ffffff);
+  /* text and icons on error/warning/success/info fills: white fails contrast on dark fills */
+  --color-on-status-regular: light-dark(#ffffff, #1e2124);
+  /* primary used as text (links, ghost/outlined buttons): brand blue is 3.2:1 on dark surface */
+  --color-primary-text-regular: light-dark(#2b73d2, #7fb0f5);
 
   /* Black & White - matches Theme.palette.black/white */
   --color-black: #000000;
   --color-white: #ffffff;
 
   /* Banner colors - matches Theme.palette */
-  --color-success-banner: #e0f9c3;
-  --color-warning-banner: #fff7de;
-  --color-info-banner: #d3ebf8;
-  --color-error-banner: #f6d6d5;
+  --color-success-banner: light-dark(#e0f9c3, #16301f);
+  --color-warning-banner: light-dark(#fff7de, #3a2e12);
+  --color-info-banner: light-dark(#d3ebf8, #11293a);
+  --color-error-banner: light-dark(#f6d6d5, #3a1f1e);
 
   /* Transparent - matches Theme.palette.transparent */
   --color-transparent: rgba(0, 0, 0, 0);
-  --color-transparent-hover: rgba(0, 0, 0, 0.05);
-  --color-transparent-active: rgba(0, 0, 0, 0.1);
-  --color-transparent-focus: rgba(0, 0, 0, 0.05);
+  --color-transparent-hover: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.08));
+  --color-transparent-active: light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.12));
+  --color-transparent-focus: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.08));
   --color-transparent-disabled: rgba(0, 0, 0, 0);
 
   /* Current color - matches Theme.palette.currentColor */
@@ -164,11 +193,11 @@
   --font-weight-bold: 700;
 
   /* Highlight palette - calculated from primary colors */
-  --color-highlight-regular: #d5e3f6;
-  --color-highlight-hover: #abc6ed;
-  --color-highlight-active: #96b8e9;
-  --color-highlight-focus: #abc6ed;
-  --color-highlight-disabled: #d5e3f6;
+  --color-highlight-regular: light-dark(#d5e3f6, #1d3352);
+  --color-highlight-hover: light-dark(#abc6ed, #24406a);
+  --color-highlight-active: light-dark(#96b8e9, #364f76);
+  --color-highlight-focus: light-dark(#abc6ed, #24406a);
+  --color-highlight-disabled: light-dark(#d5e3f6, #1d3352);
 
   /* Avatar colors - matches Theme.avatarColors */
   --color-avatar-1: #ef9a9a;
@@ -223,23 +252,23 @@
   --color-avatar-50: #0288d1;
 
   /* Shadows - matches Theme.shadows */
-  --shadow-regular: 0 0 0.25rem 0 rgba(166, 166, 166, 0.5);
-  --shadow-snackbar: -2px 2px 5px 0 rgba(0, 0, 0, 0.25);
+  --shadow-regular: 0 0 0.25rem 0 light-dark(rgba(166, 166, 166, 0.5), rgba(0, 0, 0, 0.6));
+  --shadow-snackbar: -2px 2px 5px 0 light-dark(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.5));
 
   /* not yet defined in Theme.palette, but added here for completeness */
-  --tag-low-text: #3c4042;
-  --tag-low-bg: #f4f4f4;
-  --tag-moderate-text: #116fa1;
-  --tag-moderate-bg: #def3ff;
-  --tag-high-text: #995f1f;
-  --tag-high-bg: #fffaf5;
-  --tag-over-bg: #fff2f1;
-  --trial-box-color: #c97f00;
-  --trial-box-bg: #fff7ed;
-  --trial-box-text: #bd6400;
+  --tag-low-text: light-dark(#3c4042, #a9b0b7);
+  --tag-low-bg: light-dark(#f4f4f4, #2a2e32);
+  --tag-moderate-text: light-dark(#116fa1, #6cc2f0);
+  --tag-moderate-bg: light-dark(#def3ff, #11293a);
+  --tag-high-text: light-dark(#995f1f, #f2c14e);
+  --tag-high-bg: light-dark(#fffaf5, #3a2e12);
+  --tag-over-bg: light-dark(#fff2f1, #3a1f1e);
+  --trial-box-color: light-dark(#c97f00, #f2c14e);
+  --trial-box-bg: light-dark(#fff7ed, #3a2e12);
+  --trial-box-text: light-dark(#bd6400, #f2c14e);
 
   /* Breadcrumb bar border - not yet defined in Theme.palette */
-  --breadcrumb-bar-border: #e2e6ec;
+  --breadcrumb-bar-border: light-dark(#e2e6ec, #33383d);
 
   /* Breakpoints */
   --breakpoint-lg: 992px;

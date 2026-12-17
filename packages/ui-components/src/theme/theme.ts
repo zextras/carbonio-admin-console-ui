@@ -43,6 +43,12 @@ export type Theme = {
     infoBanner: string;
     errorBanner: string;
     currentColor: string;
+    /** Text/icons on primary (brand) fills. */
+    onAccent: string;
+    /** Text/icons on error/warning/success/info fills. */
+    onStatus: string;
+    /** Primary used as a text colour (links, ghost/outlined button labels). */
+    primaryText: string;
     avatar: Record<string, string>;
   };
   icon: {
@@ -233,6 +239,9 @@ export const theme: Theme = {
     infoBanner: 'var(--color-info-banner)',
     errorBanner: 'var(--color-error-banner)',
     currentColor: 'var(--color-currentColor)',
+    onAccent: 'var(--color-on-accent-regular)',
+    onStatus: 'var(--color-on-status-regular)',
+    primaryText: 'var(--color-primary-text-regular)',
     avatar: {
       '1': 'var(--color-avatar-1)',
       '2': 'var(--color-avatar-2)',

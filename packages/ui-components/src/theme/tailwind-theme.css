@@ -114,6 +114,10 @@
   --color-white: var(--color-white);
   --color-current: var(--color-currentColor);
 
+  --color-on-accent: var(--color-on-accent-regular);
+  --color-on-status: var(--color-on-status-regular);
+  --color-primary-text: var(--color-primary-text-regular);
+
   --color-success-banner: var(--color-success-banner);
   --color-warning-banner: var(--color-warning-banner);
   --color-info-banner: var(--color-info-banner);
