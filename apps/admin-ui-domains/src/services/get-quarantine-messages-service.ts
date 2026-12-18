@@ -72,19 +72,23 @@ export function readQuarantineSearchPage(response: SearchResponseBody): {
 }
 
 /** Id-only walk of the same search. Stops when `more` is absent or false. */
-export async function countQuarantineMessages(accountId: string): Promise<number> {
-  let offset = 0;
-  let total = 0;
-  let more = true;
-  while (more) {
-    const response = await getQuarantineMessages(accountId, {
-      offset,
-      limit: QUARANTINE_COUNT_PAGE_SIZE,
-    });
-    const page = readQuarantineSearchPage(response);
-    total += page.hits.length;
-    more = page.more && page.hits.length > 0;
-    offset += page.hits.length;
+async function countQuarantineMessagesFrom(
+  accountId: string,
+  offset: number,
+  total: number,
+): Promise<number> {
+  const response = await getQuarantineMessages(accountId, {
+    offset,
+    limit: QUARANTINE_COUNT_PAGE_SIZE,
+  });
+  const page = readQuarantineSearchPage(response);
+  const nextTotal = total + page.hits.length;
+  if (!page.more || page.hits.length === 0) {
+    return nextTotal;
   }
-  return total;
+  return countQuarantineMessagesFrom(accountId, offset + page.hits.length, nextTotal);
+}
+
+export async function countQuarantineMessages(accountId: string): Promise<number> {
+  return countQuarantineMessagesFrom(accountId, 0, 0);
 }

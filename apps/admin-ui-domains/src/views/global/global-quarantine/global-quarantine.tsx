@@ -142,9 +142,7 @@ export const GlobalQuarantine = () => {
                         onPaginationChange={setPagination}
                         isPending={messagesPending}
                         isError={messagesError}
-                        onRetry={() => {
-                          void refetchMessages();
-                        }}
+                        onRetry={refetchMessages}
                         onOpenMessage={onOpenMessage}
                       />
                     </Row>
