@@ -6,6 +6,7 @@
 import { useSelector } from '@tanstack/react-store';
 import { Container, ListRow, Row } from '@zextras/ui-components';
 import { useIsAdvanced } from '@zextras/ui-shared';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { DISABLED, ENABLED, LOCAL_TYPE_VALUE, NO, S3, YES } from '../../../../constants';
@@ -174,6 +175,9 @@ export function AdvancedMailstoresCreate({
   const { t } = useTranslation();
   const isAdvanced = useIsAdvanced();
   const volTypeList = volumeTypeList(t, isAdvanced);
+  const definitionCardId = useId();
+  const bucketCardId = useId();
+  const configurationCardId = useId();
 
   const volumeName = useSelector(form.store, (s) => s.values.volumeName);
   const volumeAllocation = useSelector(form.store, (s) => s.values.volumeAllocation);
@@ -205,9 +209,9 @@ export function AdvancedMailstoresCreate({
         {t('label.review_your_selections', 'Review your selections')}
       </ds-text>
 
-      <div className={styles.reviewCard}>
+      <section className={styles.reviewCard} aria-labelledby={definitionCardId}>
         <div className={styles.reviewCardHeader}>
-          <ds-text as="span" weight="bold" size="small" color="gray0">
+          <ds-text id={definitionCardId} as="span" weight="bold" size="small" color="gray0">
             {t('label.definition', 'DEFINITION')}
           </ds-text>
         </div>
@@ -248,12 +252,12 @@ export function AdvancedMailstoresCreate({
             </Container>
           </ListRow>
         </div>
-      </div>
+      </section>
 
       {!isLocalBlockDevice && (
-        <div className={styles.reviewCard}>
+        <section className={styles.reviewCard} aria-labelledby={bucketCardId}>
           <div className={styles.reviewCardHeader}>
-            <ds-text as="span" weight="bold" size="small" color="gray0">
+            <ds-text id={bucketCardId} as="span" weight="bold" size="small" color="gray0">
               {t('label.bucket', 'BUCKET')}
             </ds-text>
           </div>
@@ -282,12 +286,12 @@ export function AdvancedMailstoresCreate({
               </Container>
             </ListRow>
           </div>
-        </div>
+        </section>
       )}
 
-      <div className={styles.reviewCard}>
+      <section className={styles.reviewCard} aria-labelledby={configurationCardId}>
         <div className={styles.reviewCardHeader}>
-          <ds-text as="span" weight="bold" size="small" color="gray0">
+          <ds-text id={configurationCardId} as="span" weight="bold" size="small" color="gray0">
             {t('label.configuration', 'CONFIGURATION')}
           </ds-text>
         </div>
@@ -310,7 +314,7 @@ export function AdvancedMailstoresCreate({
             />
           )}
         </div>
-      </div>
+      </section>
     </Container>
   );
 }

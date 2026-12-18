@@ -21,6 +21,7 @@ export const CreateDomain = () => {
     mailServerItems,
     cosItems,
     isCosListPending,
+    isMailServerListPending,
     isSubmitting,
     handleCancel,
     handleBack,
@@ -80,6 +81,7 @@ export const CreateDomain = () => {
 							form={form}
 							isSubmitting={isSubmitting}
 							cosItems={cosItems}
+							isMailServerListPending={isMailServerListPending}
 							onCancel={handleCancel}
 							onBack={handleBack}
 						/>

@@ -106,6 +106,7 @@ export const ServerPoolTable = ({
         padding={{ top: 'large' }}
       >
         <Table
+          label={t('label.server_pools', 'Server Pools')}
           rows={tableRows}
           headers={tableHeaders}
           showCheckbox={false}

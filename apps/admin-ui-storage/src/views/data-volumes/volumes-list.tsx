@@ -121,7 +121,9 @@ function VolumeListTable({
   headers,
   onClick,
   isAdvanced,
+  label,
 }: Readonly<{
+  label: string;
   volumes: Array<Volume>;
   selectedRows: Array<string>;
   onSelectionChange: (selected: string[]) => void;
@@ -231,6 +233,7 @@ function VolumeListTable({
   return (
     <Container crossAlignment="flex-start">
       <Table
+        label={label}
         headers={headers}
         rows={tableRows}
         showCheckbox={false}
@@ -690,7 +693,10 @@ export function VolumesDetailPanel() {
         onComplete={handleProgressComplete}
       />
       {toggleWizardExternal && (
-        <ModalOverlay open={toggleWizardExternal}>
+        <ModalOverlay
+          open={toggleWizardExternal}
+          label={`${server} | ${t('volume.create_storage_volume', 'Create Storage Volume')}`}
+        >
           <CreateMailstoresVolume
             setToggleWizardExternal={setToggleWizardExternal}
             volName={server}
@@ -700,7 +706,14 @@ export function VolumesDetailPanel() {
         </ModalOverlay>
       )}
       {toggleWizardLocal && (
-        <ModalOverlay open={toggleWizardLocal}>
+        <ModalOverlay
+          open={toggleWizardLocal}
+          label={t(
+            'volume.serverName_volumes_create_mailstores_volume',
+            '{{serverName}} | Create Mailstores Volume',
+            { serverName: server },
+          )}
+        >
           <NewVolume
             setToggleWizardLocal={setToggleWizardLocal}
             setToggleWizardExternal={setToggleWizardExternal}
@@ -710,7 +723,7 @@ export function VolumesDetailPanel() {
         </ModalOverlay>
       )}
       {modifyVolumeToggle && volume && (
-        <ModalOverlay open={modifyVolumeToggle}>
+        <ModalOverlay open={modifyVolumeToggle} label={t('label.volume_details', 'Volume details')}>
           <ModifyVolume
             volumeId={volume?.id ?? 0}
             volumeName={volume?.name ?? ''}
@@ -793,6 +806,7 @@ export function VolumesDetailPanel() {
             </Row>
             <Row padding={{ horizontal: 'large', bottom: 'extralarge' }} width="100%">
               <VolumeListTable
+                label={t('volume.primary_helperText', 'Primary')}
                 volumes={volumeList?.primaries}
                 headers={volPrimarySecondaryHeaders}
                 selectedRows={priamryVolumeSelection}
@@ -821,6 +835,7 @@ export function VolumesDetailPanel() {
                 </Row>
                 <Row padding={{ horizontal: 'large', bottom: 'extralarge' }} width="100%">
                   <VolumeListTable
+                    label={t('volume.secondary_helperText', 'Secondary')}
                     volumes={volumeList?.secondaries}
                     headers={volPrimarySecondaryHeaders}
                     selectedRows={secondaryVolumeSelection}
@@ -852,6 +867,7 @@ export function VolumesDetailPanel() {
               width="100%"
             >
               <IndexerVolumeTable
+                label={t('volume.indexer_helperText', 'Indexer')}
                 volumes={volumeList?.indexes}
                 headers={volIndexerHeaders}
                 selectedRows={indexerVolumeSelection}

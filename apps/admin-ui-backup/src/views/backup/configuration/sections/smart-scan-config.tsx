@@ -66,7 +66,11 @@ export const SmartScanConfig = ({
         </form.Field>
       </Container>
       <ListRow>
-        <Container padding={{ top: 'large' }}>
+        <Container
+          padding={{ top: 'large' }}
+          role="group"
+          aria-label={t('backup.schedule_smartscan', 'Schedule Smartscan')}
+        >
           <form.Field name="scheduleSmartScan">
             {(field) => (
               <TextInput

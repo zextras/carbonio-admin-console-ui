@@ -36,6 +36,15 @@ export type DataTableRowAction = {
   id: string;
   label: string;
   danger?: boolean;
+  /**
+   * Inactive menu item. The table also sets this from `isDisabled` for the
+   * current row before rendering.
+   */
+  disabled?: boolean;
+  /** Shown while the item is disabled. */
+  disabledTooltip?: string;
+  /** Per-row disable. The item stays in the menu and shows `disabledTooltip`. */
+  isDisabled?: (row: unknown) => boolean;
 };
 
 /** A = replace toolbar when selecting; B = keep toolbar and show bulk bar below. */

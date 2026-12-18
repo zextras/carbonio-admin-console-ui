@@ -639,14 +639,10 @@ describe('DataTable (browser)', () => {
 
     await userEvent.click(page.getByRole('button', { name: 'Customize' }));
     await expect.element(page.getByRole('dialog', { name: 'Customize table' })).toBeVisible();
-    await expect
-      .element(page.getByRole('radio', { name: 'Comfortable' }))
-      .toHaveAttribute('aria-checked', 'true');
+    await expect.element(page.getByRole('radio', { name: 'Comfortable' })).toBeChecked();
 
     await userEvent.click(page.getByRole('radio', { name: 'Compact' }));
-    await expect
-      .element(page.getByRole('radio', { name: 'Compact' }))
-      .toHaveAttribute('aria-checked', 'true');
+    await expect.element(page.getByRole('radio', { name: 'Compact' })).toBeChecked();
     await expect
       .poll(() => document.querySelector('[data-density]')?.getAttribute('data-density'))
       .toBe('compact');
@@ -827,9 +823,7 @@ describe('DataTable (browser)', () => {
       .toBe('compact');
 
     await userEvent.click(page.getByRole('button', { name: 'Customize' }));
-    await expect
-      .element(page.getByRole('radio', { name: 'Compact' }))
-      .toHaveAttribute('aria-checked', 'true');
+    await expect.element(page.getByRole('radio', { name: 'Compact' })).toBeChecked();
     await expect
       .element(page.getByRole('menuitemcheckbox', { name: /Display name/ }))
       .toHaveAttribute('aria-checked', 'false');

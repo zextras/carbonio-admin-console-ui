@@ -50,6 +50,7 @@ export const GeneralListPanel = ({
       />
       {isGeneralListExpanded && (
         <ListItems
+          label={t('label.general', 'General')}
           items={generalOptionItems}
           selectedOperationItem={selectedOperationItem ?? null}
           setSelectedOperationItem={navigateToGeneralView}

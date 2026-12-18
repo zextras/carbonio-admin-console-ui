@@ -74,6 +74,16 @@ describe('GlobalAdministrators (browser)', () => {
 			await expect.element(page.getByText('Administration Rights')).toBeVisible();
 		});
 
+		it('should name the table after the Administration Rights subtitle', async () => {
+			setupSearchDirectoryInterceptor();
+
+			setupBrowserTest(<GlobalAdministrators />);
+
+			await expect
+				.element(page.getByRole('table', { name: 'Administration Rights', exact: true }))
+				.toBeVisible();
+		});
+
 		it('should render table headers', async () => {
 			setupSearchDirectoryInterceptor();
 

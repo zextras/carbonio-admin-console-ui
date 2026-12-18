@@ -17,7 +17,7 @@ import {
   useSnackbar,
 } from '@zextras/ui-components';
 import { sortedUniq, uniq } from 'lodash-es';
-import { type FC, useContext, useState } from 'react';
+import { type FC, useContext, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useGalEmailSearch } from '../../edit-distribution-list/use-gal-email-search';
@@ -27,6 +27,7 @@ import { parseEmailInput } from '../parse-email-input';
 
 export const OwnersSettingsSection: FC = () => {
   const { t } = useTranslation();
+  const headingId = useId();
   const createSnackbar = useSnackbar();
   const { mailingListDetail, setMailingListDetail } = useContext(MailingListContext);
   const ownersList = mailingListDetail?.owners ?? [];
@@ -116,7 +117,7 @@ export const OwnersSettingsSection: FC = () => {
         </Container>
       </ListRow>
       <Row padding={{ top: 'large' }}>
-        <ds-text as="h3" size="small" weight="bold">
+        <ds-text as="h3" size="small" weight="bold" id={headingId}>
           {t('label.owners_settings_lbl', 'Owners’ Settings')}
         </ds-text>
       </Row>
@@ -136,6 +137,8 @@ export const OwnersSettingsSection: FC = () => {
           orientation="horizontal"
           padding={{ top: 'large', right: 'small' }}
           width="100%"
+          role="group"
+          aria-labelledby={headingId}
         >
           <Row mainAlignment="flex-start" width="65%" crossAlignment="flex-start">
             <ComboboxInput

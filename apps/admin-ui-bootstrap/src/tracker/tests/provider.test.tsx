@@ -6,7 +6,7 @@
 
 import { render, screen } from '@testing-library/react';
 import { useAllConfig, useIsAdvanced } from '@zextras/ui-shared';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect } from 'react';
 import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
 
 import { TrackerProvider } from '../provider';
@@ -25,6 +25,15 @@ vi.mock('@zextras/ui-shared', () => ({
 vi.mock('../page-view', () => ({
   TrackerPageView: () => null,
 }));
+
+const onChildMount = vi.fn();
+
+const MountProbe = () => {
+  useEffect(() => {
+    onChildMount();
+  }, []);
+  return <div>child-content</div>;
+};
 
 describe('TrackerProvider', () => {
   beforeEach(() => {
@@ -61,5 +70,30 @@ describe('TrackerProvider', () => {
 
     expect(screen.getByText('child-content')).not.toBeNull();
     expect(screen.queryByTestId('posthog-provider')).toBeNull();
+  });
+
+  // The children are the whole console: remounting them when the config arrives wiped whatever
+  // the user had open (menus, typed values) during the first second.
+  it('keeps the children mounted when the config loads with analytics enabled', () => {
+    onChildMount.mockClear();
+    (useAllConfig as Mock).mockReturnValue({ data: undefined, isLoading: true });
+    const { rerender } = render(
+      <TrackerProvider>
+        <MountProbe />
+      </TrackerProvider>,
+    );
+
+    (useAllConfig as Mock).mockReturnValue({
+      data: [{ n: 'carbonioSendAnalytics', _content: 'TRUE' }],
+      isLoading: false,
+    });
+    rerender(
+      <TrackerProvider>
+        <MountProbe />
+      </TrackerProvider>,
+    );
+
+    expect(screen.getByTestId('posthog-provider')).not.toBeNull();
+    expect(onChildMount).toHaveBeenCalledTimes(1);
   });
 });

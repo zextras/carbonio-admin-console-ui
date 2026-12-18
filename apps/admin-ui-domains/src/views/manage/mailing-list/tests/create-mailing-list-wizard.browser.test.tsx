@@ -68,7 +68,7 @@ async function setupWizardView(): Promise<void> {
 
 async function openWizard(awaitText = 'team@example.com'): Promise<void> {
   await expect.element(page.getByText(awaitText)).toBeInTheDocument();
-  await page.getByRole('button', { name: 'Create mailing list' }).click();
+  await page.getByRole('button', { name: 'Create distribution list' }).click();
   await expect
     .element(page.getByText('New Distribution List', { exact: true }))
     .toBeInTheDocument();
@@ -152,6 +152,26 @@ describe('CreateMailingList wizard (browser)', () => {
     await expect
       .element(page.getByText('New Distribution List', { exact: true }))
       .not.toBeInTheDocument();
+  });
+
+  it('names the owners and sending options blocks after their headings', async () => {
+    setupWizardInterceptors();
+    await setupWizardView();
+    await openWizard();
+    await userEvent.type(page.getByLabelText(/^Display Name/), 'Announce List');
+    await userEvent.type(page.getByLabelText(/^List Name/), 'announce');
+    await page.getByRole('button', { name: 'NEXT', exact: true }).click();
+    await page.getByRole('button', { name: 'NEXT', exact: true }).click();
+
+    for (const name of ['Owners’ Settings', 'Sending Options']) {
+      await expect
+        .element(
+          page
+            .getByRole('group', { name, exact: true })
+            .getByRole('button', { name: 'Add', exact: true }),
+        )
+        .toBeInTheDocument();
+    }
   });
 
   it('shows an error snackbar when creation fails with an existing address', async () => {

@@ -194,7 +194,11 @@ function BackupServerConfigForm({ globalConfig }: { readonly globalConfig: Globa
             </Padding>
           </ListRow>
           <ListRow>
-            <Container padding={{ bottom: 'medium' }}>
+            <Container
+              padding={{ bottom: 'medium' }}
+              role="group"
+              aria-label={t('backup.schedule_smart_scan', 'Schedule Smartscan')}
+            >
               <form.Field name="smartScanSchedulePattern">
                 {(field) => (
                   <TextInput
@@ -231,7 +235,11 @@ function BackupServerConfigForm({ globalConfig }: { readonly globalConfig: Globa
             </Padding>
           </ListRow>
           <ListRow>
-            <Container padding={{ bottom: 'large' }}>
+            <Container
+              padding={{ bottom: 'large' }}
+              role="group"
+              aria-label={t('backup.config.scheduleBackupPurge', 'Schedule Backup Purge')}
+            >
               <form.Field name="purgeSchedulePattern">
                 {(field) => (
                   <TextInput

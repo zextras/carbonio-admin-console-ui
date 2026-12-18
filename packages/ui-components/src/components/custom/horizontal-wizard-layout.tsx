@@ -26,6 +26,7 @@ const StepNavigator: FC<{
   canGoToStep: any;
   isFirstStep: any;
 }> = ({ step, isDone, isActive, isLastStep, onClick, stepIndex, currentStepIndex, steps }) => {
+  const { t } = useTranslation();
   let color: string;
   if (isActive) {
     color = 'primary';
@@ -50,18 +51,24 @@ const StepNavigator: FC<{
       className={styles.rowContainer}
       data-is-active={isActive}
     >
-      <Row wrap="nowrap" onClick={onClick} width="80%">
+      <button
+        type="button"
+        className={styles.stepButton}
+        aria-label={`${t('label.step', 'Step')} ${stepIndex + 1}: ${step.label}`}
+        aria-current={isActive ? 'step' : undefined}
+        onClick={onClick}
+      >
         <Row style={{ padding: renderElement ? '12px 8px' : '', borderRadius: '50%' }}>
           <ds-icon icon={step.icon} color={color} size="large"></ds-icon>
         </Row>
         {renderElement && (
           <Padding left="small">
-            <ds-text as="h2" color={color} weight="medium" style={{ textTransform: 'uppercase' }}>
+            <ds-text as="span" color={color} weight="medium" style={{ textTransform: 'uppercase' }}>
               {step.label}
             </ds-text>
           </Padding>
         )}
-      </Row>
+      </button>
       <Row wrap="nowrap" style={{ cursor: 'pointer' }} width={'20%'}>
         {!isLastStep && <ds-icon icon="ChevronRight" color={color} size="large"></ds-icon>}
       </Row>

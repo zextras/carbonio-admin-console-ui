@@ -20,6 +20,7 @@ import {
 } from '../../../constants';
 import { useSelectedDomain } from '../../../hooks/use-selected-domain';
 import { useDomainQuota } from '../../../services/use-domain-quota';
+import type { Domain } from '../../../store/types';
 import { BytesToGB, getDateFromStr, getFormatedDate } from '../../utility/utils';
 import { DomainCosLink } from './domain-cos-link';
 import styles from './domain-general-settings.module.css';
@@ -32,13 +33,50 @@ import { DomainSearchSpecificDomainsSection } from './sections/domain-search-spe
 import { useDomainGeneralForm } from './use-domain-general-form';
 
 export const DomainGeneralSettings = () => {
-  const [t] = useTranslation();
   const { domainId } = useParams();
-  const { data: domain } = useSelectedDomain();
+  const {
+    data: domain,
+    isPending: isDomainPending,
+    isPlaceholderData: isDomainPlaceholder,
+  } = useSelectedDomain();
+  const isAdvanced = useIsAdvanced();
+  const {
+    data: quotaData,
+    isPending: isQuotaPending,
+    isPlaceholderData: isQuotaPlaceholder,
+  } = useDomainQuota(domainId, isAdvanced);
+
+  const isQuotaLoading = isAdvanced && (isQuotaPending || isQuotaPlaceholder);
+  if (isDomainPending || isDomainPlaceholder || isQuotaLoading) {
+    return <ds-page-shimmer></ds-page-shimmer>;
+  }
+
+  const initialQuotaGB = quotaData?.type === 'success' ? String(BytesToGB(quotaData.limit)) : '';
+
+  return (
+    <DomainGeneralSettingsForm
+      domain={domain}
+      initialQuotaGB={initialQuotaGB}
+      isAdvanced={isAdvanced}
+    />
+  );
+};
+
+type DomainGeneralSettingsFormProps = {
+  domain: Domain | undefined;
+  initialQuotaGB: string;
+  isAdvanced: boolean;
+};
+
+const DomainGeneralSettingsForm = ({
+  domain,
+  initialQuotaGB,
+  isAdvanced,
+}: DomainGeneralSettingsFormProps) => {
+  const [t] = useTranslation();
   const domainInformation = domain?.a;
   const { data: cosData } = useCosList({ searchQuery: '', limit: 0, offset: 0 });
   const cosList = cosData?.cos ?? [];
-  const isAdvanced = useIsAdvanced();
   const userSetting = useUserSettings();
   const isGlobalAdmin = userSetting?.attrs?.zimbraIsAdminAccount === TRUE;
 
@@ -46,8 +84,6 @@ export const DomainGeneralSettings = () => {
     label: item.name,
     value: item.id,
   }));
-
-  const { data: quotaData } = useDomainQuota(domainId, isAdvanced);
 
   const domainAttrMap = buildDomainAttrMap(domainInformation);
   const domainName = domainAttrMap.zimbraDomainName ?? '';
@@ -58,8 +94,6 @@ export const DomainGeneralSettings = () => {
     : '';
 
   const cosMaxAccountList = buildCosMaxAccountList(domainInformation);
-
-  const initialQuotaGB = quotaData?.type === 'success' ? String(BytesToGB(quotaData.limit)) : '';
 
   const defaultValues: DomainGeneralSettingsFormValues = {
     zimbraDomainStatus: domainAttrMap.zimbraDomainStatus ?? 'active',

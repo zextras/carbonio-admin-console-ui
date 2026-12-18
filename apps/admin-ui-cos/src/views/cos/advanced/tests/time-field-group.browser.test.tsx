@@ -48,6 +48,18 @@ describe('TimeFieldGroup (browser)', () => {
     await expect.element(page.getByText('Time Range')).toBeVisible();
   });
 
+  it('names the field group by its label, holding the time range select', async () => {
+    await setupBrowserTest(<TestWrapper />);
+
+    await expect
+      .element(
+        page
+          .getByRole('group', { name: 'Lockout duration', exact: true })
+          .getByRole('button', { name: 'Time Range', exact: true }),
+      )
+      .toBeVisible();
+  });
+
   it('splits an existing combined value into num and unit', async () => {
     await setupBrowserTest(<TestWrapper initialValue="5m" />);
     const input = page.getByRole('textbox', { name: 'Lockout duration' });

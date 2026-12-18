@@ -14,7 +14,9 @@ export const useCosDetail = (cosId: string | undefined) =>
     queryKey: domainQueryKeys.cosDetail(cosId ?? ''),
     queryFn: async () => {
       const data = await getCosGeneralInformation(cosId!);
-      const obj = flattenAccountAttrs(data?.cos?.[0]?.a);
+      const cos = data?.cos?.[0];
+      const obj = flattenAccountAttrs(cos?.a);
+      obj.edition = cos?._attrs?.edition ?? obj.edition;
       obj.zimbraPrefMailForwardingAddress = obj.zimbraPrefMailForwardingAddress ?? '';
       obj.zimbraPrefCalendarForwardInvitesTo = obj.zimbraPrefCalendarForwardInvitesTo ?? '';
       return obj;

@@ -27,6 +27,30 @@ describe('ShellPrimaryBar', { timeout: 20_000 }, () => {
     useAppStore.setState(EMPTY_DATA);
   });
 
+  it('is the only menu named "Main menu" and holds the view buttons', async () => {
+    useAppStore.getState().setters.addRoute({
+      id: 'domains',
+      route: 'domains',
+      app: 'carbonio-admin-ui-domains',
+      primaryBar: 'GlobeOutline',
+      badge: { show: false, count: 0, showCount: false, color: 'primary' },
+      position: 1,
+      visible: true,
+      label: 'Domains',
+      appView: () => null,
+      primarybarSection: { id: 'manage', label: 'Manage', position: 3 },
+    });
+
+    await setupBrowserTest(<ShellPrimaryBar activeRoute={undefined} />, {
+      initialRouterEntry: '/',
+    });
+
+    const menu = page.getByRole('menu', { name: 'Main menu', exact: true });
+    await expect.element(menu).toBeVisible();
+    await expect.element(menu.getByRole('button', { name: 'Domains', exact: true })).toBeVisible();
+    expect(page.getByRole('menu', { name: 'Main menu', exact: true }).all()).toHaveLength(1);
+  });
+
   it('renders a registered primary bar item and navigates to its prefixed path on click', async () => {
     useAppStore.getState().setters.addRoute({
       id: 'storage',

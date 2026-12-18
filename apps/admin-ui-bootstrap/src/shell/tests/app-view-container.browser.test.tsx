@@ -48,6 +48,25 @@ describe('AppViewContainer', () => {
     await expect.element(page.getByText('STUB-APPVIEW')).toBeVisible();
   });
 
+  it('exposes the app views as the main landmark', async () => {
+    useAppStore.getState().setters.addRoute({
+      id: 'storage',
+      route: 'storage',
+      app: 'carbonio-admin-ui-storage',
+      primaryBar: 'CubeOutline',
+      badge: { show: false, count: 0, showCount: false, color: 'primary' },
+      position: 1,
+      visible: true,
+      label: 'Storage',
+      appView: StubView,
+      primarybarSection: { id: 'manage', label: 'Manage', position: 3 },
+    });
+
+    setupBrowserTest(<AppViewContainer />, { initialRouterEntry: '/manage/storage' });
+
+    await expect.element(page.getByRole('main').getByText('STUB-APPVIEW')).toBeVisible();
+  });
+
   it('redirects the root path to the first registered app route', async () => {
     useAppStore.setState({
       apps: {

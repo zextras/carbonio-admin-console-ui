@@ -105,6 +105,7 @@ const CustomizePanel = ({
   const { t } = useTranslation();
   const [dragId, setDragId] = useState<string | null>(null);
   const [dropId, setDropId] = useState<string | null>(null);
+  const densityInputName = useId();
   const orderedItems = orderCustomizeItems(columnItems, columnOrder);
 
   return (
@@ -118,34 +119,40 @@ const CustomizePanel = ({
     >
       <div className={styles.customizeSectionLabel}>{densityLabel}</div>
       <div className={styles.densityGroup} role="radiogroup" aria-label={densityLabel}>
-        <button
-          type="button"
-          role="radio"
-          aria-checked={density === 'comfortable'}
+        <label
           className={clsx(
             styles.densityOption,
             density === 'comfortable' && styles.densityOptionActive,
           )}
-          onClick={() => {
-            onDensityChange('comfortable');
-          }}
         >
+          <input
+            type="radio"
+            name={densityInputName}
+            className={styles.densityOptionInput}
+            checked={density === 'comfortable'}
+            onChange={() => {
+              onDensityChange('comfortable');
+            }}
+          />
           {comfortableLabel}
-        </button>
-        <button
-          type="button"
-          role="radio"
-          aria-checked={density === 'compact'}
+        </label>
+        <label
           className={clsx(
             styles.densityOption,
             density === 'compact' && styles.densityOptionActive,
           )}
-          onClick={() => {
-            onDensityChange('compact');
-          }}
         >
+          <input
+            type="radio"
+            name={densityInputName}
+            className={styles.densityOptionInput}
+            checked={density === 'compact'}
+            onChange={() => {
+              onDensityChange('compact');
+            }}
+          />
           {compactLabel}
-        </button>
+        </label>
       </div>
 
       <div className={styles.customizeColumnsHeader}>

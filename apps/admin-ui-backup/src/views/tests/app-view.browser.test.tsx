@@ -9,9 +9,11 @@ import {
   createBrowserSoapAPIInterceptor,
   getQueryClient,
   grantUserConfigRights,
+  LocationDisplay,
   setupBrowserTest,
+  worker,
 } from 'admin-ui-test-utils';
-import { HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 
@@ -92,6 +94,40 @@ describe('AppView', () => {
   });
 
   describe('BackupDetailPanel', () => {
+    it('should redirect the base route to the servers list without waiting for the global config', async () => {
+      createBrowserSoapAPIInterceptor('GetAllServers', { server: [] });
+      // The global config stays pending for the whole test: the redirect must not depend on it,
+      // or a server picked while it loads is overwritten by the late redirect.
+      let releaseGlobalConfig: () => void = () => {};
+      const globalConfigReleased = new Promise<void>((resolve) => {
+        releaseGlobalConfig = resolve;
+      });
+      worker.use(
+        http.post('/service/admin/soap/zextras', async () => {
+          await globalConfigReleased;
+          return HttpResponse.json({
+            Body: { response: { content: JSON.stringify({ ok: true, response: {} }) } },
+          });
+        }),
+      );
+
+      try {
+        await setupBrowserTest(
+          <>
+            <AppView />
+            <LocationDisplay />
+          </>,
+          { queryClient, initialRouterEntry: '/' },
+        );
+
+        await expect
+          .element(page.getByRole('status', { name: 'location' }))
+          .toHaveTextContent('/servers_list');
+      } finally {
+        releaseGlobalConfig();
+      }
+    });
+
     it('should show insufficient rights message when global config is not available', async () => {
       createBrowserSoapAPIInterceptor('GetAllServers', { server: [] });
       mockDumpGlobalConfigEmpty();

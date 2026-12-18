@@ -82,6 +82,7 @@ export const DomainSidebar = () => {
       />
       {isManageListExpanded && (
         <ListItems
+          label={t('domain.manage', 'Manage')}
           items={manageOptions}
           selectedOperationItem={domainView}
           setSelectedOperationItem={navigateToView}
@@ -94,6 +95,7 @@ export const DomainSidebar = () => {
       />
       {isDetailListExpanded && (
         <ListItems
+          label={t('label.details', 'Details')}
           items={detailItems}
           selectedOperationItem={domainView}
           setSelectedOperationItem={navigateToView}

@@ -13,6 +13,7 @@ import {
   worker,
 } from 'admin-ui-test-utils';
 import { http, HttpResponse } from 'msw';
+import { useNavigate } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
@@ -20,6 +21,32 @@ import { DomainGeneralSettings } from '../domain-general-settings';
 
 const DOMAIN_ID = 'test-domain-id-123';
 const DOMAIN_NAME = 'example.com';
+const OTHER_DOMAIN_ID = 'other-domain-id-456';
+const OTHER_DOMAIN_NAME = 'other.com';
+
+type Deferred = { promise: Promise<void>; resolve: () => void };
+
+function createDeferred(): Deferred {
+  let resolve = (): void => undefined;
+  const promise = new Promise<void>((res) => {
+    resolve = res;
+  });
+  return { promise, resolve };
+}
+
+const SwitchToOtherDomainButton = () => {
+  const navigate = useNavigate();
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        void navigate(`/${OTHER_DOMAIN_ID}/general-settings`);
+      }}
+    >
+      Switch domain
+    </button>
+  );
+};
 
 function buildDomainAttributes(
   overrides: Array<{ n: string; _content: string }> = [],
@@ -128,6 +155,87 @@ describe('DomainGeneralSettings (browser)', () => {
       await expect.element(page.getByText('General Settings')).toBeVisible();
       await expect.element(page.getByRole('button', { name: /save/i })).not.toBeInTheDocument();
       await expect.element(page.getByRole('button', { name: /cancel/i })).not.toBeInTheDocument();
+    });
+  });
+
+  describe('Loading state', () => {
+    it('should not render the form until the domain has loaded', async () => {
+      queryClient.removeQueries({ queryKey: domainByIdKey(DOMAIN_ID, 1) });
+      const domainResponse = createDeferred();
+      let domainRequested = false;
+      worker.use(
+        http.post('/service/admin/soap/GetDomainRequest', async () => {
+          domainRequested = true;
+          await domainResponse.promise;
+          return HttpResponse.json({
+            Body: {
+              GetDomainResponse: {
+                domain: [{ name: DOMAIN_NAME, id: DOMAIN_ID, a: buildDomainAttributes() }],
+              },
+            },
+          });
+        }),
+      );
+
+      setupBrowserTest(<DomainGeneralSettings />, { queryClient, initialRouterEntry: `/${DOMAIN_ID}/general-settings`, withDomainIdRoute: true });
+
+      await expect.poll(() => domainRequested).toBe(true);
+      await expect.element(page.getByLabelText(/description/i)).not.toBeInTheDocument();
+
+      domainResponse.resolve();
+      await expect
+        .element(page.getByLabelText(/description/i))
+        .toHaveValue('Test domain description');
+    });
+
+    it('should not render the previous domain while switching to another domain', async () => {
+      const otherDomainResponse = createDeferred();
+      let otherDomainRequested = false;
+      worker.use(
+        http.post('/service/admin/soap/GetDomainRequest', async () => {
+          otherDomainRequested = true;
+          await otherDomainResponse.promise;
+          return HttpResponse.json({
+            Body: {
+              GetDomainResponse: {
+                domain: [
+                  {
+                    name: OTHER_DOMAIN_NAME,
+                    id: OTHER_DOMAIN_ID,
+                    a: buildDomainAttributes([
+                      { n: 'zimbraDomainName', _content: OTHER_DOMAIN_NAME },
+                      { n: 'zimbraId', _content: OTHER_DOMAIN_ID },
+                      { n: 'description', _content: 'Other domain description' },
+                    ]),
+                  },
+                ],
+              },
+            },
+          });
+        }),
+      );
+
+      setupBrowserTest(
+        <>
+          <SwitchToOtherDomainButton />
+          <DomainGeneralSettings />
+        </>,
+        { queryClient, initialRouterEntry: `/${DOMAIN_ID}/general-settings`, withDomainIdRoute: true },
+      );
+
+      await expect
+        .element(page.getByLabelText(/description/i))
+        .toHaveValue('Test domain description');
+
+      await page.getByRole('button', { name: 'Switch domain' }).click();
+
+      await expect.poll(() => otherDomainRequested).toBe(true);
+      await expect.element(page.getByLabelText(/description/i)).not.toBeInTheDocument();
+
+      otherDomainResponse.resolve();
+      await expect
+        .element(page.getByLabelText(/description/i))
+        .toHaveValue('Other domain description');
     });
   });
 
@@ -599,6 +707,33 @@ describe('DomainGeneralSettings (browser)', () => {
       await expect
         .element(page.getByLabelText(/max quota per account in this domain/i))
         .toBeVisible();
+    });
+
+    it('should not render the form until the domain quota has loaded', async () => {
+      const qc = setupAdvancedGlobalAdmin();
+      const quotaResponse = createDeferred();
+      let quotaRequested = false;
+      worker.use(
+        http.get('/services/storages/admin/quota/config/domains/:domainId', async () => {
+          quotaRequested = true;
+          await quotaResponse.promise;
+          return HttpResponse.json({ limit: 5368709120 });
+        }),
+      );
+
+      setupBrowserTest(<DomainGeneralSettings />, {
+        queryClient: qc,
+        initialRouterEntry: `/${DOMAIN_ID}/general-settings`,
+        withDomainIdRoute: true,
+      });
+
+      const quotaInput = page.getByLabelText(/max quota per account in this domain/i);
+      await expect.poll(() => quotaRequested).toBe(true);
+      await expect.element(quotaInput).not.toBeInTheDocument();
+
+      quotaResponse.resolve();
+      // 5368709120 bytes = 5 GB
+      await expect.element(quotaInput).toHaveValue(5);
     });
 
     it('should call PUT quota endpoint on save when quota changed', async () => {
