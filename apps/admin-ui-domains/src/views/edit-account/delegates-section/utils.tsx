@@ -210,7 +210,6 @@ export type DelegateDraft = {
 	grantee?: Array<{ name: string; type: string }>;
 	right?: Array<{ _content: string }>;
 	delegeteRights?: string;
-	folderSelection?: string;
 };
 
 export type DelegateSaveBatch = {
@@ -220,6 +219,7 @@ export type DelegateSaveBatch = {
 };
 
 const SEND_RIGHTS = new Set(['sendAs', 'sendOnBehalfOf']);
+const ALL_FOLDERS_ID = '1';
 
 /** First wizard step: an account or group is picked, with its type. */
 export function isDelegateChosen(draft: DelegateDraft): boolean {
@@ -228,25 +228,16 @@ export function isDelegateChosen(draft: DelegateDraft): boolean {
 
 /**
  * Second wizard step: a rights option is chosen, with a sending mode when it
- * sends and the folders to share when it reads them.
+ * sends. The options that read mail share all folders, so there is no folder
+ * choice to make.
  */
-export function isDelegateRightsComplete(
-	draft: DelegateDraft,
-	folderList: Array<{ id: string; selected?: boolean }>,
-): boolean {
+export function isDelegateRightsComplete(draft: DelegateDraft): boolean {
 	if (!draft.delegeteRights) {
 		return false;
 	}
-	if (rightsIncludeSend(draft.delegeteRights) && !SEND_RIGHTS.has(draft.right?.[0]?._content ?? '')) {
-		return false;
-	}
-	if (getFolderPermForRights(draft.delegeteRights)) {
-		return (
-			draft.folderSelection === 'all_folders' ||
-			(draft.folderSelection === 'i_want_to_select' && folderList.some((folder) => folder.selected))
-		);
-	}
-	return true;
+	return (
+		!rightsIncludeSend(draft.delegeteRights) || SEND_RIGHTS.has(draft.right?.[0]?._content ?? '')
+	);
 }
 
 /** Snackbar for a delegate change the server refused: its reason, or a generic message. */
@@ -293,10 +284,9 @@ function draftFolderPerm(
 export function buildDelegateSaveBatch(params: {
 	original: DelegateIdentity | undefined;
 	draft: DelegateDraft;
-	selectedFolderIds: Array<string>;
 	targetName: string;
 }): DelegateSaveBatch {
-	const { original, draft, selectedFolderIds, targetName } = params;
+	const { original, draft, targetName } = params;
 	const granteeName = draft.grantee?.[0]?.name ?? '';
 	const granteeType = draft.grantee?.[0]?.type ?? '';
 	const batch: DelegateSaveBatch = {
@@ -320,19 +310,18 @@ export function buildDelegateSaveBatch(params: {
 		}
 	}
 
+	// Delegates read all folders: the grant is on the root folder, inherited by
+	// every folder. Grants the delegate has elsewhere, or no longer needs, go.
 	const perm = draftFolderPerm(original, draft);
-	const folderIds =
-		draft.folderSelection === 'all_folders' ? ['1'] : selectedFolderIds.filter(Boolean);
-	const grantedIds = perm ? folderIds : [];
 	(original?.folder ?? [])
-		.filter((folder) => !grantedIds.includes(folder.id))
+		.filter((folder) => !perm || folder.id !== ALL_FOLDERS_ID)
 		.forEach((folder) => batch.FolderActionRequest.push(buildFolderRevoke(folder)));
-	const unchanged =
-		grantedIds.length > 0 &&
-		grantedIds.every((id) => original?.folder?.some((f) => f.id === id && f.perm === perm));
-	if (perm && grantedIds.length > 0 && !unchanged) {
+	const unchanged = original?.folder?.some(
+		(folder) => folder.id === ALL_FOLDERS_ID && folder.perm === perm,
+	);
+	if (perm && !unchanged) {
 		batch.FolderActionRequest.push(
-			buildFolderGrant({ folderIds: grantedIds.join(','), granteeType, granteeName, perm }),
+			buildFolderGrant({ folderIds: ALL_FOLDERS_ID, granteeType, granteeName, perm }),
 		);
 	}
 

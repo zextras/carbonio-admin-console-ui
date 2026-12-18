@@ -1,4 +1,5 @@
 import {expect, type Page} from '@playwright/test';
+import {labeledValue} from '../LabeledValue';
 import {accountDialog} from './DomainsUserNameModal';
 
 // The rights a delegate can get in the simplified view. They are checkboxes without a checkbox
@@ -31,13 +32,6 @@ export function userNameDelegatesTab(page: Page) {
     exact: true,
   });
 
-  // Types the account's address and picks it from the suggestions, which makes it a chip.
-  async function pickAccountSuggestion(account: string) {
-    await accountsInput.pressSequentially(account);
-    await page.getByRole('menu').getByRole('menuitem', {name: account, exact: true}).click();
-    await expect(dialog.getByText(account, {exact: true}), `${account} should be a chip`).toBeVisible();
-  }
-
   // Types the account's address and presses Enter once the console has searched for it, which
   // makes it a chip without the suggestions.
   async function addAccountChip(account: string) {
@@ -57,9 +51,8 @@ export function userNameDelegatesTab(page: Page) {
     await expect(dialog.getByText(account, {exact: true}), `The chip ${account} should be removed`).toBeHidden();
   }
 
-  // Advanced view. The link that switches to it reads "Switch to Simplified View" while the
-  // simplified view is shown (the console's translation has the two labels the other way round).
-  const switchViewLink = dialog.getByText(/^Switch to (Simplified|Advanced) View$/);
+  // Advanced view, opened from the simplified one.
+  const switchViewLink = dialog.getByText('Switch to Advanced View', {exact: true});
   const delegatesTable = dialog.getByRole('table', {name: 'Delegates', exact: true});
   const advancedRow = (userName: string) => delegatesTable.getByRole('row').filter({hasText: userName});
   const addNewButton = dialog.getByRole('button', {name: 'ADD NEW', exact: true});
@@ -78,10 +71,8 @@ export function userNameDelegatesTab(page: Page) {
   const granteeInput = dialog.getByRole('combobox', {name: 'Search here for an Account', exact: true});
   const rightsSelect = dialog.getByRole('button', {name: 'What rights will the delegate have?', exact: true});
   const sendAsRadio = dialog.getByRole('radio', {name: /^Send as \(recipients will display this sender email /});
-  const allFoldersRadio = dialog.getByRole('radio', {
-    name: 'All Folders (it includes also folders that will be created later on)',
-    exact: true,
-  });
+  const sharedFolders = labeledValue(page, 'Shared folders', dialog);
+  const selectFoldersRadio = dialog.getByRole('radio', {name: 'I want to select the Folders', exact: true});
 
   async function selectGrantee(account: string) {
     await granteeInput.pressSequentially(account);
@@ -99,7 +90,6 @@ export function userNameDelegatesTab(page: Page) {
     accountsInput,
     simplifiedRight,
     addWithSelectedRightsButton,
-    pickAccountSuggestion,
     addAccountChip,
     removeLastAccountChip,
     delegatesTable,
@@ -112,7 +102,8 @@ export function userNameDelegatesTab(page: Page) {
     nextButton,
     wizardAddButton,
     sendAsRadio,
-    allFoldersRadio,
+    sharedFolders,
+    selectFoldersRadio,
     selectGrantee,
     selectRights,
   };

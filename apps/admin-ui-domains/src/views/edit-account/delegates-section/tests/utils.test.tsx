@@ -307,12 +307,12 @@ describe('buildDelegateSaveBatch', () => {
 	};
 
 	function save(draft: Record<string, unknown>) {
-		return buildDelegateSaveBatch({ original: stored, draft, selectedFolderIds: [], targetName: TARGET });
+		return buildDelegateSaveBatch({ original: stored, draft, targetName: TARGET });
 	}
 
 	it('changes nothing when an edited delegate is saved as it was, read/write included', () => {
 		expect(
-			save({ ...stored, delegeteRights: SEND_READ_MAILS, folderSelection: 'all_folders' }),
+			save({ ...stored, delegeteRights: SEND_READ_MAILS }),
 		).toEqual({ RevokeRightRequest: [], GrantRightRequest: [], FolderActionRequest: [] });
 	});
 
@@ -321,7 +321,6 @@ describe('buildDelegateSaveBatch', () => {
 			...stored,
 			right: [{ _content: 'sendOnBehalfOf' }],
 			delegeteRights: SEND_READ_MAILS,
-			folderSelection: 'all_folders',
 		});
 		expect(batch.RevokeRightRequest).toEqual([
 			buildAdminRightEnvelope({ targetName: TARGET, granteeType: 'usr', granteeName: 'bob@example.com', right: 'sendAs' }),
@@ -338,7 +337,7 @@ describe('buildDelegateSaveBatch', () => {
 	});
 
 	it('grants the new folder permission over the old one when the rights option changes', () => {
-		const batch = save({ ...stored, delegeteRights: SEND_READ_MANAGE_MAILS, folderSelection: 'all_folders' });
+		const batch = save({ ...stored, delegeteRights: SEND_READ_MANAGE_MAILS });
 		expect(batch.RevokeRightRequest).toEqual([]);
 		expect(batch.GrantRightRequest).toEqual([]);
 		expect(batch.FolderActionRequest).toEqual([
@@ -347,7 +346,7 @@ describe('buildDelegateSaveBatch', () => {
 	});
 
 	it('revokes the folder grants when the new rights do not read folders', () => {
-		const batch = save({ ...stored, delegeteRights: SEND_MAILS_ONLY, folderSelection: 'all_folders' });
+		const batch = save({ ...stored, delegeteRights: SEND_MAILS_ONLY });
 		expect(batch.FolderActionRequest).toEqual([buildFolderRevoke({ id: '1', zid: 'g-1' })]);
 		expect(batch.RevokeRightRequest).toEqual([]);
 		expect(batch.GrantRightRequest).toEqual([]);
@@ -356,8 +355,7 @@ describe('buildDelegateSaveBatch', () => {
 	it('grants every right of a new delegate', () => {
 		const batch = buildDelegateSaveBatch({
 			original: undefined,
-			draft: { grantee, right: [{ _content: 'sendAs' }], delegeteRights: SEND_READ_MAILS, folderSelection: 'all_folders' },
-			selectedFolderIds: [],
+			draft: { grantee, right: [{ _content: 'sendAs' }], delegeteRights: SEND_READ_MAILS },
 			targetName: TARGET,
 		});
 		expect(batch.RevokeRightRequest).toEqual([]);
@@ -369,15 +367,14 @@ describe('buildDelegateSaveBatch', () => {
 		]);
 	});
 
-	it('grants the chosen folders when not all folders are shared', () => {
+	it('grants a new delegate that reads mail on all folders', () => {
 		const batch = buildDelegateSaveBatch({
 			original: undefined,
-			draft: { grantee, delegeteRights: READ_MAILS_ONLY, folderSelection: 'i_want_to_select' },
-			selectedFolderIds: ['2', '5'],
+			draft: { grantee, delegeteRights: READ_MAILS_ONLY },
 			targetName: TARGET,
 		});
 		expect(batch.FolderActionRequest).toEqual([
-			buildFolderGrant({ folderIds: '2,5', granteeType: 'usr', granteeName: 'bob@example.com', perm: 'r' }),
+			buildFolderGrant({ folderIds: '1', granteeType: 'usr', granteeName: 'bob@example.com', perm: 'r' }),
 		]);
 	});
 });
@@ -395,38 +392,20 @@ describe('isDelegateRightsComplete', () => {
 	const sendAs = [{ _content: 'sendAs' }];
 
 	it('needs a rights option', () => {
-		expect(isDelegateRightsComplete({}, [])).toBe(false);
+		expect(isDelegateRightsComplete({})).toBe(false);
 	});
 
 	it('needs a sending mode for the options that send', () => {
-		expect(isDelegateRightsComplete({ delegeteRights: SEND_MAILS_ONLY }, [])).toBe(false);
-		expect(isDelegateRightsComplete({ delegeteRights: SEND_MAILS_ONLY, right: sendAs }, [])).toBe(true);
+		expect(isDelegateRightsComplete({ delegeteRights: SEND_MAILS_ONLY })).toBe(false);
+		expect(isDelegateRightsComplete({ delegeteRights: SEND_MAILS_ONLY, right: sendAs })).toBe(true);
+		expect(isDelegateRightsComplete({ delegeteRights: SEND_READ_MANAGE_MAILS })).toBe(false);
+		expect(isDelegateRightsComplete({ delegeteRights: SEND_READ_MANAGE_MAILS, right: sendAs })).toBe(
+			true,
+		);
 	});
 
-	it('needs the folders for the options that read', () => {
-		expect(isDelegateRightsComplete({ delegeteRights: READ_MAILS_ONLY }, [])).toBe(false);
-		expect(
-			isDelegateRightsComplete({ delegeteRights: READ_MAILS_ONLY, folderSelection: 'all_folders' }, []),
-		).toBe(true);
-		expect(
-			isDelegateRightsComplete({ delegeteRights: MANAGE_NO_SEND, folderSelection: 'i_want_to_select' }, []),
-		).toBe(false);
-		expect(
-			isDelegateRightsComplete({ delegeteRights: MANAGE_NO_SEND, folderSelection: 'i_want_to_select' }, [
-				{ id: '2', selected: true },
-			]),
-		).toBe(true);
-	});
-
-	it('needs both for the options that send and read', () => {
-		expect(
-			isDelegateRightsComplete({ delegeteRights: SEND_READ_MANAGE_MAILS, folderSelection: 'all_folders' }, []),
-		).toBe(false);
-		expect(
-			isDelegateRightsComplete(
-				{ delegeteRights: SEND_READ_MANAGE_MAILS, folderSelection: 'all_folders', right: sendAs },
-				[],
-			),
-		).toBe(true);
+	it('needs nothing more for the options that only read: they share all folders', () => {
+		expect(isDelegateRightsComplete({ delegeteRights: READ_MAILS_ONLY })).toBe(true);
+		expect(isDelegateRightsComplete({ delegeteRights: MANAGE_NO_SEND })).toBe(true);
 	});
 });

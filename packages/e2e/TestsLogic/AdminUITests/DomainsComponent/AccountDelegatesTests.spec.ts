@@ -11,6 +11,8 @@ import { specialUsers } from '../../specialUsers';
 const target = specialUsers.delegateUser;
 const delegate = specialUsers.delegatedUser;
 const otherDelegate = specialUsers.secondDelegatedUser;
+// The value of "Shared folders" in the add-delegate wizard, as the console's translation has it.
+const ALL_FOLDERS = 'All Folders (it includes also folders that will be created later on)';
 
 const test = base.extend({
   adminPage: async ({ adminPage }, use) => {
@@ -165,26 +167,6 @@ test.describe('Admin. Account delegates tests. @AdminTests', { lock: 'delegate-u
       .toEqual({ folderPerm: undefined, sendRights: ['sendAs'] });
   });
 
-  test('ATC02-11-09. Several accounts can be picked from the suggestions in the simplified view', async ({
-    adminPage,
-    server,
-  }) => {
-    const tab = await openDelegatesTab(adminPage, server.domain);
-    await tab.pickAccountSuggestion(delegate);
-    await tab.pickAccountSuggestion(otherDelegate);
-    await tab.simplifiedRight('Read Only').click();
-    const sent = batchSent(adminPage);
-    await tab.addWithSelectedRightsButton.click();
-    await sent;
-
-    const api = delegatesApi(adminPage);
-    for (const account of [delegate, otherDelegate]) {
-      await expect
-        .poll(() => api.getDelegateGrants(target, account), `${account} should get Read Only`)
-        .toEqual({ folderPerm: 'r', sendRights: [] });
-    }
-  });
-
   test('ATC02-11-06. The wizard does not go on without a delegate', async ({
     adminPage,
     server,
@@ -221,18 +203,21 @@ test.describe('Admin. Account delegates tests. @AdminTests', { lock: 'delegate-u
     ).toBeEnabled();
   });
 
-  test('ATC02-11-08. The wizard shares all folders unless the admin chooses otherwise', async ({
-    adminPage,
-    server,
-  }) => {
+  test('ATC02-11-08. The wizard shares all folders', async ({ adminPage, server }) => {
     const tab = await openDelegatesTab(adminPage, server.domain);
     await tab.openAdvancedView();
     await tab.addNewButton.click();
     await tab.selectGrantee(delegate);
     await tab.nextButton.click();
     await tab.selectRights('Read Mails only (no rights to send mails)');
-    await expect(tab.allFoldersRadio, 'All folders should be chosen by default').toBeChecked();
+    await expect(tab.sharedFolders, 'The rights step should say all folders are shared').toHaveText(
+      ALL_FOLDERS,
+    );
+    await expect(tab.selectFoldersRadio, 'There should be no folder choice').toHaveCount(0);
     await tab.nextButton.click();
+    await expect(tab.sharedFolders, 'The summary should say all folders are shared').toHaveText(
+      ALL_FOLDERS,
+    );
     const sent = batchSent(adminPage);
     await tab.wizardAddButton.click();
     await sent;

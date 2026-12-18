@@ -52,7 +52,6 @@ function setupTest(contextOverrides: Record<string, unknown> = {}): void {
 			}}
 			contextOverrides={{
 				identitiesList: IDENTITIES,
-				folderList: [],
 				refetchGrants: vi.fn(),
 				...contextOverrides,
 			}}
@@ -109,15 +108,27 @@ describe('EditAccountDelegatesSection (browser)', () => {
 	it('advanced view shows the delegates table and opens the add-delegate wizard', async () => {
 		setupTest();
 
-		// label is inverted in the original UI: the simplified view shows
-		// "Switch to Simplified View" and clicking it opens the advanced view
-		await page.getByText('Switch to Simplified View').click();
+		await page.getByText('Switch to Advanced View').click();
 
 		await expect.element(page.getByText('DELEGATES')).toBeVisible();
 		await expect.element(page.getByText('Sharing Options')).toBeVisible();
 
 		await page.getByRole('button', { name: 'ADD NEW' }).click();
 		await expect.element(page.getByText('SELECT MODE')).toBeVisible();
+	});
+
+	it('each view links to the other one by its name', async () => {
+		setupTest();
+		const accountsInput = page.getByPlaceholder(/start typing an account/i);
+
+		await expect.element(accountsInput).toBeVisible();
+		await page.getByText('Switch to Advanced View').click();
+		await expect.element(page.getByRole('button', { name: 'ADD NEW' })).toBeVisible();
+		await expect.element(accountsInput).not.toBeInTheDocument();
+
+		await page.getByText('Switch to Simplified View').click();
+		await expect.element(accountsInput).toBeVisible();
+		await expect.element(page.getByRole('button', { name: 'ADD NEW' })).not.toBeInTheDocument();
 	});
 });
 
@@ -130,7 +141,7 @@ describe('EditAccountDelegatesSection advanced table (browser)', () => {
 	it('shows the empty state when there are no delegates', async () => {
 		setupTest({ identitiesList: [] });
 
-		await page.getByText('Switch to Simplified View').click();
+		await page.getByText('Switch to Advanced View').click();
 
 		await expect.element(page.getByText('This list is empty.')).toBeVisible();
 	});
@@ -138,7 +149,7 @@ describe('EditAccountDelegatesSection advanced table (browser)', () => {
 	it('keeps REMOVE and EDIT disabled until a delegate row is selected', async () => {
 		setupTest();
 
-		await page.getByText('Switch to Simplified View').click();
+		await page.getByText('Switch to Advanced View').click();
 
 		const removeButton = page.getByRole('button', { name: 'REMOVE' });
 		const editButton = page.getByRole('button', { name: 'EDIT' });
@@ -153,7 +164,7 @@ describe('EditAccountDelegatesSection advanced table (browser)', () => {
 	it('clears the selection once the selected delegate is removed', async () => {
 		setupTest();
 
-		await page.getByText('Switch to Simplified View').click();
+		await page.getByText('Switch to Advanced View').click();
 		await page.getByText('writer@example.com').click();
 		await page.getByRole('button', { name: 'REMOVE' }).click();
 
@@ -166,7 +177,7 @@ describe('EditAccountDelegatesSection advanced table (browser)', () => {
 		const refetchGrants = vi.fn();
 		setupTest({ refetchGrants });
 
-		await page.getByText('Switch to Simplified View').click();
+		await page.getByText('Switch to Advanced View').click();
 		await page.getByText('writer@example.com').click();
 		await page.getByRole('button', { name: 'REMOVE' }).click();
 
@@ -182,7 +193,7 @@ describe('EditAccountDelegatesSection advanced table (browser)', () => {
 	it('EDIT opens the wizard prefilled and saving it unchanged sends nothing', async () => {
 		setupTest();
 
-		await page.getByText('Switch to Simplified View').click();
+		await page.getByText('Switch to Advanced View').click();
 		await page.getByText('sender@example.com').click();
 		await page.getByRole('button', { name: 'EDIT' }).click();
 
@@ -211,7 +222,7 @@ describe('EditAccountDelegatesSection advanced table (browser)', () => {
 	it('EDIT sends one batch that swaps only the send right that changed', async () => {
 		setupTest();
 
-		await page.getByText('Switch to Simplified View').click();
+		await page.getByText('Switch to Advanced View').click();
 		await page.getByText('sender@example.com').click();
 		await page.getByRole('button', { name: 'EDIT' }).click();
 		await page.getByRole('button', { name: 'NEXT' }).click();
@@ -234,7 +245,7 @@ describe('EditAccountDelegatesSection advanced table (browser)', () => {
 		mockBatchService.mockResolvedValue({ Fault: [{ Reason: { Text: 'no such grant' } }] });
 		setupTest();
 
-		await page.getByText('Switch to Simplified View').click();
+		await page.getByText('Switch to Advanced View').click();
 		await page.getByText('sender@example.com').click();
 		await page.getByRole('button', { name: 'EDIT' }).click();
 		await page.getByRole('button', { name: 'NEXT' }).click();
@@ -251,7 +262,7 @@ describe('EditAccountDelegatesSection advanced table (browser)', () => {
 		mockBatchService.mockResolvedValue({ Fault: [{ Reason: { Text: 'no such grant' } }] });
 		setupTest();
 
-		await page.getByText('Switch to Simplified View').click();
+		await page.getByText('Switch to Advanced View').click();
 		await page.getByText('writer@example.com').click();
 		await page.getByRole('button', { name: 'REMOVE' }).click();
 
@@ -264,7 +275,7 @@ describe('EditAccountDelegatesSection advanced table (browser)', () => {
 		const identities = structuredClone(IDENTITIES);
 		setupTest({ identitiesList: identities });
 
-		await page.getByText('Switch to Simplified View').click();
+		await page.getByText('Switch to Advanced View').click();
 		await page.getByText('writer@example.com').click();
 		await page.getByRole('button', { name: 'EDIT' }).click();
 		await expect.element(page.getByText('Add user on Delegates List')).toBeVisible();
@@ -280,7 +291,7 @@ describe('EditAccountDelegatesSection advanced table (browser)', () => {
 		});
 		setupTest({ refetchGrants });
 
-		await page.getByText('Switch to Simplified View').click();
+		await page.getByText('Switch to Advanced View').click();
 		await page.getByRole('button', { name: 'ADD NEW' }).click();
 		await expect.element(page.getByText('SELECT MODE')).toBeVisible();
 
@@ -328,7 +339,7 @@ describe('EditAccountDelegatesSection advanced table (browser)', () => {
 		});
 		setupTest();
 
-		await page.getByText('Switch to Simplified View').click();
+		await page.getByText('Switch to Advanced View').click();
 		await page.getByRole('button', { name: 'ADD NEW' }).click();
 		const nextButton = page.getByRole('button', { name: 'NEXT' });
 		await expect.element(nextButton).toBeDisabled();
@@ -343,7 +354,7 @@ describe('EditAccountDelegatesSection advanced table (browser)', () => {
 	it('keeps NEXT disabled until a sending mode is chosen for a send option', async () => {
 		setupTest();
 
-		await page.getByText('Switch to Simplified View').click();
+		await page.getByText('Switch to Advanced View').click();
 		await page.getByText('writer@example.com').click();
 		await page.getByRole('button', { name: 'EDIT' }).click();
 		await page.getByRole('button', { name: 'NEXT' }).click();
@@ -359,14 +370,16 @@ describe('EditAccountDelegatesSection advanced table (browser)', () => {
 	it('shares all folders when a read option is chosen', async () => {
 		setupTest();
 
-		await page.getByText('Switch to Simplified View').click();
+		await page.getByText('Switch to Advanced View').click();
 		await page.getByText('sender@example.com').click();
 		await page.getByRole('button', { name: 'EDIT' }).click();
 		await page.getByRole('button', { name: 'NEXT' }).click();
 		await page.getByText('What rights will the delegate have?').click();
 		await page.getByText('Read Mails only (no rights to send mails)').click();
 
-		await expect.element(page.getByRole('radio', { name: /^All Folders/ })).toBeChecked();
+		await expect
+			.element(page.getByRole('group', { name: 'Shared folders' }).getByRole('definition'))
+			.toHaveTextContent('All Folders ( it includes also folders that will be created later on)');
 		await expect.element(page.getByRole('button', { name: 'NEXT' })).toBeEnabled();
 	});
 
@@ -374,7 +387,7 @@ describe('EditAccountDelegatesSection advanced table (browser)', () => {
 		mockBatchService.mockReturnValue(new Promise(() => {}));
 		setupTest();
 
-		await page.getByText('Switch to Simplified View').click();
+		await page.getByText('Switch to Advanced View').click();
 		await page.getByText('sender@example.com').click();
 		await page.getByRole('button', { name: 'EDIT' }).click();
 		await page.getByRole('button', { name: 'NEXT' }).click();
@@ -390,7 +403,7 @@ describe('EditAccountDelegatesSection advanced table (browser)', () => {
 	it('CANCEL closes the wizard and BACK returns to the previous step', async () => {
 		setupTest();
 
-		await page.getByText('Switch to Simplified View').click();
+		await page.getByText('Switch to Advanced View').click();
 		await page.getByText('sender@example.com').click();
 		await page.getByRole('button', { name: 'EDIT' }).click();
 		await expect.element(page.getByText('SELECT MODE')).toBeVisible();

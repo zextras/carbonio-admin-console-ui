@@ -23,13 +23,13 @@ type AddDelegateWizardProps = {
 /** The three-step add-delegate wizard (mode, rights, confirm). */
 export const AddDelegateWizard = ({ onCancel, onAdd, isSaving }: AddDelegateWizardProps) => {
 	const [t] = useTranslation();
-	const { deligateDetail, folderList } = useAccountForm();
+	const { deligateDetail } = useAccountForm();
 
 	const { CancelButton, EmptyPrevButton, NextButton, PrevButton, AddButton } =
 		createWizardStepButtons(t, onCancel, onAdd, isSaving);
 
 	const delegateChosen = isDelegateChosen(deligateDetail);
-	const rightsComplete = isDelegateRightsComplete(deligateDetail, folderList);
+	const rightsComplete = isDelegateRightsComplete(deligateDetail);
 
 	const wizardSteps = [
 		{

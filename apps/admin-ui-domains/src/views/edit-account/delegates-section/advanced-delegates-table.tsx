@@ -50,7 +50,7 @@ export const AdvancedDelegatesTable = ({
 }: AdvancedDelegatesTableProps) => {
 	const [t] = useTranslation();
 	const createSnackbar = useSnackbar();
-	const { form, folderList, deligateDetail, setDeligateDetail } = useAccountForm();
+	const { form, deligateDetail, setDeligateDetail } = useAccountForm();
 	const accountDetail = useSelector(form.store, (s) => s.values as Record<string, any>);
 	const batchDelegates = useBatchDelegates(accountDetail?.zimbraId);
 
@@ -84,8 +84,6 @@ export const AdvancedDelegatesTable = ({
 		// A copy: the loaded delegates belong to the grants query and stay as loaded.
 		setDeligateDetail({
 			...selectedDelegate,
-			// No folder choice yet for a delegate without folders: a read option defaults it.
-			folderSelection: selectedDelegate.folder?.length ? 'all_folders' : undefined,
 			delegeteRights: getRightsFromGrant(
 				selectedDelegate.folder?.[0]?.perm,
 				!!selectedDelegate.right?.length,
@@ -105,7 +103,6 @@ export const AdvancedDelegatesTable = ({
 		const batch = buildDelegateSaveBatch({
 			original: selectedDelegate,
 			draft: { grantee: selectedDelegate.grantee },
-			selectedFolderIds: [],
 			targetName: accountDetail?.zimbraMailDeliveryAddress,
 		});
 		if (isEmptyBatch(batch)) {
@@ -139,7 +136,6 @@ export const AdvancedDelegatesTable = ({
 		const batch = buildDelegateSaveBatch({
 			original: editedDelegate,
 			draft: deligateDetail,
-			selectedFolderIds: folderList.filter((entry: any) => entry.selected).map((entry: any) => entry.id),
 			targetName: accountDetail?.zimbraMailDeliveryAddress,
 		});
 		const onSaved = (): void => {

@@ -68,7 +68,7 @@ export const EditAccountDelegatesSection = () => {
               onClick={(): void => setIsSimplified(true)}
               style={{ cursor: 'pointer' }}
             >
-              {t('account_details.switch_advanced', 'Switch to Advanced View')}
+              {t('account_details.switch_simplified', 'Switch to Simplified View')}
             </ds-text>
           )}
           {isSimplified && (
@@ -80,7 +80,7 @@ export const EditAccountDelegatesSection = () => {
               onClick={(): void => setIsSimplified(false)}
               style={{ cursor: 'pointer' }}
             >
-              {t('account_details.switch_simplified', 'Switch to Simplified View')}
+              {t('account_details.switch_advanced', 'Switch to Advanced View')}
             </ds-text>
           )}
         </Row>
