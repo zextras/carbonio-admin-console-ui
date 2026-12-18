@@ -26,44 +26,36 @@ describe('get-global-login-as-enabled', () => {
     vi.clearAllMocks();
   });
 
-  it('returns true when response content is missing', () => {
-    expect(parseGlobalLoginAsEnabled({ Body: { response: {} } })).toBe(true);
+  it('returns false (default disabled) when response content is missing', () => {
+    expect(parseGlobalLoginAsEnabled({ Body: { response: {} } })).toBe(false);
   });
 
-  it('returns true when values entry is missing', () => {
-    const response = makeSoapResponse({
-      ok: true,
-      response: {},
-    });
-
-    expect(parseGlobalLoginAsEnabled(response)).toBe(true);
-  });
-
-  it('returns false when value is false', () => {
-    const response = makeSoapResponse({
-      ok: true,
-      response: { values: [{ attribute: 'enableLoginAs', value: false }] },
-    });
-
-    expect(parseGlobalLoginAsEnabled(response)).toBe(false);
-  });
-
-  it('returns false when inheritedValue is false', () => {
-    const response = makeSoapResponse({
-      ok: true,
-      response: { values: [{ attribute: 'enableLoginAs', inheritedValue: false }] },
-    });
-
-    expect(parseGlobalLoginAsEnabled(response)).toBe(false);
-  });
-
-  it('returns true when value and inheritedValue are true', () => {
-    const response = makeSoapResponse({
-      ok: true,
-      response: { values: [{ attribute: 'enableLoginAs', value: true, inheritedValue: true }] },
-    });
-
-    expect(parseGlobalLoginAsEnabled(response)).toBe(true);
+  it.each([
+    { scenario: 'values entry is missing (default disabled)', response: {}, expected: false },
+    {
+      scenario: 'value is true',
+      response: { values: [{ attribute: 'loginAsUserDisabled', value: true }] },
+      expected: false,
+    },
+    {
+      scenario: 'only inheritedValue is true',
+      response: { values: [{ attribute: 'loginAsUserDisabled', inheritedValue: true }] },
+      expected: false,
+    },
+    {
+      scenario: 'only inheritedValue is false',
+      response: { values: [{ attribute: 'loginAsUserDisabled', inheritedValue: false }] },
+      expected: true,
+    },
+    {
+      scenario: 'value is false, overriding inheritedValue',
+      response: {
+        values: [{ attribute: 'loginAsUserDisabled', value: false, inheritedValue: true }],
+      },
+      expected: true,
+    },
+  ])('returns $expected when $scenario', ({ response, expected }) => {
+    expect(parseGlobalLoginAsEnabled(makeSoapResponse({ ok: true, response }))).toBe(expected);
   });
 
   it('throws when SOAP response contains a fault', async () => {
@@ -76,11 +68,11 @@ describe('get-global-login-as-enabled', () => {
     await expect(getGlobalLoginAsEnabled()).rejects.toThrow('Service error');
   });
 
-  it('requests global enableLoginAs attribute', async () => {
+  it('requests global loginAsUserDisabled attribute', async () => {
     mockPostSoapFetchRequest.mockResolvedValue(
       makeSoapResponse({
         ok: true,
-        response: { values: [{ attribute: 'enableLoginAs', value: true }] },
+        response: { values: [{ attribute: 'loginAsUserDisabled', value: false }] },
       }),
     );
 
@@ -92,7 +84,7 @@ describe('get-global-login-as-enabled', () => {
         module: 'ZxConfig',
         action: 'global',
         command: 'get',
-        attribute: 'enableLoginAs',
+        attribute: 'loginAsUserDisabled',
       }),
       'zextras',
     );
