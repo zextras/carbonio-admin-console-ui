@@ -17,7 +17,7 @@ import {
   setupBrowserTest,
 } from 'admin-ui-test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 
 import { CONFIGURATION_BACKUP } from '../../../../constants';
 import { ServersList } from '../backup-servers-list';
@@ -36,7 +36,11 @@ const SERVER_2 = {
   a: [{ n: 'description', _content: 'Mail server 2' }],
 };
 
-function buildBackupServerEntry(serverId: string, overrides?: Record<string, unknown>) {
+function buildBackupServerEntry(
+  serverId: string,
+  overrides?: Record<string, unknown>,
+  properties?: Record<string, unknown>,
+) {
   return {
     [serverId]: {
       ZxBackup: {
@@ -59,8 +63,9 @@ function buildBackupServerEntry(serverId: string, overrides?: Record<string, unk
         },
         properties: {
           backup_initialized: true,
-          available_space_for_metadata: 1073741824,
-          available_space_for_blobs: 5368709120,
+          available_space_for_metadata: 1024,
+          available_space_for_blobs: 5120,
+          ...properties,
         },
       },
     },
@@ -258,6 +263,120 @@ describe('ServersList', () => {
 
       await expect.element(page.getByText('1.0 GB')).toBeVisible();
       await expect.element(page.getByText('5.0 GB')).toBeVisible();
+    });
+
+    it('should display "N/A" in the regular color only for backup space when blobs are on object storage', async () => {
+      queryClient.setQueryData(['all-servers'], [SERVER_1]);
+      queryClient.setQueryData(['backup-servers'], {
+        backupModuleEnable: true,
+        backupServerList: [
+          buildBackupServerEntry(
+            'server-1',
+            {
+              backupArchivingStore: {
+                value: { storeType: 'S3', bucketConfigurationId: 'bucket-1' },
+              },
+            },
+            { available_space_for_blobs: 8796093022207 },
+          ),
+        ],
+        isBackupModuleLicensed: true,
+      });
+
+      await setupBrowserTest(<ServersList />, { queryClient });
+
+      await expect.element(page.getByText('N/A')).toBeVisible();
+      await expect.element(page.getByText('N/A')).toHaveProperty('color', 'gray0');
+      await expect.element(page.getByText('1.0 GB')).toBeVisible();
+    });
+
+    it('should display "N/A" in the error color when both available and total space are 0', async () => {
+      queryClient.setQueryData(['all-servers'], [SERVER_1]);
+      queryClient.setQueryData(['backup-servers'], {
+        backupModuleEnable: true,
+        backupServerList: [
+          buildBackupServerEntry('server-1', undefined, {
+            available_space_for_blobs: 0,
+            total_space_for_blobs: 0,
+          }),
+        ],
+        isBackupModuleLicensed: true,
+      });
+
+      await setupBrowserTest(<ServersList />, { queryClient });
+
+      await expect.element(page.getByText('N/A')).toBeVisible();
+      await expect.element(page.getByText('N/A')).toHaveProperty('color', 'error');
+      await expect.element(page.getByText('1.0 GB')).toBeVisible();
+    });
+
+    it('should display "N/A" in the error color for metadata space when its available and total space are 0', async () => {
+      queryClient.setQueryData(['all-servers'], [SERVER_1]);
+      queryClient.setQueryData(['backup-servers'], {
+        backupModuleEnable: true,
+        backupServerList: [
+          buildBackupServerEntry('server-1', undefined, {
+            available_space_for_metadata: 0,
+            total_space_for_metadata: 0,
+            total_space_for_blobs: 10240,
+          }),
+        ],
+        isBackupModuleLicensed: true,
+      });
+
+      await setupBrowserTest(<ServersList />, { queryClient });
+
+      await expect.element(page.getByText('N/A')).toBeVisible();
+      await expect.element(page.getByText('N/A')).toHaveProperty('color', 'error');
+      await expect.element(page.getByText('5.0 GB')).toBeVisible();
+    });
+
+    it('should show the store type in the backup space tooltip when blobs are on object storage', async () => {
+      queryClient.setQueryData(['all-servers'], [SERVER_1]);
+      queryClient.setQueryData(['backup-servers'], {
+        backupModuleEnable: true,
+        backupServerList: [
+          buildBackupServerEntry(
+            'server-1',
+            {
+              backupArchivingStore: {
+                value: { storeType: 'S3', bucketConfigurationId: 'bucket-1' },
+              },
+            },
+            { available_space_for_blobs: 8796093022207 },
+          ),
+        ],
+        isBackupModuleLicensed: true,
+      });
+
+      await setupBrowserTest(<ServersList />, { queryClient });
+
+      await userEvent.hover(page.getByText('N/A'));
+      await expect.element(page.getByText('S3')).toBeVisible();
+    });
+
+    it('should show the local path in the metadata space tooltip when blobs are on object storage', async () => {
+      queryClient.setQueryData(['all-servers'], [SERVER_1]);
+      queryClient.setQueryData(['backup-servers'], {
+        backupModuleEnable: true,
+        backupServerList: [
+          buildBackupServerEntry(
+            'server-1',
+            {
+              backupArchivingStore: {
+                value: { storeType: 'S3', bucketConfigurationId: 'bucket-1' },
+              },
+            },
+            { available_space_for_blobs: 8796093022207 },
+          ),
+        ],
+        isBackupModuleLicensed: true,
+      });
+
+      await setupBrowserTest(<ServersList />, { queryClient });
+
+      await userEvent.hover(page.getByText('1.0 GB'));
+      await expect.element(page.getByText('/opt/zextras/backup')).toBeVisible();
     });
   });
 
