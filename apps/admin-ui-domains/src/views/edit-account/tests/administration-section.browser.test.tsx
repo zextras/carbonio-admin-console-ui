@@ -18,6 +18,7 @@ const mockRemoveDistributionListMember = vi.hoisted(() => vi.fn());
 const mockGetLoginAs = vi.hoisted(() => vi.fn());
 const mockAddLoginAs = vi.hoisted(() => vi.fn());
 const mockDeleteLoginAs = vi.hoisted(() => vi.fn());
+const mockGetGlobalLoginAsEnabled = vi.hoisted(() => vi.fn());
 
 vi.mock('../../../services/get-account-membership', () => ({
   getAccountMembershipRequest: mockGetAccountMembershipRequest,
@@ -33,6 +34,10 @@ vi.mock('../../../services/login-as', () => ({
   getLoginAs: mockGetLoginAs,
   addLoginAs: mockAddLoginAs,
   deleteLoginAs: mockDeleteLoginAs,
+}));
+vi.mock('../../../services/get-global-login-as-enabled', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../services/get-global-login-as-enabled')>()),
+  getGlobalLoginAsEnabled: mockGetGlobalLoginAsEnabled,
 }));
 vi.mock('@zextras/ui-shared', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@zextras/ui-shared')>()),
@@ -199,6 +204,7 @@ describe('EditAccountAdministrationSection (browser)', () => {
     mockGetLoginAs.mockResolvedValue(false);
     mockAddLoginAs.mockResolvedValue(undefined);
     mockDeleteLoginAs.mockResolvedValue(undefined);
+    mockGetGlobalLoginAsEnabled.mockResolvedValue(true);
   });
 
   it('stages the Login as user change for confirmation through Save', async () => {
@@ -210,8 +216,72 @@ describe('EditAccountAdministrationSection (browser)', () => {
     await loginAsSwitch.click();
 
     await expect.element(loginAsSwitch).toBeChecked();
+    // one call on mount, one before the toggle
+    expect(mockGetGlobalLoginAsEnabled).toHaveBeenCalledTimes(2);
     expect(mockAddLoginAs).not.toHaveBeenCalled();
     expect(mockDeleteLoginAs).not.toHaveBeenCalled();
+  });
+
+  it('re-checks the global parameter on every Login as user toggle', async () => {
+    setupTest();
+
+    const loginAsSwitch = page.getByRole('switch', { name: LOGIN_AS_USER_LABEL });
+    await expect.element(loginAsSwitch).toBeEnabled();
+    await loginAsSwitch.click();
+    await expect.element(loginAsSwitch).toBeChecked();
+    await expect.element(loginAsSwitch).toBeEnabled();
+    await loginAsSwitch.click();
+    await expect.element(loginAsSwitch).not.toBeChecked();
+
+    // one call on mount, one before each toggle
+    expect(mockGetGlobalLoginAsEnabled).toHaveBeenCalledTimes(3);
+  });
+
+  it('fetches the global parameter when the section opens even if it is cached', async () => {
+    setupTest();
+
+    await expect.poll(() => mockGetGlobalLoginAsEnabled.mock.calls.length).toBe(1);
+    await expect
+      .element(page.getByRole('switch', { name: LOGIN_AS_USER_LABEL }))
+      .toBeVisible();
+  });
+
+  it('hides Login as user when the parameter fetched on open is disabled', async () => {
+    mockGetGlobalLoginAsEnabled.mockResolvedValue(false);
+    setupTest();
+
+    await expect.poll(() => mockGetGlobalLoginAsEnabled.mock.calls.length).toBe(1);
+    await expect
+      .element(page.getByRole('switch', { name: LOGIN_AS_USER_LABEL }))
+      .not.toBeInTheDocument();
+  });
+
+  it('does not toggle and hides Login as user when it was disabled globally meanwhile', async () => {
+    mockGetGlobalLoginAsEnabled.mockResolvedValueOnce(true).mockResolvedValue(false);
+    setupTest();
+
+    const loginAsSwitch = page.getByRole('switch', { name: LOGIN_AS_USER_LABEL });
+    await expect.element(loginAsSwitch).toBeEnabled();
+    await loginAsSwitch.click();
+
+    await expect
+      .element(page.getByText('"Login as user" has been disabled globally'))
+      .toBeVisible();
+    await expect.element(loginAsSwitch).not.toBeInTheDocument();
+  });
+
+  it('does not toggle Login as user when the global parameter check fails', async () => {
+    mockGetGlobalLoginAsEnabled
+      .mockResolvedValueOnce(true)
+      .mockRejectedValue(new Error('Service error'));
+    setupTest();
+
+    const loginAsSwitch = page.getByRole('switch', { name: LOGIN_AS_USER_LABEL });
+    await expect.element(loginAsSwitch).toBeEnabled();
+    await loginAsSwitch.click();
+
+    await expect.element(page.getByText('Service error')).toBeVisible();
+    await expect.element(loginAsSwitch).not.toBeChecked();
   });
 
   it('hides and clears Login as user when the last admin role is removed', async () => {
@@ -282,7 +352,8 @@ describe('EditAccountAdministrationSection (browser)', () => {
       .not.toBeInTheDocument();
   });
 
-  it('hides Login as user when global enableLoginAs is false', async () => {
+  it('hides Login as user when global loginAsUserDisabled is true', async () => {
+    mockGetGlobalLoginAsEnabled.mockResolvedValue(false);
     const queryClient = getQueryClient();
     queryClient.setQueryData(['advanced-supported'], { supported: true });
     queryClient.setQueryData(['account', 'settings'], {
