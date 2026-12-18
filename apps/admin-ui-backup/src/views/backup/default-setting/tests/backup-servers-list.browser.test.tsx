@@ -280,6 +280,25 @@ describe('ServersList', () => {
       await expect.element(page.getByText('5.0 GB')).toBeVisible();
     });
 
+    it('should display used and total space when the total is sent', async () => {
+      queryClient.setQueryData(['all-servers'], [SERVER_1]);
+      queryClient.setQueryData(['backup-servers'], {
+        backupModuleEnable: true,
+        backupServerList: [
+          buildBackupServerEntry('server-1', undefined, {
+            total_space_for_metadata: 4096,
+            total_space_for_blobs: 10240,
+          }),
+        ],
+        isBackupModuleLicensed: true,
+      });
+
+      await setupBrowserTest(<ServersList />, { queryClient });
+
+      await expect.element(page.getByText('3.0 GB / 4.0 GB')).toBeVisible();
+      await expect.element(page.getByText('5.0 GB / 10.0 GB')).toBeVisible();
+    });
+
     it('should display "N/A" in the regular color only for backup space when blobs are on object storage', async () => {
       queryClient.setQueryData(['all-servers'], [SERVER_1]);
       queryClient.setQueryData(['backup-servers'], {
@@ -343,7 +362,7 @@ describe('ServersList', () => {
 
       await expect.element(page.getByText('N/A')).toBeVisible();
       await expect.element(page.getByText('N/A')).toHaveProperty('color', 'error');
-      await expect.element(page.getByText('5.0 GB')).toBeVisible();
+      await expect.element(page.getByText('5.0 GB / 10.0 GB')).toBeVisible();
     });
 
     it('should show the store type in the backup space tooltip when blobs are on object storage', async () => {

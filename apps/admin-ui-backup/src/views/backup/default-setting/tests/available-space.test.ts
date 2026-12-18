@@ -6,34 +6,45 @@
 import { describe, expect, it } from 'vitest';
 
 import type { BackupArchivingStore, GetServerResponse } from '../../../../../types';
-import { formatAvailableSpace, getBackupSpaceTooltip } from '../available-space';
+import { formatSpaceUsage, getBackupSpaceTooltip } from '../available-space';
 
-describe('formatAvailableSpace', () => {
+describe('formatSpaceUsage', () => {
   it.each([
-    [512, '512.0 MB'],
-    [512000, '500.0 GB'],
-    [2 * 1024 ** 2, '2.0 TB'],
-    [2 * 1024 ** 3, '2.0 PB'],
-    [2 * 1024 ** 4, '2.0 EB'],
-    [8796093022207, 'N/A'],
-  ])('should format %s MB as %s', (spaceInMB, expected) => {
-    expect(formatAvailableSpace(spaceInMB, spaceInMB, 'N/A')).toBe(expected);
+    [512, 1024, '512.0 MB / 1.0 GB'],
+    [512000, 1024000, '500.0 GB / 1000.0 GB'],
+    [1024 ** 2, 2 * 1024 ** 2, '1.0 TB / 2.0 TB'],
+    [1024 ** 3, 2 * 1024 ** 3, '1.0 PB / 2.0 PB'],
+    [1024 ** 4, 2 * 1024 ** 4, '1.0 EB / 2.0 EB'],
+  ])('should format %s MB free of %s MB as %s', (spaceInMB, totalSpaceInMB, expected) => {
+    expect(formatSpaceUsage(spaceInMB, totalSpaceInMB, 'N/A')).toBe(expected);
   });
 
-  it('should return "0 GB" when the disk is full', () => {
-    expect(formatAvailableSpace(0, 1024, 'N/A')).toBe('0 GB');
+  it('should return the label when space is unlimited', () => {
+    expect(formatSpaceUsage(8796093022207, 8796093022207, 'N/A')).toBe('N/A');
+  });
+
+  it('should show used space equal to total when the disk is full', () => {
+    expect(formatSpaceUsage(0, 1024, 'N/A')).toBe('1.0 GB / 1.0 GB');
+  });
+
+  it('should show "0 GB" used when the disk is empty', () => {
+    expect(formatSpaceUsage(1024, 1024, 'N/A')).toBe('0 GB / 1.0 GB');
+  });
+
+  it('should show only the available space when the total is not sent', () => {
+    expect(formatSpaceUsage(512000, undefined, 'N/A')).toBe('500.0 GB');
   });
 
   it('should return "0 GB" when space is 0 and the total is not sent', () => {
-    expect(formatAvailableSpace(0, undefined, 'N/A')).toBe('0 GB');
+    expect(formatSpaceUsage(0, undefined, 'N/A')).toBe('0 GB');
   });
 
   it('should return undefined when both space and total are 0', () => {
-    expect(formatAvailableSpace(0, 0, 'N/A')).toBeUndefined();
+    expect(formatSpaceUsage(0, 0, 'N/A')).toBeUndefined();
   });
 
   it('should return undefined when space is missing', () => {
-    expect(formatAvailableSpace(undefined, 1024, 'N/A')).toBeUndefined();
+    expect(formatSpaceUsage(undefined, 1024, 'N/A')).toBeUndefined();
   });
 });
 

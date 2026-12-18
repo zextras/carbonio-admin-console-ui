@@ -14,15 +14,21 @@ function isUnlimitedSpace(spaceInMB: number): boolean {
   return spaceInMB >= UNLIMITED_SPACE_MB;
 }
 
-export function formatAvailableSpace(
+function formatMB(spaceInMB: number): string {
+  return spaceInMB === 0 ? '0 GB' : bytesToSize(spaceInMB * BYTES_PER_MB);
+}
+
+export function formatSpaceUsage(
   spaceInMB: number | undefined,
   totalSpaceInMB: number | undefined,
   notApplicableLabel: string,
 ): string | undefined {
   if (spaceInMB === undefined) return undefined;
-  if (spaceInMB === 0) return totalSpaceInMB === 0 ? undefined : '0 GB';
+  if (spaceInMB === 0 && totalSpaceInMB === 0) return undefined;
   if (isUnlimitedSpace(spaceInMB)) return notApplicableLabel;
-  return bytesToSize(spaceInMB * BYTES_PER_MB);
+  if (!totalSpaceInMB) return formatMB(spaceInMB);
+  const usedSpaceInMB = Math.max(totalSpaceInMB - spaceInMB, 0);
+  return `${formatMB(usedSpaceInMB)} / ${formatMB(totalSpaceInMB)}`;
 }
 
 export function getBackupSpaceTooltip({
