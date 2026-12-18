@@ -1,3 +1,9 @@
+## [0.42.1](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.42.0...v0.42.1) (2026-12-18)
+
+### Bug Fixes
+
+* CO-5055 feature flag name renamed with loginAsUserDisabled ([#1471](https://github.com/zextras/carbonio-admin-console-ui/issues/1471)) ([abb7066](https://github.com/zextras/carbonio-admin-console-ui/commit/abb706662050d2797f2637ae02ff4e6c1139474c))
+
 ## [0.42.0](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.41.2...v0.42.0) (2026-12-18)
 
 ### Features
