@@ -1,3 +1,9 @@
+## [0.42.0](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.41.2...v0.42.0) (2026-12-18)
+
+### Features
+
+* distribution list data table integrate ([#1463](https://github.com/zextras/carbonio-admin-console-ui/issues/1463)) ([9e3aa23](https://github.com/zextras/carbonio-admin-console-ui/commit/9e3aa2350de382f5e314a323fb03b29292223765))
+
 ## [0.41.2](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.41.1...v0.41.2) (2026-12-16)
 
 ### Bug Fixes
