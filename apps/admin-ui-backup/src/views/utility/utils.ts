@@ -5,7 +5,7 @@
  */
 
 export const bytesToSize = (bytes: number): string => {
-  const sizes: string[] = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+  const sizes: string[] = ['Bytes', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB'];
   if (bytes === 0) return 'n/a';
   const i: number = Number.parseInt(Math.floor(Math.log(bytes) / Math.log(1024)).toString(), 10);
   if (i === 0) return `${bytes} ${sizes[i]}`;

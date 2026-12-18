@@ -24,7 +24,7 @@ import type {
   TableHeader,
 } from '../../../../types';
 import { CONFIGURATION_BACKUP } from '../../../constants';
-import { bytesToSize } from '../../utility/utils';
+import { formatSpaceUsage, getBackupSpaceTooltip } from './available-space';
 import { SpaceCell, StatusText, TooltipText } from './backup-servers-list-cells';
 
 type ClickableRowProps = {
@@ -97,13 +97,13 @@ const BackupServersListTable = ({ serverList }: BackupServersListTableProps) => 
     {
       id: 'metadata_space',
       label: t('label.metadata_space', 'Metadata Space'),
-      width: '10%',
+      width: '12.5%',
       bold: true,
     },
     {
       id: 'backup_space',
       label: t('label.backup_space', 'Backup Space'),
-      width: '10%',
+      width: '12.5%',
       bold: true,
     },
   ];
@@ -248,15 +248,18 @@ export const ServersList = () => {
       const smartScan = getSmartScanStatus(smartScanStartup ?? false, backupSmartScan ?? false);
       const smartScanTooltip =
         backupServer?.attributes?.backupSmartScanScheduler?.value['cron-pattern'];
-      const availableMetadataSpace = backupServer?.properties?.available_space_for_metadata
-        ? bytesToSize(backupServer?.properties?.available_space_for_metadata)
-        : '0 GB';
-      const availableBackupSpace = backupServer?.properties?.available_space_for_blobs
-        ? bytesToSize(backupServer?.properties?.available_space_for_blobs)
-        : '0 GB';
-      const availableBackupSpaceTooltip = backupServer?.properties?.available_space_for_blobs
-        ? backupServer?.attributes?.ZxBackup_DestPath?.value
-        : undefined;
+      const naLabel = t('label.na', 'N/A');
+      const availableMetadataSpace = formatSpaceUsage(
+        backupServer?.properties?.available_space_for_metadata,
+        backupServer?.properties?.total_space_for_metadata,
+        naLabel,
+      );
+      const availableBackupSpace = formatSpaceUsage(
+        backupServer?.properties?.available_space_for_blobs,
+        backupServer?.properties?.total_space_for_blobs,
+        naLabel,
+      );
+      const availableBackupSpaceTooltip = getBackupSpaceTooltip(backupServer);
       const availableMetadataSpaceTooltip = backupServer?.attributes?.ZxBackup_DestPath?.value;
       return {
         backupAtStartup,
