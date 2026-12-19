@@ -166,24 +166,28 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
     });
   });
 
-  test('ATC02-02-10. Details: Set Max mailbox quota for the Mails in GB. @AdminTests', async ({adminPage}) => {
-    test.fail(true, 'No Mailbox Quota in Details list in Domain side menu');
-    const menu = domainsSideMenu(adminPage);
-    // The Details entries come with one render: once General Settings shows, Mailbox Quota would show too.
-    await expect(menu.generalSettingsItem, 'The Details list should be shown').toBeVisible();
-    // Known failure: the entry is missing, so fail at once instead of waiting 20 s for it.
-    await expect(menu.mailboxQuotaItem, 'Mailbox Quota should be in the Details list').toBeVisible({
-      timeout: KnownIssueTimeout,
+  // Once the known issue is fixed, this saves the quota of the test domain, which the Domain Storage Quota
+  // tests in DomainsTests change too.
+  test.describe('Mailbox quota', {lock: 'domain-quota'}, () => {
+    test('ATC02-02-10. Details: Set Max mailbox quota for the Mails in GB. @AdminTests', async ({adminPage}) => {
+      test.fail(true, 'No Mailbox Quota in Details list in Domain side menu');
+      const menu = domainsSideMenu(adminPage);
+      // The Details entries come with one render: once General Settings shows, Mailbox Quota would show too.
+      await expect(menu.generalSettingsItem, 'The Details list should be shown').toBeVisible();
+      // Known failure: the entry is missing, so fail at once instead of waiting 20 s for it.
+      await expect(menu.mailboxQuotaItem, 'Mailbox Quota should be in the Details list').toBeVisible({
+        timeout: KnownIssueTimeout,
+      });
+      await menu.mailboxQuotaItem.click();
+      const quota = domainsDetailsMailboxQuota(adminPage);
+      await quota.maxMailboxQuotaForTheMailsGbInput.fill(GBNumber);
+      await quota.saveButton.click();
+      await waitForNotificationHidden(adminPage);
+      // The saved value, as the console loads it again, not the one still typed in the field.
+      await adminPage.reload();
+      await menu.mailboxQuotaItem.click();
+      await expect(quota.maxMailboxQuotaForTheMailsGbInput, 'The saved quota should be shown').toHaveValue(GBNumber);
     });
-    await menu.mailboxQuotaItem.click();
-    const quota = domainsDetailsMailboxQuota(adminPage);
-    await quota.maxMailboxQuotaForTheMailsGbInput.fill(GBNumber);
-    await quota.saveButton.click();
-    await waitForNotificationHidden(adminPage);
-    // The saved value, as the console loads it again, not the one still typed in the field.
-    await adminPage.reload();
-    await menu.mailboxQuotaItem.click();
-    await expect(quota.maxMailboxQuotaForTheMailsGbInput, 'The saved quota should be shown').toHaveValue(GBNumber);
   });
 
   test('ATC02-02-11. Verify "Authentication" header title should be visible @shallow', async ({adminPage}) => {

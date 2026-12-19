@@ -63,7 +63,7 @@ Each run also runs two steps of its own: the `setup` project ensures the test do
 | `privacy-toggles` | `Privacy` | three server-wide privacy settings |
 | `spam-prefix` | `MTAComponentFirst` | the spam subject prefix |
 | `delegate-users` | `Mailbox Delegation tests` in `DomainsTests`, `AccountDelegatesTests`, ATC02-06-08 in `DomainsDelegatedAdminsTests` | accounts test198, test199 and test197 |
-| `domain-quota` | `Domain Storage Quota tests` in `DomainsTests` | the quota of the test domain |
+| `domain-quota` | `Domain Storage Quota tests` in `DomainsTests`, ATC02-02-10 in `DomainsDetailsTests` | the quota of the test domain |
 | `custom-cos` | `COSComponent` and `COSListTests` | the custom COSes, which both files delete |
 | `default-cos-save-to-sent` | ATC05-02-24 in `COSComponent` and ATC02-04-07 in `DomainsTests` | Save to sent in the default COS |
 | `domain-delegation` | ATC02-06-02 and ATC02-06-07 in `DomainsDelegatedAdminsTests` | none: two delegation initialisations at once get each other's reply from the server |
