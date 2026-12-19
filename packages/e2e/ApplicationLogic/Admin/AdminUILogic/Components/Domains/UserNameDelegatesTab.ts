@@ -52,7 +52,7 @@ export function userNameDelegatesTab(page: Page) {
   }
 
   // Advanced view, opened from the simplified one.
-  const switchViewLink = dialog.getByText('Switch to Advanced View', {exact: true});
+  const switchViewButton = dialog.getByRole('button', {name: 'Switch to Advanced View', exact: true});
   const delegatesTable = dialog.getByRole('table', {name: 'Delegates', exact: true});
   const advancedRow = (userName: string) => delegatesTable.getByRole('row').filter({hasText: userName});
   const addNewButton = dialog.getByRole('button', {name: 'ADD NEW', exact: true});
@@ -60,7 +60,7 @@ export function userNameDelegatesTab(page: Page) {
   const removeButton = dialog.getByRole('button', {name: 'REMOVE', exact: true});
 
   async function openAdvancedView() {
-    await switchViewLink.click();
+    await switchViewButton.click();
     await expect(addNewButton, 'The advanced view should be shown').toBeVisible();
   }
 
