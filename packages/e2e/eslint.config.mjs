@@ -4,10 +4,30 @@ import tseslint from 'typescript-eslint';
 export default [
   {
     files: ['TestsLogic/**/*.ts', 'ApplicationLogic/**/*.ts'],
-    languageOptions: { parser: tseslint.parser },
-    plugins: { playwright },
+    languageOptions: {
+      parser: tseslint.parser,
+      // Typed rules (no-floating-promises) read the types from tsconfig.json.
+      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+    },
+    plugins: { playwright, '@typescript-eslint': tseslint.plugin },
     rules: {
+      ...playwright.configs['flat/recommended'].rules,
       'playwright/no-wait-for-timeout': 'error',
+      // Tests assert through screen and spec helpers too: check*/expect* (checkDefaultToggleStates,
+      // expectFilteredBy) and the *AndExpect*/*AndVerify*/*AndAwait* steps (reloadAndExpectEndUserDarkTheme,
+      // clickAndAwaitNotification).
+      'playwright/expect-expect': [
+        'error',
+        { assertFunctionPatterns: ['^(check|expect)[A-Z]', 'And(Expect|Verify|Await)[A-Z]'] },
+      ],
+      '@typescript-eslint/no-floating-promises': 'error',
+    },
+  },
+  {
+    // The setup and cleanup projects prepare the server and remove what the run left; they check no behaviour.
+    files: ['TestsLogic/AdminUITests/cleanup.setup.ts', 'TestsLogic/AdminUITests/cleanup.teardown.ts'],
+    rules: {
+      'playwright/expect-expect': 'off',
     },
   },
   {
