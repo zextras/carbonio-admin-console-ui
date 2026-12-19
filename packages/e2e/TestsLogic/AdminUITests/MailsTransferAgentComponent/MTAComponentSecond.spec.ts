@@ -58,13 +58,14 @@ test.describe('Admin. Mail Transfer Agent Test. @AdminTests @shallow', () => {
     // (admin console apps/admin-ui-mta/src/views/mta/mta-advanced/mta-advanced.tsx, hasLimit).
     const hasLimit = (await baseAdminApi(adminPage, server.domain).getConfigValue('zimbraMtaMaxMessageSize')) !== '';
     const screen = advancedMta(adminPage);
-    const [selected, other] = hasLimit
-      ? [screen.customMaxSizeRadio, screen.noSizeLimitRadio]
-      : [screen.noSizeLimitRadio, screen.customMaxSizeRadio];
 
     await mailTransferAgentSideMenu(adminPage).advanced.click();
-    await expect(selected, 'The radio button matching zimbraMtaMaxMessageSize should be checked').toBeChecked();
-    await expect(other, 'The other radio button should not be checked').not.toBeChecked();
+    await expect(screen.customMaxSizeRadio, `"Custom max size" should be checked: ${hasLimit}`).toBeChecked({
+      checked: hasLimit,
+    });
+    await expect(screen.noSizeLimitRadio, `"No size limit" should be checked: ${!hasLimit}`).toBeChecked({
+      checked: !hasLimit,
+    });
   });
 
   test('ATC12-01-38. Postscreen Tuning. Header and section titles should be visible', async ({adminPage}) => {
