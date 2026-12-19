@@ -24,7 +24,6 @@ import {sideSecondaryMailMenu} from '../../../ApplicationLogic/Application/Appli
 import {settingsStorage} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Settings/SettingsStorage';
 import {sideSecondarySettingsMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Settings/SideSecondarySettingsMenu';
 import {sideMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/SideMenu';
-import {reloadIfHidden} from '../../../ApplicationLogic/Application/ApplicationUILogic/Pages/BaseApplicationPage';
 import {test as base} from '../../fixtures';
 import {specialUsers} from '../../specialUsers';
 import {accountsForWorker} from '../../testAccounts';
@@ -257,7 +256,6 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
       await nav.openMenuTab(nav.settingsTab);
       await sideSecondarySettingsMenu(userPage).storageTab.click();
       const usage = settingsStorage(userPage).usage('1 GB');
-      await reloadIfHidden(userPage, usage);
       await expect(usage).toBeVisible();
     });
   });

@@ -22,15 +22,3 @@ export async function waitForNotificationWithText(page: Page, text: string): Pro
   const notification = page.locator('[data-testid="snackbar"]').filter({hasText: text});
   await expect(notification).toBeVisible();
 }
-
-export async function reloadIfHidden(page: Page, elementToCheck: Locator): Promise<void> {
-  const timesToRepeat = 3;
-  for (let counter = 0; counter < timesToRepeat; counter++) {
-    try {
-      await elementToCheck.waitFor({timeout: 5000});
-      return;
-    } catch {
-      await page.reload();
-    }
-  }
-}

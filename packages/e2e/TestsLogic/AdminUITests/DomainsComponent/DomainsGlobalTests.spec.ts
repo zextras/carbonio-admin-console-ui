@@ -16,7 +16,6 @@ import {domainsSideMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Comp
 import {domainsTwoFactorAuthentication} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsTwoFactorAuthentication';
 import {settingsTabApi} from '../../../ApplicationLogic/Application/ApplicationAPILogic/Settings/SettingsTabAPI';
 import {headerMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/HeaderMenu';
-import {reloadIfHidden} from '../../../ApplicationLogic/Application/ApplicationUILogic/Pages/BaseApplicationPage';
 import {loginPage, openEndUserLoginPage} from '../../../ApplicationLogic/Application/ApplicationUILogic/Pages/LoginPage';
 import {test as base} from '../../fixtures';
 import {reloadAndExpectEndUserDarkTheme, setEndUserDarkModeViaSettings} from '../../uiHelpers/darkModeHelpers';
@@ -96,7 +95,6 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
       await userPage.waitForLoadState('domcontentloaded');
       const endUserLogin = await openEndUserLoginPage(browser);
       const logo = loginPage(endUserLogin).formLogo(server.adminLogoUrl);
-      await reloadIfHidden(endUserLogin, logo);
       await expect(logo, 'New logo should be visible').toBeVisible();
       await endUserLogin.close();
     });
@@ -111,7 +109,6 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
       await userPage.reload();
       await userPage.waitForLoadState('domcontentloaded');
       const logo = headerMenu(userPage).logo(server.adminLogoUrl);
-      await reloadIfHidden(userPage, logo);
       await expect(logo, 'New logo should be visible').toBeVisible();
     });
 
