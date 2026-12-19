@@ -33,8 +33,8 @@ export function subscriptionPage(page: Page) {
   const hideTokenButton = page.getByRole('button', {name: 'Hide token', exact: true});
   const moreOptionsButton = page.getByRole('button', {name: 'More options', exact: true});
 
-  // The admin primary bar is also a menu, outside the main area.
-  const activationMenuList = page.getByRole('main').getByRole('menu');
+  // The activation menu is named by the button that opens it (activation-token-section.tsx).
+  const activationMenuList = page.getByRole('menu', {name: 'More options', exact: true});
   const activationMenuItem = (name: string) => activationMenuList.getByRole('menuitem', {name, exact: true});
 
   return {
