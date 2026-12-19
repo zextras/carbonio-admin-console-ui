@@ -16,12 +16,10 @@ export function mailTransferAgentSideMenu(page: Page) {
 
   const inputInput = page.getByRole('combobox', {name: 'Select a Server', exact: true});
 
-  const serverInDropdown = dropdownContainer.getByRole('option');
-
-  async function selectServer(): Promise<void> {
+  // serverName: an MTA server, e.g. baseAdminApi(...).getMtaServerName().
+  async function selectServer(serverName: string): Promise<void> {
     await inputInput.click();
-    // The tests only need any server; the test environment has one MTA server.
-    await serverInDropdown.click();
+    await dropdownContainer.getByRole('option', {name: serverName, exact: true}).click();
   }
 
   return {

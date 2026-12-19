@@ -94,9 +94,11 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
 
     await info.editCos(`${cosName} new`, `${cosDescription} new`, `${cosNotes} new`);
 
-    await expect(info.name).toHaveValue(`${cosName} new`);
-    await expect(info.description).toHaveValue(`${cosDescription} new`);
-    await expect(info.notes).toHaveText(`${cosNotes} new`);
+    // What the server stored, not what the edited form still shows.
+    expect(
+      await cosApi(adminPage, server.domain).getCosAttributes(`${cosName} new`, ['cn', 'description', 'zimbraNotes']),
+      'The COS should be saved with the new name, description and notes',
+    ).toEqual({cn: `${cosName} new`, description: `${cosDescription} new`, zimbraNotes: `${cosNotes} new`});
   });
 
   test('ATC05-02-05. Delete COS @AdminTests', async ({adminPage, server}, testInfo) => {
@@ -124,7 +126,7 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await expect(list.cosListTable, 'COS List page should be opened').toBeVisible();
     // A listed COS that is kept proves the list has loaded, so the deleted one's absence means something.
     await expect(list.columnCell('defaultExternal'), 'The COS list should show the built-in COS').toBeVisible();
-    await expect(list.columnCell(cosName), 'The deleted COS should not be listed').not.toBeVisible();
+    await expect(list.columnCell(cosName), 'The deleted COS should not be listed').toBeHidden();
   });
 
   test('ATC05-02-06. Change COS default toggle states @AdminTests @shallow', async ({adminPage, server}, testInfo) => {
@@ -278,7 +280,7 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await menu.selectCos(defaultCos);
     await menu.advanced.click();
 
-    await advancedCos(adminPage).checkDropdownsVisible();
+    await advancedCos(adminPage).checkDefaultDropdownValues();
   });
 
   test('ATC05-02-18. Preferences. Verify section titles should be visible @AdminTests @shallow', async ({adminPage}) => {
@@ -338,25 +340,34 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await preferencesCos(adminPage).checkDropdownListsOpen();
   });
 
-  test(
-    'ATC05-02-24. Preferences. Toggle state should be changed after click @AdminTests',
-    {lock: 'default-cos-save-to-sent'},
-    async ({adminPage, server}) => {
+  // ATC02-04-07 in DomainsTests needs Save to sent on in the default COS, so the switch is turned back on
+  // after the test, in a hook so that a failed test restores it too.
+  test.describe('Save to sent of the default COS', {lock: 'default-cos-save-to-sent'}, () => {
+    test.afterEach(async ({adminPage, server}) => {
       const api = cosApi(adminPage, server.domain);
-      try {
-        await openAdminTab(adminPage, 'classOfService');
-        const menu = classOfServiceSideMenu(adminPage);
-        await menu.selectCos(defaultCos);
-        await menu.preferences.click();
-        const prefs = preferencesCos(adminPage);
-        await prefs.saveToSentSwitch.click();
-        await clickAndAwaitNotification(adminPage, prefs.saveButton, notifications.changesSavedSucessfully);
-        await expect(prefs.saveToSentSwitch, 'Toggle should be off').not.toBeChecked();
-      } finally {
-        await api.enableCosToggle(defaultCos, api.saveToSentToggle);
-      }
-    },
-  );
+      await api.enableCosToggle(defaultCos, api.saveToSentToggle);
+    });
+
+    test('ATC05-02-24. Preferences. Toggle state should be changed after click @AdminTests', async ({
+      adminPage,
+      server,
+    }) => {
+      const api = cosApi(adminPage, server.domain);
+      await openAdminTab(adminPage, 'classOfService');
+      const menu = classOfServiceSideMenu(adminPage);
+      await menu.selectCos(defaultCos);
+      await menu.preferences.click();
+      const prefs = preferencesCos(adminPage);
+      await prefs.saveToSentSwitch.click();
+      await clickAndAwaitNotification(adminPage, prefs.saveButton, notifications.changesSavedSucessfully);
+      await expect(prefs.saveToSentSwitch, 'Toggle should be off').not.toBeChecked();
+      // The form shows the click whether or not it was stored: read the default COS over SOAP.
+      expect(
+        await api.getCosAttributes(defaultCos, [api.saveToSentToggle]),
+        'Save to sent should be saved off in the default COS',
+      ).toEqual({[api.saveToSentToggle]: 'FALSE'});
+    });
+  });
 
   test('ATC05-02-25. Preferences. Cancel should revert toggle state @AdminTests @shallow', async ({adminPage}) => {
     await openAdminTab(adminPage, 'classOfService');

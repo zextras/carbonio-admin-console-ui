@@ -3,31 +3,20 @@ import {type Locator, type Page, expect} from '@playwright/test';
 export function userNamePreferencesTab(page: Page) {
   const saveToSentSwitch = page.getByRole('switch', {name: 'Save to sent', exact: true});
 
-  async function clickToggle(toggle: Locator) {
-    await toggle.waitFor({state: 'visible'});
+  // The test sets the starting state over SOAP, so the switch must show it: a switch already in the target
+  // state fails the precondition instead of skipping the click under test.
+  async function switchTo(toggle: Locator, checked: boolean) {
+    await expect(toggle, `The switch should start ${checked ? 'off' : 'on'}`).toBeChecked({checked: !checked});
     await toggle.click();
-  }
-
-  async function expectToggleEnabled(toggle: Locator) {
-    await expect(toggle).toBeChecked();
-  }
-
-  async function expectToggleDisabled(toggle: Locator) {
-    await expect(toggle).not.toBeChecked();
+    await expect(toggle, `The switch should be ${checked ? 'on' : 'off'}`).toBeChecked({checked});
   }
 
   async function disableToggle(toggle: Locator) {
-    if (await toggle.isChecked()) {
-      await clickToggle(toggle);
-    }
-    await expectToggleDisabled(toggle);
+    await switchTo(toggle, false);
   }
 
   async function enableToggle(toggle: Locator) {
-    if (!(await toggle.isChecked())) {
-      await clickToggle(toggle);
-    }
-    await expectToggleEnabled(toggle);
+    await switchTo(toggle, true);
   }
 
   return {

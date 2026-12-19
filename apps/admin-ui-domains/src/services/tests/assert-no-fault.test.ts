@@ -6,7 +6,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { assertNoFault } from '../assert-no-fault';
+import { assertNoBatchFault, assertNoFault } from '../assert-no-fault';
 
 describe('assertNoFault', () => {
 	it('should pass through envelopes without a Fault', () => {
@@ -22,5 +22,25 @@ describe('assertNoFault', () => {
 
 	it('should throw the fallback message when the Fault has no reason text', () => {
 		expect(() => assertNoFault({ Body: { Fault: {} } }, 'fallback')).toThrow('fallback');
+	});
+});
+
+describe('assertNoBatchFault', () => {
+	it('should pass through batch responses without faults', () => {
+		expect(() => assertNoBatchFault({ GrantRightResponse: [{}] }, 'fallback')).not.toThrow();
+		expect(() => assertNoBatchFault(undefined, 'fallback')).not.toThrow();
+	});
+
+	it('should throw the reason of the first failed request', () => {
+		expect(() =>
+			assertNoBatchFault(
+				{ Fault: [{ Reason: { Text: 'no such grant' } }, { Reason: { Text: 'other' } }] },
+				'fallback',
+			),
+		).toThrow('no such grant');
+	});
+
+	it('should throw the fallback message when the fault has no reason text', () => {
+		expect(() => assertNoBatchFault({ Fault: [{}] }, 'fallback')).toThrow('fallback');
 	});
 });

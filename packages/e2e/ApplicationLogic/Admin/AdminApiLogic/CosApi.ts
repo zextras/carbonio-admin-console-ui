@@ -1,4 +1,4 @@
-import type {Page} from '@playwright/test';
+import {expect, type Page} from '@playwright/test';
 import {SOAP_REQUESTS, SOAP_URL, adminAccount, getResponseBody} from './BaseAdminAPI';
 
 const COS_TOGGLES = {
@@ -156,7 +156,7 @@ export function cosApi(page: Page, domain: string) {
 
   async function enableCosToggle(cosName: string, toggleName: string) {
     const cosId = await getCosIdByName(cosName);
-    await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.UpdateCosRequest}`, {
+    const response = await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.UpdateCosRequest}`, {
       data: {
         Body: {
           ModifyCosRequest: {
@@ -170,6 +170,9 @@ export function cosApi(page: Page, domain: string) {
         },
       },
     });
+    const body = await getResponseBody(response);
+    expect(body.Body?.Fault, `ModifyCosRequest for ${toggleName} should not return a SOAP Fault`).toBeUndefined();
+    expect(response.ok(), `ModifyCosRequest for ${toggleName} should succeed`).toBe(true);
     // Workaround for carbonio-advanced 4.58+: ModifyCosRequest on `default` leaves cached accounts
     // without a COS reference, making subsequent ModifyAccountRequest fail with UnknownCosException
     // until the account cache is flushed. Remove once CO-5033 is fixed.

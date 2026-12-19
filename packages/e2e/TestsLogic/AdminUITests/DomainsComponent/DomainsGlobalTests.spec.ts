@@ -16,12 +16,11 @@ import {domainsSideMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Comp
 import {domainsTwoFactorAuthentication} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsTwoFactorAuthentication';
 import {settingsTabApi} from '../../../ApplicationLogic/Application/ApplicationAPILogic/Settings/SettingsTabAPI';
 import {headerMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/HeaderMenu';
-import {reloadIfHidden} from '../../../ApplicationLogic/Application/ApplicationUILogic/Pages/BaseApplicationPage';
-import {loginPage, openEndUserLoginPage} from '../../../ApplicationLogic/Application/ApplicationUILogic/Pages/LoginPage';
+import {loginPage} from '../../../ApplicationLogic/Application/ApplicationUILogic/Pages/LoginPage';
 import {test as base} from '../../fixtures';
-import {reloadAndExpectEndUserDarkTheme, setEndUserDarkModeViaSettings} from '../../uiHelpers/darkModeHelpers';
+import {reloadAndExpectEndUserDarkTheme, reloadAndExpectEndUserLightTheme} from '../../uiHelpers/darkModeHelpers';
 import {uniquePrefix} from '../../uniquePrefix';
-import {DarkModeOverriddenByUserPreference} from '../knownIssues';
+import {DarkModeOverriddenByUserPreference, KnownIssueTimeout} from '../knownIssues';
 
 const test = base.extend({
   adminPage: async ({adminPage}, use) => {
@@ -62,7 +61,6 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
       adminPage,
       userPage,
     }) => {
-      test.setTimeout(400_000);
       await setGlobalTheme(adminPage, 'title', text);
       await userPage.reload();
       await headerMenu(userPage).mainLogo.waitFor();
@@ -72,33 +70,28 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
     test('ATC02-03-02. Global: Add copyright information text for end-user. New text should be visible at the bottom of login form. @AdminTests', async ({
       adminPage,
       userPage,
-      browser,
+      openEndUserLogin,
     }) => {
-      test.setTimeout(400_000);
       await setGlobalTheme(adminPage, 'copyrightsInformation', text);
       await userPage.waitForLoadState('domcontentloaded');
-      const endUserLogin = await openEndUserLoginPage(browser);
+      const endUserLogin = await openEndUserLogin();
       await expect(
         loginPage(endUserLogin).formText(text),
         'New copyright text should be visible',
       ).toBeVisible();
-      await endUserLogin.close();
     });
 
     test('ATC02-03-03. Global: Add light mode logo for end-user Login Page. New logo should be visible. @AdminTests', async ({
       adminPage,
       userPage,
-      browser,
+      openEndUserLogin,
       server,
     }) => {
-      test.setTimeout(400_000);
       await setGlobalTheme(adminPage, 'lightLoginLogo', server.adminLogoUrl);
       await userPage.waitForLoadState('domcontentloaded');
-      const endUserLogin = await openEndUserLoginPage(browser);
+      const endUserLogin = await openEndUserLogin();
       const logo = loginPage(endUserLogin).formLogo(server.adminLogoUrl);
-      await reloadIfHidden(endUserLogin, logo);
       await expect(logo, 'New logo should be visible').toBeVisible();
-      await endUserLogin.close();
     });
 
     test('ATC02-03-04. Global: Add light mode logo for end-user WebApp. New logo should be visible. @AdminTests', async ({
@@ -106,12 +99,10 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
       userPage,
       server,
     }) => {
-      test.setTimeout(400_000);
       await setGlobalTheme(adminPage, 'lightWebAppLogo', server.adminLogoUrl);
       await userPage.reload();
       await userPage.waitForLoadState('domcontentloaded');
       const logo = headerMenu(userPage).logo(server.adminLogoUrl);
-      await reloadIfHidden(userPage, logo);
       await expect(logo, 'New logo should be visible').toBeVisible();
     });
 
@@ -119,12 +110,14 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
       adminPage,
       userPage,
       server,
+      accounts,
     }) => {
-      test.setTimeout(400_000);
       // The dark-mode logo is set on the global theme, and needs the domain's dark mode to be seen in.
       await resetApi(adminPage, server.domain).enableDomainDarkMode();
       await setGlobalTheme(adminPage, 'darkWebAppLogo', server.adminLogoUrl);
-      await setEndUserDarkModeViaSettings(userPage, 'enabled');
+      // The user's own dark mode (carbonioPrefDarkMode), read by the app on the reload; afterEach turns it off.
+      await settingsTabApi(userPage).settingsTabApi(accounts.user.login, 'enabled');
+      await reloadAndExpectEndUserDarkTheme(userPage);
       await expect(
         headerMenu(userPage).logo(server.adminLogoUrl),
         'The dark mode logo should be visible in dark mode',
@@ -134,28 +127,25 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
     test('ATC02-03-07. Global: Add light mode background for end-user Login Page. New background should be visible. @AdminTests', async ({
       adminPage,
       userPage,
-      browser,
+      openEndUserLogin,
       server,
     }) => {
-      test.setTimeout(400_000);
       await setGlobalTheme(adminPage, 'lightLoginBackground', server.adminBackgroundUrl);
       await userPage.waitForLoadState('domcontentloaded');
-      const endUserLogin = await openEndUserLoginPage(browser);
+      const endUserLogin = await openEndUserLogin();
       await expect(
         loginPage(endUserLogin).mainContainer,
         'New background should be visible',
       ).toHaveCSS('background-image', `url("${server.adminBackgroundUrl}")`);
-      await endUserLogin.close();
     });
 
     test('ATC02-03-09. Global: Enable a dark mode. Dark mode should be visible. @AdminTests', async ({
       adminPage,
       userPage,
     }) => {
-      test.setTimeout(400_000);
       test.fail(true, DarkModeOverriddenByUserPreference);
       await setGlobalTheme(adminPage, 'darkModeEnabled');
-      await reloadAndExpectEndUserDarkTheme(userPage, true);
+      await reloadAndExpectEndUserDarkTheme(userPage, KnownIssueTimeout);
     });
 
     test('ATC02-03-10. Global: Disable a dark mode. Dark mode should not be visible. @AdminTests', async ({
@@ -163,12 +153,11 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
       userPage,
       server,
     }) => {
-      test.setTimeout(400_000);
       await resetApi(adminPage, server.domain).enableGlobalDarkMode();
       // The console keeps the theme it loaded with the page: reload, so the form starts from dark mode on.
       await adminPage.reload();
       await setGlobalTheme(adminPage, 'darkModeDisabled');
-      await reloadAndExpectEndUserDarkTheme(userPage, false);
+      await reloadAndExpectEndUserLightTheme(userPage);
     });
 
     test('AT02-03-11. Set color in "Primary Color for Light Mode" and due to arrow button inherit value from global to local domain. @AdminTests', async ({

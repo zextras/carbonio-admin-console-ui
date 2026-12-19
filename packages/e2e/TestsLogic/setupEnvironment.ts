@@ -3,6 +3,7 @@ import {expect, request, type APIRequestContext} from '@playwright/test';
 import projectsData from '../TestData/PlaywrightProjectsData.json';
 import type {Account, Server} from './fixtures';
 import {specialUsers} from './specialUsers';
+import {BackupServiceStartTimeout} from './timeouts';
 
 type SoapAttr = {n: string; _content?: string};
 type SoapFault = {Reason?: {Text?: string}; Detail?: {Error?: {Code?: string}}};
@@ -431,14 +432,99 @@ async function ensureBackupServiceRunning(
         );
         return isBackupModuleRunning(pollResult);
       },
-      {timeout: 30_000, message: 'Waiting for ZxBackup module service to start'},
+      {timeout: BackupServiceStartTimeout, message: 'Waiting for ZxBackup module service to start'},
     )
     .toBe(true);
 }
 
+// Only the domains the tests create (`<uniquePrefix>test-domain.com`) are deleted. Any other domain may belong to
+// the server: deleting the default domain (carbonio.localhost on k3d) clears zimbraDefaultDomainName, and the
+// mailbox health check then fails until Kubernetes restarts the mailbox in a loop.
+const TEST_DOMAIN = /^\w+test-domain\.com$/;
+const SEARCH_LIMIT = 100;
+
+type DirectoryEntry = {id: string; name: string};
+
+async function searchDirectory(
+  ctx: APIRequestContext,
+  auth: AuthSession,
+  search: Record<string, unknown>,
+  resultKey: 'domain' | 'account' | 'dl',
+): Promise<Array<DirectoryEntry>> {
+  const data = await soapPostOrThrow(
+    ctx,
+    'SearchDirectoryRequest',
+    {
+      SearchDirectoryRequest: {
+        _jsns: 'urn:zimbraAdmin',
+        offset: 0,
+        limit: SEARCH_LIMIT,
+        applyCos: 'false',
+        applyConfig: 'false',
+        attrs: 'zimbraId',
+        ...search,
+      },
+    },
+    auth,
+  );
+  const response = data.Body?.SearchDirectoryResponse as Record<string, Array<DirectoryEntry> | undefined> | undefined;
+  return response?.[resultKey] ?? [];
+}
+
+// Deletes the accounts, then the distribution lists (initialising a domain for delegated admins creates some, and a
+// domain that has any cannot be deleted), then the domain. Searches again until none is left, past the page limit.
+async function deleteTestDomain(ctx: APIRequestContext, auth: AuthSession, domain: DirectoryEntry) {
+  const steps = [
+    {types: 'accounts', resultKey: 'account', request: 'DeleteAccountRequest'},
+    {types: 'distributionlists', resultKey: 'dl', request: 'DeleteDistributionListRequest'},
+  ] as const;
+  for (const {types, resultKey, request: requestName} of steps) {
+    let entries = await searchDirectory(ctx, auth, {domain: domain.name, types}, resultKey);
+    while (entries.length > 0) {
+      for (const {id} of entries) {
+        await soapPostOrThrow(ctx, requestName, {[requestName]: {_jsns: 'urn:zimbraAdmin', id}}, auth);
+      }
+      entries = await searchDirectory(ctx, auth, {domain: domain.name, types}, resultKey);
+    }
+  }
+  await soapPostOrThrow(
+    ctx,
+    'DeleteDomainRequest',
+    {DeleteDomainRequest: {_jsns: 'urn:zimbraAdmin', id: domain.id, force: true}},
+    auth,
+  );
+}
+
+// Deletes the test domains that earlier runs left: a run stopped before its afterEach hooks (Ctrl-C, a crashed
+// worker, a CI timeout) keeps the domain it created. The tests that create a domain delete it themselves.
+async function deleteLeftoverTestDomains(ctx: APIRequestContext, auth: AuthSession, testDomain: string) {
+  const configData = await soapPostOrThrow(
+    ctx,
+    'GetConfigRequest',
+    {GetConfigRequest: {_jsns: 'urn:zimbraAdmin', a: {n: 'zimbraDefaultDomainName'}}},
+    auth,
+  );
+  const configResponse = configData.Body?.GetConfigResponse as {a?: Array<SoapAttr>} | undefined;
+  const [defaultDomain] = attrValues(configResponse?.a, 'zimbraDefaultDomainName');
+  const domains = await searchDirectory(
+    ctx,
+    auth,
+    {types: 'domains', query: '(zimbraDomainName=*test-domain.com)'},
+    'domain',
+  );
+  const leftovers = domains.filter(
+    ({name}) => TEST_DOMAIN.test(name) && name !== defaultDomain && name !== testDomain,
+  );
+  for (const domain of leftovers) {
+    await deleteTestDomain(ctx, auth, domain);
+  }
+  console.log(`setup: deleted ${leftovers.length} leftover test domains`);
+}
+
 // Ensures the test domain, localhost virtual host, notification recipient, quarantine account,
-// backup service and all test accounts exist on the target server via admin SOAP. On an
-// already-provisioned server this performs only one auth call and five parallel read queries.
+// backup service and all test accounts exist on the target server via admin SOAP, then deletes the
+// test domains earlier runs left. On an already-provisioned server this performs one auth call,
+// five parallel read queries and the two reads that look for leftover domains.
 export async function ensureTestEnvironment(server: Server, admin: Account) {
   const isLocalhost = new URL(server.baseUrl).hostname === 'localhost';
   const ctx = await request.newContext({baseURL: server.adminUrl, ignoreHTTPSErrors: true});
@@ -563,6 +649,8 @@ export async function ensureTestEnvironment(server: Server, admin: Account) {
         auth,
       );
     });
+
+    await deleteLeftoverTestDomains(ctx, auth, server.domain);
   } finally {
     await ctx.dispose();
   }

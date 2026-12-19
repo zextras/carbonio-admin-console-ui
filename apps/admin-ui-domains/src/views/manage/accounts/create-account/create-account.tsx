@@ -42,6 +42,7 @@ type WizardStepsFactoryDeps = {
   onCreateAnotherClick: () => void;
   isAdminRightsEnabled: boolean;
   otpToggleNextBtn: boolean;
+  isCreateDisabled: boolean;
 };
 
 function createWizardSteps({
@@ -52,6 +53,7 @@ function createWizardSteps({
   onCreateAnotherClick,
   isAdminRightsEnabled,
   otpToggleNextBtn,
+  isCreateDisabled,
 }: WizardStepsFactoryDeps): Array<WizardStep> {
   const DetailsCancelButton = (buttonProps?: WizardStepButtonProps): ReactElement => (
     <Button
@@ -71,6 +73,7 @@ function createWizardSteps({
   const DetailsNextButton = (): ReactElement => (
     <Button
       label={t('commons.create_with_there_data', 'CREATE WITH THESE DATA')}
+      disabled={isCreateDisabled}
       icon="PersonOutline"
       iconPlacement="right"
       onClick={onCreateClick}
@@ -127,6 +130,7 @@ export const CreateAccount = (props: CreateAccountProps) => {
     activeStep,
     isSubmitting,
     submitAttempted,
+    isDomainLoaded,
     handleCreateClick,
     handleNextClick,
     handleCreateAnotherAccount,
@@ -144,6 +148,7 @@ export const CreateAccount = (props: CreateAccountProps) => {
     onCreateAnotherClick: handleCreateAnotherAccount,
     isAdminRightsEnabled: !!accountValues.administrationRigths,
     otpToggleNextBtn: !!accountValues.generateOTP || !!accountValues.administrationRigths,
+    isCreateDisabled: !isDomainLoaded,
   });
 
   const onComplete = (): void => {

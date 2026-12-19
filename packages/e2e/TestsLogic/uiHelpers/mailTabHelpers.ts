@@ -2,23 +2,9 @@ import {expect, type Page} from '@playwright/test';
 import {sideSecondaryMailMenu} from '../../ApplicationLogic/Application/ApplicationUILogic/Components/Mails/SideSecondaryMailMenu';
 import {sideMenu} from '../../ApplicationLogic/Application/ApplicationUILogic/Components/SideMenu';
 
+// The mail app opens with the signed-in account's folders expanded, so its Inbox shows once the app has
+// loaded. Fails here, at this step, when it does not.
 export async function ensureMailTabReady(page: Page): Promise<void> {
-  const timesToRepeat = 3;
-  const nav = sideMenu(page);
-  const mailMenu = sideSecondaryMailMenu(page);
-  for (let counter = 0; counter < timesToRepeat; counter++) {
-    try {
-      await expect(nav.mainContainer).toBeVisible();
-      await expect(mailMenu.expandFolderButton).toBeVisible();
-      try {
-        await expect(mailMenu.inboxFolder).toBeVisible({timeout: 5000});
-      } catch {
-        await mailMenu.expandFolderButton.click();
-      }
-      await expect(mailMenu.inboxFolder).toBeVisible({timeout: 5000});
-      return;
-    } catch {
-      await page.reload();
-    }
-  }
+  await expect(sideMenu(page).mainContainer, 'The end-user app should be loaded').toBeVisible();
+  await expect(sideSecondaryMailMenu(page).inboxFolder, 'The Inbox should be shown').toBeVisible();
 }

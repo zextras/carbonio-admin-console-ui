@@ -26,11 +26,12 @@ export function userNameConfigurationTab(page: Page) {
     });
   }
 
+  // The test turns the setting off first (over SOAP), so the switch must start off: a switch that shows on is a
+  // failure of the precondition, not something to skip the click for.
   async function enableToggle(toggle: Locator) {
     await waitForToggle(toggle);
-    if (!(await toggle.isChecked())) {
-      await toggle.click();
-    }
+    await expect(toggle, 'The switch should start off').toBeChecked({checked: false});
+    await toggle.click();
     await expectToggleEnabled(toggle);
   }
 
