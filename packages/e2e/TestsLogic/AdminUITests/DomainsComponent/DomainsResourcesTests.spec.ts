@@ -59,6 +59,7 @@ test.describe('Admin. Domains. Resources tests. @AdminTests', () => {
   }) => {
     await domainsResourcesList(adminPage).createResourceButton.click();
     const modal = createResourceModal(adminPage);
+    await expect(modal.title, 'Create Resource modal should be open').toBeVisible();
     await modal.cancelButton.click();
     await expect(modal.title, 'Create Resource modal should not be visible').toBeHidden();
   });
@@ -68,6 +69,7 @@ test.describe('Admin. Domains. Resources tests. @AdminTests', () => {
   }) => {
     await domainsResourcesList(adminPage).createResourceButton.click();
     const modal = createResourceModal(adminPage);
+    await expect(modal.title, 'Create Resource modal should be open').toBeVisible();
     await modal.closeButton.click();
     await expect(modal.title, 'Create Resource modal should not be visible').toBeHidden();
   });
