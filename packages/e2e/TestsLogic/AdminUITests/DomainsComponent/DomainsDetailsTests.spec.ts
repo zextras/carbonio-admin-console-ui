@@ -1,6 +1,7 @@
 import {expect} from '@playwright/test';
 import {openAdminTab, waitForNotificationHidden} from '../../../ApplicationLogic/Admin/adminActions';
 import {resetApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/ResetAPI';
+import {deleteAdminApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/DeleteAdminAPI';
 import {domainsAuth} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsAuth';
 import {domainsDetailsMailboxQuota} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsDetailsMailboxQuota';
 import {domainsDetailsSaml} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsDetailsSAML';
@@ -169,6 +170,15 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
   // Once the known issue is fixed, this saves the quota of the test domain, which the Domain Storage Quota
   // tests in DomainsTests change too.
   test.describe('Mailbox quota', {lock: 'domain-quota'}, () => {
+    // The test domain has no quota before and after the test, as in the quota tests of DomainsTests.
+    test.beforeEach(async ({adminPage, server}) => {
+      await deleteAdminApi(adminPage, server).deleteDomainQuota(server.domain);
+    });
+
+    test.afterEach(async ({adminPage, server}) => {
+      await deleteAdminApi(adminPage, server).deleteDomainQuota(server.domain);
+    });
+
     test('ATC02-02-10. Details: Set Max mailbox quota for the Mails in GB. @AdminTests', async ({adminPage}) => {
       test.fail(true, 'No Mailbox Quota in Details list in Domain side menu');
       const menu = domainsSideMenu(adminPage);
