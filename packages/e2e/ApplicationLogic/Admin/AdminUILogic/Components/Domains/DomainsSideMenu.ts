@@ -1,4 +1,4 @@
-import {type Locator, type Page, expect} from '@playwright/test';
+import {type Locator, type Page} from '@playwright/test';
 
 export function domainsSideMenu(page: Page) {
   const dropdownContainer = page.getByRole('listbox');
@@ -44,13 +44,10 @@ export function domainsSideMenu(page: Page) {
   const createButton = page.getByRole('banner').getByRole('button', {name: 'Create', exact: true});
   const createNewDomainButton = page.getByRole('menuitem', {name: 'Create New Domain', exact: true});
 
-  // Right after the Domains page opens, the field can re-render while it loads and lose what was
-  // typed, so no suggestion ever shows. Type and pick again until the pick succeeds.
+  // The field keeps what is typed until the selected domain changes (domain-sidebar.tsx keys it by the domain).
   async function selectDomain(domain: string) {
-    await expect(async () => {
-      await typeTheExactDomainNameInput.fill(domain);
-      await domainOption(domain).click({timeout: 5_000});
-    }, `Domain ${domain} should be selected`).toPass({timeout: 30_000});
+    await typeTheExactDomainNameInput.fill(domain);
+    await domainOption(domain).click();
   }
 
   return {
