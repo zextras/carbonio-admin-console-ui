@@ -81,7 +81,7 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
       await setDomainTheme(adminPage, 'title', text);
       await userPage.reload();
       await userPage.waitForLoadState('domcontentloaded');
-      await headerMenu(userPage).mainLogo.waitFor({timeout: 20000});
+      await headerMenu(userPage).mainLogo.waitFor();
       await expect(userPage).toHaveTitle(text);
     });
 
