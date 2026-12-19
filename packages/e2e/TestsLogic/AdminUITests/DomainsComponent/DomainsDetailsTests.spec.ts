@@ -12,7 +12,7 @@ import {settingsTabApi} from '../../../ApplicationLogic/Application/ApplicationA
 import {headerMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/HeaderMenu';
 import {loginPage} from '../../../ApplicationLogic/Application/ApplicationUILogic/Pages/LoginPage';
 import {test as base} from '../../fixtures';
-import {reloadAndExpectEndUserDarkTheme} from '../../uiHelpers/darkModeHelpers';
+import {reloadAndExpectEndUserDarkTheme, reloadAndExpectEndUserLightTheme} from '../../uiHelpers/darkModeHelpers';
 import {uniquePrefix} from '../../uniquePrefix';
 import {DarkModeOverriddenByUserPreference, KnownIssueTimeout} from '../knownIssues';
 
@@ -57,7 +57,7 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
       test.setTimeout(400_000);
       test.fail(true, DarkModeOverriddenByUserPreference);
       await setDomainTheme(adminPage, 'darkModeEnabled');
-      await reloadAndExpectEndUserDarkTheme(userPage, true);
+      await reloadAndExpectEndUserDarkTheme(userPage);
     });
 
     test('ATC02-02-02. Details: Disable a domain dark mode. Dark mode should not be visible. @AdminTests', async ({
@@ -70,7 +70,7 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
       // The console keeps the theme it loaded with the page: reload, so the form starts from dark mode on.
       await adminPage.reload();
       await setDomainTheme(adminPage, 'darkModeDisabled');
-      await reloadAndExpectEndUserDarkTheme(userPage, false);
+      await reloadAndExpectEndUserLightTheme(userPage);
     });
 
     test('ATC02-02-03. Details: Add browser tab title for end-user. New title should be visible on web browser tab. @AdminTests', async ({
@@ -141,7 +141,7 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
       await setDomainTheme(adminPage, 'darkWebAppLogo', server.adminLogoUrl);
       // The user's own dark mode (carbonioPrefDarkMode), read by the app on the reload; afterEach turns it off.
       await settingsTabApi(userPage).settingsTabApi(accounts.user.login, 'enabled');
-      await reloadAndExpectEndUserDarkTheme(userPage, true);
+      await reloadAndExpectEndUserDarkTheme(userPage);
       await expect(
         headerMenu(userPage).logo(server.adminLogoUrl),
         'The dark mode logo should be visible in dark mode',
