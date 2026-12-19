@@ -157,7 +157,7 @@ export function deleteAdminApi(page: Page, server: Server) {
     }
     await deleteDistributionLists(domainName);
     await deleteDomain(domain.id);
-    await expect.poll(hasDomain, {message: `Domain ${domainName} should be deleted`, timeout: 15_000}).toBe(false);
+    await expect.poll(hasDomain, {message: `Domain ${domainName} should be deleted`}).toBe(false);
   }
 
   async function deleteDomainQuota(domainName: string = server.domain): Promise<void> {
