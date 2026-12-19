@@ -169,6 +169,8 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
   test('ATC02-02-10. Details: Set Max mailbox quota for the Mails in GB. @AdminTests', async ({adminPage}) => {
     test.fail(true, 'No Mailbox Quota in Details list in Domain side menu');
     const menu = domainsSideMenu(adminPage);
+    // The Details entries come with one render: once General Settings shows, Mailbox Quota would show too.
+    await expect(menu.generalSettingsItem, 'The Details list should be shown').toBeVisible();
     // Known failure: the entry is missing, so fail at once instead of waiting 20 s for it.
     await expect(menu.mailboxQuotaItem, 'Mailbox Quota should be in the Details list').toBeVisible({
       timeout: KnownIssueTimeout,
