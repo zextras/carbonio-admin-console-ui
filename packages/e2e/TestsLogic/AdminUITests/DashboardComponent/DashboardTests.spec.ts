@@ -31,14 +31,14 @@ test.describe('Admin. Dashboard tests. @AdminTests @shallow', () => {
   test('ATC01-01-02. Open Accounts list via Quick Access. Account list should be visible @AdminTests', async ({adminPage}) => {
     const dash = dashboard(adminPage);
     await dash.openQuickAccess(dash.openAccountsButton);
-    await expect(dash.openAccountsButton).not.toBeVisible();
+    await expect(dash.openAccountsButton).toBeHidden();
     await expect(domainsAccountsList(adminPage).title).toBeVisible();
   });
 
   test('ATC01-01-03. Open Distribution list via Quick Access. Distribution list should be visible @AdminTests', async ({adminPage}) => {
     const dash = dashboard(adminPage);
     await dash.openQuickAccess(dash.openMailingListButton);
-    await expect(dash.openMailingListButton).not.toBeVisible();
+    await expect(dash.openMailingListButton).toBeHidden();
     await expect(domainsDistributionList(adminPage).title).toBeVisible();
   });
 

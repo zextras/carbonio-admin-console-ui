@@ -188,7 +188,7 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     await expect(
       mailsList(userPage).letterWithSubject(mailSubject),
       'Mail should not be listed in the Sent folder',
-    ).not.toBeVisible();
+    ).toBeHidden();
   });
 
   test('ATC02-07-07. [User Preferences Tab] Verify "Save to Sent" feature can be reenabled for user', async ({

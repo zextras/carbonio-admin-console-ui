@@ -60,7 +60,7 @@ test.describe('Admin. Domains. Resources tests. @AdminTests', () => {
     await domainsResourcesList(adminPage).createResourceButton.click();
     const modal = createResourceModal(adminPage);
     await modal.cancelButton.click();
-    await expect(modal.title, 'Create Resource modal should not be visible').not.toBeVisible();
+    await expect(modal.title, 'Create Resource modal should not be visible').toBeHidden();
   });
 
   test('ATC02-09-05. Click Close in Create Resource modal. Create Resource modal should not be visible @AdminTests @shallow', async ({
@@ -69,7 +69,7 @@ test.describe('Admin. Domains. Resources tests. @AdminTests', () => {
     await domainsResourcesList(adminPage).createResourceButton.click();
     const modal = createResourceModal(adminPage);
     await modal.closeButton.click();
-    await expect(modal.title, 'Create Resource modal should not be visible').not.toBeVisible();
+    await expect(modal.title, 'Create Resource modal should not be visible').toBeHidden();
   });
 
   test('ATC02-09-06. Create a resource. The resource should be visible in the Resources table @AdminTests', async ({

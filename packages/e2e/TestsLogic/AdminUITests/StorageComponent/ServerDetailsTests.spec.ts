@@ -59,7 +59,7 @@ test.describe('Admin. Server Details tests. @AdminTests @shallow', () => {
     await dataVolumes(adminPage).newVolumeButton.click();
     const modal = storageVolumeModal(adminPage);
     await modal.cancelButton.click();
-    await expect(modal.mainContainer, 'Modal window should not be visible').not.toBeVisible();
+    await expect(modal.mainContainer, 'Modal window should not be visible').toBeHidden();
   });
 
   test('ATC03-01-08. Verify Storage Volume modal should close via Close button', async ({adminPage}) => {
@@ -67,7 +67,7 @@ test.describe('Admin. Server Details tests. @AdminTests @shallow', () => {
     await dataVolumes(adminPage).newVolumeButton.click();
     const modal = storageVolumeModal(adminPage);
     await modal.closeButton.click();
-    await expect(modal.mainContainer, 'Modal window should not be visible').not.toBeVisible();
+    await expect(modal.mainContainer, 'Modal window should not be visible').toBeHidden();
   });
 
   test('ATC03-01-09. Verify HSM Settings header should be visible', async ({adminPage}) => {

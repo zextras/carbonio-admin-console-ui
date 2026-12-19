@@ -126,7 +126,7 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await expect(list.cosListTable, 'COS List page should be opened').toBeVisible();
     // A listed COS that is kept proves the list has loaded, so the deleted one's absence means something.
     await expect(list.columnCell('defaultExternal'), 'The COS list should show the built-in COS').toBeVisible();
-    await expect(list.columnCell(cosName), 'The deleted COS should not be listed').not.toBeVisible();
+    await expect(list.columnCell(cosName), 'The deleted COS should not be listed').toBeHidden();
   });
 
   test('ATC05-02-06. Change COS default toggle states @AdminTests @shallow', async ({adminPage, server}, testInfo) => {

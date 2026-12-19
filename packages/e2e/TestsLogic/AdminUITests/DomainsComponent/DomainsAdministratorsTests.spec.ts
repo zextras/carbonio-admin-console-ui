@@ -48,6 +48,6 @@ test.describe('Admin. Domains tests. @AdminTests @shallow', () => {
     const modal = domainsAdministratorsModal(adminPage, admin.login);
     await expect(modal.mainContainer, 'Administrator details modal should be visible').toBeVisible();
     await modal.closeButton.click();
-    await expect(modal.mainContainer, 'Administrator details modal should not be visible').not.toBeVisible();
+    await expect(modal.mainContainer, 'Administrator details modal should not be visible').toBeHidden();
   });
 });

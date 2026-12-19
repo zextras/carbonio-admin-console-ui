@@ -308,8 +308,8 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
       await expect(adminTab.delegatedAdminTableCell(RoleNames.delegatedAdmins)).toBeVisible();
       await expect(adminTab.delegatedAdminTableCell(server.domain)).toBeVisible();
       await clickAndAwaitNotification(adminPage, adminTab.removeAllButton, notifications.userRightDeleted);
-      await expect(adminTab.delegatedAdminTableCell(RoleNames.delegatedAdmins)).not.toBeVisible();
-      await expect(adminTab.delegatedAdminTableCell(server.domain)).not.toBeVisible();
+      await expect(adminTab.delegatedAdminTableCell(RoleNames.delegatedAdmins)).toBeHidden();
+      await expect(adminTab.delegatedAdminTableCell(server.domain)).toBeHidden();
     });
   });
 });

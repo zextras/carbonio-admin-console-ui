@@ -156,7 +156,7 @@ test.describe('Admin. Domains. Distribution Lists tests. @AdminTests', () => {
   }) => {
     const dl = domainsDistributionList(adminPage);
     await dl.closeButton.click();
-    await expect(dl.modal, 'Modal should be closed').not.toBeVisible();
+    await expect(dl.modal, 'Modal should be closed').toBeHidden();
   });
 
   test('ATC02-10-13. New Distribution List. Cancel button closes the panel @AdminTests @shallow', async ({
@@ -164,7 +164,7 @@ test.describe('Admin. Domains. Distribution Lists tests. @AdminTests', () => {
   }) => {
     const dl = domainsDistributionList(adminPage);
     await dl.cancelButton.click();
-    await expect(dl.modal, 'Modal should be closed').not.toBeVisible();
+    await expect(dl.modal, 'Modal should be closed').toBeHidden();
   });
 
   test('ATC02-10-14. Distribution Lists step. Enable Dynamic Mode. Distribution List URL input should be visible @AdminTests @shallow', async ({
