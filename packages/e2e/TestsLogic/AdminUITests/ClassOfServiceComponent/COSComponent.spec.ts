@@ -94,9 +94,11 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
 
     await info.editCos(`${cosName} new`, `${cosDescription} new`, `${cosNotes} new`);
 
-    await expect(info.name).toHaveValue(`${cosName} new`);
-    await expect(info.description).toHaveValue(`${cosDescription} new`);
-    await expect(info.notes).toHaveText(`${cosNotes} new`);
+    // What the server stored, not what the edited form still shows.
+    expect(
+      await cosApi(adminPage, server.domain).getCosAttributes(`${cosName} new`, ['cn', 'description', 'zimbraNotes']),
+      'The COS should be saved with the new name, description and notes',
+    ).toEqual({cn: `${cosName} new`, description: `${cosDescription} new`, zimbraNotes: `${cosNotes} new`});
   });
 
   test('ATC05-02-05. Delete COS @AdminTests', async ({adminPage, server}, testInfo) => {
