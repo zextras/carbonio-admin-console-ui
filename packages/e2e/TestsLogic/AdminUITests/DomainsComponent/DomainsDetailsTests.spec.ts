@@ -10,7 +10,7 @@ import {domainsSideMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Comp
 import {domainsVirtualHostsAndCertificates} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsVirtualHostsAndCertificates';
 import {settingsTabApi} from '../../../ApplicationLogic/Application/ApplicationAPILogic/Settings/SettingsTabAPI';
 import {headerMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/HeaderMenu';
-import {loginPage, openEndUserLoginPage} from '../../../ApplicationLogic/Application/ApplicationUILogic/Pages/LoginPage';
+import {loginPage} from '../../../ApplicationLogic/Application/ApplicationUILogic/Pages/LoginPage';
 import {test as base} from '../../fixtures';
 import {reloadAndExpectEndUserDarkTheme, setEndUserDarkModeViaSettings} from '../../uiHelpers/darkModeHelpers';
 import {uniquePrefix} from '../../uniquePrefix';
@@ -88,34 +88,32 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
     test('ATC02-02-04. Details: Add copyright information text for end-user. New text should be visible at the bottom of login form. @AdminTests', async ({
       adminPage,
       userPage,
-      browser,
+      openEndUserLogin,
     }) => {
       test.setTimeout(400_000);
       await setDomainTheme(adminPage, 'copyrightsInformation', text);
       await userPage.waitForLoadState('domcontentloaded');
-      const endUserLogin = await openEndUserLoginPage(browser);
+      const endUserLogin = await openEndUserLogin();
       await expect(
         loginPage(endUserLogin).formText(text),
         'New copyright text should be visible',
       ).toBeVisible();
-      await endUserLogin.close();
     });
 
     test('ATC02-02-05. Details: Add light mode logo for end-user Login Page. New logo should be visible. @AdminTests', async ({
       adminPage,
       userPage,
-      browser,
+      openEndUserLogin,
       server,
     }) => {
       test.setTimeout(400_000);
       await setDomainTheme(adminPage, 'lightLoginLogo', server.adminLogoUrl);
       await userPage.waitForLoadState('domcontentloaded');
-      const endUserLogin = await openEndUserLoginPage(browser);
+      const endUserLogin = await openEndUserLogin();
       await expect(
         loginPage(endUserLogin).formLogo(server.adminLogoUrl),
         'New logo should be visible',
       ).toBeVisible();
-      await endUserLogin.close();
     });
 
     test('ATC02-02-06. Details: Add light mode logo for end-user WebApp. New logo should be visible. @AdminTests', async ({
@@ -152,18 +150,17 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
     test('ATC02-02-09. Details: Add light mode background for end-user Login Page. New background should be visible. @AdminTests', async ({
       adminPage,
       userPage,
-      browser,
+      openEndUserLogin,
       server,
     }) => {
       test.setTimeout(400_000);
       await setDomainTheme(adminPage, 'lightLoginBackground', server.adminBackgroundUrl);
       await userPage.waitForLoadState('domcontentloaded');
-      const endUserLogin = await openEndUserLoginPage(browser);
+      const endUserLogin = await openEndUserLogin();
       await expect(
         loginPage(endUserLogin).mainContainer,
         'New background should be visible',
       ).toHaveCSS('background-image', `url("${server.adminBackgroundUrl}")`);
-      await endUserLogin.close();
     });
   });
 

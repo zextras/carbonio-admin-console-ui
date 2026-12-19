@@ -42,6 +42,7 @@ type Fixtures = TestOptions & {
   adminPage: Page;
   userPage: Page;
   secondUserPage: Page;
+  openEndUserLogin: () => Promise<Page>;
 };
 
 export const test = base.extend<Fixtures>({
@@ -111,5 +112,20 @@ export const test = base.extend<Fixtures>({
     await page.goto('/');
     await use(page);
     await page.context().close();
+  },
+
+  // Opens the end-user login page in a new, logged-out context. The test calls it when the page should load,
+  // after changing what it shows; the contexts it opened are closed when the test is over, failed or not.
+  openEndUserLogin: async ({browser}, use) => {
+    const pages: Array<Page> = [];
+    await use(async () => {
+      const page = await browser.newPage();
+      pages.push(page);
+      await page.goto('/');
+      return page;
+    });
+    for (const page of pages) {
+      await page.context().close();
+    }
   },
 });
