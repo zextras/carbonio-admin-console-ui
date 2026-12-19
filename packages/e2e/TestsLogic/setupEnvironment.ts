@@ -3,6 +3,7 @@ import {expect, request, type APIRequestContext} from '@playwright/test';
 import projectsData from '../TestData/PlaywrightProjectsData.json';
 import type {Account, Server} from './fixtures';
 import {specialUsers} from './specialUsers';
+import {BackupServiceStartTimeout} from './timeouts';
 
 type SoapAttr = {n: string; _content?: string};
 type SoapFault = {Reason?: {Text?: string}; Detail?: {Error?: {Code?: string}}};
@@ -431,7 +432,7 @@ async function ensureBackupServiceRunning(
         );
         return isBackupModuleRunning(pollResult);
       },
-      {timeout: 30_000, message: 'Waiting for ZxBackup module service to start'},
+      {timeout: BackupServiceStartTimeout, message: 'Waiting for ZxBackup module service to start'},
     )
     .toBe(true);
 }
