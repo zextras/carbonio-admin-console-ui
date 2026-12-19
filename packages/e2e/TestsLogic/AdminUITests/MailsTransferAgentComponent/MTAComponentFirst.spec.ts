@@ -1,5 +1,5 @@
 import {expect} from '@playwright/test';
-import {openAdminTab} from '../../../ApplicationLogic/Admin/adminActions';
+import {clickAndAwaitNotification, openAdminTab} from '../../../ApplicationLogic/Admin/adminActions';
 import {baseAdminApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/BaseAdminAPI';
 import {resetApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/ResetAPI';
 import {antivirusAntispam} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/MailTransferAgent/AntivirusAntispam';
@@ -8,6 +8,7 @@ import {inboundFlowAndSecurity} from '../../../ApplicationLogic/Admin/AdminUILog
 import {mailTransferAgentSideMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/MailTransferAgent/MailTransferAgentSideMenu';
 import {outboundFlow} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/MailTransferAgent/OutboundFlow';
 import {queue} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/MailTransferAgent/Queue';
+import {notifications} from '../../../ApplicationLogic/Application/appData/appConstants';
 import {test as base} from '../../fixtures';
 
 const test = base.extend({
@@ -262,11 +263,13 @@ test.describe('Admin. Mail Transfer Agent Test. @AdminTests', () => {
       await mailTransferAgentSideMenu(adminPage).antivirusAndAntispam.click();
       const screen = antivirusAntispam(adminPage);
       await screen.addPrefixToSpamSubjectInput.fill(prefix);
-      await screen.saveButton.click();
+      // Each save is awaited before the reload: a reload during the save would abort it, and the known
+      // failure would then pass for the wrong reason.
+      await clickAndAwaitNotification(adminPage, screen.saveButton, notifications.changeSaved);
       await adminPage.reload();
       await expect(screen.addPrefixToSpamSubjectInput, 'Spam subject prefix should be saved').toHaveValue(prefix);
       await screen.addPrefixToSpamSubjectInput.clear();
-      await screen.saveButton.click();
+      await clickAndAwaitNotification(adminPage, screen.saveButton, notifications.changeSaved);
       await adminPage.reload();
       // Known failure: the cleared prefix stays, so fail in 5 s instead of waiting 20 s.
       await expect(screen.addPrefixToSpamSubjectInput, 'Spam subject prefix should be empty').toBeEmpty({
