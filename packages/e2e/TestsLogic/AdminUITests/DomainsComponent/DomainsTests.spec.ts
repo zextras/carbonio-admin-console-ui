@@ -203,11 +203,11 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
         await ensureMailTabReady(secondUserPage);
         const delegateMailMenu = sideSecondaryMailMenu(secondUserPage);
         await expect(delegateMailMenu.userNameDelegatedSection(delegatingUser)).toBeVisible();
-        await delegateMailMenu.delegatedExpandFolderButton.click();
-        await delegateMailMenu.delegatedInboxFolder.click();
+        await delegateMailMenu.delegatedExpandFolderButton(delegatingUser).click();
+        await delegateMailMenu.delegatedInboxFolder(delegatingUser).click();
         const delegatedMail = mailsList(secondUserPage).letterWithSubject(mailSubject);
         await repeatIfHidden(delegatedMail, async () => {
-          await delegateMailMenu.delegatedInboxFolder.click();
+          await delegateMailMenu.delegatedInboxFolder(delegatingUser).click();
         });
         await delegatedMail.click();
         await expect(mailDetails(secondUserPage).mainContainer, 'Delegated mail should be opened').toBeVisible();
