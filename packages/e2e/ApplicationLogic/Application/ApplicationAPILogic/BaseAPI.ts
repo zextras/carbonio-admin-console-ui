@@ -5,6 +5,7 @@ export const USER_SOAP_URL = 'service/soap/';
 export const USER_SOAP_REQUESTS = {
   SearchRequest: 'SearchRequest',
   ItemActionRequest: 'ItemActionRequest',
+  FolderActionRequest: 'FolderActionRequest',
   BatchRequest: 'BatchRequest',
 } as const;
 

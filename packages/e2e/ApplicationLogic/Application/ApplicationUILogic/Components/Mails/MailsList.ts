@@ -8,8 +8,11 @@ export function mailsList(page: Page) {
   const letter = mainContainer.locator('[data-testid*="ConversationListItem"], [data-testid*="MessageListItem"]');
 
   const letterWithSubject = (subject: string) => letter.getByText(subject, {exact: true});
+  // Shown in place of the rows once the Sent folder has loaded with no message.
+  const emptySentFolder = mainContainer.getByText('You haven’t sent any e-mail yet', {exact: true});
 
   return {
     letterWithSubject,
+    emptySentFolder,
   };
 }

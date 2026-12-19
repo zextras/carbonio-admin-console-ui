@@ -9,7 +9,7 @@ import {userNameGeneralTab} from '../../../ApplicationLogic/Admin/AdminUILogic/C
 import {userNamePreferencesTab} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/UserNamePreferencesTab';
 import {userNameProfileTab} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/UserNameProfileTab';
 import {notifications} from '../../../ApplicationLogic/Application/appData/appConstants';
-import {mailsApi} from '../../../ApplicationLogic/Application/ApplicationAPILogic/Mails/MailsAPI';
+import {mailsApi, SENT_FOLDER_ID} from '../../../ApplicationLogic/Application/ApplicationAPILogic/Mails/MailsAPI';
 import {headerMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/HeaderMenu';
 import {mailsList} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Mails/MailsList';
 import {newMail} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Mails/NewMail';
@@ -45,11 +45,16 @@ async function loginToUserApp(userPage: Page, server: Server, accounts: Accounts
   });
 }
 
-// Deletes the mail with the given subject from the account's mailbox, wherever it is, over a session of its own.
-async function deleteMailsWithSubject(browser: Browser, server: Server, account: Account, subject: string) {
+// Runs mail API calls for the account over a session of its own: userPage is signed out until the test logs in.
+async function withMailsApi(
+  browser: Browser,
+  server: Server,
+  account: Account,
+  action: (api: ReturnType<typeof mailsApi>) => Promise<void>,
+) {
   const page = await browser.newPage({storageState: userStorageState(server, await userTokens(server, account))});
   try {
-    await mailsApi(page).deleteMessages(`subject:"${subject}"`);
+    await action(mailsApi(page));
   } finally {
     await page.context().close();
   }
@@ -88,7 +93,7 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
   test.afterEach(async ({adminPage, browser, server, accounts}) => {
     await accountApi(adminPage, server.domain).restoreAccountConfiguration(accounts.user.login);
     for (const account of [accounts.user, accounts.second]) {
-      await deleteMailsWithSubject(browser, server, account, mailSubject);
+      await withMailsApi(browser, server, account, (api) => api.deleteMessages(`subject:"${mailSubject}"`));
     }
   });
 
@@ -156,7 +161,10 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     secondUserPage,
     server,
     accounts,
+    browser,
   }) => {
+    // The Sent folder of the worker's own account starts empty, so at the end its empty state shows the list loaded.
+    await withMailsApi(browser, server, accounts.user, (api) => api.emptyFolder(SENT_FOLDER_ID));
     await domainsSideMenu(adminPage).accountsItem.click();
     await domainsAccountsList(adminPage).chooseAccountName(accounts.user.login);
     await domainsUserNameModal(adminPage).userPreferencesTab.click();
@@ -185,10 +193,9 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
 
     await sideSecondaryMailMenu(userPage).sentFolder.click();
     await expect(userPage, 'The Sent folder should be open').toHaveURL(SENT_FOLDER_URL);
-    await expect(
-      mailsList(userPage).letterWithSubject(mailSubject),
-      'Mail should not be listed in the Sent folder',
-    ).toBeHidden();
+    const list = mailsList(userPage);
+    await expect(list.emptySentFolder, 'The Sent folder should be shown empty').toBeVisible();
+    await expect(list.letterWithSubject(mailSubject), 'Mail should not be listed in the Sent folder').toBeHidden();
   });
 
   test('ATC02-07-07. [User Preferences Tab] Verify "Save to Sent" feature can be reenabled for user', async ({

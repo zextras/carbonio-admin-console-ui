@@ -1,4 +1,4 @@
-import type {Page} from '@playwright/test';
+import {expect, type Page} from '@playwright/test';
 import {USER_SOAP_REQUESTS, USER_SOAP_URL, getResponseBody, itemActionRequest} from '../BaseAPI';
 
 const MAIL_FOLDER_IDS = {
@@ -9,6 +9,9 @@ const MAIL_FOLDER_IDS = {
   Trash: '3',
   Archive: '20',
 } as const;
+
+// Ids of the system folders of a mailbox.
+export const SENT_FOLDER_ID = '5';
 
 export function mailsApi(page: Page) {
   async function getMailIds(user: string): Promise<Array<string>> {
@@ -79,8 +82,22 @@ export function mailsApi(page: Page) {
     }
   }
 
+  // Deletes for good every message of a folder of the signed-in user, e.g. SENT_FOLDER_ID.
+  async function emptyFolder(folderId: string): Promise<void> {
+    const response = await page.request.post(`${USER_SOAP_URL}${USER_SOAP_REQUESTS.FolderActionRequest}`, {
+      data: {
+        Body: {FolderActionRequest: {_jsns: 'urn:zimbraMail', action: {op: 'empty', id: folderId}}},
+        Header: {context: {_jsns: 'urn:zimbra'}},
+      },
+    });
+    const body = await getResponseBody(response);
+    expect(body.Body?.Fault, `Emptying folder ${folderId} should not return a SOAP Fault`).toBeUndefined();
+    expect(response.ok(), `Emptying folder ${folderId} should succeed`).toBe(true);
+  }
+
   return {
     countMessages,
+    emptyFolder,
     deleteMessages,
     deleteMailsViaApi,
   };
