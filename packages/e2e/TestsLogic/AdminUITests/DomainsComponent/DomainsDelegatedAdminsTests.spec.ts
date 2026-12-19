@@ -1,5 +1,5 @@
 import {expect, type Page, type Response} from '@playwright/test';
-import {clickAndAwaitNotification, openAdminTab} from '../../../ApplicationLogic/Admin/adminActions';
+import {clickAndAwaitNotification, escapeRegExp, openAdminTab} from '../../../ApplicationLogic/Admin/adminActions';
 import {accountApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/AccountAPI';
 import {deleteAdminApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/DeleteAdminAPI';
 import {adminHeaderMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/AdminHeaderMenu';
@@ -258,7 +258,7 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
         ).toEqual([]);
         // The header shortens long account names ("galsync@0206...test-..."), so only their start is matched.
         await expect(
-          adminHeaderMenu(delegatedAdminPage).signedInAccount(new RegExp(`^${galsyncAccountName}@${dateTimePrefix}`)),
+          adminHeaderMenu(delegatedAdminPage).signedInAccount(new RegExp(`^${escapeRegExp(`${galsyncAccountName}@${dateTimePrefix}`)}`)),
           'The console should be signed in as the delegated admin',
         ).toBeVisible();
         const sideMenu = adminSideMenu(delegatedAdminPage);
