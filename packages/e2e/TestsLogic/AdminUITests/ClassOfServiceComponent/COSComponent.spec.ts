@@ -278,7 +278,7 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await menu.selectCos(defaultCos);
     await menu.advanced.click();
 
-    await advancedCos(adminPage).checkDropdownsVisible();
+    await advancedCos(adminPage).checkDefaultDropdownValues();
   });
 
   test('ATC05-02-18. Preferences. Verify section titles should be visible @AdminTests @shallow', async ({adminPage}) => {

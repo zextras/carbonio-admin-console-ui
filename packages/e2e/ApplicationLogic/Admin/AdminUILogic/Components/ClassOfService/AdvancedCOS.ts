@@ -56,9 +56,11 @@ export function advancedCos(page: Page) {
     await expect.soft(timeWindowFailedLoginsInput).toBeDisabled();
   }
 
-  async function checkDropdownsVisible() {
-    await expect.soft(timeToLockoutDropdown).toBeVisible();
-    await expect.soft(timeWindowToFailLoginDropdown).toBeVisible();
+  // The select shows the unit of its attribute's value: the default COS has 1h for both
+  // (zimbraPasswordLockoutDuration, zimbraPasswordLockoutFailureLifetime).
+  async function checkDefaultDropdownValues() {
+    await expect.soft(timeToLockoutDropdown, 'Time to lockout should be in hours').toHaveText('Hours');
+    await expect.soft(timeWindowToFailLoginDropdown, 'The failed logins time window should be in hours').toHaveText('Hours');
   }
 
   return {
@@ -66,6 +68,6 @@ export function advancedCos(page: Page) {
     checkDefaultToggleStates,
     checkInputsNotEmpty,
     checkInputsDisabled,
-    checkDropdownsVisible,
+    checkDefaultDropdownValues,
   };
 }
