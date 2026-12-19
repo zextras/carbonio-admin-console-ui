@@ -12,7 +12,7 @@ import {settingsTabApi} from '../../../ApplicationLogic/Application/ApplicationA
 import {headerMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/HeaderMenu';
 import {loginPage} from '../../../ApplicationLogic/Application/ApplicationUILogic/Pages/LoginPage';
 import {test as base} from '../../fixtures';
-import {reloadAndExpectEndUserDarkTheme, setEndUserDarkModeViaSettings} from '../../uiHelpers/darkModeHelpers';
+import {reloadAndExpectEndUserDarkTheme} from '../../uiHelpers/darkModeHelpers';
 import {uniquePrefix} from '../../uniquePrefix';
 import {DarkModeOverriddenByUserPreference, KnownIssueTimeout} from '../knownIssues';
 
@@ -134,13 +134,14 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
       adminPage,
       userPage,
       server,
+      accounts,
     }) => {
       test.setTimeout(400_000);
       await resetApi(adminPage, server.domain).enableDomainDarkMode();
       await setDomainTheme(adminPage, 'darkWebAppLogo', server.adminLogoUrl);
-      // The end-user dark mode is switched through Settings, as in ATC02-03-06: the zappDarkreaderMode property
-      // alone does not switch the theme of a loaded app. afterEach switches it back over SOAP.
-      await setEndUserDarkModeViaSettings(userPage, 'enabled');
+      // The user's own dark mode (carbonioPrefDarkMode), read by the app on the reload; afterEach turns it off.
+      await settingsTabApi(userPage).settingsTabApi(accounts.user.login, 'enabled');
+      await reloadAndExpectEndUserDarkTheme(userPage, true);
       await expect(
         headerMenu(userPage).logo(server.adminLogoUrl),
         'The dark mode logo should be visible in dark mode',

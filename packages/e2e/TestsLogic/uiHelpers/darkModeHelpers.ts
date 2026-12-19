@@ -1,12 +1,6 @@
 import {expect, type Page} from '@playwright/test';
-import {notifications} from '../../ApplicationLogic/Application/appData/appConstants';
 import {headerMenu} from '../../ApplicationLogic/Application/ApplicationUILogic/Components/HeaderMenu';
-import {settingsTab} from '../../ApplicationLogic/Application/ApplicationUILogic/Components/Settings/SettingsTab';
-import {sideSecondarySettingsMenu} from '../../ApplicationLogic/Application/ApplicationUILogic/Components/Settings/SideSecondarySettingsMenu';
-import {sideMenu} from '../../ApplicationLogic/Application/ApplicationUILogic/Components/SideMenu';
-import {documentRoot, waitForNotificationWithText} from '../../ApplicationLogic/Application/ApplicationUILogic/Pages/BaseApplicationPage';
-
-type DarkMode = 'enabled' | 'disabled';
+import {documentRoot} from '../../ApplicationLogic/Application/ApplicationUILogic/Pages/BaseApplicationPage';
 
 // The end-user shell picks the theme from two responses of the page load: the user's carbonioPrefDarkMode
 // (GetInfo) and, only when the user has none, the domain's carbonioWebUiDarkMode (login config); "auto" follows
@@ -44,22 +38,4 @@ export async function reloadAndExpectEndUserDarkTheme(userPage: Page, enabled: b
     'The end-user app should have chosen its theme',
   ).toBeVisible();
   await expect(html, 'Dark mode should be disabled').not.toHaveAttribute('data-darkreader-scheme', 'dark');
-}
-
-export async function setEndUserDarkModeViaSettings(userPage: Page, mode: DarkMode): Promise<void> {
-  const settings = settingsTab(userPage);
-  const themeOption = mode === 'enabled' ? settings.darkModeEnabledOption : settings.darkModeDisabledOption;
-  const nav = sideMenu(userPage);
-  await nav.openMenuTab(nav.settingsTab);
-  const settingsNav = sideSecondarySettingsMenu(userPage);
-  await settingsNav.openSecondaryMenuTab(settingsNav.generalSettingsTab);
-  await settings.darkModeDropdown.click();
-  await themeOption.click();
-  if (await settings.saveButton.isEnabled()) {
-    await settings.saveButton.click();
-    // The snackbar shows when the preference is saved; the reload below reads it back. Waiting for the
-    // snackbar to go as well cost 3 s and added nothing.
-    await waitForNotificationWithText(userPage, notifications.editsSaved);
-  }
-  await reloadAndExpectEndUserDarkTheme(userPage, mode === 'enabled');
 }

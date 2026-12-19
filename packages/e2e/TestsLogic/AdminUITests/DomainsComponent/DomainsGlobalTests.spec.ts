@@ -18,7 +18,7 @@ import {settingsTabApi} from '../../../ApplicationLogic/Application/ApplicationA
 import {headerMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/HeaderMenu';
 import {loginPage} from '../../../ApplicationLogic/Application/ApplicationUILogic/Pages/LoginPage';
 import {test as base} from '../../fixtures';
-import {reloadAndExpectEndUserDarkTheme, setEndUserDarkModeViaSettings} from '../../uiHelpers/darkModeHelpers';
+import {reloadAndExpectEndUserDarkTheme} from '../../uiHelpers/darkModeHelpers';
 import {uniquePrefix} from '../../uniquePrefix';
 import {DarkModeOverriddenByUserPreference} from '../knownIssues';
 
@@ -114,12 +114,15 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
       adminPage,
       userPage,
       server,
+      accounts,
     }) => {
       test.setTimeout(400_000);
       // The dark-mode logo is set on the global theme, and needs the domain's dark mode to be seen in.
       await resetApi(adminPage, server.domain).enableDomainDarkMode();
       await setGlobalTheme(adminPage, 'darkWebAppLogo', server.adminLogoUrl);
-      await setEndUserDarkModeViaSettings(userPage, 'enabled');
+      // The user's own dark mode (carbonioPrefDarkMode), read by the app on the reload; afterEach turns it off.
+      await settingsTabApi(userPage).settingsTabApi(accounts.user.login, 'enabled');
+      await reloadAndExpectEndUserDarkTheme(userPage, true);
       await expect(
         headerMenu(userPage).logo(server.adminLogoUrl),
         'The dark mode logo should be visible in dark mode',
