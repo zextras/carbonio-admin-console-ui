@@ -28,6 +28,7 @@ import {sideMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic
 import {test as base} from '../../fixtures';
 import {specialUsers} from '../../specialUsers';
 import {accountsForWorker} from '../../testAccounts';
+import {EndUserAppLoadTimeout} from '../../timeouts';
 import {ensureMailTabReady} from '../../uiHelpers/mailTabHelpers';
 import {uniquePrefix} from '../../uniquePrefix';
 
@@ -157,7 +158,7 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
     ]);
     await mailPage.waitForLoadState('domcontentloaded');
     await expect(sideSecondaryMailMenu(mailPage).inboxFolder, 'Mail page should be opened').toBeVisible({
-      timeout: 60000,
+      timeout: EndUserAppLoadTimeout,
     });
     await mailPage.close();
   });

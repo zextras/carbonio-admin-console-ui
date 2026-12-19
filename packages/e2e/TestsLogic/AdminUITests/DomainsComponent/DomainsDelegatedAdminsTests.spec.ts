@@ -19,6 +19,7 @@ import {hideDevTools} from '../../devServer';
 import {test as base, type Server} from '../../fixtures';
 import {adminStorageState, adminToken} from '../../sessions';
 import {specialUsers} from '../../specialUsers';
+import {EndUserAppLoadTimeout} from '../../timeouts';
 import {uniquePrefix} from '../../uniquePrefix';
 
 const test = base.extend({
@@ -139,7 +140,7 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
     ]);
     await mailPage.waitForLoadState('domcontentloaded');
     await expect(sideSecondaryMailMenu(mailPage).userAccountSection, 'Mail page should be opened').toBeVisible(
-      {timeout: 60000},
+      {timeout: EndUserAppLoadTimeout},
     );
     await mailPage.close();
   });

@@ -17,6 +17,7 @@ import {sideSecondaryMailMenu} from '../../../ApplicationLogic/Application/Appli
 import {sideMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/SideMenu';
 import {test as base, type Account, type Accounts, type Server} from '../../fixtures';
 import {signInAs, userStorageState, userTokens} from '../../sessions';
+import {EndUserAppLoadTimeout} from '../../timeouts';
 import {ensureMailTabReady} from '../../uiHelpers/mailTabHelpers';
 import {uniquePrefix} from '../../uniquePrefix';
 import {AccountConfigHidesChatAndFiles} from '../knownIssues';
@@ -39,7 +40,9 @@ const SENT_FOLDER_URL = /\/folder\/5(?:[/?#]|$)/;
 
 async function loginToUserApp(userPage: Page, server: Server, accounts: Accounts): Promise<void> {
   await signInAs(userPage, server, accounts.user);
-  await expect(headerMenu(userPage).mainContainer).toBeVisible({timeout: 60000});
+  await expect(headerMenu(userPage).mainContainer, 'The end-user app should be loaded').toBeVisible({
+    timeout: EndUserAppLoadTimeout,
+  });
 }
 
 // Deletes the mail with the given subject from the account's mailbox, wherever it is, over a session of its own.
