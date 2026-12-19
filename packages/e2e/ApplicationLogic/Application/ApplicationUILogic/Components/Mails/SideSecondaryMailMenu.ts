@@ -26,6 +26,8 @@ export function sideSecondaryMailMenu(page: Page) {
     mainContainer.getByRole('button').filter({has: page.getByText(userName, {exact: true})});
   const delegatedExpandFolderButton = (userName: string) =>
     delegatedAccountHeader(userName).locator(appLocators.expandFoldersLocator);
+  // No accessible name in mails: the account's folder tree has no named group, so its folders are found under
+  // the header's parent.
   const delegatedInboxFolder = (userName: string) =>
     delegatedAccountHeader(userName).locator('xpath=..').getByText('Inbox', {exact: true});
 
