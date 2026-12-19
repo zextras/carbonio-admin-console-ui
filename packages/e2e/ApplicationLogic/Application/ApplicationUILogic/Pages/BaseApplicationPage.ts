@@ -23,21 +23,6 @@ export async function waitForNotificationWithText(page: Page, text: string): Pro
   await expect(notification).toBeVisible();
 }
 
-export async function repeatIfHidden(
-  elementToCheck: Locator,
-  action: () => Promise<unknown> | unknown,
-): Promise<void> {
-  const timesToRepeat = 5;
-  for (let counter = 0; counter < timesToRepeat; counter++) {
-    try {
-      await elementToCheck.waitFor({timeout: 3000});
-      return;
-    } catch {
-      await action();
-    }
-  }
-}
-
 export async function reloadIfHidden(page: Page, elementToCheck: Locator): Promise<void> {
   const timesToRepeat = 3;
   for (let counter = 0; counter < timesToRepeat; counter++) {

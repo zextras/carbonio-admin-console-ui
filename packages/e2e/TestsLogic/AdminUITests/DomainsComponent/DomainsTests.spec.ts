@@ -24,7 +24,7 @@ import {sideSecondaryMailMenu} from '../../../ApplicationLogic/Application/Appli
 import {settingsStorage} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Settings/SettingsStorage';
 import {sideSecondarySettingsMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Settings/SideSecondarySettingsMenu';
 import {sideMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/SideMenu';
-import {reloadIfHidden, repeatIfHidden} from '../../../ApplicationLogic/Application/ApplicationUILogic/Pages/BaseApplicationPage';
+import {reloadIfHidden} from '../../../ApplicationLogic/Application/ApplicationUILogic/Pages/BaseApplicationPage';
 import {test as base} from '../../fixtures';
 import {specialUsers} from '../../specialUsers';
 import {accountsForWorker} from '../../testAccounts';
@@ -199,6 +199,13 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
         await senderMailMenu.sentFolder.click();
         await expect(mailsList(userPage).letterWithSubject(mailSubject), 'Sent mail should be visible').toBeVisible();
 
+        // The mail was sent to the delegating account itself: wait for it in its Inbox over SOAP before the
+        // delegate opens that folder.
+        await expect
+          .poll(() => mailsApi(userPage).countMessages(`in:inbox subject:"${mailSubject}"`), {
+            message: 'The mail should arrive in the Inbox of the delegating account',
+          })
+          .toBe(1);
         await secondUserPage.goto('/');
         await ensureMailTabReady(secondUserPage);
         const delegateMailMenu = sideSecondaryMailMenu(secondUserPage);
@@ -206,9 +213,6 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
         await delegateMailMenu.delegatedExpandFolderButton(delegatingUser).click();
         await delegateMailMenu.delegatedInboxFolder(delegatingUser).click();
         const delegatedMail = mailsList(secondUserPage).letterWithSubject(mailSubject);
-        await repeatIfHidden(delegatedMail, async () => {
-          await delegateMailMenu.delegatedInboxFolder(delegatingUser).click();
-        });
         await delegatedMail.click();
         await expect(mailDetails(secondUserPage).mainContainer, 'Delegated mail should be opened').toBeVisible();
       },
