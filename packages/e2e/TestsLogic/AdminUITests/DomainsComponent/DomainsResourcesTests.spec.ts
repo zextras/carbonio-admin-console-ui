@@ -74,7 +74,6 @@ test.describe('Admin. Domains. Resources tests. @AdminTests', () => {
 
   test('ATC02-09-06. Create a resource. The resource should be visible in the Resources table @AdminTests', async ({
     adminPage,
-    server,
   }) => {
     const list = domainsResourcesList(adminPage);
     await list.createResourceButton.click();
@@ -85,8 +84,6 @@ test.describe('Admin. Domains. Resources tests. @AdminTests', () => {
     await modal.nextButton.click();
     await modal.createButton.click();
     await expect(list.resourceRow(resourceEmail), 'Resource should be visible in the Resources table').toBeVisible();
-    const id = await accountApi(adminPage, server.domain).getCalendarResourceId(resourceEmail);
-    await deleteAdminApi(adminPage, server).deleteCalendarResource(id);
   });
 
   test('ATC02-09-07. Open Create Resource modal. Details, Sharing and Create tabs should be visible @AdminTests @shallow', async ({
