@@ -1,5 +1,5 @@
-import type {Page} from '@playwright/test';
-import {SOAP_REQUESTS, SOAP_URL, adminAccount} from './BaseAdminAPI';
+import {expect, type Page} from '@playwright/test';
+import {SOAP_REQUESTS, SOAP_URL, adminAccount, getResponseBody} from './BaseAdminAPI';
 
 export function toggleApi(page: Page, domain: string) {
   const admin = adminAccount(domain);
@@ -36,9 +36,9 @@ export function toggleApi(page: Page, domain: string) {
     });
   }
 
-  // Sets a global config attribute to a raw value; an empty value removes it.
+  // Sets a global config attribute to a raw value; an empty value removes it. Fails if the server refuses it.
   async function setConfigAttribute(name: string, value: string) {
-    await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.ModifyConfigRequest}`, {
+    const response = await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.ModifyConfigRequest}`, {
       data: {
         Body: {
           ModifyConfigRequest: {
@@ -51,6 +51,9 @@ export function toggleApi(page: Page, domain: string) {
         },
       },
     });
+    const body = await getResponseBody(response);
+    expect(body.Body?.Fault, `ModifyConfigRequest for ${name} should not return a SOAP Fault`).toBeUndefined();
+    expect(response.ok(), `ModifyConfigRequest for ${name} should succeed`).toBe(true);
   }
 
   return {

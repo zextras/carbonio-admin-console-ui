@@ -22,42 +22,56 @@ const Toggles = {
 } as const;
 
 // Starts the toggle in the opposite state over SOAP, switches it in the UI and saves, then checks after a
-// reload (and in the server config) that the new state was saved. The original value is restored afterwards.
+// reload (and in the server config) that the new state was saved. The afterEach restores the original value.
 async function switchToggleAndVerifySaved(adminPage: Page, server: Server, toggle: PrivacyToggle, enable: boolean) {
   const screen = privacy(adminPage);
   const api = toggleApi(adminPage, server.domain);
   const config = baseAdminApi(adminPage, server.domain);
-  const original = await config.getConfigValue(toggle.attribute);
-  try {
-    await (enable ? api.disableToggle(toggle.attribute) : api.enableToggle(toggle.attribute));
-    const before = enable ? screen.disabledSwitch(toggle.label) : screen.enabledSwitch(toggle.label);
-    // The tab was already open when SOAP changed the setting: reload, then wait for the switch in its new state.
-    await adminPage.reload();
-    await expect(before).toBeVisible();
-    await before.click();
-    const after = enable ? screen.enabledSwitch(toggle.label) : screen.disabledSwitch(toggle.label);
-    await expect(after).toBeVisible();
-    await clickAndAwaitNotification(adminPage, screen.saveButton, notifications.changeSaved);
+  await (enable ? api.disableToggle(toggle.attribute) : api.enableToggle(toggle.attribute));
+  const before = enable ? screen.disabledSwitch(toggle.label) : screen.enabledSwitch(toggle.label);
+  // The tab was already open when SOAP changed the setting: reload, then wait for the switch in its new state.
+  await adminPage.reload();
+  await expect(before).toBeVisible();
+  await before.click();
+  const after = enable ? screen.enabledSwitch(toggle.label) : screen.disabledSwitch(toggle.label);
+  await expect(after).toBeVisible();
+  await clickAndAwaitNotification(adminPage, screen.saveButton, notifications.changeSaved);
 
-    await adminPage.reload();
-    await expect(screen.title, 'Privacy tab should be opened').toBeVisible();
-    const toggleSwitch = screen.toggleSwitch(toggle.label);
-    if (enable) {
-      await expect(toggleSwitch, `"${toggle.label}" should stay on after a reload`).toBeChecked();
-    } else {
-      await expect(toggleSwitch, `"${toggle.label}" should stay off after a reload`).not.toBeChecked();
-    }
-    expect(await config.getConfigValue(toggle.attribute), `${toggle.attribute} should be saved`).toBe(
-      enable ? 'TRUE' : 'FALSE',
-    );
-  } finally {
-    await api.setConfigAttribute(toggle.attribute, original);
+  await adminPage.reload();
+  await expect(screen.title, 'Privacy tab should be opened').toBeVisible();
+  const toggleSwitch = screen.toggleSwitch(toggle.label);
+  if (enable) {
+    await expect(toggleSwitch, `"${toggle.label}" should stay on after a reload`).toBeChecked();
+  } else {
+    await expect(toggleSwitch, `"${toggle.label}" should stay off after a reload`).not.toBeChecked();
   }
+  expect(await config.getConfigValue(toggle.attribute), `${toggle.attribute} should be saved`).toBe(
+    enable ? 'TRUE' : 'FALSE',
+  );
 }
 
 test.describe('Admin. Privacy Settings. @AdminTests', () => {
   // The tests switch the same three server-wide privacy settings.
   test.describe.configure({mode: 'default', lock: 'privacy-toggles'});
+
+  // The three settings as the test found them. They are restored after every test, in a hook so that a test
+  // that fails half-way restores them too; the restore fails loudly if the server refuses it.
+  let originals: Array<{attribute: string; value: string}>;
+
+  test.beforeEach(async ({adminPage, server}) => {
+    const config = baseAdminApi(adminPage, server.domain);
+    originals = [];
+    for (const {attribute} of Object.values(Toggles)) {
+      originals.push({attribute, value: await config.getConfigValue(attribute)});
+    }
+  });
+
+  test.afterEach(async ({adminPage, server}) => {
+    const api = toggleApi(adminPage, server.domain);
+    for (const {attribute, value} of originals) {
+      await api.setConfigAttribute(attribute, value);
+    }
+  });
 
   test('ATC07-01-01. Check Privacy tab to be opened @AdminTests @shallow', async ({adminPage}) => {
     await expect(privacy(adminPage).title).toBeVisible();
