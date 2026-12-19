@@ -1,4 +1,4 @@
-import type {Locator, Page} from '@playwright/test';
+import {expect, type Locator, type Page} from '@playwright/test';
 import {appLocators} from '../Pages/BaseApplicationPage';
 
 export function headerMenu(page: Page) {
@@ -17,12 +17,9 @@ export function headerMenu(page: Page) {
   const mainLogo = mainContainer.locator('[data-testid="HeaderMainLogoContainer"]');
 
   async function openNewItemMenu(option: Locator) {
-    if (!(await dropdownContainer.isVisible())) {
-      await newItemMenuButton.click();
-    }
-    await dropdownContainer.waitFor({state: 'visible'});
-    await option.waitFor({state: 'visible'});
-    await option.hover();
+    await expect(dropdownContainer, 'The New menu should start closed').toBeHidden();
+    await newItemMenuButton.click();
+    await expect(option, 'The New menu should be open').toBeVisible();
     await option.click();
   }
 
