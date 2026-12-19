@@ -11,10 +11,14 @@ import {queue} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Mai
 import {notifications} from '../../../ApplicationLogic/Application/appData/appConstants';
 import {test as base} from '../../fixtures';
 
-const test = base.extend({
+const test = base.extend<{mtaServer: string}>({
   adminPage: async ({adminPage}, use) => {
     await openAdminTab(adminPage, 'mailTransferAgent');
     await use(adminPage);
+  },
+  // The server the General tests select in the server list.
+  mtaServer: async ({adminPage, server}, use) => {
+    await use(await baseAdminApi(adminPage, server.domain).getMtaServerName());
   },
 });
 
@@ -71,53 +75,53 @@ test.describe('Admin. Mail Transfer Agent Test. @AdminTests', () => {
     await expect(menu.dropdownContainer, 'Server list dropdown should be visible').toBeVisible();
   });
 
-  test('ATC12-01-08. General. Title and tab should be visible @AdminTests @shallow', async ({adminPage}) => {
+  test('ATC12-01-08. General. Title and tab should be visible @AdminTests @shallow', async ({adminPage, mtaServer}) => {
     const menu = mailTransferAgentSideMenu(adminPage);
-    await menu.selectServer();
+    await menu.selectServer(mtaServer);
     await expect(general(adminPage).title, 'General page should be opened').toBeVisible();
     await expect(menu.general, 'General tab should be visible').toBeVisible();
   });
 
-  test('ATC12-01-09. General. Default toggle states should be correct @AdminTests @shallow', async ({adminPage}) => {
-    await mailTransferAgentSideMenu(adminPage).selectServer();
+  test('ATC12-01-09. General. Default toggle states should be correct @AdminTests @shallow', async ({adminPage, mtaServer}) => {
+    await mailTransferAgentSideMenu(adminPage).selectServer(mtaServer);
     await general(adminPage).checkDefaultToggleStates();
   });
 
-  test('ATC12-01-10. General. Verify "Log level for Amavis" dropdown list should be visible. @AdminTests @shallow', async ({adminPage}) => {
-    await mailTransferAgentSideMenu(adminPage).selectServer();
+  test('ATC12-01-10. General. Verify "Log level for Amavis" dropdown list should be visible. @AdminTests @shallow', async ({adminPage, mtaServer}) => {
+    await mailTransferAgentSideMenu(adminPage).selectServer(mtaServer);
     const screen = general(adminPage);
     await screen.logLevelAmavisDropdown.click();
     await expect(screen.dropdownContainer, 'Dropdown list should be visible').toBeVisible();
   });
 
-  test('ATC12-01-11. General. Verify "SAS Log level for Amavis" dropdown list should be visible. @AdminTests @shallow', async ({adminPage}) => {
-    await mailTransferAgentSideMenu(adminPage).selectServer();
+  test('ATC12-01-11. General. Verify "SAS Log level for Amavis" dropdown list should be visible. @AdminTests @shallow', async ({adminPage, mtaServer}) => {
+    await mailTransferAgentSideMenu(adminPage).selectServer(mtaServer);
     const screen = general(adminPage);
     await screen.sasLogLevelAmavisDropdown.click();
     await expect(screen.dropdownContainer, 'Dropdown list should be visible').toBeVisible();
   });
 
-  test('ATC12-01-12. General. Verify "SMTP client logging" dropdown list should be visible. @AdminTests @shallow', async ({adminPage}) => {
-    await mailTransferAgentSideMenu(adminPage).selectServer();
+  test('ATC12-01-12. General. Verify "SMTP client logging" dropdown list should be visible. @AdminTests @shallow', async ({adminPage, mtaServer}) => {
+    await mailTransferAgentSideMenu(adminPage).selectServer(mtaServer);
     const screen = general(adminPage);
     await screen.smtpClientLoggingDropdown.click();
     await expect(screen.dropdownContainer, 'Dropdown list should be visible').toBeVisible();
   });
 
-  test('ATC12-01-13. General. Verify "LMTP client logging" dropdown list should be visible. @AdminTests @shallow', async ({adminPage}) => {
-    await mailTransferAgentSideMenu(adminPage).selectServer();
+  test('ATC12-01-13. General. Verify "LMTP client logging" dropdown list should be visible. @AdminTests @shallow', async ({adminPage, mtaServer}) => {
+    await mailTransferAgentSideMenu(adminPage).selectServer(mtaServer);
     const screen = general(adminPage);
     await screen.lmtpClientLoggingDropdown.click();
     await expect(screen.dropdownContainer, 'Dropdown list should be visible').toBeVisible();
   });
 
-  test('ATC12-01-14. General. Verify "Relay Host" input field should be visible. @AdminTests @shallow', async ({adminPage}) => {
-    await mailTransferAgentSideMenu(adminPage).selectServer();
+  test('ATC12-01-14. General. Verify "Relay Host" input field should be visible. @AdminTests @shallow', async ({adminPage, mtaServer}) => {
+    await mailTransferAgentSideMenu(adminPage).selectServer(mtaServer);
     await expect(general(adminPage).relayHostInput, '"Relay Host" input field should be visible').toBeVisible();
   });
 
-  test('ATC12-01-15. General. Verify "Fallback Relay Host" input field should be visible. @AdminTests @shallow', async ({adminPage}) => {
-    await mailTransferAgentSideMenu(adminPage).selectServer();
+  test('ATC12-01-15. General. Verify "Fallback Relay Host" input field should be visible. @AdminTests @shallow', async ({adminPage, mtaServer}) => {
+    await mailTransferAgentSideMenu(adminPage).selectServer(mtaServer);
     await expect(
       general(adminPage).fallbackRelayHostInput,
       '"Fallback Relay Host" input field should be visible',

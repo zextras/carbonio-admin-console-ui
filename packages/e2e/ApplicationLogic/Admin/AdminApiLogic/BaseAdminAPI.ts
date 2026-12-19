@@ -1,4 +1,4 @@
-import type {APIResponse, Page} from '@playwright/test';
+import {type APIResponse, type Page, expect} from '@playwright/test';
 import projectsData from '../../../TestData/PlaywrightProjectsData.json';
 
 export const SOAP_URL = '/service/admin/soap/';
@@ -101,10 +101,29 @@ export function baseAdminApi(page: Page, domain: string) {
     return body.limit;
   }
 
+  // The first server running the MTA service: the servers the console's Mail Transfer Agent server list
+  // offers (useMtaServers, GetAllServersRequest with service mta).
+  async function getMtaServerName(): Promise<string> {
+    const response = await page.request.post(`${SOAP_URL}GetAllServersRequest`, {
+      data: {
+        Body: {GetAllServersRequest: {_jsns: 'urn:zimbraAdmin', service: 'mta'}},
+        Header: {
+          context: {_jsns: 'urn:zimbra', account: {by: 'name', _content: getAdminAccount()}, authToken: [{}]},
+        },
+      },
+    });
+    expect(response.ok(), 'GetAllServersRequest should succeed').toBe(true);
+    const body = await getResponseBody(response);
+    const servers: Array<{name: string}> = body.Body.GetAllServersResponse.server ?? [];
+    expect(servers.length, 'The server should have an MTA server').toBeGreaterThan(0);
+    return servers[0].name;
+  }
+
   return {
     getConfigValue,
     getDomainId,
     getDomainQuotaLimit,
+    getMtaServerName,
     getServerName,
   };
 }
