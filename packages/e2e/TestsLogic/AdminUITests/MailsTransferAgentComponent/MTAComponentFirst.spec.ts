@@ -10,6 +10,7 @@ import {outboundFlow} from '../../../ApplicationLogic/Admin/AdminUILogic/Compone
 import {queue} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/MailTransferAgent/Queue';
 import {notifications} from '../../../ApplicationLogic/Application/appData/appConstants';
 import {test as base} from '../../fixtures';
+import {KnownIssueTimeout} from '../knownIssues';
 
 const test = base.extend<{mtaServer: string}>({
   adminPage: async ({adminPage}, use) => {
@@ -275,9 +276,11 @@ test.describe('Admin. Mail Transfer Agent Test. @AdminTests', () => {
       await screen.addPrefixToSpamSubjectInput.clear();
       await clickAndAwaitNotification(adminPage, screen.saveButton, notifications.changeSaved);
       await adminPage.reload();
-      // Known failure: the cleared prefix stays, so fail in 5 s instead of waiting 20 s.
+      // The form fills all its fields from the one config load: once the update frequency shows, the prefix
+      // field shows its saved value too. Known failure: the cleared prefix stays, so fail at once.
+      await expect(screen.definitionUpdateFrequencyInput, 'The saved configuration should be loaded').toHaveValue(/\d/);
       await expect(screen.addPrefixToSpamSubjectInput, 'Spam subject prefix should be empty').toBeEmpty({
-        timeout: 5_000,
+        timeout: KnownIssueTimeout,
       });
     });
   });
