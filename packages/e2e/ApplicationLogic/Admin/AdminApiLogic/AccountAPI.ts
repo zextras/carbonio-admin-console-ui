@@ -31,6 +31,33 @@ export function accountApi(page: Page, domain: string) {
     };
   }
 
+  // Sends an admin SOAP request and fails on an HTTP error or a SOAP Fault; returns the response body.
+  async function soapRequest(name: string, request: Record<string, unknown>) {
+    const response = await page.request.post(`${SOAP_URL}${name}`, {
+      data: {Body: {[name]: {_jsns: 'urn:zimbraAdmin', ...request}}, Header: {context: getSoapContext()}},
+    });
+    const body = await getResponseBody(response);
+    expect(body.Body?.Fault, `${name} should not return a SOAP Fault`).toBeUndefined();
+    expect(response.ok(), `${name} should succeed`).toBe(true);
+    return body.Body;
+  }
+
+  // Removes the account from every admin group it is a direct member of. The delegated administration
+  // rights that the account's Administration tab adds are memberships of these groups (admin console
+  // apps/admin-ui-domains/src/views/edit-account/administration-section/admin-rights-section.tsx).
+  // Groups the account belongs to only through another group ("via") go with that group.
+  async function removeFromAdminGroups(account: string): Promise<void> {
+    type Membership = {id: string; via?: string; a?: Array<{n: string; _content?: string}>};
+    const body = await soapRequest('GetAccountMembershipRequest', {account: {by: 'name', _content: account}});
+    const groups: Array<Membership> = body.GetAccountMembershipResponse.dl ?? [];
+    const adminGroups = groups.filter(
+      (group) => !group.via && group.a?.some((attr) => attr.n === 'zimbraIsAdminGroup' && attr._content === 'TRUE'),
+    );
+    for (const group of adminGroups) {
+      await soapRequest('RemoveDistributionListMemberRequest', {id: group.id, dlm: [{_content: account}]});
+    }
+  }
+
   async function resetAccountQuota(id: string, accountQuota = ACCOUNT_QUOTA.Unlimited) {
     await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.ModifyAccountRequest}`, {
       data: {
@@ -405,6 +432,7 @@ export function accountApi(page: Page, domain: string) {
     getAccountIds,
     restoreAccountConfiguration,
     disableAccountConfigurationToggle,
+    removeFromAdminGroups,
     limitedQuota: ACCOUNT_QUOTA.Limited,
   };
 }

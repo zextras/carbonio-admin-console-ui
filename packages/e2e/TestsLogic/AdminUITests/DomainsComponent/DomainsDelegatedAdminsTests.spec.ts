@@ -1,4 +1,4 @@
-import {expect, type Response} from '@playwright/test';
+import {expect, type Page, type Response} from '@playwright/test';
 import {clickAndAwaitNotification, openAdminTab, reloadIfHidden} from '../../../ApplicationLogic/Admin/adminActions';
 import {accountApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/AccountAPI';
 import {deleteAdminApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/DeleteAdminAPI';
@@ -17,7 +17,7 @@ import {notifications} from '../../../ApplicationLogic/Application/appData/appCo
 import {sideSecondaryMailMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Mails/SideSecondaryMailMenu';
 import projectsData from '../../../TestData/PlaywrightProjectsData.json';
 import {hideDevTools} from '../../devServer';
-import {test as base} from '../../fixtures';
+import {test as base, type Server} from '../../fixtures';
 import {adminStorageState, adminToken} from '../../sessions';
 import {specialUsers} from '../../specialUsers';
 import {uniquePrefix} from '../../uniquePrefix';
@@ -271,24 +271,42 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
     },
   );
 
-  test('ATC02-06-08. Verify assigning and removing delegated administration rights for a domain account', async ({
-    adminPage,
-    server,
-  }) => {
-    const menu = domainsSideMenu(adminPage);
-    await menu.selectDomain(server.domain);
-    await menu.accountsItem.click();
-    await domainsAccountsList(adminPage).chooseAccountName(specialUsers.delegateUser);
-    await domainsUserNameModal(adminPage).administrationTab.click();
-    const adminTab = userNameAdministrationTab(adminPage);
-    await adminTab.disabledSwitch(ToggleNames.delegatedAdministration).click();
-    await adminTab.selectDomain(server.domain);
-    await adminTab.selectRole(RoleNames.delegatedAdmin);
-    await clickAndAwaitNotification(adminPage, adminTab.addButton, notifications.changesSavedSucessfully);
-    await expect(adminTab.delegatedAdminTableCell(RoleNames.delegatedAdmins)).toBeVisible();
-    await expect(adminTab.delegatedAdminTableCell(server.domain)).toBeVisible();
-    await clickAndAwaitNotification(adminPage, adminTab.removeAllButton, notifications.userRightDeleted);
-    await expect(adminTab.delegatedAdminTableCell(RoleNames.delegatedAdmins)).not.toBeVisible();
-    await expect(adminTab.delegatedAdminTableCell(server.domain)).not.toBeVisible();
+  test.describe('Delegated administration rights of test198', () => {
+    // The test adds the rights and removes them in its body; the hooks remove them too, so a test that fails in
+    // between does not leave test198 a delegated admin (and its switch on) for the next test or run.
+    async function resetDelegateUser(adminPage: Page, server: Server) {
+      const api = accountApi(adminPage, server.domain);
+      await api.disableAccountConfigurationToggle(specialUsers.delegateUser, ApiToggleNames.delegatedAdminAccount);
+      await api.removeFromAdminGroups(specialUsers.delegateUser);
+    }
+
+    test.beforeEach(async ({adminPage, server}) => {
+      await resetDelegateUser(adminPage, server);
+    });
+
+    test.afterEach(async ({adminPage, server}) => {
+      await resetDelegateUser(adminPage, server);
+    });
+
+    test('ATC02-06-08. Verify assigning and removing delegated administration rights for a domain account', async ({
+      adminPage,
+      server,
+    }) => {
+      const menu = domainsSideMenu(adminPage);
+      await menu.selectDomain(server.domain);
+      await menu.accountsItem.click();
+      await domainsAccountsList(adminPage).chooseAccountName(specialUsers.delegateUser);
+      await domainsUserNameModal(adminPage).administrationTab.click();
+      const adminTab = userNameAdministrationTab(adminPage);
+      await adminTab.disabledSwitch(ToggleNames.delegatedAdministration).click();
+      await adminTab.selectDomain(server.domain);
+      await adminTab.selectRole(RoleNames.delegatedAdmin);
+      await clickAndAwaitNotification(adminPage, adminTab.addButton, notifications.changesSavedSucessfully);
+      await expect(adminTab.delegatedAdminTableCell(RoleNames.delegatedAdmins)).toBeVisible();
+      await expect(adminTab.delegatedAdminTableCell(server.domain)).toBeVisible();
+      await clickAndAwaitNotification(adminPage, adminTab.removeAllButton, notifications.userRightDeleted);
+      await expect(adminTab.delegatedAdminTableCell(RoleNames.delegatedAdmins)).not.toBeVisible();
+      await expect(adminTab.delegatedAdminTableCell(server.domain)).not.toBeVisible();
+    });
   });
 });
