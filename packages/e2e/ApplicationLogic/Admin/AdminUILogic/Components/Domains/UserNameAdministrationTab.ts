@@ -1,5 +1,4 @@
-import {type Page} from '@playwright/test';
-import {repeatIfHidden} from '../../../adminActions';
+import {expect, type Page} from '@playwright/test';
 
 export function userNameAdministrationTab(page: Page) {
   const dropdownContainer = page.getByRole('listbox');
@@ -19,12 +18,12 @@ export function userNameAdministrationTab(page: Page) {
     await dropdownContainer.getByRole('option', {name: domain, exact: true}).click();
   }
 
-  // The list of roles loads after the domain is selected, and at the moment of writing there is no way to
-  // detect it is enabled, so the repeatIfHidden helper is used. The dropdown is opened first: waiting for an
-  // option of a closed dropdown cost the helper's 3 s on every call.
+  // The roles are the admin groups of the selected domain, which load after the domain is selected; until
+  // they are there the select is disabled (admin console apps/admin-ui-domains/src/views/edit-account/
+  // administration-section/admin-rights-section.tsx).
   async function selectRole(role: string) {
+    await expect(rightsAccessControlLists, 'The roles of the domain should load').toBeEnabled();
     await rightsAccessControlLists.click();
-    await repeatIfHidden(page, dropdownContainer.getByRole('option', {name: role, exact: true}), async () => {await rightsAccessControlLists.click();})
     await dropdownContainer.getByRole('option', {name: role, exact: true}).click();
   }
 
