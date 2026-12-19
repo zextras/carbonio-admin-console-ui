@@ -62,7 +62,7 @@ Each run also runs two steps of its own: the `setup` project ensures the test do
 | `white-label` | the `White-label theme` groups in `DomainsGlobalTests` and `DomainsDetailsTests` | the global and domain theme |
 | `privacy-toggles` | `Privacy` | three server-wide privacy settings |
 | `spam-prefix` | `MTAComponentFirst` | the spam subject prefix |
-| `delegate-users` | `Mailbox Delegation tests` in `DomainsTests`, `AccountDelegatesTests` | accounts test198, test199 and test197 |
+| `delegate-users` | `Mailbox Delegation tests` in `DomainsTests`, `AccountDelegatesTests`, ATC02-06-08 in `DomainsDelegatedAdminsTests` | accounts test198, test199 and test197 |
 | `domain-quota` | `Domain Storage Quota tests` in `DomainsTests` | the quota of the test domain |
 | `custom-cos` | `COSComponent` and `COSListTests` | the custom COSes, which both files delete |
 | `default-cos-save-to-sent` | ATC05-02-24 in `COSComponent` and ATC02-04-07 in `DomainsTests` | Save to sent in the default COS |

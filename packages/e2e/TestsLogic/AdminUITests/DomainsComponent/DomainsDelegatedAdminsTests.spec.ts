@@ -271,7 +271,8 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
     },
   );
 
-  test.describe('Delegated administration rights of test198', () => {
+  // test198 is also the delegating account of AccountDelegatesTests and the Mailbox Delegation tests.
+  test.describe('Delegated administration rights of test198', {lock: 'delegate-users'}, () => {
     // The test adds the rights and removes them in its body; the hooks remove them too, so a test that fails in
     // between does not leave test198 a delegated admin (and its switch on) for the next test or run.
     async function resetDelegateUser(adminPage: Page, server: Server) {
