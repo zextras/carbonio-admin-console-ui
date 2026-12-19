@@ -107,16 +107,11 @@ const config: PlaywrightTestConfig<TestOptions> = {
 
   /* Configure projects for major browsers */
   projects: [
-    /* Removes the domains left by earlier runs once before the browser projects, and
-       the ones this run left once after them, instead of before and after every test. */
+    /* Prepares the server and removes the test domains left by earlier runs, once before
+       the browser projects. */
     {
       name: 'setup',
       testMatch: /cleanup\.setup\.ts/,
-      teardown: 'cleanup',
-    },
-    {
-      name: 'cleanup',
-      testMatch: /cleanup\.teardown\.ts/,
     },
     {
       name: 'chromium',

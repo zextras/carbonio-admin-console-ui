@@ -24,8 +24,8 @@ export default [
     },
   },
   {
-    // The setup and cleanup projects prepare the server and remove what the run left; they check no behaviour.
-    files: ['TestsLogic/AdminUITests/cleanup.setup.ts', 'TestsLogic/AdminUITests/cleanup.teardown.ts'],
+    // The setup project prepares the server and removes the test domains earlier runs left; it checks no behaviour.
+    files: ['TestsLogic/AdminUITests/cleanup.setup.ts'],
     rules: {
       'playwright/expect-expect': 'off',
     },
