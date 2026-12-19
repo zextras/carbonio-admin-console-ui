@@ -6,6 +6,7 @@ import {domainsResourcesList} from '../../../ApplicationLogic/Admin/AdminUILogic
 import {domainsSideMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsSideMenu';
 import {createResourceModal} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Modals/CreateResourceModal';
 import {test as base} from '../../fixtures';
+import {uniquePrefix} from '../../uniquePrefix';
 
 const test = base.extend({
   adminPage: async ({adminPage, server}, use) => {
@@ -21,8 +22,8 @@ test.describe('Admin. Domains. Resources tests. @AdminTests', () => {
   let resourceName: string;
   let resourceEmail: string;
 
-  test.beforeEach(({server}) => {
-    resourceName = 'res' + Date.now().toString().slice(-6);
+  test.beforeEach(({server}, testInfo) => {
+    resourceName = 'res' + uniquePrefix(testInfo);
     resourceEmail = `${resourceName}@${server.domain}`;
   });
 
