@@ -61,7 +61,6 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
       adminPage,
       userPage,
     }) => {
-      test.setTimeout(400_000);
       await setGlobalTheme(adminPage, 'title', text);
       await userPage.reload();
       await headerMenu(userPage).mainLogo.waitFor();
@@ -73,7 +72,6 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
       userPage,
       openEndUserLogin,
     }) => {
-      test.setTimeout(400_000);
       await setGlobalTheme(adminPage, 'copyrightsInformation', text);
       await userPage.waitForLoadState('domcontentloaded');
       const endUserLogin = await openEndUserLogin();
@@ -89,7 +87,6 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
       openEndUserLogin,
       server,
     }) => {
-      test.setTimeout(400_000);
       await setGlobalTheme(adminPage, 'lightLoginLogo', server.adminLogoUrl);
       await userPage.waitForLoadState('domcontentloaded');
       const endUserLogin = await openEndUserLogin();
@@ -102,7 +99,6 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
       userPage,
       server,
     }) => {
-      test.setTimeout(400_000);
       await setGlobalTheme(adminPage, 'lightWebAppLogo', server.adminLogoUrl);
       await userPage.reload();
       await userPage.waitForLoadState('domcontentloaded');
@@ -116,7 +112,6 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
       server,
       accounts,
     }) => {
-      test.setTimeout(400_000);
       // The dark-mode logo is set on the global theme, and needs the domain's dark mode to be seen in.
       await resetApi(adminPage, server.domain).enableDomainDarkMode();
       await setGlobalTheme(adminPage, 'darkWebAppLogo', server.adminLogoUrl);
@@ -135,7 +130,6 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
       openEndUserLogin,
       server,
     }) => {
-      test.setTimeout(400_000);
       await setGlobalTheme(adminPage, 'lightLoginBackground', server.adminBackgroundUrl);
       await userPage.waitForLoadState('domcontentloaded');
       const endUserLogin = await openEndUserLogin();
@@ -149,7 +143,6 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
       adminPage,
       userPage,
     }) => {
-      test.setTimeout(400_000);
       test.fail(true, DarkModeOverriddenByUserPreference);
       await setGlobalTheme(adminPage, 'darkModeEnabled');
       await reloadAndExpectEndUserDarkTheme(userPage, KnownIssueTimeout);
@@ -160,7 +153,6 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
       userPage,
       server,
     }) => {
-      test.setTimeout(400_000);
       await resetApi(adminPage, server.domain).enableGlobalDarkMode();
       // The console keeps the theme it loaded with the page: reload, so the form starts from dark mode on.
       await adminPage.reload();

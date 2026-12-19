@@ -99,7 +99,6 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     accounts,
   }) => {
     test.fail(true, AccountConfigHidesChatAndFiles);
-    test.setTimeout(400_000);
     await accountApi(adminPage, server.domain).disableAccountConfigurationToggle(
       accounts.user.login,
       'carbonioFeatureWscEnabled',
@@ -120,7 +119,6 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
   });
 
   test('ATC02-07-05. [Profile Tab] Fill user profile data and verify it is saved', async ({adminPage, accounts}) => {
-    test.setTimeout(400_000);
     const menu = domainsSideMenu(adminPage);
     const accountsList = domainsAccountsList(adminPage);
     const modal = domainsUserNameModal(adminPage);
@@ -159,7 +157,6 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     server,
     accounts,
   }) => {
-    test.setTimeout(400_000);
     await domainsSideMenu(adminPage).accountsItem.click();
     await domainsAccountsList(adminPage).chooseAccountName(accounts.user.login);
     await domainsUserNameModal(adminPage).userPreferencesTab.click();
@@ -200,7 +197,6 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     server,
     accounts,
   }) => {
-    test.setTimeout(400_000);
     await accountApi(adminPage, server.domain).disableAccountConfigurationToggle(
       accounts.user.login,
       'zimbraPrefSaveToSent',
@@ -228,7 +224,6 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
   });
 
   test('ATC02-07-14. [General Tab] Verify saving language change for a user', async ({adminPage, accounts}) => {
-    test.setTimeout(400_000);
     const menu = domainsSideMenu(adminPage);
     const accountsList = domainsAccountsList(adminPage);
     const modal = domainsUserNameModal(adminPage);

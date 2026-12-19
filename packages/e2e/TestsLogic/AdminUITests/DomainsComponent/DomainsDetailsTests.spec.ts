@@ -54,7 +54,6 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
       adminPage,
       userPage,
     }) => {
-      test.setTimeout(400_000);
       test.fail(true, DarkModeOverriddenByUserPreference);
       await setDomainTheme(adminPage, 'darkModeEnabled');
       await reloadAndExpectEndUserDarkTheme(userPage, KnownIssueTimeout);
@@ -65,7 +64,6 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
       userPage,
       server,
     }) => {
-      test.setTimeout(400_000);
       await resetApi(adminPage, server.domain).enableDomainDarkMode();
       // The console keeps the theme it loaded with the page: reload, so the form starts from dark mode on.
       await adminPage.reload();
@@ -77,7 +75,6 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
       adminPage,
       userPage,
     }) => {
-      test.setTimeout(400_000);
       await setDomainTheme(adminPage, 'title', text);
       await userPage.reload();
       await userPage.waitForLoadState('domcontentloaded');
@@ -90,7 +87,6 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
       userPage,
       openEndUserLogin,
     }) => {
-      test.setTimeout(400_000);
       await setDomainTheme(adminPage, 'copyrightsInformation', text);
       await userPage.waitForLoadState('domcontentloaded');
       const endUserLogin = await openEndUserLogin();
@@ -106,7 +102,6 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
       openEndUserLogin,
       server,
     }) => {
-      test.setTimeout(400_000);
       await setDomainTheme(adminPage, 'lightLoginLogo', server.adminLogoUrl);
       await userPage.waitForLoadState('domcontentloaded');
       const endUserLogin = await openEndUserLogin();
@@ -121,7 +116,6 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
       userPage,
       server,
     }) => {
-      test.setTimeout(400_000);
       await setDomainTheme(adminPage, 'lightWebAppLogo', server.adminLogoUrl);
       await userPage.reload();
       await expect(
@@ -136,7 +130,6 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
       server,
       accounts,
     }) => {
-      test.setTimeout(400_000);
       await resetApi(adminPage, server.domain).enableDomainDarkMode();
       await setDomainTheme(adminPage, 'darkWebAppLogo', server.adminLogoUrl);
       // The user's own dark mode (carbonioPrefDarkMode), read by the app on the reload; afterEach turns it off.
@@ -154,7 +147,6 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
       openEndUserLogin,
       server,
     }) => {
-      test.setTimeout(400_000);
       await setDomainTheme(adminPage, 'lightLoginBackground', server.adminBackgroundUrl);
       await userPage.waitForLoadState('domcontentloaded');
       const endUserLogin = await openEndUserLogin();

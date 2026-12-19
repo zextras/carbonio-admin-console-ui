@@ -146,7 +146,6 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
   });
 
   test('ATC02-04-06. Create LDAP domain and open account on this domain', async ({adminPage}) => {
-    test.setTimeout(400_000);
     await createDomain(adminPage, testDomainName);
     const menu = domainsSideMenu(adminPage);
     await expect(menu.typeTheExactDomainNameInput).toHaveValue(testDomainName);
@@ -181,7 +180,6 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
       'ATC02-04-07. Delegate mailbox access and verify mail sending',
       {lock: 'default-cos-save-to-sent'},
       async ({adminPage, userPage, secondUserPage, server}) => {
-        test.setTimeout(400_000);
         const cos = cosApi(adminPage, server.domain);
         await cos.enableCosToggle('default', cos.saveToSentToggle);
         await delegatesApi(adminPage).setDelegateReadAndSendAs(delegatingUser, delegatedUser);
