@@ -20,10 +20,10 @@ test.describe('Admin. Dashboard tests. @AdminTests @shallow', () => {
   const surname = 'kushwaha';
   const name = 'vikas$';
 
-  test('ATC01-01-01. Open Dashboard Tab. All fields should be visible. @smoke @AdminTests', async ({adminPage}) => {
+  test('ATC01-01-01. Open Dashboard Tab. All fields should be visible. @smoke @AdminTests', async ({adminPage, server}) => {
     const dash = dashboard(adminPage);
     await expect(dash.welcomeMessage).toBeVisible();
-    await expect(dash.quickAccess).toBeVisible();
+    await expect(dash.quickAccess(server.domain)).toBeVisible();
     await expect(dash.yourNotifications).toBeVisible();
     await expect(dash.serversList).toBeVisible();
   });

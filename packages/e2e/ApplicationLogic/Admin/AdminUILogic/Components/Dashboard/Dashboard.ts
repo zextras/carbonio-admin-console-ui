@@ -3,7 +3,8 @@ import {escapeRegExp} from '../../../adminActions';
 
 export function dashboard(page: Page) {
   const welcomeMessage = page.getByText('Carbonio Admin', {exact: true});
-  const quickAccess = page.getByText('Quick Access to demo.zextras.io', {exact: true});
+  // The title names the domain of the logged-in admin (useDomainInformation in packages/ui-shared).
+  const quickAccess = (domain: string) => page.getByText(`Quick Access to ${domain}`, {exact: true});
   const yourNotifications = page.getByText('Your Notifications', {exact: true});
   const serversList = page.getByRole('columnheader', {name: 'Server name', exact: true});
 
