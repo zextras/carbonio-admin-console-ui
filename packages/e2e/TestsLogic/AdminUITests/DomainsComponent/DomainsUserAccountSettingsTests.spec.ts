@@ -1,4 +1,4 @@
-import {expect, type Page} from '@playwright/test';
+import {type Browser, expect, type Page} from '@playwright/test';
 import {clickAndAwaitNotification, openAdminTab} from '../../../ApplicationLogic/Admin/adminActions';
 import {accountApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/AccountAPI';
 import {domainsAccountsList} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsAccountsList';
@@ -15,8 +15,8 @@ import {mailsList} from '../../../ApplicationLogic/Application/ApplicationUILogi
 import {newMail} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Mails/NewMail';
 import {sideSecondaryMailMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Mails/SideSecondaryMailMenu';
 import {sideMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/SideMenu';
-import {test as base, type Accounts, type Server} from '../../fixtures';
-import {signInAs} from '../../sessions';
+import {test as base, type Account, type Accounts, type Server} from '../../fixtures';
+import {signInAs, userStorageState, userTokens} from '../../sessions';
 import {ensureMailTabReady} from '../../uiHelpers/mailTabHelpers';
 import {uniquePrefix} from '../../uniquePrefix';
 import {AccountConfigHidesChatAndFiles} from '../knownIssues';
@@ -40,6 +40,16 @@ const SENT_FOLDER_URL = /\/folder\/5(?:[/?#]|$)/;
 async function loginToUserApp(userPage: Page, server: Server, accounts: Accounts): Promise<void> {
   await signInAs(userPage, server, accounts.user);
   await expect(headerMenu(userPage).mainContainer).toBeVisible({timeout: 60000});
+}
+
+// Deletes the mail with the given subject from the account's mailbox, wherever it is, over a session of its own.
+async function deleteMailsWithSubject(browser: Browser, server: Server, account: Account, subject: string) {
+  const page = await browser.newPage({storageState: userStorageState(server, await userTokens(server, account))});
+  try {
+    await mailsApi(page).deleteMessages(`subject:"${subject}"`);
+  } finally {
+    await page.context().close();
+  }
 }
 
 async function saveAccountConfigurationChanges(adminPage: Page): Promise<void> {
@@ -71,9 +81,12 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
   });
 
   // The worker's accounts are also those of the other files that run on this worker: leave accounts.user as
-  // beforeEach expects to find it.
-  test.afterEach(async ({adminPage, server, accounts}) => {
+  // beforeEach expects to find it, and remove the mail a test sent, from the sender's and the recipient's mailbox.
+  test.afterEach(async ({adminPage, browser, server, accounts}) => {
     await accountApi(adminPage, server.domain).restoreAccountConfiguration(accounts.user.login);
+    for (const account of [accounts.user, accounts.second]) {
+      await deleteMailsWithSubject(browser, server, account, mailSubject);
+    }
   });
 
   test('ATC02-07-04. [Configuration Tab] Verify "Enable Chat" feature can be reenabled for user', async ({

@@ -39,8 +39,8 @@ export function mailsApi(page: Page) {
     return mailIds;
   }
 
-  // Number of messages in the signed-in user's mailbox that match a search query, e.g. `in:sent subject:"x"`.
-  async function countMessages(query: string): Promise<number> {
+  // Ids of the messages in the signed-in user's mailbox that match a search query, e.g. `in:sent subject:"x"`.
+  async function messageIds(query: string): Promise<Array<string>> {
     const response = await page.request.post(`${USER_SOAP_URL}${USER_SOAP_REQUESTS.SearchRequest}`, {
       data: {
         Body: {SearchRequest: {_jsns: 'urn:zimbraMail', types: 'message', limit: 100, query}},
@@ -48,8 +48,28 @@ export function mailsApi(page: Page) {
       },
     });
     const body = await getResponseBody(response);
-    const messages: Array<unknown> = body.Body.SearchResponse.m ?? [];
-    return messages.length;
+    const messages: Array<{id: string}> = body.Body.SearchResponse.m ?? [];
+    return messages.map((message) => message.id);
+  }
+
+  // Number of messages in the signed-in user's mailbox that match a search query.
+  async function countMessages(query: string): Promise<number> {
+    return (await messageIds(query)).length;
+  }
+
+  // Deletes for good the messages in the signed-in user's mailbox that match a search query, in any folder.
+  async function deleteMessages(query: string): Promise<void> {
+    const ids = await messageIds(`is:anywhere ${query}`);
+    if (ids.length === 0) {
+      return;
+    }
+    const response = await page.request.post(`${USER_SOAP_URL}${USER_SOAP_REQUESTS.ItemActionRequest}`, {
+      data: {
+        Body: {ItemActionRequest: {_jsns: 'urn:zimbraMail', action: {op: 'delete', id: ids.join(',')}}},
+        Header: {context: {_jsns: 'urn:zimbra'}},
+      },
+    });
+    await getResponseBody(response);
   }
 
   async function deleteMailsViaApi(user: string): Promise<void> {
@@ -61,6 +81,7 @@ export function mailsApi(page: Page) {
 
   return {
     countMessages,
+    deleteMessages,
     deleteMailsViaApi,
   };
 }
