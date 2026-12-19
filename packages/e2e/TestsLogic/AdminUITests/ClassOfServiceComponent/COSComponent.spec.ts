@@ -354,6 +354,11 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
         await prefs.saveToSentSwitch.click();
         await clickAndAwaitNotification(adminPage, prefs.saveButton, notifications.changesSavedSucessfully);
         await expect(prefs.saveToSentSwitch, 'Toggle should be off').not.toBeChecked();
+        // The form shows the click whether or not it was stored: read the default COS over SOAP.
+        expect(
+          await api.getCosAttributes(defaultCos, [api.saveToSentToggle]),
+          'Save to sent should be saved off in the default COS',
+        ).toEqual({[api.saveToSentToggle]: 'FALSE'});
       } finally {
         await api.enableCosToggle(defaultCos, api.saveToSentToggle);
       }
