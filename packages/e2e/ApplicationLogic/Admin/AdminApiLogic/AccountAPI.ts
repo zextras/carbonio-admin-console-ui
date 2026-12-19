@@ -396,26 +396,10 @@ export function accountApi(page: Page, domain: string) {
     });
   }
 
+  // account is a full address; it may be in any domain.
   async function disableAccountConfigurationToggle(account: string, toggleName: string) {
-    const id = await getAccountId(account);
-    await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.ModifyAccountRequest}`, {
-      data: {
-        Body: {
-          ModifyAccountRequest: {
-            _jsns: 'urn:zimbraAdmin',
-            id: `${id}`,
-            a: [{n: `${toggleName}`, _content: 'FALSE'}],
-          },
-        },
-        Header: {
-          context: {
-            _jsns: 'urn:zimbra',
-            account: {by: 'name', _content: admin},
-            userAgent: {name: 'CarbonioWebClient - Firefox 147.0 (Windows)', version: ''},
-          },
-        },
-      },
-    });
+    const id = await getAccountIdByGetAccount(account);
+    await soapRequest('ModifyAccountRequest', {id, a: [{n: toggleName, _content: 'FALSE'}]});
   }
 
   return {

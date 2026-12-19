@@ -1,8 +1,7 @@
 import {expect, type Page, type Response} from '@playwright/test';
-import {clickAndAwaitNotification, openAdminTab, reloadIfHidden} from '../../../ApplicationLogic/Admin/adminActions';
+import {clickAndAwaitNotification, openAdminTab} from '../../../ApplicationLogic/Admin/adminActions';
 import {accountApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/AccountAPI';
 import {deleteAdminApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/DeleteAdminAPI';
-import {toggleApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/ToggleAPI';
 import {adminHeaderMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/AdminHeaderMenu';
 import {adminSideMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/AdminSideMenu';
 import {delegatedDomainAdmins} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DelegatedDomainAdmins';
@@ -215,15 +214,18 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
         delegatedDomainAdmins(adminPage).initDomainButton,
         notifications.domainInitializedForDelegation(testDomainName),
       );
+      // The account starts as no delegated admin; set over SOAP before its modal opens, which reads it.
+      await accountApi(adminPage, server.domain).disableAccountConfigurationToggle(
+        testDomainNameForLogin,
+        ApiToggleNames.delegatedAdminAccount,
+      );
       await menu.accountsItem.click();
       await domainsAccountsList(adminPage).chooseAccountNamePartial(galsyncAccountName);
       await userNameGeneralTab(adminPage).enterPassword(adminPassword);
       const userModal = domainsUserNameModal(adminPage);
       await clickAndAwaitNotification(adminPage, userModal.saveButton, notifications.userPasswordSet);
       await userModal.administrationTab.click();
-      await toggleApi(adminPage, server.domain).disableToggle(ApiToggleNames.delegatedAdminAccount);
       const adminTab = userNameAdministrationTab(adminPage);
-      await reloadIfHidden(adminPage, adminTab.disabledSwitch(ToggleNames.delegatedAdministration));
       await adminTab.disabledSwitch(ToggleNames.delegatedAdministration).click();
       await adminTab.selectDomain(testDomainName);
       await adminTab.selectRole(RoleNames.delegatedAdmin);
