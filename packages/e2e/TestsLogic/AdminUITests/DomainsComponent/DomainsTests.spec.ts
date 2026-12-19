@@ -114,7 +114,7 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
     });
 
     test('ATC02-04-05. Delete and restore user account in domain', async ({adminPage, server}) => {
-      test.fail(true, 'No Restore option in sidemenu');
+      test.fail(true, 'The list of deleted accounts in Restore Account never loads, so its filter stays disabled');
       const menu = domainsSideMenu(adminPage);
       await menu.selectDomain(server.domain);
       await menu.accountsItem.click();
