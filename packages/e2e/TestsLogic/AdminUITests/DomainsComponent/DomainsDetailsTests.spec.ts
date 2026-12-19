@@ -178,7 +178,10 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
     await quota.maxMailboxQuotaForTheMailsGbInput.fill(GBNumber);
     await quota.saveButton.click();
     await waitForNotificationHidden(adminPage);
-    await expect(quota.maxMailboxQuotaForTheMailsGbInput).toHaveValue(new RegExp(`^${GBNumber}`));
+    // The saved value, as the console loads it again, not the one still typed in the field.
+    await adminPage.reload();
+    await menu.mailboxQuotaItem.click();
+    await expect(quota.maxMailboxQuotaForTheMailsGbInput, 'The saved quota should be shown').toHaveValue(GBNumber);
   });
 
   test('ATC02-02-11. Verify "Authentication" header title should be visible @shallow', async ({adminPage}) => {
