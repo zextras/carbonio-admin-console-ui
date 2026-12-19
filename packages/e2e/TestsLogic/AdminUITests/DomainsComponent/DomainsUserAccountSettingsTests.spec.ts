@@ -17,7 +17,7 @@ import {sideSecondaryMailMenu} from '../../../ApplicationLogic/Application/Appli
 import {sideMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/SideMenu';
 import {test as base, type Account, type Accounts, type Server} from '../../fixtures';
 import {signInAs, userStorageState, userTokens} from '../../sessions';
-import {EndUserAppLoadTimeout} from '../../timeouts';
+import {EndUserAppLoadTimeout, MailDeliveryTimeout} from '../../timeouts';
 import {ensureMailTabReady} from '../../uiHelpers/mailTabHelpers';
 import {uniquePrefix} from '../../uniquePrefix';
 import {AccountConfigHidesChatAndFiles} from '../knownIssues';
@@ -178,7 +178,7 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     await expect
       .poll(() => mailsApi(secondUserPage).countMessages(`in:inbox subject:"${mailSubject}"`), {
         message: 'The recipient should receive the mail',
-        timeout: 60_000,
+        timeout: MailDeliveryTimeout,
       })
       .toBe(1);
     expect(

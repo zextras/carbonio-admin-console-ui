@@ -28,7 +28,7 @@ import {sideMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic
 import {test as base} from '../../fixtures';
 import {specialUsers} from '../../specialUsers';
 import {accountsForWorker} from '../../testAccounts';
-import {EndUserAppLoadTimeout} from '../../timeouts';
+import {EndUserAppLoadTimeout, MailDeliveryTimeout} from '../../timeouts';
 import {ensureMailTabReady} from '../../uiHelpers/mailTabHelpers';
 import {uniquePrefix} from '../../uniquePrefix';
 
@@ -211,6 +211,7 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
         await expect
           .poll(() => mailsApi(userPage).countMessages(`in:inbox subject:"${mailSubject}"`), {
             message: 'The mail should arrive in the Inbox of the delegating account',
+            timeout: MailDeliveryTimeout,
           })
           .toBe(1);
         await secondUserPage.goto('/');
