@@ -3,7 +3,7 @@ import projectsData from '../../../TestData/PlaywrightProjectsData.json';
 import type {Server} from '../../../TestsLogic/fixtures';
 import {adminCookieSecure, adminToken} from '../../../TestsLogic/sessions';
 import {accountApi} from './AccountAPI';
-import {SOAP_REQUESTS, SOAP_URL, adminAccount, baseAdminApi} from './BaseAdminAPI';
+import {SOAP_REQUESTS, SOAP_URL, adminAccount, baseAdminApi, getResponseBody} from './BaseAdminAPI';
 
 export function deleteAdminApi(page: Page, server: Server) {
   const admin = adminAccount(server.domain);
@@ -40,9 +40,10 @@ export function deleteAdminApi(page: Page, server: Server) {
     }
   }
 
+  // Fails if the server does not delete an account, so a test never leaves one behind unnoticed.
   async function deleteAccount(accountIds: Array<string>) {
     for (const id of accountIds) {
-      await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.DeleteAccountRequest}`, {
+      const response = await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.DeleteAccountRequest}`, {
         timeout: 60000,
         data: {
           Body: {DeleteAccountRequest: {_jsns: 'urn:zimbraAdmin', id}},
@@ -59,6 +60,9 @@ export function deleteAdminApi(page: Page, server: Server) {
           },
         },
       });
+      const body = await getResponseBody(response);
+      expect(body.Body?.Fault, `DeleteAccountRequest for ${id} should not return a SOAP Fault`).toBeUndefined();
+      expect(response.ok(), `DeleteAccountRequest for ${id} should succeed`).toBe(true);
     }
   }
 
