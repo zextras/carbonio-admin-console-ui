@@ -110,7 +110,11 @@ test.describe('Admin. Server Details tests. @AdminTests @shallow', () => {
   test('ATC03-01-15. Verify Storage Type dropdown on Definition tab in modal should be visible', async ({adminPage}) => {
     await storageSideMenu(adminPage).dataVolumesItem.click();
     await dataVolumes(adminPage).newVolumeButton.click();
-    await expect(storageVolumeModal(adminPage).definitionStorageTypeDropdown, 'Storage Type dropdown should be visible').toBeVisible();
+    // A new volume starts on the first storage type (volumeAllocationList in apps/admin-ui-storage).
+    await expect(
+      storageVolumeModal(adminPage).definitionStorageTypeDropdown,
+      'Storage Type should start on Local Block Device',
+    ).toHaveText('Local Block Device');
   });
 
   test('ATC03-01-16. Click Storage Type dropdown on Definition tab in modal. Dropdown options list should be visible', async ({adminPage}) => {
