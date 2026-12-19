@@ -44,7 +44,6 @@ export function deleteAdminApi(page: Page, server: Server) {
   async function deleteAccount(accountIds: Array<string>) {
     for (const id of accountIds) {
       const response = await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.DeleteAccountRequest}`, {
-        timeout: 60000,
         data: {
           Body: {DeleteAccountRequest: {_jsns: 'urn:zimbraAdmin', id}},
           Header: {
@@ -163,7 +162,7 @@ export function deleteAdminApi(page: Page, server: Server) {
 
   async function deleteDomainQuota(domainName: string = server.domain): Promise<void> {
     const domainId = await base.getDomainId(domainName);
-    await page.request.delete(`/services/storages/admin/quota/config/domains/${domainId}`, {timeout: 60000});
+    await page.request.delete(`/services/storages/admin/quota/config/domains/${domainId}`);
   }
 
   return {
