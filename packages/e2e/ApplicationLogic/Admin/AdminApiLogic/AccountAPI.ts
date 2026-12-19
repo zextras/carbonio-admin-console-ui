@@ -84,7 +84,7 @@ export function accountApi(page: Page, domain: string) {
     });
   }
 
-  async function createAccount(name: string, password: string): Promise<{id: string; name: string}> {
+  async function createAccount(name: string, password: string, displayName?: string): Promise<{id: string; name: string}> {
     const response = await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.CreateAccountRequest}`, {
       data: {
         Body: {
@@ -92,6 +92,7 @@ export function accountApi(page: Page, domain: string) {
             _jsns: 'urn:zimbraAdmin',
             name: {_content: name},
             password: {_content: password},
+            ...(displayName ? {a: [{n: 'displayName', _content: displayName}]} : {}),
           },
         },
         Header: {
@@ -106,6 +107,22 @@ export function accountApi(page: Page, domain: string) {
     expect(account?.id, 'В ответе нет id аккаунта').toBeTruthy();
     expect(account?.name, 'В ответе нет name аккаунта').toBeTruthy();
     return {id: account.id, name: account.name};
+  }
+
+  async function accountExists(name: string): Promise<boolean> {
+    const response = await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.GetAccountRequest}`, {
+      data: {
+        Body: {GetAccountRequest: {_jsns: 'urn:zimbraAdmin', account: {by: 'name', _content: name}}},
+        Header: {context: getSoapContext()},
+      },
+    });
+    const body = await getResponseBody(response);
+    if (body.Body?.Fault?.Detail?.Error?.Code === 'account.NO_SUCH_ACCOUNT') {
+      return false;
+    }
+    expect(body.Body?.Fault, 'GetAccountRequest should not return a SOAP Fault').toBeUndefined();
+    expect(response.ok(), 'GetAccountRequest should succeed').toBe(true);
+    return true;
   }
 
   async function getAccountIdByGetAccount(accountNameOrEmail: string): Promise<string> {
@@ -405,6 +422,7 @@ export function accountApi(page: Page, domain: string) {
   return {
     resetAccountQuota,
     createAccount,
+    accountExists,
     getAccountIdByGetAccount,
     getCalendarResourceId,
     getDistributionListId,

@@ -1,5 +1,6 @@
 import {expect} from '@playwright/test';
 import {clickAndAwaitNotification, openAdminTab} from '../../../ApplicationLogic/Admin/adminActions';
+import {accountApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/AccountAPI';
 import {baseAdminApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/BaseAdminAPI';
 import {cosApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/CosApi';
 import {delegatesApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/DelegatesAPI';
@@ -102,39 +103,45 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
     await expect(domainsList(adminPage).domainsListTable, 'Domains list should be visible').toBeVisible();
   });
 
-  test('ATC02-04-05. Delete and restore user account in domain', async ({adminPage, server}) => {
-    test.fail(true, 'No Restore option in sidemenu');
-    const menu = domainsSideMenu(adminPage);
-    await menu.selectDomain(server.domain);
-    await menu.accountsItem.click();
-    const accountsList = domainsAccountsList(adminPage);
-    // A run where the restore fails leaves the account deleted: then fail in 5 s, before deleting anything.
-    await accountsList.searchInput.fill(testUser);
-    await expect(accountsList.accountRow(testUser), `Account ${testUser} should exist`).toBeVisible({
-      timeout: 5_000,
+  test.describe('Deleted account', () => {
+    // The test deletes test162, and only the restore under test brings it back: recreate it, as the setup
+    // does, when it is missing (the known issue stops the test before the restore).
+    test.afterEach(async ({adminPage, server}) => {
+      const api = accountApi(adminPage, server.domain);
+      if (!(await api.accountExists(testUser))) {
+        await api.createAccount(testUser, specialUsers.password, `Test ${testUser.split('@')[0].replace(/^test/, '')}`);
+      }
     });
-    await accountsList.chooseAccountName(testUser);
-    await domainsUserNameModal(adminPage).deleteButton.click();
-    await clickAndAwaitNotification(
-      adminPage,
-      domainsDeleteAccountModal(adminPage, testUser).deleteButton,
-      notifications.accountRemoved,
-    );
-    await menu.restoreAccountItem.click();
-    const restoreList = domainsRestoreAccountList(adminPage);
-    await restoreList.selectDeletedAccount(testUser);
-    await restoreList.nextButton.click();
-    await restoreList.selectEmailAddressAndDomain(testUser.split('@')[0], server.domain);
-    await restoreList.nextButton.click();
-    await clickAndAwaitNotification(
-      adminPage,
-      restoreList.restoreAccountButton,
-      notifications.accountRestoreQueued,
-    );
-    await menu.accountsItem.click();
-    await accountsList.searchInput.click();
-    await accountsList.searchInput.fill(testUser);
-    await expect(accountsList.accountRow(testUser)).toBeVisible();
+
+    test('ATC02-04-05. Delete and restore user account in domain', async ({adminPage, server}) => {
+      test.fail(true, 'No Restore option in sidemenu');
+      const menu = domainsSideMenu(adminPage);
+      await menu.selectDomain(server.domain);
+      await menu.accountsItem.click();
+      const accountsList = domainsAccountsList(adminPage);
+      await accountsList.chooseAccountName(testUser);
+      await domainsUserNameModal(adminPage).deleteButton.click();
+      await clickAndAwaitNotification(
+        adminPage,
+        domainsDeleteAccountModal(adminPage, testUser).deleteButton,
+        notifications.accountRemoved,
+      );
+      await menu.restoreAccountItem.click();
+      const restoreList = domainsRestoreAccountList(adminPage);
+      await restoreList.selectDeletedAccount(testUser);
+      await restoreList.nextButton.click();
+      await restoreList.selectEmailAddressAndDomain(testUser.split('@')[0], server.domain);
+      await restoreList.nextButton.click();
+      await clickAndAwaitNotification(
+        adminPage,
+        restoreList.restoreAccountButton,
+        notifications.accountRestoreQueued,
+      );
+      await menu.accountsItem.click();
+      await accountsList.searchInput.click();
+      await accountsList.searchInput.fill(testUser);
+      await expect(accountsList.accountRow(testUser)).toBeVisible();
+    });
   });
 
   test('ATC02-04-06. Create LDAP domain and open account on this domain', async ({adminPage}) => {
