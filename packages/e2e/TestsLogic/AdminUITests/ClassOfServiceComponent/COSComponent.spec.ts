@@ -340,30 +340,34 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await preferencesCos(adminPage).checkDropdownListsOpen();
   });
 
-  test(
-    'ATC05-02-24. Preferences. Toggle state should be changed after click @AdminTests',
-    {lock: 'default-cos-save-to-sent'},
-    async ({adminPage, server}) => {
+  // ATC02-04-07 in DomainsTests needs Save to sent on in the default COS, so the switch is turned back on
+  // after the test, in a hook so that a failed test restores it too.
+  test.describe('Save to sent of the default COS', {lock: 'default-cos-save-to-sent'}, () => {
+    test.afterEach(async ({adminPage, server}) => {
       const api = cosApi(adminPage, server.domain);
-      try {
-        await openAdminTab(adminPage, 'classOfService');
-        const menu = classOfServiceSideMenu(adminPage);
-        await menu.selectCos(defaultCos);
-        await menu.preferences.click();
-        const prefs = preferencesCos(adminPage);
-        await prefs.saveToSentSwitch.click();
-        await clickAndAwaitNotification(adminPage, prefs.saveButton, notifications.changesSavedSucessfully);
-        await expect(prefs.saveToSentSwitch, 'Toggle should be off').not.toBeChecked();
-        // The form shows the click whether or not it was stored: read the default COS over SOAP.
-        expect(
-          await api.getCosAttributes(defaultCos, [api.saveToSentToggle]),
-          'Save to sent should be saved off in the default COS',
-        ).toEqual({[api.saveToSentToggle]: 'FALSE'});
-      } finally {
-        await api.enableCosToggle(defaultCos, api.saveToSentToggle);
-      }
-    },
-  );
+      await api.enableCosToggle(defaultCos, api.saveToSentToggle);
+    });
+
+    test('ATC05-02-24. Preferences. Toggle state should be changed after click @AdminTests', async ({
+      adminPage,
+      server,
+    }) => {
+      const api = cosApi(adminPage, server.domain);
+      await openAdminTab(adminPage, 'classOfService');
+      const menu = classOfServiceSideMenu(adminPage);
+      await menu.selectCos(defaultCos);
+      await menu.preferences.click();
+      const prefs = preferencesCos(adminPage);
+      await prefs.saveToSentSwitch.click();
+      await clickAndAwaitNotification(adminPage, prefs.saveButton, notifications.changesSavedSucessfully);
+      await expect(prefs.saveToSentSwitch, 'Toggle should be off').not.toBeChecked();
+      // The form shows the click whether or not it was stored: read the default COS over SOAP.
+      expect(
+        await api.getCosAttributes(defaultCos, [api.saveToSentToggle]),
+        'Save to sent should be saved off in the default COS',
+      ).toEqual({[api.saveToSentToggle]: 'FALSE'});
+    });
+  });
 
   test('ATC05-02-25. Preferences. Cancel should revert toggle state @AdminTests @shallow', async ({adminPage}) => {
     await openAdminTab(adminPage, 'classOfService');
