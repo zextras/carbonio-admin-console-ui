@@ -7,15 +7,16 @@ import {documentRoot} from '../../ApplicationLogic/Application/ApplicationUILogi
 // the browser (carbonio-shell-ui src/dark-mode/use-dark-reader-result-value.ts, use-dark-mode.ts). The header
 // logo is rendered once the shell has chosen (src/shell/shell-header.tsx), and Dark Reader marks <html> with
 // data-darkreader-scheme="dark" only some renders later (src/boot/theme-provider.tsx).
-export async function reloadAndExpectEndUserDarkTheme(userPage: Page): Promise<void> {
+// Dark Reader marks the page some renders after the shell's choice: within 200 ms of the logo in the passing
+// tests. A known-issue test, whose page stays light (DarkModeOverriddenByUserPreference), passes
+// KnownIssueTimeout as markTimeout so as not to wait the default 20 s for the mark.
+export async function reloadAndExpectEndUserDarkTheme(userPage: Page, markTimeout?: number): Promise<void> {
   await userPage.reload();
   await expect(headerMenu(userPage).mainLogoImage, 'The end-user app should have chosen its theme').toBeVisible();
-  // Dark Reader marks the page some renders after the shell's choice (above), so a page that stays light, the
-  // known failure DarkModeOverriddenByUserPreference, is read 3 s later and not after the default 20 s.
   await expect(documentRoot(userPage), 'Dark mode should be enabled').toHaveAttribute(
     'data-darkreader-scheme',
     'dark',
-    {timeout: 3_000},
+    {timeout: markTimeout},
   );
 }
 

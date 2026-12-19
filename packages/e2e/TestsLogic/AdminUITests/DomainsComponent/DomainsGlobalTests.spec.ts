@@ -20,7 +20,7 @@ import {loginPage} from '../../../ApplicationLogic/Application/ApplicationUILogi
 import {test as base} from '../../fixtures';
 import {reloadAndExpectEndUserDarkTheme, reloadAndExpectEndUserLightTheme} from '../../uiHelpers/darkModeHelpers';
 import {uniquePrefix} from '../../uniquePrefix';
-import {DarkModeOverriddenByUserPreference} from '../knownIssues';
+import {DarkModeOverriddenByUserPreference, KnownIssueTimeout} from '../knownIssues';
 
 const test = base.extend({
   adminPage: async ({adminPage}, use) => {
@@ -152,7 +152,7 @@ test.describe('Admin. Domains Global tests. @AdminTests', () => {
       test.setTimeout(400_000);
       test.fail(true, DarkModeOverriddenByUserPreference);
       await setGlobalTheme(adminPage, 'darkModeEnabled');
-      await reloadAndExpectEndUserDarkTheme(userPage);
+      await reloadAndExpectEndUserDarkTheme(userPage, KnownIssueTimeout);
     });
 
     test('ATC02-03-10. Global: Disable a dark mode. Dark mode should not be visible. @AdminTests', async ({

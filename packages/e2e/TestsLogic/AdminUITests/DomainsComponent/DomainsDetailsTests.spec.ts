@@ -57,7 +57,7 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
       test.setTimeout(400_000);
       test.fail(true, DarkModeOverriddenByUserPreference);
       await setDomainTheme(adminPage, 'darkModeEnabled');
-      await reloadAndExpectEndUserDarkTheme(userPage);
+      await reloadAndExpectEndUserDarkTheme(userPage, KnownIssueTimeout);
     });
 
     test('ATC02-02-02. Details: Disable a domain dark mode. Dark mode should not be visible. @AdminTests', async ({
