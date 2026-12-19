@@ -6,9 +6,6 @@ export function sideSecondaryMailMenu(page: Page) {
   // account's avatar initials and display name.
   const mainContainer = page.locator(appLocators.sideSecondaryBarLocator);
 
-  // No accessible name in mails: the account expanders are icon-only buttons with no name.
-  const expandFolderButton = mainContainer.locator(appLocators.expandFoldersLocator);
-
   // Folder buttons are named by their label plus the unread count ("Inbox 1"), so a folder is found by its label text.
   const inboxFolder = mainContainer.getByText('Inbox', {exact: true});
   const sentFolder = mainContainer.getByText('Sent', {exact: true});
@@ -33,7 +30,6 @@ export function sideSecondaryMailMenu(page: Page) {
     delegatedAccountHeader(userName).locator('xpath=..').getByText('Inbox', {exact: true});
 
   return {
-    expandFolderButton,
     delegatedExpandFolderButton,
     delegatedInboxFolder,
     inboxFolder,
