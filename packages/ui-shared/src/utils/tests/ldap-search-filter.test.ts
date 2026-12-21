@@ -9,10 +9,21 @@ import { describe, expect, test } from 'vitest';
 import {
 	buildSearchFilterQuery,
 	DOMAIN_SEARCH_ATTRIBUTES,
+	escapeLdapFilterValue,
 	joinLdapFragments,
 	MAILBOX_SEARCH_ATTRIBUTES,
 	statusFilterToLdap,
 } from '../ldap-search-filter';
+
+describe('escapeLdapFilterValue', () => {
+	test('escapes the RFC 4515 special characters', () => {
+		expect(escapeLdapFilterValue('a*(b)\\c\0')).toBe('a\\2a\\28b\\29\\5cc\\00');
+	});
+
+	test('leaves ordinary text unchanged', () => {
+		expect(escapeLdapFilterValue('plain.text@x')).toBe('plain.text@x');
+	});
+});
 
 describe('joinLdapFragments', () => {
 	test('returns empty string for no fragments', () => {
@@ -89,5 +100,9 @@ describe('buildSearchFilterQuery', () => {
 		expect(
 			buildSearchFilterQuery('exam', '(&(zimbraDomainStatus=active))', '', DOMAIN_SEARCH_ATTRIBUTES),
 		).toBe('(&(&(zimbraDomainStatus=active))(|(zimbraDomainName=*exam*)))');
+	});
+
+	test('escapes special characters typed in the search text', () => {
+		expect(buildSearchFilterQuery('a*(', '', '', ['mail'])).toBe('(|(mail=*a\\2a\\28*))');
 	});
 });
