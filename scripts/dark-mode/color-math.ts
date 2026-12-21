@@ -11,12 +11,17 @@ type Rgb = readonly [number, number, number];
 export const WHITE = '#FFFFFF';
 export const BLACK = '#000000';
 
+/** Builds a channel triple from a per-channel function. */
+function rgb(channelValue: (channel: 0 | 1 | 2) => number): Rgb {
+  return [channelValue(0), channelValue(1), channelValue(2)];
+}
+
 export function hexToRgb(hex: string): Rgb {
   const value = hex.replace('#', '');
   if (!/^[0-9a-f]{6}$/i.test(value)) {
     throw new Error(`Expected a #RRGGBB colour, got "${hex}"`);
   }
-  return [0, 2, 4].map((i) => Number.parseInt(value.slice(i, i + 2), 16)) as unknown as Rgb;
+  return rgb((channel) => Number.parseInt(value.slice(channel * 2, channel * 2 + 2), 16));
 }
 
 export function rgbToHex(rgb: Rgb): string {
@@ -36,7 +41,7 @@ export function rgbToHex(rgb: Rgb): string {
 export function mix(base: string, other: string, share: number): string {
   const a = hexToRgb(base);
   const b = hexToRgb(other);
-  return rgbToHex([0, 1, 2].map((i) => a[i] * (1 - share) + b[i] * share) as unknown as Rgb);
+  return rgbToHex(rgb((channel) => a[channel] * (1 - share) + b[channel] * share));
 }
 
 function linearize(channel: number): number {

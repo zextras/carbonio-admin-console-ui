@@ -83,23 +83,26 @@ function formatRow(result: PairResult, palette: C6Palette): string {
   return `${status} ${ratio} (need ${result.minimum})  ${fg} on ${bg}`;
 }
 
-function report(title: string, pairs: Array<Pair>, palette: C6Palette): number {
-  const results = evaluate(pairs, palette);
-  process.stdout.write(`\n${title}\n`);
-  for (const result of results) {
-    process.stdout.write(`${formatRow(result, palette)}\n`);
-  }
-  return results.filter((result) => !result.passes).length;
+type Section = { title: string; palette: C6Palette; results: Array<PairResult> };
+
+function section(title: string, pairs: Array<Pair>, palette: C6Palette): Section {
+  return { title, palette, results: evaluate(pairs, palette) };
 }
 
-function main(): void {
-  const failures =
-    report('C6 LIGHT', SHARED_PAIRS, C6_LIGHT) +
-    report('C6 DARK', [...SHARED_PAIRS, ...DARK_ONLY_PAIRS], C6_DARK);
-  process.stdout.write(`\n${failures} failing pair(s)\n`);
-  if (failures > 0 && process.argv.includes('--strict')) {
-    process.exitCode = 1;
-  }
+function sectionLines({ title, palette, results }: Section): Array<string> {
+  return ['', title, ...results.map((result) => formatRow(result, palette))];
 }
 
-main();
+const SECTIONS = [
+  section('C6 LIGHT', SHARED_PAIRS, C6_LIGHT),
+  section('C6 DARK', [...SHARED_PAIRS, ...DARK_ONLY_PAIRS], C6_DARK),
+];
+const FAILURES = SECTIONS.flatMap(({ results }) => results).filter(({ passes }) => !passes).length;
+
+const SUMMARY = `${FAILURES} failing pair(s)`;
+const OUTPUT = [...SECTIONS.flatMap(sectionLines), '', SUMMARY].join('\n');
+
+process.stdout.write(`${OUTPUT}\n`);
+if (FAILURES > 0 && process.argv.includes('--strict')) {
+  process.exitCode = 1;
+}

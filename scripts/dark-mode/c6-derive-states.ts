@@ -99,23 +99,21 @@ const DARK_FAMILIES: Readonly<Record<string, StateSet>> = {
 
 const STATES: Array<State> = ['regular', 'hover', 'focus', 'active', 'disabled'];
 
-function printTable(): void {
-  for (const [family, states] of Object.entries(DARK_FAMILIES)) {
-    const cells = STATES.map((state) => `${state}:${states[state]}`).join('  ');
-    process.stdout.write(`${family.padEnd(10)} ${cells}\n`);
-  }
+function stateCells(states: StateSet): string {
+  return STATES.map((state) => `${state}:${states[state]}`).join('  ');
 }
 
-function printCss(): void {
-  for (const [family, states] of Object.entries(DARK_FAMILIES)) {
-    for (const state of STATES) {
-      process.stdout.write(`--color-${family}-${state}: ${states[state]};\n`);
-    }
-  }
+function tableLines(): Array<string> {
+  return Object.entries(DARK_FAMILIES).map(
+    ([family, states]) => `${family.padEnd(10)} ${stateCells(states)}`,
+  );
 }
 
-if (process.argv.includes('--css')) {
-  printCss();
-} else {
-  printTable();
+function cssLines(): Array<string> {
+  return Object.entries(DARK_FAMILIES).flatMap(([family, states]) =>
+    STATES.map((state) => `--color-${family}-${state}: ${states[state]};`),
+  );
 }
+
+const lines = process.argv.includes('--css') ? cssLines() : tableLines();
+process.stdout.write(`${lines.join('\n')}\n`);
