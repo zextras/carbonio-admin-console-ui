@@ -208,30 +208,32 @@ function getColorStyles(
   };
 }
 
-function getColors(
-  type: ButtonType,
-  props: ButtonColorsByType,
-): Without$Prefix<Pick<StyledButtonProps, '$color' | '$backgroundColor'>> {
-  const colors: Without$Prefix<Pick<StyledButtonProps, '$color' | '$backgroundColor'>> = {
-    ...DEFAULT_COLORS[type],
+type ButtonColors = Without$Prefix<Pick<StyledButtonProps, '$color' | '$backgroundColor'>>;
+
+/** An empty colour prop counts as not given. */
+function givenColor(value: AnyColor | undefined): AnyColor | undefined {
+  return value === '' ? undefined : value;
+}
+
+/**
+ * `color` is the fill of a default button and the label of outlined/ghost ones; `labelColor`
+ * (default/outlined only) overrides the label, except on outlined where `color` wins.
+ */
+function getColors(type: ButtonType, props: ButtonColorsByType): ButtonColors {
+  const color = givenColor('color' in props ? props.color : undefined);
+  const labelColor = givenColor('labelColor' in props ? props.labelColor : undefined);
+  const backgroundProp = givenColor('backgroundColor' in props ? props.backgroundColor : undefined);
+  const backgroundColor =
+    (type === 'default' ? color : undefined) ??
+    backgroundProp ??
+    DEFAULT_COLORS[type].backgroundColor;
+  const labelOnFill =
+    labelColor ?? FILLED_LABEL_COLORS[backgroundColor] ?? DEFAULT_COLORS.default.color;
+  const labelOnOutline = color ?? labelColor ?? DEFAULT_COLORS[type].color;
+  return {
+    backgroundColor,
+    color: type === 'default' ? labelOnFill : labelOnOutline,
   };
-  if ('backgroundColor' in props && props.backgroundColor) {
-    colors.backgroundColor = props.backgroundColor;
-  }
-  if ('labelColor' in props && props.labelColor) {
-    colors.color = props.labelColor;
-  }
-  if ('color' in props && props.color) {
-    if (type === 'default') {
-      colors.backgroundColor = props.color;
-    } else if (type === 'outlined' || type === 'ghost') {
-      colors.color = props.color;
-    }
-  }
-  if (type === 'default' && !('labelColor' in props && props.labelColor)) {
-    colors.color = FILLED_LABEL_COLORS[colors.backgroundColor] ?? DEFAULT_COLORS.default.color;
-  }
-  return colors;
 }
 
 const WIDTHS: Record<ButtonWidth, { button: string; grid: string }> = {
