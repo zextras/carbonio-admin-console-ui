@@ -5,23 +5,14 @@
  */
 import { afterEach, beforeEach } from 'vitest';
 
-function setMetaScheme(content: string): void {
-  let meta = document.head.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
-  if (!meta) {
-    meta = document.createElement('meta');
-    meta.name = 'color-scheme';
-    document.head.append(meta);
-  }
-  meta.content = content;
-}
-
 /**
  * Renders every test of the enclosing describe in dark mode, the same way the shell does:
  * `<meta name="color-scheme" content="dark">` (Vitest browser mode cannot emulate media).
+ * Inserted first in <head> so it is the meta the browser honours.
  */
 export function useDarkScheme(): void {
   beforeEach(() => {
-    setMetaScheme('dark');
+    document.head.insertAdjacentHTML('afterbegin', '<meta name="color-scheme" content="dark">');
   });
   afterEach(() => {
     document.head.querySelector('meta[name="color-scheme"]')?.remove();

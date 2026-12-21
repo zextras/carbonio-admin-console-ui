@@ -69,15 +69,17 @@ const SOURCES = import.meta.glob<string>(
 );
 
 /** This test file's directory, repo-relative: glob keys are relative to it. */
-const TEST_DIR = ['packages', 'ui-components', 'src', 'theme', 'tests'];
+const TEST_DIR: ReadonlyArray<string> = ['packages', 'ui-components', 'src', 'theme', 'tests'];
 
 function toRepoPath(globKey: string): string {
-  const segments = [...TEST_DIR];
-  for (const part of globKey.split('/')) {
-    if (part === '..') segments.pop();
-    else if (part !== '.') segments.push(part);
-  }
-  return segments.join('/');
+  return globKey
+    .split('/')
+    .filter((part) => part !== '.')
+    .reduce(
+      (segments, part) => (part === '..' ? segments.slice(0, -1) : [...segments, part]),
+      TEST_DIR,
+    )
+    .join('/');
 }
 
 /** Comment-only lines (licence headers, JSDoc, CSS comments) carry no styling. */

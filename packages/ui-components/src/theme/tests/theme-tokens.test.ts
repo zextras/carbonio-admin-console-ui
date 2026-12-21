@@ -28,12 +28,13 @@ function stripComments(css: string): string {
   return css.replaceAll(/\/\*[\s\S]*?\*\//g, '');
 }
 
-function parseDeclarations(css: string): Record<string, string> {
-  const declarations: Record<string, string> = {};
-  for (const match of stripComments(css).matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
-    declarations[match[1]] = match[2].trim();
-  }
-  return declarations;
+function parseDeclarations(css: string): Readonly<Record<string, string>> {
+  return Object.fromEntries(
+    Array.from(stripComments(css).matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g), ([, name, value]) => [
+      name,
+      value.trim(),
+    ]),
+  );
 }
 
 function normalize(value: string): string {

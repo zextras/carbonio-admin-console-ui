@@ -13,36 +13,32 @@ import type { DsText } from '../../web-components/ds-text';
 const WHITE = 'rgb(255, 255, 255)';
 const DARK_SURFACE = 'rgb(30, 33, 36)';
 
-const created: Array<Element> = [];
+const META_SELECTOR = 'meta[name="color-scheme"]';
+/** Marks the nodes a test mounts, so cleanup needs no bookkeeping. */
+const TEST_NODE = 'data-test-node';
 
 function setMetaScheme(content: string): void {
-  let meta = document.head.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
-  if (!meta) {
-    meta = document.createElement('meta');
-    meta.name = 'color-scheme';
-    document.head.append(meta);
-  }
-  meta.content = content;
+  document.head.querySelector(META_SELECTOR)?.remove();
+  document.head.insertAdjacentHTML('afterbegin', `<meta name="color-scheme" content="${content}">`);
 }
 
 function rootColorScheme(): string {
   return getComputedStyle(document.documentElement).colorScheme;
 }
 
-function swatch(style: Partial<CSSStyleDeclaration>): HTMLDivElement {
-  const div = document.createElement('div');
-  Object.assign(div.style, style);
-  document.body.append(div);
-  created.push(div);
-  return div;
+function mount(markup: string): Element {
+  const element = document.createRange().createContextualFragment(markup).firstElementChild;
+  if (!element) throw new Error(`no element in ${markup}`);
+  document.body.append(element);
+  return element;
+}
+
+function swatch(css: string): Element {
+  return mount(`<div ${TEST_NODE} style="${css}"></div>`);
 }
 
 async function dsTextInnerColor(): Promise<string> {
-  const element = document.createElement('ds-text') as DsText;
-  element.setAttribute('color', 'text');
-  element.textContent = 'Sample';
-  document.body.append(element);
-  created.push(element);
+  const element = mount(`<ds-text ${TEST_NODE} color="text">Sample</ds-text>`) as DsText;
   await element.updateComplete;
   const inner = element.shadowRoot?.firstElementChild;
   if (!inner) throw new Error('ds-text rendered no inner element');
@@ -50,8 +46,8 @@ async function dsTextInnerColor(): Promise<string> {
 }
 
 afterEach(() => {
-  document.head.querySelector('meta[name="color-scheme"]')?.remove();
-  for (const element of created.splice(0)) element.remove();
+  document.head.querySelector(META_SELECTOR)?.remove();
+  document.querySelectorAll(`[${TEST_NODE}]`).forEach((element) => element.remove());
 });
 
 describe('color scheme', () => {
@@ -71,7 +67,7 @@ describe('color scheme', () => {
 
   it('tokens resolve to the C6 dark value under meta dark', () => {
     setMetaScheme('dark');
-    const div = swatch({ background: 'var(--color-gray6-regular)' });
+    const div = swatch('background: var(--color-gray6-regular)');
     expect(getComputedStyle(div).backgroundColor).toBe(DARK_SURFACE);
   });
 
@@ -83,7 +79,7 @@ describe('color scheme', () => {
   });
 
   it('on-status flips to dark ink in dark mode', () => {
-    const div = swatch({ color: 'var(--color-on-status-regular)' });
+    const div = swatch('color: var(--color-on-status-regular)');
     setMetaScheme('light');
     expect(getComputedStyle(div).color).toBe(WHITE);
     setMetaScheme('dark');
@@ -91,7 +87,7 @@ describe('color scheme', () => {
   });
 
   it('primary-text uses brand-text in dark mode', () => {
-    const div = swatch({ color: 'var(--color-primary-text-regular)' });
+    const div = swatch('color: var(--color-primary-text-regular)');
     setMetaScheme('dark');
     expect(getComputedStyle(div).color).toBe('rgb(127, 176, 245)');
     setMetaScheme('light');
