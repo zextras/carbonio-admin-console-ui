@@ -26,7 +26,9 @@ const META_SELECTOR = 'meta[name="color-scheme"]';
 // Pure
 
 export function isColorSchemePreference(value: unknown): value is ColorSchemePreference {
-  return PREFERENCES.some((preference) => preference === value);
+  // Widened so `includes` accepts any value; a readonly array is safely covariant.
+  const knownValues: ReadonlyArray<unknown> = PREFERENCES;
+  return knownValues.includes(value);
 }
 
 export function parseColorSchemePreference(value: unknown): ColorSchemePreference {
