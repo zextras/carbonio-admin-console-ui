@@ -10,7 +10,7 @@ export type ResolvedColorScheme = 'light' | 'dark';
 
 export const COLOR_SCHEME_STORAGE_KEY = 'carbonio-admin-color-scheme';
 
-export const DEFAULT_COLOR_SCHEME_PREFERENCE: ColorSchemePreference = 'light';
+export const DEFAULT_COLOR_SCHEME_PREFERENCE: ColorSchemePreference = 'system';
 
 /** Preference → `<meta name="color-scheme">` content; the single mapping, used both ways. */
 const META_CONTENT: Readonly<Record<ColorSchemePreference, string>> = {
