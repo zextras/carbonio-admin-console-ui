@@ -35,7 +35,8 @@ function createNavigateToAdministrationIcon(onNavigate: () => void): () => React
 }
 
 export const AccountInfoFields = ({ onNavigateToAdministration }: AccountInfoFieldsProps) => {
-  const { form, otpList } = useAccountForm();
+  const { form, otpList, kind } = useAccountForm();
+  const isResource = kind === 'resource';
   const values = useSelector(form.store, (s) => s.values as Record<string, any>);
   const setAccountValues = useSetAccountValues();
   const [t] = useTranslation();
@@ -57,6 +58,8 @@ export const AccountInfoFields = ({ onNavigateToAdministration }: AccountInfoFie
     );
   }
 
+  const showOtpCount = isAdvanced && !isResource;
+
   const accountUserType = getAccountUserType(
     values?.zimbraIsAdminAccount === 'TRUE',
     values?.zimbraIsDelegatedAdminAccount === 'TRUE',
@@ -71,39 +74,43 @@ export const AccountInfoFields = ({ onNavigateToAdministration }: AccountInfoFie
           {t('label.account', 'Account')}
         </ds-text>
       </Row>
-      <Row padding={{ vertical: 'large', left: 'large' }} width="100%" mainAlignment="flex-start">
-        <EditAccountQuotaBar />
-      </Row>
-      <Row padding={{ top: 'large', left: 'large' }} width="100%" mainAlignment="space-between">
-        <Row width="32%" mainAlignment="space-between">
-          <TextInput
-            required
-            label={t('label.surname', 'Surname')}
-            autoComplete="off"
-            onChange={changeAccDetail}
-            name="sn"
-            value={values?.sn ?? ''}
-          />
+      {!isResource && (
+        <Row padding={{ vertical: 'large', left: 'large' }} width="100%" mainAlignment="flex-start">
+          <EditAccountQuotaBar />
         </Row>
-        <Row width="32%" mainAlignment="space-between">
-          <TextInput
-            label={t('label.second_name_initials', 'Middle Name Initials')}
-            autoComplete="off"
-            onChange={changeAccDetail}
-            name="initials"
-            value={values?.initials ?? ''}
-          />
+      )}
+      {!isResource && (
+        <Row padding={{ top: 'large', left: 'large' }} width="100%" mainAlignment="space-between">
+          <Row width="32%" mainAlignment="space-between">
+            <TextInput
+              required
+              label={t('label.surname', 'Surname')}
+              autoComplete="off"
+              onChange={changeAccDetail}
+              name="sn"
+              value={values?.sn ?? ''}
+            />
+          </Row>
+          <Row width="32%" mainAlignment="space-between">
+            <TextInput
+              label={t('label.second_name_initials', 'Middle Name Initials')}
+              autoComplete="off"
+              onChange={changeAccDetail}
+              name="initials"
+              value={values?.initials ?? ''}
+            />
+          </Row>
+          <Row width="32%" mainAlignment="space-between">
+            <TextInput
+              label={t('label.person_name', 'Name')}
+              autoComplete="off"
+              onChange={changeAccDetail}
+              name="givenName"
+              value={values?.givenName ?? ''}
+            />
+          </Row>
         </Row>
-        <Row width="32%" mainAlignment="space-between">
-          <TextInput
-            label={t('label.person_name', 'Name')}
-            autoComplete="off"
-            onChange={changeAccDetail}
-            name="givenName"
-            value={values?.givenName ?? ''}
-          />
-        </Row>
-      </Row>
+      )}
       <Row width="100%" padding={{ top: 'large', left: 'large' }} mainAlignment="space-between">
         <DomainRenameFields />
       </Row>
@@ -127,13 +134,15 @@ export const AccountInfoFields = ({ onNavigateToAdministration }: AccountInfoFie
             }
           />
         </Row>
-        <Row width="49%" mainAlignment="flex-start">
-          <LabeledValue
-            label={t('label.type', 'Type')}
-            value={accountUserType}
-            CustomIcon={createNavigateToAdministrationIcon(onNavigateToAdministration)}
-          />
-        </Row>
+        {!isResource && (
+          <Row width="49%" mainAlignment="flex-start">
+            <LabeledValue
+              label={t('label.type', 'Type')}
+              value={accountUserType}
+              CustomIcon={createNavigateToAdministrationIcon(onNavigateToAdministration)}
+            />
+          </Row>
+        )}
       </Row>
       <Row
         width="100%"
@@ -141,7 +150,7 @@ export const AccountInfoFields = ({ onNavigateToAdministration }: AccountInfoFie
         mainAlignment="space-between"
         crossAlignment="flex-start"
       >
-        <Row width={isAdvanced ? '49%' : '100%'} mainAlignment="flex-start">
+        <Row width={showOtpCount ? '49%' : '100%'} mainAlignment="flex-start">
           <TextInput
             label={t('label.advance_edit_display_name', 'Display Name')}
             autoComplete="off"
@@ -150,11 +159,10 @@ export const AccountInfoFields = ({ onNavigateToAdministration }: AccountInfoFie
             name="displayName"
           />
         </Row>
-        {isAdvanced && (
+        {showOtpCount && (
           <Row width="49%" mainAlignment="flex-start">
             <LabeledValue
               label={t('account_details.otp_devices', 'OTP Devices')}
-              
               value={otpList?.length || 0}
               defaultValue={0}
             />

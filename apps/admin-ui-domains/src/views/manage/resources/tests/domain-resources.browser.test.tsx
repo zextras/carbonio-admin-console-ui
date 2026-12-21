@@ -118,6 +118,31 @@ type SearchDirectoryResult = {
   more: boolean;
 };
 
+/** The editor loads a resource through GetAccount, like any account. */
+function interceptGetResourceAccount(): void {
+  createBrowserSoapAPIInterceptor('GetAccount', {
+    account: [
+      {
+        id: 'res-1',
+        name: 'room1@example.com',
+        a: [
+          { n: 'displayName', _content: 'Conference Room A' },
+          { n: 'zimbraId', _content: 'res-1' },
+          { n: 'zimbraCalResType', _content: 'Location' },
+          { n: 'zimbraAccountStatus', _content: 'active' },
+          { n: 'zimbraMailHost', _content: 'mail.example.com' },
+        ],
+      },
+    ],
+  });
+}
+
+async function expectResourceEditorOpen(): Promise<void> {
+  await expect.element(page.getByText('GENERAL', { exact: true })).toBeVisible();
+  await expect.element(page.getByRole('heading', { name: 'Resource' })).toBeVisible();
+  await expect.element(page.getByText('USER PREFERENCES')).not.toBeInTheDocument();
+}
+
 function listResult(resources: Array<ResourceEntry>): SearchDirectoryResult {
   return { calresource: resources, searchTotal: resources.length, more: false };
 }
@@ -395,40 +420,46 @@ describe('DomainResources (browser)', () => {
       await expect.element(page.getByText('Create Resource')).toBeVisible();
     });
 
-    it('opens the edit view on row click', async () => {
+    it('opens the resource editor on row click', async () => {
       interceptSearchDirectory();
-      createBrowserSoapAPIInterceptor('GetCalendarResource', {
-        calresource: [
-          {
-            id: 'res-1',
-            name: 'room1@example.com',
-            a: [
-              { n: 'displayName', _content: 'Conference Room A' },
-              { n: 'mail', _content: 'room1@example.com' },
-            ],
-          },
-        ],
-      });
+      interceptGetResourceAccount();
       await setupBrowserTest(<DomainResources />);
 
       await page.getByText('Conference Room A').click();
 
-      await expect.element(page.getByLabelText(/^Name/)).toBeVisible();
+      await expectResourceEditorOpen();
     });
   });
 
   describe('Row actions', () => {
-    it('opens the edit view from the row action menu', async () => {
+    it('opens the resource editor from the row action menu', async () => {
       interceptSearchDirectory();
-      createBrowserSoapAPIInterceptor('GetCalendarResource', {
-        calresource: [{ id: 'res-1', name: 'room1@example.com', a: [] }],
-      });
+      interceptGetResourceAccount();
       await setupBrowserTest(<DomainResources />);
 
       await page.getByRole('button', { name: 'Actions for Conference Room A' }).click();
       await page.getByRole('menuitem', { name: 'Edit resource' }).click();
 
-      await expect.element(page.getByLabelText(/^Name/)).toBeVisible();
+      await expectResourceEditorOpen();
+    });
+
+    it('deletes a resource from the editor header', async () => {
+      interceptSearchDirectory();
+      interceptGetResourceAccount();
+      const deleteRequest = createBrowserSoapAPIInterceptor<{ id: string }, Record<string, never>>(
+        'DeleteCalendarResource',
+        {},
+      );
+      await setupBrowserTest(<DomainResources />);
+
+      await page.getByText('Conference Room A').click();
+      await expectResourceEditorOpen();
+      await page.getByRole('button', { name: 'delete' }).click();
+      await page.getByRole('button', { name: 'Delete it instead' }).click();
+
+      expect(await deleteRequest).toHaveProperty('id', 'res-1');
+      await expect.element(page.getByText('Resource has been deleted successfully')).toBeVisible();
+      await expect.element(page.getByRole('heading', { name: 'Resource' })).not.toBeInTheDocument();
     });
 
     it('deletes a resource from the row action menu', async () => {

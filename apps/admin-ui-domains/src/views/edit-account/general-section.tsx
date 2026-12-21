@@ -21,6 +21,7 @@ import { AccountInfoFields } from './general-section/account-info-fields';
 import { AccountStatusFlags } from './general-section/account-status-flags';
 import { PasswordFields } from './general-section/password-fields';
 import { QuotaDisplay } from './general-section/quota-display';
+import { ResourceFields } from './general-section/resource-fields';
 import { SessionsTable } from './general-section/sessions-table';
 import { SettingsFields } from './general-section/settings-fields';
 import { hasExternalLdapUrl, isLdapAuthWithoutFallback } from './general-section/utils';
@@ -32,7 +33,9 @@ type EditAccountGeneralSectionProps = {
 export const EditAccountGeneralSection = ({
   onNavigateToAdministration,
 }: EditAccountGeneralSectionProps) => {
-  const { form, directMemberList, inDirectMemberList, allowedDeletePassword } = useAccountForm();
+  const { form, kind, directMemberList, inDirectMemberList, allowedDeletePassword } =
+    useAccountForm();
+  const isResource = kind === 'resource';
   const values = useSelector(form.store, (s) => s.values as Record<string, any>);
   const setAccountValues = useSetAccountValues();
   const { data: domain } = useSelectedDomain();
@@ -54,8 +57,9 @@ export const EditAccountGeneralSection = ({
       mainAlignment="flex-start"
       padding={{ left: 'large', right: 'extralarge', bottom: 'large' }}
     >
+      {isResource && <ResourceFields />}
       <AccountInfoFields onNavigateToAdministration={onNavigateToAdministration} />
-      <QuotaDisplay />
+      {!isResource && <QuotaDisplay />}
       <AccountStatusFlags />
       <PasswordFields
         isHidePassword={isHidePassword}
@@ -161,7 +165,7 @@ export const EditAccountGeneralSection = ({
       <Row width="100%" padding={{ top: 'medium' }}>
         <ds-divider></ds-divider>
       </Row>
-      <SessionsTable />
+      {!isResource && <SessionsTable />}
     </Container>
   );
 };

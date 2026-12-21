@@ -132,15 +132,13 @@ export function useSaveCalResource(resourceId: string) {
 
   return useMutation({
     mutationFn: async (input: SaveResourceInput) => {
-      const requests: Array<Promise<unknown>> = [];
-      if (input.password) {
-        requests.push(setPasswordRequest(input.resourceId, input.password));
-      }
-      if (input.currentMail !== input.newMail) {
-        requests.push(renameCalendarResource(input.resourceId, input.newMail));
-      }
-      requests.push(modifyCalendarResource(input.resourceId, input.attributes));
-      await Promise.all(requests);
+      await Promise.all([
+        ...(input.password ? [setPasswordRequest(input.resourceId, input.password)] : []),
+        ...(input.currentMail === input.newMail
+          ? []
+          : [renameCalendarResource(input.resourceId, input.newMail)]),
+        modifyCalendarResource(input.resourceId, input.attributes),
+      ]);
     },
     onSuccess: () => {
       createSnackbar({

@@ -9,12 +9,7 @@ import { useCosList } from '@zextras/ui-shared';
 import { useTranslation } from 'react-i18next';
 
 import { useSelectedDomain } from '../../../hooks/use-selected-domain';
-import {
-  RESOURCE_TYPE,
-  SCHEDULE_POLICY_TYPE,
-  STATUS,
-  TRUE_FALSE,
-} from './resource-edit-detail-view';
+import { RESOURCE_TYPE, SCHEDULE_POLICY_TYPE, STATUS, TRUE_FALSE } from './resource-constants';
 import { useResourceForm } from './resource-form-context';
 import { SendInviteAccounts } from './send-invite-accounts';
 

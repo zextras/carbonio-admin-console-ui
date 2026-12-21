@@ -47,15 +47,12 @@ async function runBatch(
   failLabel: string,
   { t, notify, refreshList }: BulkContext,
 ): Promise<BatchOutcome> {
-  let outcome: BatchOutcome;
-  try {
-    outcome = await request();
-  } catch (error) {
-    notify({ severity: 'error', label: failLabel });
-    throw error;
-  } finally {
-    refreshList();
-  }
+  const outcome = await request()
+    .catch((error: unknown) => {
+      notify({ severity: 'error', label: failLabel });
+      throw error;
+    })
+    .finally(refreshList);
   if (outcome.succeededIds.length === 0) {
     notify({ severity: 'error', label: failLabel });
     throw new Error(failLabel);

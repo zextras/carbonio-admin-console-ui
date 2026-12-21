@@ -68,20 +68,10 @@ export function buildSearchFilterQuery(
 	typeFilter = '',
 	searchAttributes: Array<string> = MAILBOX_SEARCH_ATTRIBUTES,
 ): string {
-	let filterQuery = '';
-	if (typeFilter) {
-		filterQuery += typeFilter;
-	}
-	if (statusFilter) {
-		filterQuery += statusFilter;
-	}
-	if (searchStr) {
-		const value = escapeLdapFilterValue(searchStr);
-		const clauses = searchAttributes.map((attr) => `(${attr}=*${value}*)`).join('');
-		filterQuery += `(|${clauses})`;
-	}
-	if ((typeFilter && statusFilter) || (statusFilter && searchStr) || (typeFilter && searchStr)) {
-		return `(&${filterQuery})`;
-	}
-	return filterQuery;
+	const value = escapeLdapFilterValue(searchStr);
+	const clauses = searchAttributes.map((attr) => `(${attr}=*${value}*)`).join('');
+	const searchFragment = searchStr ? `(|${clauses})` : '';
+	const fragments = [typeFilter, statusFilter, searchFragment].filter(Boolean);
+	const filterQuery = fragments.join('');
+	return fragments.length > 1 ? `(&${filterQuery})` : filterQuery;
 }

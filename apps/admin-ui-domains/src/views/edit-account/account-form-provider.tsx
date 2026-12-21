@@ -50,6 +50,10 @@ import { useAccountGrants } from '../../services/use-account-grants';
 import { useAccountMembership } from '../../services/use-account-membership';
 import { useAccountQuota } from '../../services/use-account-quota';
 import { useAddAccountAlias } from '../../services/use-add-account-alias';
+import {
+  useModifyCalResourceAttributes,
+  useRenameCalResourceAccount,
+} from '../../services/use-cal-resource-account-mutations';
 import { useCosDetail } from '../../services/use-cos-detail';
 import { useDeleteAccountAlias } from '../../services/use-delete-account-alias';
 import { getLoginAs, loginAsQueryKey, useLoginAsMutation } from '../../services/use-login-as';
@@ -62,6 +66,7 @@ import { useSetPassword } from '../../services/use-set-password';
 import { useSignatures } from '../../services/use-signatures';
 import { useUserSessions } from '../../services/use-user-sessions';
 import { type AccountFormContextValue, type AccountFormValues } from './account-form-context';
+import type { AccountKind } from './account-kind';
 import type { QuotaNotificationHandle } from './general-section/quota-notification/account-quota-notification';
 import { invalidateAccountFormQueries } from './invalidate-account-form-queries';
 import { saveAliases } from './save/save-aliases';
@@ -219,12 +224,15 @@ type AccountFormProviderParams = {
   account: { id: string; name: string; [key: string]: any };
   onSaved: () => void;
   onDomainRenamed: () => void;
+  /** A resource is saved through the calendar-resource calls and skips account-only data. */
+  kind?: AccountKind;
 };
 
 export function useAccountFormProvider({
   account,
   onSaved,
   onDomainRenamed,
+  kind = 'account',
 }: AccountFormProviderParams): AccountFormContextValue {
   const { t } = useTranslation();
   const createSnackbar = useSnackbar();
@@ -234,24 +242,28 @@ export function useAccountFormProvider({
   const currentUser = useUserAccount();
   const [isSaving, setIsSaving] = useState(false);
   const [deligateDetail, setDeligateDetail] = useState<Record<string, any>>({});
+  const isResource = kind === 'resource';
+  // Account-only data (user preferences, security, quota, sessions) is not shown for resources.
+  const accountOnlyId = isResource ? undefined : account.id;
+  const accountOnlyName = isResource ? undefined : account.name;
 
   const { data: accountDetailData } = useAccountDetail(account.id);
   const { data: accSpecificDetail = {} } = useAccountSpecificDetail(account.id);
   const { data: cosDetail = {} } = useCosDetail(accountDetailData?.zimbraCOSId);
-  const { data: signatureList = [] } = useSignatures(account.id);
+  const { data: signatureList = [] } = useSignatures(accountOnlyId);
   const { data: membershipDl = [] } = useAccountMembership(account.id);
-  const { data: sessions = [] } = useUserSessions(account.name);
-  const { data: otps } = useOtpList(account.name);
-  const { data: credentials } = useCredentialList(account.name);
+  const { data: sessions = [] } = useUserSessions(accountOnlyName);
+  const { data: otps } = useOtpList(accountOnlyName);
+  const { data: credentials } = useCredentialList(accountOnlyName);
   const { data: grants, refetch: refetchGrants } = useAccountGrants(account);
-  const { data: accountQuota } = useAccountQuota(isAdvanced ? account.id : undefined);
+  const { data: accountQuota } = useAccountQuota(isAdvanced ? accountOnlyId : undefined);
   const { data: accountCoreAttributes } = useAccountCoreAttributes(
     isAdvanced ? account.id : undefined,
   );
   const { data: quotaNotificationConfig } = useQuotaNotificationConfig(
     'accounts',
     account.id,
-    isAdvanced,
+    isAdvanced && !isResource,
   );
   const quotaNotification = useQuotaNotificationState({
     target: 'accounts',
@@ -290,13 +302,18 @@ export function useAccountFormProvider({
     );
   };
 
+  const renameAccount = useRenameAccount();
+  const renameCalResource = useRenameCalResourceAccount();
+  const modifyAccountAttributes = useModifyAccountAttributes();
+  const modifyCalResourceAttributes = useModifyCalResourceAttributes();
+
   const saveDeps: SaveDeps = {
     setPassword: useSetPassword(),
-    renameAccount: useRenameAccount(),
+    renameAccount: isResource ? renameCalResource : renameAccount,
     addAlias: useAddAccountAlias(),
     deleteAlias: useDeleteAccountAlias(),
     setAccountQuota: useSetAccountQuota(),
-    modifyAccountAttributes: useModifyAccountAttributes(),
+    modifyAccountAttributes: isResource ? modifyCalResourceAttributes : modifyAccountAttributes,
     removeDistributionListMember: useRemoveDistributionListMember(account.id),
     setCoreAttributes,
     quotaNotification,
@@ -368,7 +385,7 @@ export function useAccountFormProvider({
         // before the steps below take their keys out: what else, besides the notification, changed
         const hadOtherChanges = modifiedKeys.length > 0;
 
-        if (!values.sn?.trim()) {
+        if (!isResource && !values.sn?.trim()) {
           errorSnackbar(t('label.surname_required', 'Surname is required'));
           return;
         }
@@ -459,6 +476,7 @@ export function useAccountFormProvider({
   const contextValue: AccountFormContextValue = {
     form,
     account,
+    kind,
     resetToSaved,
     isSaving,
     savedValues: baseline?.values ?? {},

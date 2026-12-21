@@ -22,8 +22,11 @@ import {
 } from '../../constants';
 import { ComputedLimit } from '../../services/account-quota';
 import { useDomainQuota } from '../../services/use-domain-quota';
+import { STATUS } from '../manage/resources/resource-constants';
+import { ResourceDeleteDialog } from '../manage/resources/resource-delete-dialog';
 import { AccountFormContext } from './account-form-context';
 import { useAccountFormProvider } from './account-form-provider';
+import { type AccountKind, editAccountTabIds } from './account-kind';
 import { EditAccountAdministrationSection } from './administration-section';
 import { ADMIN_RIGHTS_MUTATION_SCOPE } from './administration-section/admin-rights-section';
 import { EditAccountConfigurationSection } from './configuration-section';
@@ -52,6 +55,8 @@ export type EditAccountProps = {
   onSaved: () => void;
   onDeleted: () => void;
   defaultTab?: string;
+  /** Edits a calendar resource: resource tabs and fields, resource save and delete calls. */
+  kind?: AccountKind;
 };
 
 export const EditAccount = ({
@@ -60,8 +65,14 @@ export const EditAccount = ({
   onSaved,
   onDeleted,
   defaultTab,
+  kind = 'account',
 }: EditAccountProps) => {
-  const accountForm = useAccountFormProvider({ account, onSaved, onDomainRenamed: onClose });
+  const accountForm = useAccountFormProvider({
+    account,
+    onSaved,
+    onDomainRenamed: onClose,
+    kind,
+  });
   const { t } = useTranslation();
   const { form, isSaving, resetToSaved } = accountForm;
   const isFormDirty = useSelector(form.store, (s) => !s.isDefaultValue);
@@ -71,11 +82,16 @@ export const EditAccount = ({
 
   const hasName = useSelector(form.store, (s) => !!s.values.name);
   const zimbraId = useSelector(form.store, (s) => s.values.zimbraId);
+  const isAccountClosed = useSelector(
+    form.store,
+    (s) => s.values.zimbraAccountStatus === STATUS.CLOSED,
+  );
 
   const [change, setChange] = useState(defaultTab ?? GENERAL_SECTION);
   const [showModal, setShowModal] = useState(false);
   const [isOpenDeleteDialog, setIsOpenDeleteDialog] = useState<boolean>(false);
   const [isOpenDeleteHintModel, setIsOpenDeleteHintModel] = useState(false);
+  const [isOpenResourceDeleteDialog, setIsOpenResourceDeleteDialog] = useState(false);
 
   const adminRightsAddPending = useIsMutating({
     mutationKey: ['distribution-list-member-add', ADMIN_RIGHTS_MUTATION_SCOPE],
@@ -99,46 +115,20 @@ export const EditAccount = ({
 
   const userType = getUserTypeFromAttrs(userSetting?.attrs);
 
-  const items = [
-    {
-      id: GENERAL_SECTION,
-      label: t('label.general', 'GENERAL'),
-      CustomComponent: ReusedDefaultTabBar,
-    },
-    {
-      id: PROFILE,
-      label: t('label.profile', 'PROFILE'),
-      CustomComponent: ReusedDefaultTabBar,
-    },
-    {
-      id: CONFIGURATION,
-      label: t('label.configuration', 'CONFIGURATION'),
-      CustomComponent: ReusedDefaultTabBar,
-    },
-    {
-      id: USER_PREFERENCES,
-      label: t('label.user_preferences', 'USER PREFERENCES'),
-      CustomComponent: ReusedDefaultTabBar,
-    },
-    {
-      id: SECURITY,
-      label: t('label.security', 'SECURITY'),
-      CustomComponent: ReusedDefaultTabBar,
-    },
-    {
-      id: ADMINISTRATION,
-      label: t('label.administration', 'ADMINISTRATION'),
-      CustomComponent: ReusedDefaultTabBar,
-    },
-  ];
-
-  if (isAdvanced) {
-    items.push({
-      id: DELEGATES,
-      label: t('label.delegates', 'DELEGATES').toLocaleUpperCase(),
-      CustomComponent: ReusedDefaultTabBar,
-    });
-  }
+  const tabLabels: Record<string, string> = {
+    [GENERAL_SECTION]: t('label.general', 'GENERAL'),
+    [PROFILE]: t('label.profile', 'PROFILE'),
+    [CONFIGURATION]: t('label.configuration', 'CONFIGURATION'),
+    [USER_PREFERENCES]: t('label.user_preferences', 'USER PREFERENCES'),
+    [SECURITY]: t('label.security', 'SECURITY'),
+    [ADMINISTRATION]: t('label.administration', 'ADMINISTRATION'),
+    [DELEGATES]: t('label.delegates', 'DELEGATES').toLocaleUpperCase(),
+  };
+  const items = editAccountTabIds(kind, isAdvanced).map((id) => ({
+    id,
+    label: tabLabels[id],
+    CustomComponent: ReusedDefaultTabBar,
+  }));
 
   const accountUserType = (item: any): string => {
     if (item.zimbraIsAdminAccount === 'TRUE') return 'Admin';
@@ -153,7 +143,9 @@ export const EditAccount = ({
   };
 
   const onDeleteAccount = (): void => {
-    if (userType === 'DelegatedAdmin' || userType === 'System') {
+    if (kind === 'resource') {
+      setIsOpenResourceDeleteDialog(true);
+    } else if (userType === 'DelegatedAdmin' || userType === 'System') {
       if (accountUserType(account) === 'System') {
         setIsOpenDeleteHintModel(true);
       } else {
@@ -236,9 +228,7 @@ export const EditAccount = ({
           {change === USER_PREFERENCES && <EditAccountUserPreferencesSection />}
           {change === SECURITY && <EditAccountSecuritySection />}
           {change === DELEGATES && <EditAccountDelegatesSection />}
-          {change === ADMINISTRATION && (
-            <EditAccountAdministrationSection />
-          )}
+          {change === ADMINISTRATION && <EditAccountAdministrationSection />}
         </div>
       </div>
       <RouteLeavingGuard when={isDirty} onSave={onSave} />
@@ -267,6 +257,20 @@ export const EditAccount = ({
           }}
           onClose={(): void => {
             setIsOpenDeleteDialog(false);
+          }}
+        />
+      )}
+      {isOpenResourceDeleteDialog && (
+        <ResourceDeleteDialog
+          resourceId={account.id}
+          resourceName={account.name}
+          isAccountClosed={isAccountClosed}
+          onDeleted={(): void => {
+            onDeleted();
+            onClose();
+          }}
+          onClose={(): void => {
+            setIsOpenResourceDeleteDialog(false);
           }}
         />
       )}

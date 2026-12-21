@@ -7,32 +7,29 @@
 import { soapFetch } from '@zextras/ui-shared';
 
  
-export const modifyAccountRequest = async (id: string, modifiedData: any): Promise<any> => {
-	const attrList: { n: string; _content: string }[] = [];
-	Object.keys(modifiedData).forEach((ele: any): void => {
-		if (
-			[
-				'zimbraMailForwardingAddress',
-				'zimbraPrefCalendarForwardInvitesTo',
-				'zimbraAllowFromAddress'
-			].includes(ele)
-		) {
-			if (modifiedData[ele]?.trim()) {
-				modifiedData[ele]?.split(', ')?.map((el: any) => attrList.push({ n: ele, _content: el }));
-			} else {
-				attrList.push({ n: ele, _content: modifiedData[ele] });
-			}
-		} else {
-			attrList.push({ n: ele, _content: modifiedData[ele] });
-		}
-	});
-	const request: any = {
+const MULTI_VALUED_ATTRS = new Set([
+	'zimbraMailForwardingAddress',
+	'zimbraPrefCalendarForwardInvitesTo',
+	'zimbraAllowFromAddress'
+]);
+
+/**
+ * SOAP attribute list for a Modify*Request: multi-valued attributes, held in
+ * the form as a ", "-joined string, become one entry per value.
+ */
+type ModifyAttr = { n: string; _content: string };
+
+export function toModifyAttrList(modifiedData: Record<string, any>): Array<ModifyAttr> {
+	return Object.entries(modifiedData).flatMap(([n, value]): Array<ModifyAttr> =>
+		MULTI_VALUED_ATTRS.has(n) && value?.trim()
+			? value.split(', ').map((content: string) => ({ n, _content: content }))
+			: [{ n, _content: value }]
+	);
+}
+
+export const modifyAccountRequest = async (id: string, modifiedData: any): Promise<any> =>
+	soapFetch(`ModifyAccount`, {
 		_jsns: 'urn:zimbraAdmin',
 		id,
-		a: attrList
-	};
-
-	return soapFetch(`ModifyAccount`, {
-		...request
+		a: toModifyAttrList(modifiedData)
 	});
-};

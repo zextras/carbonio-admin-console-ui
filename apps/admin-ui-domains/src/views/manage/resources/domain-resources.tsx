@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+import { useQueryClient } from '@tanstack/react-query';
 import type { PaginationState, Updater } from '@tanstack/react-table';
 import {
   buildFilterChips,
@@ -21,6 +22,7 @@ import {
   DataTableTable,
   DataTableTableFooter,
   DataTableToolbar,
+  ModalOverlay,
   removeFilterChip,
 } from '@zextras/ui-components';
 import {
@@ -39,12 +41,13 @@ import { ASC, DESC, RECORD_DISPLAY_LIMIT } from '../../../constants';
 import { useQueryErrorSnackbar } from '../../../hooks/use-query-error-snackbar';
 import { useSelectedDomain } from '../../../hooks/use-selected-domain';
 import { useServerTableState } from '../../../hooks/use-server-table-state';
+import { domainQueryKeys } from '../../../services/domain-query-keys';
 import { type ResourceEntry, useCalResourceList } from '../../../services/use-cal-resource';
+import { EditAccount } from '../../edit-account/edit-account';
 import { CreateResource } from './create-resource';
 import styles from './domain-resources.module.css';
 import { buildResourceColumns, RESOURCE_SORTABLE_IDS } from './resource-columns';
 import { ResourceDeleteDialog } from './resource-delete-dialog';
-import { ResourceEditDetailView } from './resource-edit-detail-view';
 import { type ResourceRow, toResourceRow } from './resource-row';
 import { useResourceBulkActions } from './use-resource-bulk-actions';
 
@@ -85,6 +88,11 @@ export const DomainResources = () => {
   const domainLoading = !domain || isPlaceholderData;
 
   const [selectedResource, setSelectedResource] = useState<ResourceRow | null>(null);
+  const queryClient = useQueryClient();
+
+  function refreshResources(): void {
+    void queryClient.invalidateQueries({ queryKey: [...domainQueryKeys.all, 'cal-resource-list'] });
+  }
   const [resourceToDelete, setResourceToDelete] = useState<ResourceRow | null>(null);
   const [showCreateView, setShowCreateView] = useState(false);
   const [totalRowCount, setTotalRowCount] = useState<number | undefined>();
@@ -156,6 +164,7 @@ export const DomainResources = () => {
 
   const rows = toRows(data?.calresource);
   const { bulkActions, onBulkAction } = useResourceBulkActions(rows);
+  const hasSelection = Object.values(rowSelection).some(Boolean);
 
   /** Selection is per page: a bulk action only touches rows the admin can see. */
   function handlePaginationChange(updater: Updater<PaginationState>): void {
@@ -268,21 +277,28 @@ export const DomainResources = () => {
                 onRowAction={handleRowAction}
               >
                 <DataTableLiveRegion />
-                <DataTableToolbar>
-                  <DataTableSearch
-                    value={searchString}
-                    onSearchChange={setSearchString}
-                    placeholder={searchLabel}
-                    label={searchLabel}
-                  />
-                  <DataTableFilters
-                    filterDefs={filterDefs}
-                    filters={filters}
-                    onFiltersChange={setFilters}
-                    onApplyResetSelection={noop}
-                  />
-                  <DataTableCustomize />
-                </DataTableToolbar>
+                {/* The bulk bar replaces the toolbar in a slot of fixed height, so selecting
+                    rows never shifts the table. */}
+                <div className={styles.toolbarSlot}>
+                  {!hasSelection && (
+                    <DataTableToolbar>
+                      <DataTableSearch
+                        value={searchString}
+                        onSearchChange={setSearchString}
+                        placeholder={searchLabel}
+                        label={searchLabel}
+                      />
+                      <DataTableFilters
+                        filterDefs={filterDefs}
+                        filters={filters}
+                        onFiltersChange={setFilters}
+                        onApplyResetSelection={noop}
+                      />
+                      <DataTableCustomize />
+                    </DataTableToolbar>
+                  )}
+                  <DataTableBulkBar actions={bulkActions} onBulkAction={onBulkAction} />
+                </div>
                 {filterChips.length > 0 && (
                   <DataTableFilterChips
                     chips={filterChips}
@@ -294,7 +310,6 @@ export const DomainResources = () => {
                     }}
                   />
                 )}
-                <DataTableBulkBar actions={bulkActions} onBulkAction={onBulkAction} />
                 <DataTableTable
                   aria-label={t('label.resources', 'Resources')}
                   status={tableStatus}
@@ -330,10 +345,15 @@ export const DomainResources = () => {
         </div>
       </div>
       {selectedResource && (
-        <ResourceEditDetailView
-          selectedResource={selectedResource.entry}
-          onClose={() => setSelectedResource(null)}
-        />
+        <ModalOverlay open label={selectedResource.name} maxWidth="58.75rem">
+          <EditAccount
+            kind="resource"
+            account={{ id: selectedResource.id, name: selectedResource.name }}
+            onClose={() => setSelectedResource(null)}
+            onSaved={refreshResources}
+            onDeleted={refreshResources}
+          />
+        </ModalOverlay>
       )}
       {resourceToDelete && (
         <ResourceDeleteDialog

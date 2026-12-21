@@ -159,3 +159,12 @@
   min-height: 0;
   position: relative;
 }
+
+/* Holds the toolbar or, while rows are selected, the taller bulk bar (3.5rem):
+   the same height in both states keeps the rows still. */
+.toolbarSlot {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 3.5rem;
+}
