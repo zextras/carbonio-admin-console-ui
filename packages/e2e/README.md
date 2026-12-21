@@ -1,6 +1,6 @@
 # Admin console end-to-end tests
 
-Playwright tests of the admin console against a real Carbonio server. The suite has 24 spec files with 305 tests, and every test runs in three browser projects (Chromium, Firefox, WebKit). Nothing is mocked, so the tests need a real server: a k3d cluster or a QA server.
+Playwright tests of the admin console against a real Carbonio server. The suite has 25 spec files with 304 tests, and every test runs in three browser projects (Chromium, Firefox, WebKit). Nothing is mocked, so the tests need a real server: a k3d cluster or a QA server.
 
 ## Run
 
@@ -36,7 +36,8 @@ The defaults are in `playwright.config.ts`; each can be set in the environment i
 - Workers: half of the machine's cores, at most 24. Each worker logs in with three test accounts of its own (`TestsLogic/testAccounts.ts`), and the accounts in `TestData/PlaywrightProjectsData.json` that no test uses by name are enough for 24. More workers fail with a message.
 - Login state is built in memory (`TestsLogic/sessions.ts`); nothing is written to disk.
 - No retries: a failure shows at once.
-- Traces of failed tests go to `test-results/`.
+- Traces of failed tests go to `test-results/run-<id>/`, a folder per run; a run deletes the folders of earlier runs.
+- One run at a time: a run started while another is in progress on the machine stops before its first test (`TestsLogic/runLock.ts`). Two runs at once would share the test accounts and the server settings and fail each other's tests.
 - The terminal shows one dot per test. Each run also writes an HTML report, with the error, steps and trace of every failed test, to `playwright-report/`, replacing the previous one; `pnpm e2e:report` opens it in the browser.
 
 Many workers also need two mailbox limits lifted, which carbonio-k3d does; a k3d created before those changes gets them with `pnpm e2e:k3d --deploy` (a plain `make upgrade` without `ADMIN_CONSOLE_UI_DIR` would switch the console back to the registry one):
@@ -48,13 +49,15 @@ Many workers also need two mailbox limits lifted, which carbonio-k3d does; a k3d
 
 The white-label tests change the theme shared by the whole server and the test domain (dark mode, logos, backgrounds, browser tab title, copyright). They no longer need a second pass with one worker: the `white-label` lock (below) runs them one at a time while the other tests keep running, and each resets the theme and the test user's dark mode (`carbonioPrefDarkMode`) before and after itself.
 
-Each run also runs two steps of its own: the `setup` project ensures the test domain and accounts exist and deletes the domains left by earlier runs before the first test, and the `cleanup` project deletes the ones the run left after the last test. They run whatever `--grep` you pass, so the listed totals are the tests plus 2. Only the domains the tests create, named `<prefix>test-domain.com`, are deleted (`scripts/cleanup-domains.js`); the server's own domains, and its default domain whatever its name, are kept. Deleting the default domain (`carbonio.localhost` on k3d) would make the mailbox health check fail, and Kubernetes would restart the mailbox every few minutes. Both tests that create a domain, ATC02-04-06 and ATC02-06-07, delete it at the end.
+Each run also runs a step of its own: before the first test, the `setup` project ensures the test domain and accounts exist and deletes the test domains earlier runs left (a run stopped before its `afterEach` hooks keeps the domain it created). It runs whatever `--grep` you pass, so the listed totals are the tests plus 1. Only the domains the tests create, named `<prefix>test-domain.com`, are deleted (`setupEnvironment.ts`), and a domain that cannot be deleted fails the setup; the server's own domains, and its default domain whatever its name, are kept. Deleting the default domain (`carbonio.localhost` on k3d) would make the mailbox health check fail, and Kubernetes would restart the mailbox every few minutes. The tests that create domains, ATC02-04-06, ATC02-04-15 and ATC02-06-07, delete them at the end.
+
+The tests may run on a server that holds other data, e.g. one filled by a seeder: more domains, classes of service, a default COS with pool servers. A test does not assume the server is empty: it creates what it checks, or filters to it, and deletes only what it created. The test COSes are named with `autotest`; the COS tests delete each one after the test, and those an interrupted run left before and after the files, never another COS.
 
 ### Parallel tests, groups and locks
 
 `fullyParallel` is on: every test is its own unit, so the tests of one file spread over all the workers. Tests that share state on the server are kept apart in two ways:
 
-- **Files that run in order** in one worker, with `test.describe.configure({mode: 'default'})`: `COSComponent` and `COSListTests` (their `afterAll` deletes every custom COS, so it must run once), `Privacy` and `MTAComponentFirst`.
+- **Files that run in order** in one worker, with `test.describe.configure({mode: 'default'})`: `COSComponent` and `COSListTests` (their `afterAll` deletes the test COSes an interrupted run left, so it must run once), `Privacy` and `MTAComponentFirst`.
 - **Locks**: tests with the same lock never run at the same time, even in different files, while all other tests keep running.
 
 | Lock | Tests | Shared state |
@@ -62,9 +65,9 @@ Each run also runs two steps of its own: the `setup` project ensures the test do
 | `white-label` | the `White-label theme` groups in `DomainsGlobalTests` and `DomainsDetailsTests` | the global and domain theme |
 | `privacy-toggles` | `Privacy` | three server-wide privacy settings |
 | `spam-prefix` | `MTAComponentFirst` | the spam subject prefix |
-| `delegate-users` | `Mailbox Delegation tests` in `DomainsTests` | accounts test198 and test199 |
-| `domain-quota` | `Domain Storage Quota tests` in `DomainsTests` | the quota of the test domain |
-| `custom-cos` | `COSComponent` and `COSListTests` | the custom COSes, which both files delete |
+| `delegate-users` | `Mailbox Delegation tests` in `DomainsTests`, `AccountDelegatesTests`, ATC02-06-08 in `DomainsDelegatedAdminsTests` | accounts test198, test199 and test197 |
+| `domain-quota` | `Domain Storage Quota tests` in `DomainsTests`, ATC02-02-10 in `DomainsDetailsTests` | the quota of the test domain |
+| `custom-cos` | `COSComponent` and `COSListTests` | the test COSes, which both files delete |
 | `default-cos-save-to-sent` | ATC05-02-24 in `COSComponent` and ATC02-04-07 in `DomainsTests` | Save to sent in the default COS |
 | `domain-delegation` | ATC02-06-02 and ATC02-06-07 in `DomainsDelegatedAdminsTests` | none: two delegation initialisations at once get each other's reply from the server |
 
@@ -96,12 +99,12 @@ test('ATC13-01-01. Check Legal Hold tab to be opened', async ({adminPage}) => {
 
 - `TestsLogic/fixtures.ts` — the fixtures a test can ask for: `server` (addresses and mail domain; `adminUrl` is the admin server, for SOAP and the files it hosts, `adminUiUrl` where the browser opens the console), `admin`, `accounts` (`user`, `second`, `third`), `adminPage` (the admin console, logged in), `userPage` and `secondUserPage` (the end-user app, logged in as `accounts.user` and `accounts.second`). Every page closes its browser context after the test. A file that needs other accounts or an already opened tab extends `test` with `base.extend`, as above.
 - `TestsLogic/sessions.ts` — in-memory login state (`adminToken`, `userTokens`, `adminStorageState`, `userStorageState`, `signInAs`); nothing is written to disk.
-- `TestsLogic/uniquePrefix.ts`, `testAccounts.ts`, `cleanupHelpers.ts`, `setupEnvironment.ts`, `devServer.ts`, `uiHelpers/` — plain helpers.
+- `TestsLogic/uniquePrefix.ts`, `testAccounts.ts`, `setupEnvironment.ts`, `devServer.ts`, `uiHelpers/` — plain helpers.
 - `ApplicationLogic/Admin/AdminUILogic/` — 74 screens, plus the `labeledValue` locator helper. Each is a function of `page` that returns its locators and actions under flat camelCase names: `domainsSideMenu(adminPage).selectDomain(server.domain)`, `legalHold(adminPage).title`. `domainsSettings` also takes the domain.
 - `ApplicationLogic/Admin/AdminApiLogic/` — SOAP calls of the admin console, functions of `page` (`accountApi(adminPage, server.domain).getAccountId(login)`). Their URLs are relative to the admin console.
-- `ApplicationLogic/Admin/adminActions.ts` — helpers shared by admin screens and specs: `openAdminTab`, `clickAndAwaitNotification`, `waitForNotificationHidden`, `reloadIfHidden`, `repeatIfHidden`, `adminNotifications`.
+- `ApplicationLogic/Admin/adminActions.ts` — helpers shared by admin screens and specs: `openAdminTab`, `clickAndAwaitNotification`, `waitForNotificationHidden`, `escapeRegExp`, `adminNotifications`.
 - `ApplicationLogic/Application/` — the same for the end-user app: the screens (`ApplicationUILogic/`) and SOAP calls (`ApplicationAPILogic/`) of the checks the admin tests make there.
-- A helper that several specs need and that drives one screen lives next to that screen: `createDomain`, `setDomainTheme`, `setGlobalTheme` in `Components/Domains/`, `openEndUserLoginPage` in `ApplicationUILogic/Pages/LoginPage.ts`.
+- A helper that several specs need and that drives one screen lives next to that screen: `createDomain`, `setDomainTheme`, `setGlobalTheme` in `Components/Domains/`. The end-user login page is opened with the `openEndUserLogin` fixture (`TestsLogic/fixtures.ts`), which closes what it opened.
 
 A screen has only the members a spec or another member uses. `pnpm --filter @zextras/admin-ui-e2e type-check` checks the whole package with `strict` and `noUnusedLocals`.
 
@@ -118,7 +121,8 @@ A test must be able to fail when the behaviour in its title breaks:
 
 Nothing waits a fixed time, and a wait costs only what the app makes it cost:
 
-- A check that a known issue keeps from passing (`test.fail`, `knownIssues.ts`) waits `KnownIssueTimeout` for what the bug hides, and only after an element the bug does not hide has shown that its screen has rendered: it must still pass the day the bug is fixed, and until then it only costs time. What arrives with a later request keeps the usual 5 s.
+- A check that a known issue keeps from passing (`test.fail`, `knownIssues.ts`) waits `KnownIssueTimeout` for what the bug hides, and only after an element the bug does not hide has shown that its screen has rendered: it must still pass the day the bug is fixed, and until then it only costs time. What arrives with a later request waits `KnownIssueLateTimeout` (5 s).
+- A wait longer than the 20 s expect timeout uses a named constant of `TestsLogic/timeouts.ts` that gives its reason (`EndUserAppLoadTimeout`, `MailDeliveryTimeout`, `BackupServiceStartTimeout`); tests keep the 200 s test timeout.
 - A setting changed over SOAP is not seen by a console page that is already open: the White-label forms keep the theme they loaded with the page, so reload before the form is read (the Privacy tests reload for the same reason).
 - A sent mail is awaited on its `SendMsgRequest` response (`newMail(page).send()`). The app holds the message about 3 s first, and the copy in Sent lands moments after the response, so a test that expects the copy waits for it over SOAP before it opens the folder.
 
@@ -136,11 +140,11 @@ Every admin console screen and spec uses user-facing locators, enforced by `pnpm
 8. A string name or text is always `exact: true`. A name that changes with the screen's state is an anchored RegExp of its alternatives (`/^(RE-)?INIT DOMAIN$/`); data inside a RegExp goes through `escapeRegExp` (`adminActions.ts`).
 9. Never `.filter({visible: …})` (find by role, which skips hidden elements, or assert with `toMatchAriaSnapshot`), never `page.mouse` (use the element or the keyboard), never `getByRole('img' | 'strong' | 'generic' | 'presentation' | 'none')` (give the element a real role in the console).
 
-**Accepted as they are:** reading COS list columns by header name (`COSList.getColumnCellsTexts`), the dark-mode check on `data-darkreader-scheme` (dark mode has no accessible state), the two `toHaveCSS('background-image')` checks (a background is only visible as style), the unnamed `getByRole('listbox')` (one dropdown is open at a time), the account dialog found through its tab list (`accountDialog`), the recipient chip of Domains settings found by its text (chips have no role), and the comboboxes whose name changes once a value is picked.
+**Accepted as they are:** reading COS list columns by header name (`COSList.getColumnCellsTexts`), the dark-mode check on `data-darkreader-scheme` (dark mode has no accessible state), the two `toHaveCSS('background-image')` checks (a background is only visible as style), the unnamed `getByRole('listbox')` (one dropdown is open at a time), the account dialog found through its tab list (`accountDialog`), the recipient chip of Domains settings and the account chips of the Delegates tab found by their text (chips have no role), the rights of the Delegates tab's simplified view found by their text in the `Rights to add` group (their checkboxes have no role), and the comboboxes whose name changes once a value is picked.
 
 **End-user screens exception:** `ApplicationLogic/Application/ApplicationUILogic/**` drives the end-user web app (whose markup lives in separate repositories), so it is excluded from the locator lint rules in `eslint.config.mjs`. Where the end-user accessibility tree exposes a role and name, use it; every raw, positional, or `getByTestId` locator that remains carries a comment above it (`// No accessible name in <shell|mails>: <what is missing>`).
 
 ## What the package does not have
 
-- No `test`, `lint` or `build` script. `pnpm test` runs the `test` script of every package, and it must not start 305 tests that need a server. The only lint is `pnpm lint:e2e` (`eslint.config.mjs`), which enforces `playwright/no-wait-for-timeout` across `TestsLogic/` and `ApplicationLogic/`, and — outside `ApplicationLogic/Application/ApplicationUILogic/**` — `playwright/no-raw-locators`, `playwright/no-nth-methods`, `playwright/prefer-native-locators`, and `playwright/no-restricted-locators` (forbidding `getByTestId` and dynamic `locator()` calls), and `no-restricted-syntax` for selector rules 8–9 (a string name or text without `exact`, `.filter({visible})`, `page.mouse`, markup roles); it is called `lint:e2e` so that `pnpm lint` and `pnpm type-lint` keep skipping this package. `pnpm type-check` at the root includes this package (`packages/e2e/tsconfig.json`).
+- No `test`, `lint` or `build` script. `pnpm test` runs the `test` script of every package, and it must not start 304 tests that need a server. The only lint is `pnpm lint:e2e` (`eslint.config.mjs`), which enforces eslint-plugin-playwright's `flat/recommended` set (with `expect-expect` knowing the asserting helpers `check*`, `expect*`, `*AndExpect*`, `*AndVerify*`, `*AndAwait*`), `playwright/no-wait-for-timeout` and the typed `@typescript-eslint/no-floating-promises` across `TestsLogic/` and `ApplicationLogic/`, and — outside `ApplicationLogic/Application/ApplicationUILogic/**` — `playwright/no-raw-locators`, `playwright/no-nth-methods`, `playwright/prefer-native-locators`, and `playwright/no-restricted-locators` (forbidding `getByTestId` and dynamic `locator()` calls), and `no-restricted-syntax` for selector rules 8–9 (a string name or text without `exact`, `.filter({visible})`, `page.mouse`, markup roles); it is called `lint:e2e` so that `pnpm lint` and `pnpm type-lint` keep skipping this package. `pnpm type-check` at the root includes this package (`packages/e2e/tsconfig.json`).
 - `@playwright/test` is pinned to 1.66.0, the version `playwright` has in `pnpm-lock.yaml`. Keep the two equal when dependencies are upgraded, so that one Chromium serves both the unit tests in the browser and these tests.

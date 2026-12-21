@@ -6,7 +6,7 @@ export function inboundFlowAndSecurity(page: Page) {
 
   const addCommonlyBlockedExtensionsButton = page.getByRole('button', {name: 'Add commonly blocked extensions', exact: true});
 
-  const addBlockedExtensionInput = page.getByPlaceholder('Add here any Blocked Extension', {exact: true});
+  const addBlockedExtensionInput = page.getByRole('textbox', {name: 'Add here any Blocked Extension', exact: true});
 
   async function isEnabled(toggleName: string) {
     await expect.soft(page.getByRole('switch', {name: toggleName, exact: true})).toBeChecked();

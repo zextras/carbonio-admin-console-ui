@@ -10,7 +10,7 @@ export function outboundFlow(page: Page) {
   const tlsSecurityLevelValue = page.getByRole('button', {name: 'TLS Security Level', exact: true});
   const dropdownOption = (option: string) => dropdownContainer.getByRole('option', {name: option, exact: true});
 
-  const myNetworkInput = page.getByPlaceholder('My Network', {exact: true});
+  const myNetworkInput = page.getByRole('textbox', {name: 'My Network', exact: true});
   const myHostnameInput = page.getByRole('textbox', {name: 'My Hostname', exact: true});
   const fallbackRelayHostInput = page.getByRole('textbox', {name: 'Fallback Relay Host', exact: true});
   const relayHostInput = page.getByRole('textbox', {name: 'Relay Host', exact: true});

@@ -10,6 +10,7 @@ import { domainsSideMenu } from '../../../ApplicationLogic/Admin/AdminUILogic/Co
 import { notifications } from '../../../ApplicationLogic/Application/appData/appConstants';
 import { test as base } from '../../fixtures';
 import { specialUsers } from '../../specialUsers';
+import { uniquePrefix } from '../../uniquePrefix';
 
 const test = base.extend({
   adminPage: async ({ adminPage, server }, use) => {
@@ -26,8 +27,8 @@ test.describe('Admin. Domains. Distribution Lists tests. @AdminTests', () => {
   let listName: string;
   let listEmail: string;
 
-  test.beforeEach(({ server }) => {
-    listName = 'dl' + Date.now().toString().slice(-6);
+  test.beforeEach(({ server }, testInfo) => {
+    listName = 'dl' + uniquePrefix(testInfo);
     listEmail = `${listName}@${server.domain}`;
   });
 
@@ -155,7 +156,7 @@ test.describe('Admin. Domains. Distribution Lists tests. @AdminTests', () => {
   }) => {
     const dl = domainsDistributionList(adminPage);
     await dl.closeButton.click();
-    await expect(dl.modal, 'Modal should be closed').not.toBeVisible();
+    await expect(dl.modal, 'Modal should be closed').toBeHidden();
   });
 
   test('ATC02-10-13. New Distribution List. Cancel button closes the panel @AdminTests @shallow', async ({
@@ -163,7 +164,7 @@ test.describe('Admin. Domains. Distribution Lists tests. @AdminTests', () => {
   }) => {
     const dl = domainsDistributionList(adminPage);
     await dl.cancelButton.click();
-    await expect(dl.modal, 'Modal should be closed').not.toBeVisible();
+    await expect(dl.modal, 'Modal should be closed').toBeHidden();
   });
 
   test('ATC02-10-14. Distribution Lists step. Enable Dynamic Mode. Distribution List URL input should be visible @AdminTests @shallow', async ({

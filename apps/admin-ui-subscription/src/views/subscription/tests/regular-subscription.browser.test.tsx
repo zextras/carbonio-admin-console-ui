@@ -305,10 +305,14 @@ describe('RegularSubscription', () => {
     it('exposes the activation options as a menu', async () => {
       setupTest(<RegularSubscription />, createMockLicense());
 
-      await page.getByRole('button', { name: 'More options', exact: true }).click();
+      const moreOptions = page.getByRole('button', { name: 'More options', exact: true });
+      await expect.element(moreOptions).toHaveAttribute('aria-expanded', 'false');
+      await moreOptions.click();
 
-      const menu = page.getByRole('menu');
+      // The menu is named by the button that opens it.
+      const menu = page.getByRole('menu', { name: 'More options', exact: true });
       await expect.element(menu).toBeVisible();
+      await expect.element(moreOptions).toHaveAttribute('aria-expanded', 'true');
       await expect
         .element(menu.getByRole('menuitem', { name: 'Change token', exact: true }))
         .toBeVisible();

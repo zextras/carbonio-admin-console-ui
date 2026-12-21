@@ -1,9 +1,11 @@
-import type {Page} from '@playwright/test';
+import {expect, type Page} from '@playwright/test';
 import {SOAP_REQUESTS, SOAP_URL, adminAccount, getResponseBody} from './BaseAdminAPI';
 
 const COS_TOGGLES = {
   SaveToSent: 'zimbraPrefSaveToSent',
 } as const;
+
+const TEST_COS = /autotest/i;
 
 export function cosApi(page: Page, domain: string) {
   const admin = adminAccount(domain);
@@ -47,13 +49,15 @@ export function cosApi(page: Page, domain: string) {
     return cosId;
   }
 
-  async function getCosIds(): Promise<Array<string>> {
+  // The COSes the tests create: every name has "Autotest" (createCos callers) or "autotest-cos-" (the create
+  // wizard). Any other COS belongs to the server, e.g. the ones a seeder creates, and is never listed here.
+  async function getTestCosIds(): Promise<Array<string>> {
     const response = await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.SearchDirectoryRequest}`, {
       data: {
         Body: {
           SearchDirectoryRequest: {
             _jsns: 'urn:zimbraAdmin',
-            limit: 50,
+            limit: 500,
             offset: 0,
             sortBy: 'cn',
             sortAscending: '1',
@@ -82,7 +86,7 @@ export function cosApi(page: Page, domain: string) {
     const body = await getResponseBody(response);
     if (body.Body.SearchDirectoryResponse.cos) {
       return body.Body.SearchDirectoryResponse.cos
-        .filter((cosItem: {name: string}) => !cosItem.name.includes('default'))
+        .filter((cosItem: {name: string}) => TEST_COS.test(cosItem.name))
         .map((cosItem: {id: string}) => cosItem.id);
     }
     return [];
@@ -113,9 +117,28 @@ export function cosApi(page: Page, domain: string) {
     });
   }
 
-  async function deleteAllCustomCos() {
-    const cosIds = await getCosIds();
+  // Deletes the test COSes an interrupted run left (one stopped before its afterEach hooks).
+  async function deleteLeftoverTestCos() {
+    const cosIds = await getTestCosIds();
     await Promise.all(cosIds.map((id) => deleteCosById(id)));
+  }
+
+  // Deletes a COS a test created. Does nothing if it does not exist: the test failed before creating it,
+  // or deleted it itself.
+  async function deleteCos(name: string) {
+    const response = await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.GetCosRequest}`, {
+      data: {
+        Body: {GetCosRequest: {_jsns: 'urn:zimbraAdmin', cos: {by: 'name', _content: name}}},
+        Header: {
+          context: {_jsns: 'urn:zimbra', account: {by: 'name', _content: admin}, authToken: [{}]},
+        },
+      },
+    });
+    const body = await getResponseBody(response);
+    const id: string | undefined = body.Body.GetCosResponse?.cos?.[0]?.id;
+    if (id) {
+      await deleteCosById(id);
+    }
   }
 
   async function getCosIdByName(name: string): Promise<string> {
@@ -154,9 +177,32 @@ export function cosApi(page: Page, domain: string) {
     return result;
   }
 
+  // Leaves the COS with no pool servers. The server fills a new COS's pool with the mailbox servers, so a test
+  // that needs an empty pool must empty it. Clears it as the console's Server Pools tab does when the last
+  // server is disabled (admin console apps/admin-ui-cos/src/views/cos/cos-server-pools/cos-server-pools.tsx).
+  async function clearMailHostPool(cosName: string) {
+    const cosId = await getCosIdByName(cosName);
+    const response = await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.UpdateCosRequest}`, {
+      data: {
+        Body: {
+          ModifyCosRequest: {
+            _jsns: 'urn:zimbraAdmin',
+            id: {_content: cosId},
+            a: [{n: 'zimbraMailHostPool', _content: ''}],
+          },
+        },
+        Header: {
+          context: {_jsns: 'urn:zimbra', account: {by: 'name', _content: admin}, authToken: [{}]},
+        },
+      },
+    });
+    const body = await getResponseBody(response);
+    expect(body.Body?.Fault, 'ModifyCosRequest clearing zimbraMailHostPool should not return a SOAP Fault').toBeUndefined();
+  }
+
   async function enableCosToggle(cosName: string, toggleName: string) {
     const cosId = await getCosIdByName(cosName);
-    await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.UpdateCosRequest}`, {
+    const response = await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.UpdateCosRequest}`, {
       data: {
         Body: {
           ModifyCosRequest: {
@@ -170,6 +216,9 @@ export function cosApi(page: Page, domain: string) {
         },
       },
     });
+    const body = await getResponseBody(response);
+    expect(body.Body?.Fault, `ModifyCosRequest for ${toggleName} should not return a SOAP Fault`).toBeUndefined();
+    expect(response.ok(), `ModifyCosRequest for ${toggleName} should succeed`).toBe(true);
     // Workaround for carbonio-advanced 4.58+: ModifyCosRequest on `default` leaves cached accounts
     // without a COS reference, making subsequent ModifyAccountRequest fail with UnknownCosException
     // until the account cache is flushed. Remove once CO-5033 is fixed.
@@ -189,8 +238,10 @@ export function cosApi(page: Page, domain: string) {
   }
 
   return {
+    clearMailHostPool,
     createCos,
-    deleteAllCustomCos,
+    deleteCos,
+    deleteLeftoverTestCos,
     enableCosToggle,
     getCosAttributes,
     saveToSentToggle: COS_TOGGLES.SaveToSent,

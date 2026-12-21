@@ -11,6 +11,8 @@ import { Trans, useTranslation } from 'react-i18next';
 import { READ_MAILS_ONLY } from '../../../constants';
 import { delegateRightsType } from '../../utility/utils';
 import { useAccountForm } from '../account-form-context';
+import { getFolderPermForRights } from '../delegates-section/utils';
+import { SharedFolders } from './shared-folders';
 
 export const DelegateAddSection: FC = () => {
   const [t] = useTranslation();
@@ -67,6 +69,11 @@ export const DelegateAddSection: FC = () => {
           />
         </Row>
       </Row>
+      {getFolderPermForRights(deligateDetail?.delegeteRights) && (
+        <div className="w-full pt-lg">
+          <SharedFolders />
+        </div>
+      )}
       {deligateDetail?.delegeteRights === READ_MAILS_ONLY ? (
         <></>
       ) : (

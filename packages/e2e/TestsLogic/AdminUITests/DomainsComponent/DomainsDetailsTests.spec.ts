@@ -1,6 +1,7 @@
 import {expect} from '@playwright/test';
 import {openAdminTab, waitForNotificationHidden} from '../../../ApplicationLogic/Admin/adminActions';
 import {resetApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/ResetAPI';
+import {deleteAdminApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/DeleteAdminAPI';
 import {domainsAuth} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsAuth';
 import {domainsDetailsMailboxQuota} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsDetailsMailboxQuota';
 import {domainsDetailsSaml} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsDetailsSAML';
@@ -9,9 +10,9 @@ import {domainsSideMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Comp
 import {domainsVirtualHostsAndCertificates} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsVirtualHostsAndCertificates';
 import {settingsTabApi} from '../../../ApplicationLogic/Application/ApplicationAPILogic/Settings/SettingsTabAPI';
 import {headerMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/HeaderMenu';
-import {loginPage, openEndUserLoginPage} from '../../../ApplicationLogic/Application/ApplicationUILogic/Pages/LoginPage';
+import {loginPage} from '../../../ApplicationLogic/Application/ApplicationUILogic/Pages/LoginPage';
 import {test as base} from '../../fixtures';
-import {reloadAndExpectEndUserDarkTheme, setEndUserDarkModeViaSettings} from '../../uiHelpers/darkModeHelpers';
+import {reloadAndExpectEndUserDarkTheme, reloadAndExpectEndUserLightTheme} from '../../uiHelpers/darkModeHelpers';
 import {uniquePrefix} from '../../uniquePrefix';
 import {DarkModeOverriddenByUserPreference, KnownIssueTimeout} from '../knownIssues';
 
@@ -53,10 +54,9 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
       adminPage,
       userPage,
     }) => {
-      test.setTimeout(400_000);
       test.fail(true, DarkModeOverriddenByUserPreference);
       await setDomainTheme(adminPage, 'darkModeEnabled');
-      await reloadAndExpectEndUserDarkTheme(userPage, true);
+      await reloadAndExpectEndUserDarkTheme(userPage, KnownIssueTimeout);
     });
 
     test('ATC02-02-02. Details: Disable a domain dark mode. Dark mode should not be visible. @AdminTests', async ({
@@ -64,57 +64,51 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
       userPage,
       server,
     }) => {
-      test.setTimeout(400_000);
       await resetApi(adminPage, server.domain).enableDomainDarkMode();
       // The console keeps the theme it loaded with the page: reload, so the form starts from dark mode on.
       await adminPage.reload();
       await setDomainTheme(adminPage, 'darkModeDisabled');
-      await reloadAndExpectEndUserDarkTheme(userPage, false);
+      await reloadAndExpectEndUserLightTheme(userPage);
     });
 
     test('ATC02-02-03. Details: Add browser tab title for end-user. New title should be visible on web browser tab. @AdminTests', async ({
       adminPage,
       userPage,
     }) => {
-      test.setTimeout(400_000);
       await setDomainTheme(adminPage, 'title', text);
       await userPage.reload();
       await userPage.waitForLoadState('domcontentloaded');
-      await headerMenu(userPage).mainLogo.waitFor({timeout: 20000});
+      await headerMenu(userPage).mainLogo.waitFor();
       await expect(userPage).toHaveTitle(text);
     });
 
     test('ATC02-02-04. Details: Add copyright information text for end-user. New text should be visible at the bottom of login form. @AdminTests', async ({
       adminPage,
       userPage,
-      browser,
+      openEndUserLogin,
     }) => {
-      test.setTimeout(400_000);
       await setDomainTheme(adminPage, 'copyrightsInformation', text);
       await userPage.waitForLoadState('domcontentloaded');
-      const endUserLogin = await openEndUserLoginPage(browser);
+      const endUserLogin = await openEndUserLogin();
       await expect(
         loginPage(endUserLogin).formText(text),
         'New copyright text should be visible',
       ).toBeVisible();
-      await endUserLogin.close();
     });
 
     test('ATC02-02-05. Details: Add light mode logo for end-user Login Page. New logo should be visible. @AdminTests', async ({
       adminPage,
       userPage,
-      browser,
+      openEndUserLogin,
       server,
     }) => {
-      test.setTimeout(400_000);
       await setDomainTheme(adminPage, 'lightLoginLogo', server.adminLogoUrl);
       await userPage.waitForLoadState('domcontentloaded');
-      const endUserLogin = await openEndUserLoginPage(browser);
+      const endUserLogin = await openEndUserLogin();
       await expect(
         loginPage(endUserLogin).formLogo(server.adminLogoUrl),
         'New logo should be visible',
       ).toBeVisible();
-      await endUserLogin.close();
     });
 
     test('ATC02-02-06. Details: Add light mode logo for end-user WebApp. New logo should be visible. @AdminTests', async ({
@@ -122,7 +116,6 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
       userPage,
       server,
     }) => {
-      test.setTimeout(400_000);
       await setDomainTheme(adminPage, 'lightWebAppLogo', server.adminLogoUrl);
       await userPage.reload();
       await expect(
@@ -135,13 +128,13 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
       adminPage,
       userPage,
       server,
+      accounts,
     }) => {
-      test.setTimeout(400_000);
       await resetApi(adminPage, server.domain).enableDomainDarkMode();
       await setDomainTheme(adminPage, 'darkWebAppLogo', server.adminLogoUrl);
-      // The end-user dark mode is switched through Settings, as in ATC02-03-06: the zappDarkreaderMode property
-      // alone does not switch the theme of a loaded app. afterEach switches it back over SOAP.
-      await setEndUserDarkModeViaSettings(userPage, 'enabled');
+      // The user's own dark mode (carbonioPrefDarkMode), read by the app on the reload; afterEach turns it off.
+      await settingsTabApi(userPage).settingsTabApi(accounts.user.login, 'enabled');
+      await reloadAndExpectEndUserDarkTheme(userPage);
       await expect(
         headerMenu(userPage).logo(server.adminLogoUrl),
         'The dark mode logo should be visible in dark mode',
@@ -151,34 +144,50 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
     test('ATC02-02-09. Details: Add light mode background for end-user Login Page. New background should be visible. @AdminTests', async ({
       adminPage,
       userPage,
-      browser,
+      openEndUserLogin,
       server,
     }) => {
-      test.setTimeout(400_000);
       await setDomainTheme(adminPage, 'lightLoginBackground', server.adminBackgroundUrl);
       await userPage.waitForLoadState('domcontentloaded');
-      const endUserLogin = await openEndUserLoginPage(browser);
+      const endUserLogin = await openEndUserLogin();
       await expect(
         loginPage(endUserLogin).mainContainer,
         'New background should be visible',
       ).toHaveCSS('background-image', `url("${server.adminBackgroundUrl}")`);
-      await endUserLogin.close();
     });
   });
 
-  test('ATC02-02-10. Details: Set Max mailbox quota for the Mails in GB. @AdminTests', async ({adminPage}) => {
-    test.fail(true, 'No Mailbox Quota in Details list in Domain side menu');
-    const menu = domainsSideMenu(adminPage);
-    // Known failure: the entry is missing, so fail at once instead of waiting 20 s for it.
-    await expect(menu.mailboxQuotaItem, 'Mailbox Quota should be in the Details list').toBeVisible({
-      timeout: KnownIssueTimeout,
+  // Once the known issue is fixed, this saves the quota of the test domain, which the Domain Storage Quota
+  // tests in DomainsTests change too.
+  test.describe('Mailbox quota', {lock: 'domain-quota'}, () => {
+    // The test domain has no quota before and after the test, as in the quota tests of DomainsTests.
+    test.beforeEach(async ({adminPage, server}) => {
+      await deleteAdminApi(adminPage, server).deleteDomainQuota(server.domain);
     });
-    await menu.mailboxQuotaItem.click();
-    const quota = domainsDetailsMailboxQuota(adminPage);
-    await quota.maxMailboxQuotaForTheMailsGbInput.fill(GBNumber);
-    await quota.saveButton.click();
-    await waitForNotificationHidden(adminPage);
-    await expect(quota.maxMailboxQuotaForTheMailsGbInput).toHaveValue(new RegExp(`^${GBNumber}`));
+
+    test.afterEach(async ({adminPage, server}) => {
+      await deleteAdminApi(adminPage, server).deleteDomainQuota(server.domain);
+    });
+
+    test('ATC02-02-10. Details: Set Max mailbox quota for the Mails in GB. @AdminTests', async ({adminPage}) => {
+      test.fail(true, 'No Mailbox Quota in Details list in Domain side menu');
+      const menu = domainsSideMenu(adminPage);
+      // The Details entries come with one render: once General Settings shows, Mailbox Quota would show too.
+      await expect(menu.generalSettingsItem, 'The Details list should be shown').toBeVisible();
+      // Known failure: the entry is missing, so fail at once instead of waiting 20 s for it.
+      await expect(menu.mailboxQuotaItem, 'Mailbox Quota should be in the Details list').toBeVisible({
+        timeout: KnownIssueTimeout,
+      });
+      await menu.mailboxQuotaItem.click();
+      const quota = domainsDetailsMailboxQuota(adminPage);
+      await quota.maxMailboxQuotaForTheMailsGbInput.fill(GBNumber);
+      await quota.saveButton.click();
+      await waitForNotificationHidden(adminPage);
+      // The saved value, as the console loads it again, not the one still typed in the field.
+      await adminPage.reload();
+      await menu.mailboxQuotaItem.click();
+      await expect(quota.maxMailboxQuotaForTheMailsGbInput, 'The saved quota should be shown').toHaveValue(GBNumber);
+    });
   });
 
   test('ATC02-02-11. Verify "Authentication" header title should be visible @shallow', async ({adminPage}) => {

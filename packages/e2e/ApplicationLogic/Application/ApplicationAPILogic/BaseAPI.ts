@@ -5,6 +5,7 @@ export const USER_SOAP_URL = 'service/soap/';
 export const USER_SOAP_REQUESTS = {
   SearchRequest: 'SearchRequest',
   ItemActionRequest: 'ItemActionRequest',
+  FolderActionRequest: 'FolderActionRequest',
   BatchRequest: 'BatchRequest',
 } as const;
 
@@ -17,19 +18,24 @@ export async function getResponseBody(response: APIResponse) {
   }
 }
 
-// Retries a failed request until the time limit: 1 s before the first retry, 2 s before each later one.
+// Replies of a server that is briefly unavailable (rate limited, or the proxy finding no mailbox while it
+// restarts). Only these are retried: any other failure, such as a SOAP Fault, fails the call at once.
+const TRANSIENT_STATUSES = new Set([429, 502, 503, 504]);
+// How long the server may stay unavailable before the call fails, well within the test timeout.
+const TransientRetryTimeout = 30_000;
+
+// Posts an end-user SOAP request: 1 s before the first retry of a transient failure, 2 s before each later one.
 async function soapPost(page: Page, endpoint: string, data: object): Promise<APIResponse> {
   const url = `${USER_SOAP_URL}${endpoint}`;
   let response: APIResponse | undefined;
   await expect(async () => {
-    const posted = await page.request.post(url, {data, timeout: 30000});
-    if (!posted.ok()) {
-      throw new Error(`SOAP ${endpoint} failed (${posted.status()}): ${(await posted.text()).slice(0, 200)}`);
-    }
-    response = posted;
-  }).toPass({intervals: [1000, 2000], timeout: 100_000});
-  if (!response) {
-    throw new Error(`SOAP ${endpoint} returned no response`);
+    response = await page.request.post(url, {data});
+    expect(TRANSIENT_STATUSES.has(response.status()), `SOAP ${endpoint} should not find the server unavailable`).toBe(
+      false,
+    );
+  }).toPass({intervals: [1000, 2000], timeout: TransientRetryTimeout});
+  if (!response?.ok()) {
+    throw new Error(`SOAP ${endpoint} failed (${response?.status()}): ${(await response?.text())?.slice(0, 200)}`);
   }
   return response;
 }
