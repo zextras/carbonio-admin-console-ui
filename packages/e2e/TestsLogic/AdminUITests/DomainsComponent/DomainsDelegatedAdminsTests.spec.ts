@@ -1,8 +1,7 @@
-import {expect, type Response} from '@playwright/test';
-import {clickAndAwaitNotification, openAdminTab, reloadIfHidden} from '../../../ApplicationLogic/Admin/adminActions';
+import {expect, type Page, type Response} from '@playwright/test';
+import {clickAndAwaitNotification, escapeRegExp, openAdminTab} from '../../../ApplicationLogic/Admin/adminActions';
 import {accountApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/AccountAPI';
 import {deleteAdminApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/DeleteAdminAPI';
-import {toggleApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/ToggleAPI';
 import {adminHeaderMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/AdminHeaderMenu';
 import {adminSideMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/AdminSideMenu';
 import {delegatedDomainAdmins} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DelegatedDomainAdmins';
@@ -17,9 +16,10 @@ import {notifications} from '../../../ApplicationLogic/Application/appData/appCo
 import {sideSecondaryMailMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Mails/SideSecondaryMailMenu';
 import projectsData from '../../../TestData/PlaywrightProjectsData.json';
 import {hideDevTools} from '../../devServer';
-import {test as base} from '../../fixtures';
+import {test as base, type Server} from '../../fixtures';
 import {adminStorageState, adminToken} from '../../sessions';
 import {specialUsers} from '../../specialUsers';
+import {EndUserAppLoadTimeout} from '../../timeouts';
 import {uniquePrefix} from '../../uniquePrefix';
 
 const test = base.extend({
@@ -140,7 +140,7 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
     ]);
     await mailPage.waitForLoadState('domcontentloaded');
     await expect(sideSecondaryMailMenu(mailPage).userAccountSection, 'Mail page should be opened').toBeVisible(
-      {timeout: 60000},
+      {timeout: EndUserAppLoadTimeout},
     );
     await mailPage.close();
   });
@@ -215,15 +215,18 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
         delegatedDomainAdmins(adminPage).initDomainButton,
         notifications.domainInitializedForDelegation(testDomainName),
       );
+      // The account starts as no delegated admin; set over SOAP before its modal opens, which reads it.
+      await accountApi(adminPage, server.domain).disableAccountConfigurationToggle(
+        testDomainNameForLogin,
+        ApiToggleNames.delegatedAdminAccount,
+      );
       await menu.accountsItem.click();
       await domainsAccountsList(adminPage).chooseAccountNamePartial(galsyncAccountName);
       await userNameGeneralTab(adminPage).enterPassword(adminPassword);
       const userModal = domainsUserNameModal(adminPage);
       await clickAndAwaitNotification(adminPage, userModal.saveButton, notifications.userPasswordSet);
       await userModal.administrationTab.click();
-      await toggleApi(adminPage, server.domain).disableToggle(ApiToggleNames.delegatedAdminAccount);
       const adminTab = userNameAdministrationTab(adminPage);
-      await reloadIfHidden(adminPage, adminTab.disabledSwitch(ToggleNames.delegatedAdministration));
       await adminTab.disabledSwitch(ToggleNames.delegatedAdministration).click();
       await adminTab.selectDomain(testDomainName);
       await adminTab.selectRole(RoleNames.delegatedAdmin);
@@ -255,7 +258,7 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
         ).toEqual([]);
         // The header shortens long account names ("galsync@0206...test-..."), so only their start is matched.
         await expect(
-          adminHeaderMenu(delegatedAdminPage).signedInAccount(new RegExp(`^${galsyncAccountName}@${dateTimePrefix}`)),
+          adminHeaderMenu(delegatedAdminPage).signedInAccount(new RegExp(`^${escapeRegExp(`${galsyncAccountName}@${dateTimePrefix}`)}`)),
           'The console should be signed in as the delegated admin',
         ).toBeVisible();
         const sideMenu = adminSideMenu(delegatedAdminPage);
@@ -271,24 +274,43 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
     },
   );
 
-  test('ATC02-06-08. Verify assigning and removing delegated administration rights for a domain account', async ({
-    adminPage,
-    server,
-  }) => {
-    const menu = domainsSideMenu(adminPage);
-    await menu.selectDomain(server.domain);
-    await menu.accountsItem.click();
-    await domainsAccountsList(adminPage).chooseAccountName(specialUsers.delegateUser);
-    await domainsUserNameModal(adminPage).administrationTab.click();
-    const adminTab = userNameAdministrationTab(adminPage);
-    await adminTab.disabledSwitch(ToggleNames.delegatedAdministration).click();
-    await adminTab.selectDomain(server.domain);
-    await adminTab.selectRole(RoleNames.delegatedAdmin);
-    await clickAndAwaitNotification(adminPage, adminTab.addButton, notifications.changesSavedSucessfully);
-    await expect(adminTab.delegatedAdminTableCell(RoleNames.delegatedAdmins)).toBeVisible();
-    await expect(adminTab.delegatedAdminTableCell(server.domain)).toBeVisible();
-    await clickAndAwaitNotification(adminPage, adminTab.removeAllButton, notifications.userRightDeleted);
-    await expect(adminTab.delegatedAdminTableCell(RoleNames.delegatedAdmins)).not.toBeVisible();
-    await expect(adminTab.delegatedAdminTableCell(server.domain)).not.toBeVisible();
+  // test198 is also the delegating account of AccountDelegatesTests and the Mailbox Delegation tests.
+  test.describe('Delegated administration rights of test198', {lock: 'delegate-users'}, () => {
+    // The test adds the rights and removes them in its body; the hooks remove them too, so a test that fails in
+    // between does not leave test198 a delegated admin (and its switch on) for the next test or run.
+    async function resetDelegateUser(adminPage: Page, server: Server) {
+      const api = accountApi(adminPage, server.domain);
+      await api.disableAccountConfigurationToggle(specialUsers.delegateUser, ApiToggleNames.delegatedAdminAccount);
+      await api.removeFromAdminGroups(specialUsers.delegateUser);
+    }
+
+    test.beforeEach(async ({adminPage, server}) => {
+      await resetDelegateUser(adminPage, server);
+    });
+
+    test.afterEach(async ({adminPage, server}) => {
+      await resetDelegateUser(adminPage, server);
+    });
+
+    test('ATC02-06-08. Verify assigning and removing delegated administration rights for a domain account', async ({
+      adminPage,
+      server,
+    }) => {
+      const menu = domainsSideMenu(adminPage);
+      await menu.selectDomain(server.domain);
+      await menu.accountsItem.click();
+      await domainsAccountsList(adminPage).chooseAccountName(specialUsers.delegateUser);
+      await domainsUserNameModal(adminPage).administrationTab.click();
+      const adminTab = userNameAdministrationTab(adminPage);
+      await adminTab.disabledSwitch(ToggleNames.delegatedAdministration).click();
+      await adminTab.selectDomain(server.domain);
+      await adminTab.selectRole(RoleNames.delegatedAdmin);
+      await clickAndAwaitNotification(adminPage, adminTab.addButton, notifications.changesSavedSucessfully);
+      await expect(adminTab.delegatedAdminTableCell(RoleNames.delegatedAdmins)).toBeVisible();
+      await expect(adminTab.delegatedAdminTableCell(server.domain)).toBeVisible();
+      await clickAndAwaitNotification(adminPage, adminTab.removeAllButton, notifications.userRightDeleted);
+      await expect(adminTab.delegatedAdminTableCell(RoleNames.delegatedAdmins)).toBeHidden();
+      await expect(adminTab.delegatedAdminTableCell(server.domain)).toBeHidden();
+    });
   });
 });

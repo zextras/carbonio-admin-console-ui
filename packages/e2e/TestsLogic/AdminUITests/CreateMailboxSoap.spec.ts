@@ -26,21 +26,22 @@ test.describe('Admin. Создание почтового ящика через 
 
   test('ATC02-08-01. Create a new mailbox via Admin SOAP @AdminTests', async ({adminPage, server}) => {
     const created = await accountApi(adminPage, server.domain).createAccount(accountName, password);
+    // Registered for the afterEach before any check, so a failed check does not leave the account behind.
+    accountIdsToDelete.push(created.id);
     expect(created.name).toBe(accountName);
     expect(created.id).toBeTruthy();
-    accountIdsToDelete.push(created.id);
   });
 
   test('ATC02-08-02. Change the status of a mailbox via Admin SOAP @AdminTests', async ({adminPage, server}) => {
     const api = accountApi(adminPage, server.domain);
     const created = await api.createAccount(accountName, password);
+    accountIdsToDelete.push(created.id);
     expect.soft(created.name).toBe(accountName);
     expect.soft(created.id).toBeTruthy();
     const statusBefore = await api.getAccountStatus(created.name);
     expect.soft(statusBefore).toBe('active');
     await api.setAccountStatus(created.id, 'closed');
     await expect.poll(() => api.getAccountStatus(created.name)).toBe('closed');
-    accountIdsToDelete.push(created.id);
   });
 
   test('ATC02-08-03. Validate SOAP WSDL @AdminTests', async ({adminPage}) => {

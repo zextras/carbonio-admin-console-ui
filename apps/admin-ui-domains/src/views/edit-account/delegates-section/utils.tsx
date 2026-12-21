@@ -3,6 +3,7 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import { type TFunction } from 'i18next';
 import { filter } from 'lodash-es';
 
 import {
@@ -137,6 +138,26 @@ export function parseDelegateDirectoryOptions(
 	return options;
 }
 
+type DelegateOption = { label?: string };
+
+/**
+ * Accounts the simplified view grants rights to: one per chip, in chip order,
+ * taken from the accounts already selected or from the current search results.
+ * Chips matching neither (free-typed text) are left out.
+ */
+export function selectedDelegateOptions<T extends DelegateOption>(
+	chips: Array<DelegateOption>,
+	selected: Array<T>,
+	options: Array<T>,
+): Array<T> {
+	return chips.flatMap((chip) => {
+		const match =
+			selected.find((item) => item.label === chip.label) ??
+			options.find((item) => item.label === chip.label);
+		return match ? [match] : [];
+	});
+}
+
 export type DelegateTarget = {
 	targetName: string;
 	granteeType: string;
@@ -184,6 +205,129 @@ export function buildFolderRevoke(folder: { id: string; zid: string }): any {
 	};
 }
 
+/** What the add-delegate wizard holds for the delegate being added or edited. */
+export type DelegateDraft = {
+	grantee?: Array<{ name: string; type: string }>;
+	right?: Array<{ _content: string }>;
+	delegeteRights?: string;
+};
+
+export type DelegateSaveBatch = {
+	RevokeRightRequest: Array<any>;
+	GrantRightRequest: Array<any>;
+	FolderActionRequest: Array<any>;
+};
+
+const SEND_RIGHTS = new Set(['sendAs', 'sendOnBehalfOf']);
+const ALL_FOLDERS_ID = '1';
+
+/** First wizard step: an account or group is picked, with its type. */
+export function isDelegateChosen(draft: DelegateDraft): boolean {
+	return !!draft.grantee?.[0]?.name && !!draft.grantee?.[0]?.type;
+}
+
+/**
+ * Second wizard step: a rights option is chosen, with a sending mode when it
+ * sends. The options that read mail share all folders, so there is no folder
+ * choice to make.
+ */
+export function isDelegateRightsComplete(draft: DelegateDraft): boolean {
+	if (!draft.delegeteRights) {
+		return false;
+	}
+	return (
+		!rightsIncludeSend(draft.delegeteRights) || SEND_RIGHTS.has(draft.right?.[0]?._content ?? '')
+	);
+}
+
+/** Snackbar for a delegate change the server refused: its reason, or a generic message. */
+export function delegateErrorSnackbar(
+	t: TFunction,
+	error: Error,
+): { severity: 'error'; label: string } {
+	return {
+		severity: 'error',
+		label:
+			error.message.length > 0
+				? error.message
+				: t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
+	};
+}
+
+/** Whether a batch has no request to send. */
+export function isEmptyBatch(batch: Record<string, Array<unknown>>): boolean {
+	return Object.values(batch).every((requests) => requests.length === 0);
+}
+
+/**
+ * Folder permission to grant for the draft. When an edited delegate keeps the
+ * rights option it was opened with, its stored permission is kept (a `rwidx`
+ * grant from the simplified view stays `rwidx`).
+ */
+function draftFolderPerm(
+	original: DelegateIdentity | undefined,
+	draft: DelegateDraft,
+): string | undefined {
+	const storedPerm = original?.folder?.[0]?.perm;
+	const storedRights = original && getRightsFromGrant(storedPerm, !!original.right?.length);
+	if (storedPerm && storedRights === draft.delegeteRights) {
+		return storedPerm;
+	}
+	return getFolderPermForRights(draft.delegeteRights);
+}
+
+/**
+ * One batch that turns the stored delegate (none when adding) into the draft:
+ * only the rights that change are revoked or granted, so the request never
+ * revokes what it grants.
+ */
+export function buildDelegateSaveBatch(params: {
+	original: DelegateIdentity | undefined;
+	draft: DelegateDraft;
+	targetName: string;
+}): DelegateSaveBatch {
+	const { original, draft, targetName } = params;
+	const granteeName = draft.grantee?.[0]?.name ?? '';
+	const granteeType = draft.grantee?.[0]?.type ?? '';
+	const batch: DelegateSaveBatch = {
+		RevokeRightRequest: [],
+		GrantRightRequest: [],
+		FolderActionRequest: [],
+	};
+
+	const storedRight = original?.right?.[0]?._content;
+	const draftRight = rightsIncludeSend(draft.delegeteRights) ? draft.right?.[0]?._content : undefined;
+	if (storedRight !== draftRight) {
+		if (storedRight) {
+			batch.RevokeRightRequest.push(
+				buildAdminRightEnvelope({ targetName, granteeType, granteeName, right: storedRight }),
+			);
+		}
+		if (draftRight) {
+			batch.GrantRightRequest.push(
+				buildAdminRightEnvelope({ targetName, granteeType, granteeName, right: draftRight }),
+			);
+		}
+	}
+
+	// Delegates read all folders: the grant is on the root folder, inherited by
+	// every folder. Grants the delegate has elsewhere, or no longer needs, go.
+	const perm = draftFolderPerm(original, draft);
+	(original?.folder ?? [])
+		.filter((folder) => !perm || folder.id !== ALL_FOLDERS_ID)
+		.forEach((folder) => batch.FolderActionRequest.push(buildFolderRevoke(folder)));
+	const unchanged = original?.folder?.some(
+		(folder) => folder.id === ALL_FOLDERS_ID && folder.perm === perm,
+	);
+	if (perm && !unchanged) {
+		batch.FolderActionRequest.push(
+			buildFolderGrant({ folderIds: ALL_FOLDERS_ID, granteeType, granteeName, perm }),
+		);
+	}
+
+	return batch;
+}
+
 export type SimplifiedRightsChecks = {
 	sendRightCheck: boolean;
 	sendBehalfRightCheck: boolean;
@@ -191,11 +335,16 @@ export type SimplifiedRightsChecks = {
 	readRightCheck: boolean;
 };
 
-/** Grant batch for the simplified view: revoke-then-grant send rights, folder grants. */
+/**
+ * Grant batch for the simplified view: the send right (revoking the other send
+ * right when the account has it, since a delegate has one of the two) and the
+ * folder grants.
+ */
 export function buildSimplifiedGrantBatch(
 	selected: Array<any>,
 	checks: SimplifiedRightsChecks,
 	targetName: string,
+	identities: Array<DelegateIdentity>,
 ): { revokeUsrRigths: any[]; grantUsrRigths: any[]; folderUsrRights: any[] } {
 	const revokeUsrRigths: any[] = [];
 	const grantUsrRigths: any[] = [];
@@ -203,15 +352,17 @@ export function buildSimplifiedGrantBatch(
 
 	selected?.forEach((item: any) => {
 		if (checks.sendRightCheck || checks.sendBehalfRightCheck) {
-			const target = {
-				targetName,
-				granteeType: item.type,
-				granteeName: item?.ele?.name,
-				right: checks.sendRightCheck ? 'sendAs' : 'sendOnBehalfOf',
-			};
-			revokeUsrRigths.push(
-				buildAdminRightEnvelope({ ...target, right: checks.sendRightCheck ? 'sendOnBehalfOf' : 'sendAs' }),
+			const right = checks.sendRightCheck ? 'sendAs' : 'sendOnBehalfOf';
+			const otherRight = checks.sendRightCheck ? 'sendOnBehalfOf' : 'sendAs';
+			const target = { targetName, granteeType: item.type, granteeName: item?.ele?.name, right };
+			const hasOtherRight = identities.some(
+				(identity) =>
+					identity.grantee?.[0]?.name === target.granteeName &&
+					identity.right?.some((granted) => granted._content === otherRight),
 			);
+			if (hasOtherRight) {
+				revokeUsrRigths.push(buildAdminRightEnvelope({ ...target, right: otherRight }));
+			}
 			grantUsrRigths.push(buildAdminRightEnvelope(target));
 		}
 		if (checks.readWriteRightCheck || checks.readRightCheck) {

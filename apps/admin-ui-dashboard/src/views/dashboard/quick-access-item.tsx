@@ -22,9 +22,10 @@ export type QuickAccessItemData = {
 type QuickAccessItemProps = {
   item: QuickAccessItemData;
   onOpen: (operation: string) => void;
+  isOpenDisabled?: boolean;
 };
 
-export const QuickAccessItem = ({ item, onOpen }: QuickAccessItemProps) => {
+export const QuickAccessItem = ({ item, onOpen, isOpenDisabled }: QuickAccessItemProps) => {
   const titleId = useId();
   return (
     <section className={styles.item} aria-labelledby={titleId}>
@@ -62,7 +63,12 @@ export const QuickAccessItem = ({ item, onOpen }: QuickAccessItemProps) => {
           </div>
         </ListRow>
         <ListRow>
-          <button className={styles.footer} onClick={() => onOpen(item.operation)}>
+          <button
+            type="button"
+            className={styles.footer}
+            disabled={isOpenDisabled}
+            onClick={() => onOpen(item.operation)}
+          >
             <ds-text as="span" color="on-accent" overflow="break-word" weight="light" size="medium">
               {item.bottomText}
             </ds-text>

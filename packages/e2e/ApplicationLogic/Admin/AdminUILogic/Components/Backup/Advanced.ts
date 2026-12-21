@@ -45,8 +45,9 @@ export function advanced(page: Page) {
     await expect.soft(threadsForAccountInput).not.toBeEmpty();
   }
 
-  async function checkDropdownsVisible() {
-    await expect.soft(compressionLevelDropdown).toBeVisible();
+  // The test environment's backup service has compression level 3; no test changes it.
+  async function checkDefaultDropdownValues() {
+    await expect.soft(compressionLevelDropdown, 'Compression Level should be 3').toHaveText('3');
   }
 
   return {
@@ -54,6 +55,6 @@ export function advanced(page: Page) {
     compressionLevelDropdown,
     checkDefaultToggleStates,
     checkInputsNotEmpty,
-    checkDropdownsVisible,
+    checkDefaultDropdownValues,
   };
 }

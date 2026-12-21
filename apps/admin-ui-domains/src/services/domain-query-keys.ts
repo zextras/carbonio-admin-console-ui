@@ -38,7 +38,8 @@ export const domainQueryKeys = {
   domainCert: (domainId: string) => [...domainQueryKeys.all, 'cert', domainId] as const,
   domainSslMaterial: (domainName: string) =>
     [...domainQueryKeys.all, 'ssl-material', domainName] as const,
-  calResource: (resourceId: string) => [...domainQueryKeys.all, 'cal-resource', resourceId] as const,
+  calResource: (resourceId: string) =>
+    [...domainQueryKeys.all, 'cal-resource', resourceId] as const,
   calResourceList: (
     domain: string,
     query: string,
@@ -46,7 +47,17 @@ export const domainQueryKeys = {
     sortOrder: string,
     offset: number,
     limit: number,
-  ) => [...domainQueryKeys.all, 'cal-resource-list', domain, query, sortBy, sortOrder, offset, limit] as const,
+  ) =>
+    [
+      ...domainQueryKeys.all,
+      'cal-resource-list',
+      domain,
+      query,
+      sortBy,
+      sortOrder,
+      offset,
+      limit,
+    ] as const,
   accountDetail: (accountId: string) =>
     [...domainQueryKeys.all, 'account-detail', accountId] as const,
   accountCoreAttributes: (accountId: string) =>
@@ -59,8 +70,9 @@ export const domainQueryKeys = {
     [...domainQueryKeys.all, 'credential-list', accountName] as const,
   accountGrants: (accountId: string) =>
     [...domainQueryKeys.all, 'account-grants', accountId] as const,
+  initializedDomainsBase: () => [...domainQueryKeys.all, 'initialized-domains'] as const,
   initializedDomains: (search: string) =>
-    [...domainQueryKeys.all, 'initialized-domains', search] as const,
+    [...domainQueryKeys.initializedDomainsBase(), search] as const,
   activeSyncDevices: (domainName: string) =>
     [...domainQueryKeys.all, 'active-sync-devices', domainName] as const,
   activeSyncDeviceStats: (accountEmail: string, deviceId: string) =>
@@ -92,13 +104,15 @@ export const domainQueryKeys = {
   },
   accountCount: {
     base: () => [...domainQueryKeys.all, 'account-count'] as const,
-    detail: (domainName: string) =>
-      [...domainQueryKeys.accountCount.base(), domainName] as const,
+    detail: (domainName: string) => [...domainQueryKeys.accountCount.base(), domainName] as const,
   },
   quarantineAccount: () => [...domainQueryKeys.all, 'quarantine-account'] as const,
   quarantineMessages: () => [...domainQueryKeys.all, 'quarantine-messages'] as const,
-  distributionList: (listId: string) => [...domainQueryKeys.all, 'distribution-list', listId] as const,
-  distributionLists: () => [...domainQueryKeys.all, 'distribution-lists'] as const,
+  quarantineMessagePage: (offset: number, limit: number) =>
+    [...domainQueryKeys.quarantineMessages(), 'page', offset, limit] as const,
+  quarantineMessageTotal: () => [...domainQueryKeys.quarantineMessages(), 'total'] as const,
+  distributionList: (listId: string) =>
+    [...domainQueryKeys.all, 'distribution-list', listId] as const,
   distributionListGrants: (listId: string) =>
     [...domainQueryKeys.distributionList(listId), 'grants'] as const,
   distributionListMembership: (listId: string) =>

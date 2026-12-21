@@ -20,10 +20,10 @@ test.describe('Admin. Dashboard tests. @AdminTests @shallow', () => {
   const surname = 'kushwaha';
   const name = 'vikas$';
 
-  test('ATC01-01-01. Open Dashboard Tab. All fields should be visible. @smoke @AdminTests', async ({adminPage}) => {
+  test('ATC01-01-01. Open Dashboard Tab. All fields should be visible. @smoke @AdminTests', async ({adminPage, server}) => {
     const dash = dashboard(adminPage);
     await expect(dash.welcomeMessage).toBeVisible();
-    await expect(dash.quickAccess).toBeVisible();
+    await expect(dash.quickAccess(server.domain)).toBeVisible();
     await expect(dash.yourNotifications).toBeVisible();
     await expect(dash.serversList).toBeVisible();
   });
@@ -31,14 +31,14 @@ test.describe('Admin. Dashboard tests. @AdminTests @shallow', () => {
   test('ATC01-01-02. Open Accounts list via Quick Access. Account list should be visible @AdminTests', async ({adminPage}) => {
     const dash = dashboard(adminPage);
     await dash.openQuickAccess(dash.openAccountsButton);
-    await expect(dash.openAccountsButton).not.toBeVisible();
+    await expect(dash.openAccountsButton).toBeHidden();
     await expect(domainsAccountsList(adminPage).title).toBeVisible();
   });
 
   test('ATC01-01-03. Open Distribution list via Quick Access. Distribution list should be visible @AdminTests', async ({adminPage}) => {
     const dash = dashboard(adminPage);
     await dash.openQuickAccess(dash.openMailingListButton);
-    await expect(dash.openMailingListButton).not.toBeVisible();
+    await expect(dash.openMailingListButton).toBeHidden();
     await expect(domainsDistributionList(adminPage).title).toBeVisible();
   });
 

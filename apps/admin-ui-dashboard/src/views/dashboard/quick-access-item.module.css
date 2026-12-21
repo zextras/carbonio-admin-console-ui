@@ -44,3 +44,7 @@
   border: none;
   background: transparent;
 }
+
+.footer:disabled {
+  cursor: progress;
+}

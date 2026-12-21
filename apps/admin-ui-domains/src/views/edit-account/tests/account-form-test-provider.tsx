@@ -28,7 +28,6 @@ export const AccountFormTestProvider = ({
     defaultValues: values,
     onSubmit: async () => {},
   });
-  const [folderList, setFolderList] = useState<Array<any>>([]);
   const [deligateDetail, setDeligateDetail] = useState<Record<string, any>>({});
   const quotaNotificationState = useQuotaNotificationState({
     target: 'accounts',
@@ -52,8 +51,6 @@ export const AccountFormTestProvider = ({
     otpList: [],
     credentialList: [],
     identitiesList: [],
-    folderList,
-    setFolderList,
     deligateDetail,
     setDeligateDetail,
     sessions: [],

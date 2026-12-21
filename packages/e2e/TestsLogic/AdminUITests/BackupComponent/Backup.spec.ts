@@ -43,7 +43,7 @@ test.describe('Admin. Backup tests. @AdminTests @shallow', () => {
 
   test('ATC08-01-06. Check Global Advanced Backup dropdowns visibility', async ({adminPage}) => {
     await backupSideMenu(adminPage).advanced.click();
-    await advanced(adminPage).checkDropdownsVisible();
+    await advanced(adminPage).checkDefaultDropdownValues();
   });
 
   test('ATC08-01-07. Check Global Advanced Backup Compression Level dropdown can be opened', async ({adminPage}) => {

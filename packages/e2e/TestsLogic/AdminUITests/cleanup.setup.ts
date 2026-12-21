@@ -1,5 +1,4 @@
 import {test} from '../fixtures';
-import {runCleanupDomains} from '../cleanupHelpers';
 import {ensureDevServerServesThisCheckout} from '../devServer';
 import {ensureTestEnvironment} from '../setupEnvironment';
 
@@ -7,5 +6,4 @@ import {ensureTestEnvironment} from '../setupEnvironment';
 test('Prepare test environment and remove leftover domains @AdminTests', async ({server, admin}) => {
   await ensureDevServerServesThisCheckout(server);
   await ensureTestEnvironment(server, admin);
-  runCleanupDomains(server, admin);
 });

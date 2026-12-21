@@ -9,10 +9,13 @@ import {TestOptions} from './TestsLogic/fixtures';
 import {MAX_WORKERS} from './TestsLogic/testAccounts';
 
 // Defaults for a run on this machine against a local k3d (the carbonio-k3d repository); each can
-// be set in the environment instead. They go into process.env so that the workers and the scripts
-// they start (scripts/cleanup-*.js) use the same server.
+// be set in the environment instead. They go into process.env so that the workers use the same server.
 process.env.STAGING ??= 'https://localhost/';
 process.env.DOMAIN ??= 'demo.zextras.io';
+// Each run writes its traces to a folder of its own: Playwright empties the output folder as a run starts, before
+// globalSetup, so with one shared folder a second run would delete the files of the run in progress before the
+// run lock (TestsLogic/runLock.ts) stops it. Set here, in the runner, so that the workers it starts inherit it.
+process.env.E2E_RUN_ID ??= `run-${Date.now()}`;
 
 // k3d's certificate is signed by the team CA. Node reads NODE_EXTRA_CA_CERTS when a process starts:
 // set here, it applies to the workers and scripts, which start after the config is read.
@@ -84,8 +87,8 @@ const config: PlaywrightTestConfig<TestOptions> = {
   reporter: [['dot'], ['html', {open: 'never'}]],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
 
-  // Use global setup for single login
-  // globalSetup: require.resolve('./global-setup'),
+  // One run at a time on this machine: a second run stops before its first test (TestsLogic/runLock.ts).
+  globalSetup: './TestsLogic/runLock.ts',
   use: {
     // viewport: { height: 816, width: 1536 },
     extraHTTPHeaders: {
@@ -107,16 +110,11 @@ const config: PlaywrightTestConfig<TestOptions> = {
 
   /* Configure projects for major browsers */
   projects: [
-    /* Removes the domains left by earlier runs once before the browser projects, and
-       the ones this run left once after them, instead of before and after every test. */
+    /* Prepares the server and removes the test domains left by earlier runs, once before
+       the browser projects. */
     {
       name: 'setup',
       testMatch: /cleanup\.setup\.ts/,
-      teardown: 'cleanup',
-    },
-    {
-      name: 'cleanup',
-      testMatch: /cleanup\.teardown\.ts/,
     },
     {
       name: 'chromium',
@@ -192,8 +190,8 @@ const config: PlaywrightTestConfig<TestOptions> = {
     // },
   ],
 
-  /* Folder for test artifacts such as screenshots, videos, traces, etc. */
-  // outputDir: 'test-results/',
+  /* Folder for test artifacts such as screenshots, videos, traces, etc.: one per run (see E2E_RUN_ID above). */
+  outputDir: `test-results/${process.env.E2E_RUN_ID}`,
 
   webServer: devServer(),
 };

@@ -10,6 +10,7 @@ export const specialUsers = {
     xssMailsUser: 'test170@demo.zextras.io',
     delegateUser: 'test198@demo.zextras.io',     
     delegatedUser: 'test199@demo.zextras.io',
+    secondDelegatedUser: 'test197@demo.zextras.io',
     distributionListMember: 'test194@demo.zextras.io',
     password:'812feee9-c08e-4ec5-9734-07f6e7a6b096', 
 }

@@ -13,9 +13,15 @@ import { QuickAccessItem, type QuickAccessItemData } from './quick-access-item';
 type QuickAccessProps = {
   openOperationView: (operation: string) => void;
   domainName: string;
+  // While the own domain is loading, Open could not decide where to go.
+  isOpenDisabled?: boolean;
 };
 
-export const QuickAccess = ({ openOperationView, domainName }: QuickAccessProps) => {
+export const QuickAccess = ({
+  openOperationView,
+  domainName,
+  isOpenDisabled,
+}: QuickAccessProps) => {
   const [t] = useTranslation();
   const quickAccessItems: Array<QuickAccessItemData> = [
     {
@@ -57,7 +63,12 @@ export const QuickAccess = ({ openOperationView, domainName }: QuickAccessProps)
       </div>
       <div className={styles.items}>
         {quickAccessItems.map((item) => (
-          <QuickAccessItem key={item.operation} item={item} onOpen={openOperationView} />
+          <QuickAccessItem
+            key={item.operation}
+            item={item}
+            onOpen={openOperationView}
+            isOpenDisabled={isOpenDisabled}
+          />
         ))}
       </div>
     </div>

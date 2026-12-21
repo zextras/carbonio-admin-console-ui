@@ -64,34 +64,3 @@ export async function clickAndAwaitNotification(page: Page, trigger: Locator, te
   await trigger.click();
   await expect(notifications.withText(text)).toBeVisible();
 }
-
-export async function repeatIfHidden(
-  page: Page,
-  elementToCheck: Locator,
-  action: () => Promise<unknown> | unknown,
-): Promise<void> {
-  void page;
-  // workaround for AJAX issue
-  const timesToRepeat = 5;
-  for (let counter = 0; counter < timesToRepeat; counter++) {
-    try {
-      await elementToCheck.waitFor({timeout: 3000});
-      return;
-    } catch {
-      await action();
-    }
-  }
-}
-
-export async function reloadIfHidden(page: Page, elementToCheck: Locator): Promise<void> {
-  // workaround for AJAX issue
-  const timesToRepeat = 3;
-  for (let counter = 0; counter < timesToRepeat; counter++) {
-    try {
-      await elementToCheck.waitFor({timeout: 5000});
-      return;
-    } catch {
-      await page.reload();
-    }
-  }
-}

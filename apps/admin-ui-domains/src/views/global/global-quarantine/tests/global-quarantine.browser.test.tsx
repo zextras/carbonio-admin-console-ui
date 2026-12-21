@@ -99,7 +99,7 @@ async function setupQuarantineView(
   await createBrowserAPIInterceptor('post', '/service/admin/soap/SearchRequest', () => {
     searchCalls += 1;
     const messages = listEmpty ? [] : [{ id: 'msg-1', d: 1750000000000 }];
-    return HttpResponse.json({ Body: { SearchResponse: { m: messages } } });
+    return HttpResponse.json({ Body: { SearchResponse: { m: messages, more: false } } });
   });
 
   await createBrowserAPIInterceptor('post', '/service/admin/soap/BatchRequest', () => {
