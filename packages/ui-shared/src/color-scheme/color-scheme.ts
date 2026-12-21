@@ -4,58 +4,46 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-/**
- * Admin-panel colour-scheme preference. The stored value is reflected into
- * `<meta name="color-scheme">`; theme.css maps that meta onto the `color-scheme` property.
- * apps/admin-ui-bootstrap/index.html repeats this logic in an inline pre-paint script
- * (it must run before any module loads); its test keeps the two in sync.
- */
-
 export type ColorSchemePreference = 'system' | 'light' | 'dark';
 
 export type ResolvedColorScheme = 'light' | 'dark';
 
 export const COLOR_SCHEME_STORAGE_KEY = 'carbonio-admin-color-scheme';
 
-/** 'light' until design/QA sign-off; then 'system' (follow the OS). */
 export const DEFAULT_COLOR_SCHEME_PREFERENCE: ColorSchemePreference = 'light';
 
-const PREFERENCES: ReadonlySet<string> = new Set<ColorSchemePreference>([
-  'system',
-  'light',
-  'dark',
-]);
+/** Preference → `<meta name="color-scheme">` content; the single mapping, used both ways. */
+const META_CONTENT: Readonly<Record<ColorSchemePreference, string>> = {
+  system: 'light dark',
+  light: 'light',
+  dark: 'dark',
+};
+
+const PREFERENCES = Object.keys(META_CONTENT) as ReadonlyArray<ColorSchemePreference>;
+
+const META_SELECTOR = 'meta[name="color-scheme"]';
+
+// Pure
 
 export function isColorSchemePreference(value: unknown): value is ColorSchemePreference {
-  return typeof value === 'string' && PREFERENCES.has(value);
+  return PREFERENCES.some((preference) => preference === value);
 }
 
-export function readColorSchemePreference(): ColorSchemePreference {
-  try {
-    const stored = globalThis.localStorage.getItem(COLOR_SCHEME_STORAGE_KEY);
-    return isColorSchemePreference(stored) ? stored : DEFAULT_COLOR_SCHEME_PREFERENCE;
-  } catch {
-    return DEFAULT_COLOR_SCHEME_PREFERENCE;
-  }
+export function parseColorSchemePreference(value: unknown): ColorSchemePreference {
+  return isColorSchemePreference(value) ? value : DEFAULT_COLOR_SCHEME_PREFERENCE;
 }
 
-export function applyColorSchemePreference(preference: ColorSchemePreference): void {
-  let meta = document.head.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
-  if (!meta) {
-    meta = document.createElement('meta');
-    meta.name = 'color-scheme';
-    document.head.prepend(meta);
-  }
-  meta.content = preference === 'system' ? 'light dark' : preference;
+export function colorSchemeMetaContent(preference: ColorSchemePreference): string {
+  return META_CONTENT[preference];
 }
 
-export function writeColorSchemePreference(preference: ColorSchemePreference): void {
-  try {
-    globalThis.localStorage.setItem(COLOR_SCHEME_STORAGE_KEY, preference);
-  } catch {
-    // Storage blocked: the choice still applies to this page, it just won't persist.
-  }
-  applyColorSchemePreference(preference);
+export function preferenceFromMetaContent(
+  content: string | null | undefined,
+): ColorSchemePreference {
+  return (
+    PREFERENCES.find((preference) => META_CONTENT[preference] === content) ??
+    DEFAULT_COLOR_SCHEME_PREFERENCE
+  );
 }
 
 export function resolveColorScheme(
@@ -64,4 +52,39 @@ export function resolveColorScheme(
 ): ResolvedColorScheme {
   if (preference !== 'system') return preference;
   return systemPrefersDark ? 'dark' : 'light';
+}
+
+// Effects. Storage keeps the choice across reloads; the meta is what the page renders, so it is
+// the current preference.
+
+/** Blocked storage (privacy settings, sandboxed frames) yields `fallback` instead of throwing. */
+function withStorage<T>(access: (storage: Storage) => T, fallback: T): T {
+  try {
+    return access(globalThis.localStorage);
+  } catch {
+    return fallback;
+  }
+}
+
+export function readStoredColorSchemePreference(): ColorSchemePreference {
+  return parseColorSchemePreference(
+    withStorage((storage) => storage.getItem(COLOR_SCHEME_STORAGE_KEY), null),
+  );
+}
+
+export function storeColorSchemePreference(preference: ColorSchemePreference): void {
+  withStorage((storage) => storage.setItem(COLOR_SCHEME_STORAGE_KEY, preference), undefined);
+}
+
+/** index.html declares the meta; a page without it has nothing to apply to. */
+export function applyColorSchemePreference(preference: ColorSchemePreference): void {
+  document.head
+    .querySelector(META_SELECTOR)
+    ?.setAttribute('content', colorSchemeMetaContent(preference));
+}
+
+export function readAppliedColorSchemePreference(): ColorSchemePreference {
+  return preferenceFromMetaContent(
+    document.head.querySelector(META_SELECTOR)?.getAttribute('content'),
+  );
 }

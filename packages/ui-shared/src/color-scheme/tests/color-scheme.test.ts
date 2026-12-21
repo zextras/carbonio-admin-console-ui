@@ -3,67 +3,55 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  applyColorSchemePreference,
   COLOR_SCHEME_STORAGE_KEY,
-  readColorSchemePreference,
+  colorSchemeMetaContent,
+  DEFAULT_COLOR_SCHEME_PREFERENCE,
+  parseColorSchemePreference,
+  preferenceFromMetaContent,
+  readAppliedColorSchemePreference,
+  readStoredColorSchemePreference,
   resolveColorScheme,
-  writeColorSchemePreference,
+  storeColorSchemePreference,
 } from '../color-scheme';
 
-function metaContent(): string | undefined {
-  return document.head.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')?.content;
+const META_SELECTOR = 'meta[name="color-scheme"]';
+
+function metaContent(): string | null | undefined {
+  return document.head.querySelector(META_SELECTOR)?.getAttribute('content');
 }
 
 afterEach(() => {
   localStorage.clear();
-  document.head.querySelector('meta[name="color-scheme"]')?.remove();
+  document.head.querySelector(META_SELECTOR)?.remove();
   vi.restoreAllMocks();
 });
 
-describe('readColorSchemePreference', () => {
-  it('returns light when the key is absent', () => {
-    expect(readColorSchemePreference()).toBe('light');
+describe('parseColorSchemePreference', () => {
+  it.each(['system', 'light', 'dark'] as const)('keeps %s', (value) => {
+    expect(parseColorSchemePreference(value)).toBe(value);
   });
 
-  it('returns dark when dark is stored', () => {
-    localStorage.setItem(COLOR_SCHEME_STORAGE_KEY, 'dark');
-    expect(readColorSchemePreference()).toBe('dark');
-  });
-
-  it('returns light when an unknown value is stored', () => {
-    localStorage.setItem(COLOR_SCHEME_STORAGE_KEY, 'purple');
-    expect(readColorSchemePreference()).toBe('light');
-  });
-
-  it('returns light when localStorage throws', () => {
-    vi.spyOn(globalThis.localStorage, 'getItem').mockImplementation(() => {
-      throw new Error('blocked');
-    });
-    expect(readColorSchemePreference()).toBe('light');
+  it.each([null, undefined, '', 'purple', 'null', 42])('maps %s to the default', (value) => {
+    expect(parseColorSchemePreference(value)).toBe(DEFAULT_COLOR_SCHEME_PREFERENCE);
   });
 });
 
-describe('writeColorSchemePreference', () => {
-  it('stores dark and pins the meta to dark', () => {
-    writeColorSchemePreference('dark');
-    expect(localStorage.getItem(COLOR_SCHEME_STORAGE_KEY)).toBe('dark');
-    expect(metaContent()).toBe('dark');
+describe('colorSchemeMetaContent / preferenceFromMetaContent', () => {
+  it.each([
+    { preference: 'system', content: 'light dark' },
+    { preference: 'light', content: 'light' },
+    { preference: 'dark', content: 'dark' },
+  ] as const)('$preference <-> "$content"', ({ preference, content }) => {
+    expect(colorSchemeMetaContent(preference)).toBe(content);
+    expect(preferenceFromMetaContent(content)).toBe(preference);
   });
 
-  it('stores system and lets the meta follow the OS', () => {
-    writeColorSchemePreference('system');
-    expect(localStorage.getItem(COLOR_SCHEME_STORAGE_KEY)).toBe('system');
-    expect(metaContent()).toBe('light dark');
-  });
-
-  it('still updates the meta when storage throws', () => {
-    vi.spyOn(globalThis.localStorage, 'setItem').mockImplementation(() => {
-      throw new Error('blocked');
-    });
-    writeColorSchemePreference('dark');
-    expect(metaContent()).toBe('dark');
+  it.each([null, undefined, '', 'only light'])('reads %s as the default', (content) => {
+    expect(preferenceFromMetaContent(content)).toBe(DEFAULT_COLOR_SCHEME_PREFERENCE);
   });
 });
 
@@ -79,4 +67,66 @@ describe('resolveColorScheme', () => {
       expect(resolveColorScheme(preference, systemPrefersDark)).toBe(expected);
     },
   );
+});
+
+describe('readStoredColorSchemePreference', () => {
+  it('returns the default when the key is absent', () => {
+    expect(readStoredColorSchemePreference()).toBe(DEFAULT_COLOR_SCHEME_PREFERENCE);
+  });
+
+  it('returns dark when dark is stored', () => {
+    localStorage.setItem(COLOR_SCHEME_STORAGE_KEY, 'dark');
+    expect(readStoredColorSchemePreference()).toBe('dark');
+  });
+
+  it('returns the default when an unknown value is stored', () => {
+    localStorage.setItem(COLOR_SCHEME_STORAGE_KEY, 'purple');
+    expect(readStoredColorSchemePreference()).toBe(DEFAULT_COLOR_SCHEME_PREFERENCE);
+  });
+
+  it('returns the default when localStorage throws', () => {
+    vi.spyOn(globalThis.localStorage, 'getItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    expect(readStoredColorSchemePreference()).toBe(DEFAULT_COLOR_SCHEME_PREFERENCE);
+  });
+});
+
+describe('storeColorSchemePreference', () => {
+  it('stores the preference', () => {
+    storeColorSchemePreference('dark');
+    expect(localStorage.getItem(COLOR_SCHEME_STORAGE_KEY)).toBe('dark');
+  });
+
+  it('does not throw when storage is blocked', () => {
+    vi.spyOn(globalThis.localStorage, 'setItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    expect(() => storeColorSchemePreference('dark')).not.toThrow();
+  });
+});
+
+describe('applyColorSchemePreference / readAppliedColorSchemePreference', () => {
+  beforeEach(() => {
+    document.head.insertAdjacentHTML(
+      'beforeend',
+      '<meta name="color-scheme" content="light dark">',
+    );
+  });
+
+  it.each([
+    { preference: 'dark', content: 'dark' },
+    { preference: 'system', content: 'light dark' },
+  ] as const)('applies $preference as "$content"', ({ preference, content }) => {
+    applyColorSchemePreference(preference);
+    expect(metaContent()).toBe(content);
+    expect(readAppliedColorSchemePreference()).toBe(preference);
+  });
+
+  it('does not create a meta when the page has none', () => {
+    document.head.querySelector(META_SELECTOR)?.remove();
+    applyColorSchemePreference('dark');
+    expect(document.head.querySelector(META_SELECTOR)).toBeNull();
+    expect(readAppliedColorSchemePreference()).toBe(DEFAULT_COLOR_SCHEME_PREFERENCE);
+  });
 });

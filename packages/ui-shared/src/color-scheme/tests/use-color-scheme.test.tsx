@@ -4,9 +4,14 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { act, renderHook } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { COLOR_SCHEME_STORAGE_KEY } from '../color-scheme';
+import {
+  COLOR_SCHEME_STORAGE_KEY,
+  colorSchemeMetaContent,
+  DEFAULT_COLOR_SCHEME_PREFERENCE,
+  readStoredColorSchemePreference,
+} from '../color-scheme';
 import { useColorScheme } from '../use-color-scheme';
 
 type Listener = () => void;
@@ -36,17 +41,22 @@ function mockSystemScheme(initiallyDark: boolean) {
   };
 }
 
-function metaContent(): string | undefined {
-  return document.head.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')?.content;
+function metaContent(): string | null | undefined {
+  return document.head.querySelector('meta[name="color-scheme"]')?.getAttribute('content');
+}
+
+/** The page as index.html leaves it: the meta already holds the stored preference. */
+function bootPage(): void {
+  const content = colorSchemeMetaContent(readStoredColorSchemePreference());
+  document.head.insertAdjacentHTML('beforeend', `<meta name="color-scheme" content="${content}">`);
+}
+
+function renderBootedHook() {
+  bootPage();
+  return renderHook(() => useColorScheme());
 }
 
 describe('useColorScheme', () => {
-  let system: ReturnType<typeof mockSystemScheme>;
-
-  beforeEach(() => {
-    system = mockSystemScheme(false);
-  });
-
   afterEach(() => {
     vi.unstubAllGlobals();
     localStorage.clear();
@@ -54,14 +64,16 @@ describe('useColorScheme', () => {
   });
 
   it('starts from the stored preference', () => {
+    mockSystemScheme(false);
     localStorage.setItem(COLOR_SCHEME_STORAGE_KEY, 'dark');
-    const { result } = renderHook(() => useColorScheme());
+    const { result } = renderBootedHook();
     expect(result.current.preference).toBe('dark');
     expect(result.current.resolved).toBe('dark');
   });
 
   it('setPreference updates preference, resolved, storage and meta', () => {
-    const { result } = renderHook(() => useColorScheme());
+    mockSystemScheme(false);
+    const { result } = renderBootedHook();
     act(() => result.current.setPreference('dark'));
     expect(result.current.preference).toBe('dark');
     expect(result.current.resolved).toBe('dark');
@@ -69,23 +81,39 @@ describe('useColorScheme', () => {
     expect(metaContent()).toBe('dark');
   });
 
+  it('still applies the choice to the page when storage is blocked', () => {
+    mockSystemScheme(false);
+    const { result } = renderBootedHook();
+    vi.spyOn(globalThis.localStorage, 'setItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    act(() => result.current.setPreference('dark'));
+    expect(result.current.preference).toBe('dark');
+    expect(metaContent()).toBe('dark');
+    vi.restoreAllMocks();
+  });
+
   it('keeps every mounted hook in agreement', () => {
-    const first = renderHook(() => useColorScheme());
-    const second = renderHook(() => useColorScheme());
-    act(() => first.result.current.setPreference('dark'));
-    expect(second.result.current.preference).toBe('dark');
+    mockSystemScheme(false);
+    bootPage();
+    const { result: first } = renderHook(() => useColorScheme());
+    const { result: second } = renderHook(() => useColorScheme());
+    act(() => first.current.setPreference('dark'));
+    expect(second.current.preference).toBe('dark');
   });
 
   it('resolved follows a system change while preference is system', () => {
+    const system = mockSystemScheme(false);
     localStorage.setItem(COLOR_SCHEME_STORAGE_KEY, 'system');
-    const { result } = renderHook(() => useColorScheme());
+    const { result } = renderBootedHook();
     expect(result.current.resolved).toBe('light');
     act(() => system.setDark(true));
     expect(result.current.resolved).toBe('dark');
   });
 
   it('keeps a stored dark when the system later turns dark then light', () => {
-    const { result } = renderHook(() => useColorScheme());
+    const system = mockSystemScheme(false);
+    const { result } = renderBootedHook();
     act(() => result.current.setPreference('dark'));
     act(() => system.setDark(true));
     expect(result.current.preference).toBe('dark');
@@ -96,8 +124,9 @@ describe('useColorScheme', () => {
   });
 
   it('follows a storage event from another tab', () => {
-    const { result } = renderHook(() => useColorScheme());
-    expect(result.current.preference).toBe('light');
+    mockSystemScheme(false);
+    const { result } = renderBootedHook();
+    expect(result.current.preference).toBe(DEFAULT_COLOR_SCHEME_PREFERENCE);
     act(() => {
       // In a real browser the other tab has already written storage when the event fires.
       localStorage.setItem(COLOR_SCHEME_STORAGE_KEY, 'dark');
@@ -110,11 +139,13 @@ describe('useColorScheme', () => {
   });
 
   it('ignores storage events for other keys', () => {
-    const { result } = renderHook(() => useColorScheme());
+    mockSystemScheme(false);
+    const { result } = renderBootedHook();
     act(() => {
+      localStorage.setItem(COLOR_SCHEME_STORAGE_KEY, 'dark');
       globalThis.dispatchEvent(new StorageEvent('storage', { key: 'something-else' }));
     });
-    expect(result.current.preference).toBe('light');
-    expect(metaContent()).toBeUndefined();
+    expect(result.current.preference).toBe(DEFAULT_COLOR_SCHEME_PREFERENCE);
+    expect(metaContent()).toBe(colorSchemeMetaContent(DEFAULT_COLOR_SCHEME_PREFERENCE));
   });
 });

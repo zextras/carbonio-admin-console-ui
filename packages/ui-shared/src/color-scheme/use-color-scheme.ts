@@ -10,35 +10,41 @@ import {
   applyColorSchemePreference,
   COLOR_SCHEME_STORAGE_KEY,
   type ColorSchemePreference,
-  readColorSchemePreference,
+  readAppliedColorSchemePreference,
+  readStoredColorSchemePreference,
   resolveColorScheme,
   type ResolvedColorScheme,
-  writeColorSchemePreference,
+  storeColorSchemePreference,
 } from './color-scheme';
 
 const SYSTEM_DARK_QUERY = '(prefers-color-scheme: dark)';
 
-/** Same-tab subscribers, notified by setPreference so every mounted hook agrees. */
-const listeners = new Set<() => void>();
+/** Same-tab change signal; other tabs are reached by the native `storage` event. */
+const CHANGE_EVENT = 'carbonio-admin-color-scheme-change';
+
+/** key === null: another tab cleared storage. */
+function concernsPreference(event: StorageEvent): boolean {
+  return event.key === COLOR_SCHEME_STORAGE_KEY || event.key === null;
+}
 
 function subscribe(onChange: () => void): () => void {
-  listeners.add(onChange);
-  const onStorage = (event: StorageEvent): void => {
-    // key === null: another tab cleared storage.
-    if (event.key !== COLOR_SCHEME_STORAGE_KEY && event.key !== null) return;
-    applyColorSchemePreference(readColorSchemePreference());
+  function onStorage(event: StorageEvent): void {
+    if (!concernsPreference(event)) return;
+    applyColorSchemePreference(readStoredColorSchemePreference());
     onChange();
-  };
+  }
   globalThis.addEventListener('storage', onStorage);
+  globalThis.addEventListener(CHANGE_EVENT, onChange);
   return () => {
-    listeners.delete(onChange);
     globalThis.removeEventListener('storage', onStorage);
+    globalThis.removeEventListener(CHANGE_EVENT, onChange);
   };
 }
 
 function setPreference(preference: ColorSchemePreference): void {
-  writeColorSchemePreference(preference);
-  for (const listener of listeners) listener();
+  storeColorSchemePreference(preference);
+  applyColorSchemePreference(preference);
+  globalThis.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
 export type UseColorSchemeResult = {
@@ -48,13 +54,12 @@ export type UseColorSchemeResult = {
 };
 
 /**
- * The admin's colour-scheme preference ('system' | 'light' | 'dark'), the scheme actually
- * rendered, and a setter that persists the choice and applies it immediately.
- * Styling never needs this hook (CSS follows color-scheme); use it for non-CSS branching,
- * e.g. choosing between light and dark logo URLs.
+ * The admin's colour-scheme preference, the scheme actually rendered, and a setter that persists
+ * the choice and applies it. Styling never needs this hook (CSS follows color-scheme); use it for
+ * non-CSS branching, e.g. choosing between light and dark logo URLs.
  */
 export function useColorScheme(): UseColorSchemeResult {
-  const preference = useSyncExternalStore(subscribe, readColorSchemePreference);
+  const preference = useSyncExternalStore(subscribe, readAppliedColorSchemePreference);
   const systemPrefersDark = useMediaQuery(SYSTEM_DARK_QUERY);
   return {
     preference,
