@@ -20,7 +20,7 @@ SPDX-License-Identifier: AGPL-3.0-only
           }
         };
         const stored = readStored();
-        const preference = Object.hasOwn(metaContent, stored) ? stored : 'light';
+        const preference = Object.hasOwn(metaContent, stored) ? stored : 'system';
         document
           .querySelector('meta[name="color-scheme"]')
           .setAttribute('content', metaContent[preference]);
