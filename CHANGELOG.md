@@ -1,3 +1,10 @@
+## [0.42.2](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.42.1...v0.42.2) (2026-12-21)
+
+### Bug Fixes
+
+* **edit-account:** fix account delegates section ([#1470](https://github.com/zextras/carbonio-admin-console-ui/issues/1470)) ([7a6de7e](https://github.com/zextras/carbonio-admin-console-ui/commit/7a6de7e2e1e68afcb09bf985a063ef71f65b3cf9))
+* fixed backup available space ([#1475](https://github.com/zextras/carbonio-admin-console-ui/issues/1475)) ([251af83](https://github.com/zextras/carbonio-admin-console-ui/commit/251af8335150c2c2cc748c04fbd40da2e26b23df))
+
 ## [0.42.1](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.42.0...v0.42.1) (2026-12-18)
 
 ### Bug Fixes
