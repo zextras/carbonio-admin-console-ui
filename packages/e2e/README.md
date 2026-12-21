@@ -36,7 +36,8 @@ The defaults are in `playwright.config.ts`; each can be set in the environment i
 - Workers: half of the machine's cores, at most 24. Each worker logs in with three test accounts of its own (`TestsLogic/testAccounts.ts`), and the accounts in `TestData/PlaywrightProjectsData.json` that no test uses by name are enough for 24. More workers fail with a message.
 - Login state is built in memory (`TestsLogic/sessions.ts`); nothing is written to disk.
 - No retries: a failure shows at once.
-- Traces of failed tests go to `test-results/`.
+- Traces of failed tests go to `test-results/run-<id>/`, a folder per run; a run deletes the folders of earlier runs.
+- One run at a time: a run started while another is in progress on the machine stops before its first test (`TestsLogic/runLock.ts`). Two runs at once would share the test accounts and the server settings and fail each other's tests.
 - The terminal shows one dot per test. Each run also writes an HTML report, with the error, steps and trace of every failed test, to `playwright-report/`, replacing the previous one; `pnpm e2e:report` opens it in the browser.
 
 Many workers also need two mailbox limits lifted, which carbonio-k3d does; a k3d created before those changes gets them with `pnpm e2e:k3d --deploy` (a plain `make upgrade` without `ADMIN_CONSOLE_UI_DIR` would switch the console back to the registry one):
