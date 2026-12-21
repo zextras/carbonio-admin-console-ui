@@ -11,13 +11,19 @@ SPDX-License-Identifier: AGPL-3.0-only
     <script>
       // Pre-paint colour scheme: mirrors packages/ui-shared/src/color-scheme/color-scheme.ts.
       {
-        let p = 'light';
-        try {
-          const s = localStorage.getItem('carbonio-admin-color-scheme');
-          if (s === 'system' || s === 'light' || s === 'dark') p = s;
-        } catch {}
-        document.querySelector('meta[name="color-scheme"]').content =
-          p === 'system' ? 'light dark' : p;
+        const metaContent = { system: 'light dark', light: 'light', dark: 'dark' };
+        const readStored = () => {
+          try {
+            return localStorage.getItem('carbonio-admin-color-scheme');
+          } catch {
+            return null;
+          }
+        };
+        const stored = readStored();
+        const preference = Object.hasOwn(metaContent, stored) ? stored : 'light';
+        document
+          .querySelector('meta[name="color-scheme"]')
+          .setAttribute('content', metaContent[preference]);
       }
     </script>
     <title>Carbonio Admin Panel</title>

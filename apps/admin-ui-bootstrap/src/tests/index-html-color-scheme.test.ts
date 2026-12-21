@@ -3,7 +3,11 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { COLOR_SCHEME_STORAGE_KEY, DEFAULT_COLOR_SCHEME_PREFERENCE } from '@zextras/ui-shared';
+import {
+  COLOR_SCHEME_STORAGE_KEY,
+  colorSchemeMetaContent,
+  DEFAULT_COLOR_SCHEME_PREFERENCE,
+} from '@zextras/ui-shared';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import indexHtml from '../../index.html?raw';
@@ -30,13 +34,10 @@ function colorSchemeScript(): InlineScript {
   return script;
 }
 
-function metaContentAfterScript(): string | undefined {
-  const meta = document.createElement('meta');
-  meta.name = 'color-scheme';
-  meta.content = 'light dark';
-  document.head.append(meta);
+function metaContentAfterScript(): string | null | undefined {
+  document.head.insertAdjacentHTML('beforeend', '<meta name="color-scheme" content="light dark">');
   runInPage(colorSchemeScript().source);
-  return meta.content;
+  return document.head.querySelector('meta[name="color-scheme"]')?.getAttribute('content');
 }
 
 /**
@@ -56,8 +57,7 @@ function storeInPage(value: string): void {
   );
 }
 
-const DEFAULT_META_CONTENT =
-  DEFAULT_COLOR_SCHEME_PREFERENCE === 'system' ? 'light dark' : DEFAULT_COLOR_SCHEME_PREFERENCE;
+const DEFAULT_META_CONTENT = colorSchemeMetaContent(DEFAULT_COLOR_SCHEME_PREFERENCE);
 
 afterEach(() => {
   runInPage(
