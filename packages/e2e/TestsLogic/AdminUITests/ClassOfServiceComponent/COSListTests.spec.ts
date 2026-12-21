@@ -14,12 +14,26 @@ const test = base.extend({
 });
 
 test.describe('Admin. Class of Service tests. @AdminTests', () => {
-  // afterAll deletes every custom COS, so it must run once, after all the tests, and never
-  // while COSComponent creates its own (both files hold the custom-cos lock).
+  // Each test deletes the COSes it creates. afterAll deletes the test COSes an interrupted run left, so it
+  // must run once, after all the tests, and never while COSComponent creates its own (both files hold the
+  // custom-cos lock). Only test COSes are deleted: the other ones belong to the server.
   test.describe.configure({mode: 'default', lock: 'custom-cos'});
 
+  let createdCos: Array<string>;
+
+  test.beforeEach(() => {
+    createdCos = [];
+  });
+
+  test.afterEach(async ({adminPage, server}) => {
+    const api = cosApi(adminPage, server.domain);
+    for (const name of createdCos) {
+      await api.deleteCos(name);
+    }
+  });
+
   test.afterAll(async ({adminPage, server}) => {
-    await cosApi(adminPage, server.domain).deleteAllCustomCos();
+    await cosApi(adminPage, server.domain).deleteLeftoverTestCos();
   });
 
   test('ATC05-01-01. Verify COS List is visible after clicking on COS List tab @AdminTests @shallow', async ({adminPage}) => {
@@ -36,6 +50,7 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     const cosDescription = uniquePrefix(testInfo) + ' Autotest Description';
     const cosNotes = uniquePrefix(testInfo) + ' Autotest Notes';
 
+    createdCos.push(cosName);
     await cosApi(adminPage, server.domain).createCos(cosName, cosDescription, cosNotes);
 
     await openAdminTab(adminPage, 'classOfService');

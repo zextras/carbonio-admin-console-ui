@@ -80,13 +80,53 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
     await expect(menu.manageHeader, 'Manage list header should be visible').toBeVisible();
   });
 
+  // The list shows the domains only while the search finds at most 20 (ATC02-04-15 covers more), and a server may
+  // have more: the text filters the list to the test domain. Typing opens the list and Escape closes it keeping the
+  // text, so the click is what opens it again.
   test('ATC02-04-02. Click on Show Domains Button. Domains list dropdown should be visible @AdminTests @shallow', async ({
     adminPage,
     server,
   }) => {
     const menu = domainsSideMenu(adminPage);
+    await menu.typeTheExactDomainNameInput.fill(server.domain);
+    await menu.typeTheExactDomainNameInput.press('Escape');
+    await expect(menu.domainsDropdown, 'Domains list dropdown should be closed').toBeHidden();
     await menu.showDomainsButton.click();
     await expect(menu.domainOption(server.domain), 'Domains list dropdown should be visible').toBeVisible();
+  });
+
+  test.describe('More than 20 domains', () => {
+    let manyDomains: Array<string> = [];
+
+    test.afterEach(async ({adminPage, server}) => {
+      const api = deleteAdminApi(adminPage, server);
+      for (const name of manyDomains) {
+        await api.deleteTestDomain(name);
+      }
+      manyDomains = [];
+    });
+
+    // Over 20 found domains the list shows a hint in their place (MAX_DOMAIN_DISPLAY in admin console
+    // apps/admin-ui-domains/src/views/sidebar/components/domain-search-dropdown.tsx). The test creates 21 domains
+    // of its own, so the hint shows however many the server already has.
+    test('ATC02-04-15. Click on Show Domains Button with more than 20 domains. The list should ask to type a filter @AdminTests', async ({
+      adminPage,
+      server,
+    }, testInfo) => {
+      const prefix = uniquePrefix(testInfo);
+      manyDomains = Array.from({length: 21}, (_, index) => `${prefix}n${index}test-domain.com`);
+      const api = baseAdminApi(adminPage, server.domain);
+      for (const name of manyDomains) {
+        await api.createDomain(name);
+      }
+      // The side menu searched the domains when the tab opened, before these existed.
+      await adminPage.reload();
+
+      const menu = domainsSideMenu(adminPage);
+      await menu.showDomainsButton.click();
+      await expect(menu.manyDomainsHint, 'The list should ask to type a filter').toBeVisible();
+      await expect(menu.domainOption(manyDomains[0]), 'The list should not show the domains').toBeHidden();
+    });
   });
 
   // Picking a domain opens its Accounts list (carbonio-admin-console-ui f98586127, "navigate to accounts view on

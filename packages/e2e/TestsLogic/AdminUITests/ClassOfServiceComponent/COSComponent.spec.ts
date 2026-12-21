@@ -24,18 +24,31 @@ const test = base.extend({
 });
 
 test.describe('Admin. Class of Service tests. @AdminTests', () => {
-  // The tests share the default COS toggles, and afterAll deletes every custom COS. COSListTests
-  // deletes them too, so both files hold the custom-cos lock.
+  // The tests share the default COS toggles. Each test deletes the COSes it creates, and beforeAll and
+  // afterAll delete the test COSes an interrupted run left. COSListTests deletes them too, so both files
+  // hold the custom-cos lock. Only test COSes are deleted: the other ones belong to the server.
   test.describe.configure({mode: 'default', lock: 'custom-cos'});
 
   const defaultCos = 'default';
+  let createdCos: Array<string>;
 
   test.beforeAll(async ({adminPage, server}) => {
-    await cosApi(adminPage, server.domain).deleteAllCustomCos();
+    await cosApi(adminPage, server.domain).deleteLeftoverTestCos();
+  });
+
+  test.beforeEach(() => {
+    createdCos = [];
+  });
+
+  test.afterEach(async ({adminPage, server}) => {
+    const api = cosApi(adminPage, server.domain);
+    for (const name of createdCos) {
+      await api.deleteCos(name);
+    }
   });
 
   test.afterAll(async ({adminPage, server}) => {
-    await cosApi(adminPage, server.domain).deleteAllCustomCos();
+    await cosApi(adminPage, server.domain).deleteLeftoverTestCos();
   });
 
   test('ATC05-02-01. Verify General Information for default COS @AdminTests @shallow', async ({adminPage}) => {
@@ -62,6 +75,7 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
       'autotest-cos-' + uniquePrefix(testInfo).replace(/\d/g, (digit) => String.fromCharCode(97 + Number(digit)));
     const cosDescription = uniquePrefix(testInfo) + ' Autotest Description';
     const cosNotes = uniquePrefix(testInfo) + ' Autotest Notes';
+    createdCos.push(cosName);
 
     await openAdminTab(adminPage, 'classOfService');
     const header = adminHeaderMenu(adminPage);
@@ -82,6 +96,8 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     const cosDescription = uniquePrefix(testInfo) + ' Autotest Description';
     const cosNotes = uniquePrefix(testInfo) + ' Autotest Notes';
 
+    // The test renames the COS: whichever name it ends with is deleted.
+    createdCos.push(cosName, `${cosName} new`);
     await cosApi(adminPage, server.domain).createCos(cosName, cosDescription, cosNotes);
 
     await openAdminTab(adminPage, 'classOfService');
@@ -106,6 +122,8 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     const cosDescription = uniquePrefix(testInfo) + ' Autotest Description';
     const cosNotes = uniquePrefix(testInfo) + ' Autotest Notes';
 
+    // Deleted by the test itself, and by afterEach if the test fails before.
+    createdCos.push(cosName);
     await cosApi(adminPage, server.domain).createCos(cosName, cosDescription, cosNotes);
 
     await openAdminTab(adminPage, 'classOfService');
@@ -135,6 +153,7 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     const cosNotes = uniquePrefix(testInfo) + ' Autotest Notes';
 
     const api = cosApi(adminPage, server.domain);
+    createdCos.push(cosName);
     await api.createCos(cosName, cosDescription, cosNotes);
     // The server decides the defaults of a new COS (it creates one with Tasks off), so the switches
     // are checked against what it stored.
@@ -159,6 +178,7 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     const cosNotes = uniquePrefix(testInfo) + ' Autotest Notes';
 
     const api = cosApi(adminPage, server.domain);
+    createdCos.push(cosName);
     await api.createCos(cosName, cosDescription, cosNotes);
     const initialCosAttrs = await api.getCosAttributes(cosName.toLocaleLowerCase(), featureSwitchAttributes);
 
@@ -194,16 +214,23 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await expect(pools.generalOptionsTitle, 'General Options header title should be visible').toBeVisible();
   });
 
-  test('ATC05-02-09. Server Pools. Verify Limit server pool toggle should be visible @AdminTests @shallow', async ({adminPage, server}) => {
+  test('ATC05-02-09. Server Pools. Verify Limit server pool toggle should be visible @AdminTests @shallow', async ({adminPage, server}, testInfo) => {
     // The switch is on unless the COS lists pool servers and all of them are disabled
     // (admin console apps/admin-ui-cos/src/views/cos/cos-server-pools/cos-server-pools.tsx, allDisabled).
-    // The default COS lists none, so the switch is on.
-    const pools = await cosApi(adminPage, server.domain).getCosAttributes(defaultCos, ['zimbraMailHostPool']);
-    expect(pools, 'The default COS should not list pool servers').toEqual({});
+    // A COS of its own, with its pool emptied: the server fills a new COS's pool with the mailbox servers, and
+    // the default COS may list some too (a seeded server puts every mailbox server in it).
+    const cosName = (uniquePrefix(testInfo) + ' Autotest COS').toLowerCase();
+    const api = cosApi(adminPage, server.domain);
+    createdCos.push(cosName);
+    await api.createCos(cosName, uniquePrefix(testInfo) + ' Autotest Description', uniquePrefix(testInfo) + ' Autotest Notes');
+    await api.clearMailHostPool(cosName);
+    const pools = await api.getCosAttributes(cosName, ['zimbraMailHostPool']);
+    expect(pools, 'The COS should not list pool servers').toEqual({});
 
     await openAdminTab(adminPage, 'classOfService');
+    await expect(cosList(adminPage).cosListTable, 'COS List page should be opened').toBeVisible();
     const menu = classOfServiceSideMenu(adminPage);
-    await menu.selectCos(defaultCos);
+    await menu.selectCos(cosName);
     await menu.serverPools.click();
 
     await expect(serverPools(adminPage).limitServerPoolSwitch, 'Limit server pool toggle should be on').toBeChecked();

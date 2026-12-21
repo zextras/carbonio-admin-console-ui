@@ -49,13 +49,15 @@ Many workers also need two mailbox limits lifted, which carbonio-k3d does; a k3d
 
 The white-label tests change the theme shared by the whole server and the test domain (dark mode, logos, backgrounds, browser tab title, copyright). They no longer need a second pass with one worker: the `white-label` lock (below) runs them one at a time while the other tests keep running, and each resets the theme and the test user's dark mode (`carbonioPrefDarkMode`) before and after itself.
 
-Each run also runs a step of its own: before the first test, the `setup` project ensures the test domain and accounts exist and deletes the test domains earlier runs left (a run stopped before its `afterEach` hooks keeps the domain it created). It runs whatever `--grep` you pass, so the listed totals are the tests plus 1. Only the domains the tests create, named `<prefix>test-domain.com`, are deleted (`setupEnvironment.ts`), and a domain that cannot be deleted fails the setup; the server's own domains, and its default domain whatever its name, are kept. Deleting the default domain (`carbonio.localhost` on k3d) would make the mailbox health check fail, and Kubernetes would restart the mailbox every few minutes. Both tests that create a domain, ATC02-04-06 and ATC02-06-07, delete it at the end.
+Each run also runs a step of its own: before the first test, the `setup` project ensures the test domain and accounts exist and deletes the test domains earlier runs left (a run stopped before its `afterEach` hooks keeps the domain it created). It runs whatever `--grep` you pass, so the listed totals are the tests plus 1. Only the domains the tests create, named `<prefix>test-domain.com`, are deleted (`setupEnvironment.ts`), and a domain that cannot be deleted fails the setup; the server's own domains, and its default domain whatever its name, are kept. Deleting the default domain (`carbonio.localhost` on k3d) would make the mailbox health check fail, and Kubernetes would restart the mailbox every few minutes. The tests that create domains, ATC02-04-06, ATC02-04-15 and ATC02-06-07, delete them at the end.
+
+The tests may run on a server that holds other data, e.g. one filled by a seeder: more domains, classes of service, a default COS with pool servers. A test does not assume the server is empty: it creates what it checks, or filters to it, and deletes only what it created. The test COSes are named with `autotest`; the COS tests delete each one after the test, and those an interrupted run left before and after the files, never another COS.
 
 ### Parallel tests, groups and locks
 
 `fullyParallel` is on: every test is its own unit, so the tests of one file spread over all the workers. Tests that share state on the server are kept apart in two ways:
 
-- **Files that run in order** in one worker, with `test.describe.configure({mode: 'default'})`: `COSComponent` and `COSListTests` (their `afterAll` deletes every custom COS, so it must run once), `Privacy` and `MTAComponentFirst`.
+- **Files that run in order** in one worker, with `test.describe.configure({mode: 'default'})`: `COSComponent` and `COSListTests` (their `afterAll` deletes the test COSes an interrupted run left, so it must run once), `Privacy` and `MTAComponentFirst`.
 - **Locks**: tests with the same lock never run at the same time, even in different files, while all other tests keep running.
 
 | Lock | Tests | Shared state |
@@ -65,7 +67,7 @@ Each run also runs a step of its own: before the first test, the `setup` project
 | `spam-prefix` | `MTAComponentFirst` | the spam subject prefix |
 | `delegate-users` | `Mailbox Delegation tests` in `DomainsTests`, `AccountDelegatesTests`, ATC02-06-08 in `DomainsDelegatedAdminsTests` | accounts test198, test199 and test197 |
 | `domain-quota` | `Domain Storage Quota tests` in `DomainsTests`, ATC02-02-10 in `DomainsDetailsTests` | the quota of the test domain |
-| `custom-cos` | `COSComponent` and `COSListTests` | the custom COSes, which both files delete |
+| `custom-cos` | `COSComponent` and `COSListTests` | the test COSes, which both files delete |
 | `default-cos-save-to-sent` | ATC05-02-24 in `COSComponent` and ATC02-04-07 in `DomainsTests` | Save to sent in the default COS |
 | `domain-delegation` | ATC02-06-02 and ATC02-06-07 in `DomainsDelegatedAdminsTests` | none: two delegation initialisations at once get each other's reply from the server |
 

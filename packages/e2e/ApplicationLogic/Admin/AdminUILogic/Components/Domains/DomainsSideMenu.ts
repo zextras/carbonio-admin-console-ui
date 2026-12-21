@@ -36,6 +36,12 @@ export function domainsSideMenu(page: Page) {
   const restoreAccountItem = entry(manageGroup, 'Restore Account');
 
   const domainOption = (domain: string) => dropdownContainer.getByRole('option', {name: domain, exact: true});
+  // Shown, disabled, instead of the domains when the search finds more than 20 (MAX_DOMAIN_DISPLAY in
+  // carbonio-admin-console-ui apps/admin-ui-domains/src/views/sidebar/components/domain-search-dropdown.tsx).
+  const manyDomainsHint = dropdownContainer.getByRole('option', {
+    name: 'So many domains! Which one would you like to see? Start typing to filter.',
+    exact: true,
+  });
 
   const typeTheExactDomainNameInput = page.getByRole('combobox', {name: /^(Type the exact domain name|Start typing the domain|I want to see this domain)$/});
 
@@ -74,7 +80,9 @@ export function domainsSideMenu(page: Page) {
     distributionListsItem,
     resourcesItem,
     restoreAccountItem,
+    domainsDropdown: dropdownContainer,
     domainOption,
+    manyDomainsHint,
     typeTheExactDomainNameInput,
     showDomainsButton,
     createNewDomainButton,
