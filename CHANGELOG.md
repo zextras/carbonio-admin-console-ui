@@ -1,3 +1,9 @@
+## [0.43.0](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.42.2...v0.43.0) (2026-12-22)
+
+### Features
+
+* **scripts/seed:** add seeder wrapper delegating to carbonio-admin-seeder ([#1479](https://github.com/zextras/carbonio-admin-console-ui/issues/1479)) ([c211496](https://github.com/zextras/carbonio-admin-console-ui/commit/c2114964538cb18b2a93b0a1006c9864189d0066))
+
 ## [0.42.2](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.42.1...v0.42.2) (2026-12-21)
 
 ### Bug Fixes
