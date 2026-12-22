@@ -10,6 +10,7 @@
 export default {
   branches: [
     { name: 'release/v0.20.x', range: '0.20.x' },
+    { name: 'release/v0.40.x', range: '0.40.x' },
     'main',
   ],
   plugins: [
