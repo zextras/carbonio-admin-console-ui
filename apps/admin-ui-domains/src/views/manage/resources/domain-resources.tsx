@@ -297,7 +297,11 @@ export const DomainResources = () => {
                       <DataTableCustomize />
                     </DataTableToolbar>
                   )}
-                  <DataTableBulkBar actions={bulkActions} onBulkAction={onBulkAction} />
+                  <DataTableBulkBar
+                    actions={bulkActions}
+                    onBulkAction={onBulkAction}
+                    clearSelectionLabel={t('label.deselect_all', 'Deselect all')}
+                  />
                 </div>
                 {filterChips.length > 0 && (
                   <DataTableFilterChips

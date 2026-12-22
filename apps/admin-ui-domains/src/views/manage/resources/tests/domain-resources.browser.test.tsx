@@ -593,6 +593,22 @@ describe('DomainResources (browser)', () => {
       await expect.element(page.getByText('2 resources deleted')).toBeVisible();
     });
 
+    it('clears the selection with Deselect all', async () => {
+      interceptSearchDirectory(() => listResult(BULK_RESOURCES));
+      await setupBrowserTest(<DomainResources />);
+      await expect.element(page.getByText('Company Car')).toBeVisible();
+
+      await selectRows(0, 2);
+      await bulkButton(2, 'Deselect all').click();
+
+      await expect
+        .element(page.getByRole('toolbar', { name: 'Bulk actions, 2 selected' }))
+        .not.toBeInTheDocument();
+      await expect
+        .element(page.getByRole('checkbox', { name: 'Select row' }).nth(0))
+        .not.toBeChecked();
+    });
+
     it('clears the selection when changing page', async () => {
       const calls = interceptSearchDirectory(pagedHandler(pagedResources(15)));
       await setupBrowserTest(<DomainResources />);
