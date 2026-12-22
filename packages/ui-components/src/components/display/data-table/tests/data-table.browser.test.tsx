@@ -958,6 +958,17 @@ describe('DataTable (browser)', () => {
     await expect.element(page.getByText('1 item enabled')).toBeVisible();
   });
 
+  it('keeps the search box name stable while the clear button is shown', async () => {
+    await renderTable(<BulkVariantATable onBulkAction={vi.fn()} />);
+
+    await userEvent.fill(page.getByRole('searchbox', { name: 'Search accounts' }), 'ada');
+
+    await expect.element(page.getByRole('button', { name: 'Clear search' })).toBeVisible();
+    await expect
+      .element(page.getByRole('searchbox', { name: 'Search accounts' }))
+      .toHaveValue('ada');
+  });
+
   it('keeps the toolbar for bulk variant B and confirms danger actions', async () => {
     const onBulkAction = vi.fn();
 

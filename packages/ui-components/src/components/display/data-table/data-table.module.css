@@ -811,6 +811,15 @@
   max-width: 24rem;
 }
 
+/* Fills .searchField so the input keeps its full width; the icon and the clear button stay
+   positioned against .searchField. */
+.searchLabel {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+}
+
 .searchIcon {
   position: absolute;
   left: 0.625rem;
