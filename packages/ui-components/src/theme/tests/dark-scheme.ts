@@ -10,10 +10,10 @@ import { afterEach, beforeEach } from 'vitest';
 /** Computed colours of the dark palette that component tests assert on. */
 export const DARK = {
   onAccent: 'rgb(255, 255, 255)',
-  onStatus: 'rgb(30, 33, 36)',
-  primary: 'rgb(40, 110, 203)',
-  primaryText: 'rgb(127, 176, 245)',
-  text: 'rgb(232, 234, 237)',
+  onStatus: 'rgb(255, 255, 255)',
+  primary: 'rgb(43, 115, 210)',
+  primaryText: 'rgb(80, 152, 250)',
+  text: 'rgb(232, 232, 232)',
 } as const;
 
 /**

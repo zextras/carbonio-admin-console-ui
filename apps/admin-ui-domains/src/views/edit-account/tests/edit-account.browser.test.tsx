@@ -317,15 +317,15 @@ describe('EditAccount (browser)', () => {
 });
 
 /** Dark value of the surface token (--color-gray6-regular). */
-const DARK_SURFACE = 'rgb(30, 33, 36)';
+const DARK_SURFACE = 'rgb(32, 33, 35)';
 
 /** Background actually painted behind an element: its nearest non-transparent ancestor. */
 function paintedSurface(element: Element | null): string {
-  for (let node = element; node; node = node.parentElement) {
-    const background = getComputedStyle(node).backgroundColor;
-    if (background !== 'rgba(0, 0, 0, 0)' && background !== 'transparent') return background;
-  }
-  return 'none';
+  if (!element) return 'none';
+  const background = getComputedStyle(element).backgroundColor;
+  return background === 'rgba(0, 0, 0, 0)' || background === 'transparent'
+    ? paintedSurface(element.parentElement)
+    : background;
 }
 
 describe('EditAccount in dark mode', () => {

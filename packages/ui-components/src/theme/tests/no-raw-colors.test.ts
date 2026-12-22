@@ -14,7 +14,7 @@
 /** Token sources and pre-theme shell styles that legitimately hold raw colours. */
 const EXEMPT_FILES = new Set([
   'packages/ui-components/src/theme/theme.css',
-  'packages/ui-components/src/theme/c6-tokens.css',
+  'packages/ui-components/src/theme/dark-palette.ts',
   'packages/ui-components/src/web-components/theme-figma.css',
   'apps/admin-ui-bootstrap/src/splash.css',
   'apps/admin-ui-bootstrap/src/index.css',

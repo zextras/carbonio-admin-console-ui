@@ -6,9 +6,9 @@ import {test} from '../../fixtures';
 // Key and values of the console's colour-scheme preference
 // (packages/ui-shared/src/color-scheme/color-scheme.ts).
 const STORAGE_KEY = 'carbonio-admin-color-scheme';
-// The header is drawn with --color-gray3-regular: light #e6e9ed, dark #33383d.
+// The header is drawn with --color-gray3-regular: light #e6e9ed, dark #292c2f.
 const LIGHT_HEADER = 'rgb(230, 233, 237)';
-const DARK_HEADER = 'rgb(51, 56, 61)';
+const DARK_HEADER = 'rgb(41, 44, 47)';
 
 // The colour scheme has no accessible state: it is only visible as style.
 function rootColorScheme(page: Page): Promise<string> {

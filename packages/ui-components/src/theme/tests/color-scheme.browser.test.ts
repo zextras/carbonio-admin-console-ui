@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { DsText } from '../../web-components/ds-text';
 
 const WHITE = 'rgb(255, 255, 255)';
-const DARK_SURFACE = 'rgb(30, 33, 36)';
+const DARK_SURFACE = 'rgb(32, 33, 35)';
 
 const META_SELECTOR = 'meta[name="color-scheme"]';
 /** Marks the nodes a test mounts, so cleanup needs no bookkeeping. */
@@ -65,7 +65,7 @@ describe('color scheme', () => {
     expect(rootColorScheme()).toBe('light');
   });
 
-  it('tokens resolve to the C6 dark value under meta dark', () => {
+  it('tokens resolve to the dark value under meta dark', () => {
     setMetaScheme('dark');
     const div = swatch('background: var(--color-gray6-regular)');
     expect(getComputedStyle(div).backgroundColor).toBe(DARK_SURFACE);
@@ -73,23 +73,23 @@ describe('color scheme', () => {
 
   it('ds-text inside shadow DOM follows the scheme', async () => {
     setMetaScheme('dark');
-    expect(await dsTextInnerColor()).toBe('rgb(232, 234, 237)');
+    expect(await dsTextInnerColor()).toBe('rgb(232, 232, 232)');
     setMetaScheme('light');
     expect(await dsTextInnerColor()).toBe('rgb(51, 51, 51)');
   });
 
-  it('on-status flips to dark ink in dark mode', () => {
+  it('on-status stays white in dark mode, like the status fills under it', () => {
     const div = swatch('color: var(--color-on-status-regular)');
     setMetaScheme('light');
     expect(getComputedStyle(div).color).toBe(WHITE);
     setMetaScheme('dark');
-    expect(getComputedStyle(div).color).toBe(DARK_SURFACE);
+    expect(getComputedStyle(div).color).toBe(WHITE);
   });
 
-  it('primary-text uses brand-text in dark mode', () => {
+  it('primary-text is lightened to text contrast in dark mode', () => {
     const div = swatch('color: var(--color-primary-text-regular)');
     setMetaScheme('dark');
-    expect(getComputedStyle(div).color).toBe('rgb(127, 176, 245)');
+    expect(getComputedStyle(div).color).toBe('rgb(80, 152, 250)');
     setMetaScheme('light');
     expect(getComputedStyle(div).color).toBe('rgb(43, 115, 210)');
   });
