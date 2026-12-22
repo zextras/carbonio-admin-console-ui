@@ -11,7 +11,17 @@ import { useTranslation } from 'react-i18next';
 import { getAccountStatusBadgeTone, getStatusDisplay } from '../../../utils/status';
 import { formatLastAccess, type ResourceRow } from './resource-row';
 
-export const RESOURCE_SORTABLE_IDS = new Set(['displayName', 'name']);
+/**
+ * Server field each sortable column sorts by: SearchDirectory sorts one attribute at a time,
+ * and the column ids are not attribute names for type, status and last access.
+ */
+export const RESOURCE_SORT_FIELDS = {
+  displayName: 'displayName',
+  name: 'name',
+  type: 'zimbraCalResType',
+  status: 'zimbraAccountStatus',
+  lastAccess: 'zimbraLastLogonTimestamp',
+} as const;
 
 const RESOURCE_TYPE_LABELS: Record<string, { key: string; defaultValue: string }> = {
   Location: { key: 'label.location', defaultValue: 'Location' },
@@ -94,7 +104,7 @@ export function buildResourceColumns(t: TFunction): Array<DataTableColumnDef<Res
       id: 'type',
       accessorKey: 'type',
       header: t('label.type', 'Type'),
-      enableSorting: false,
+      enableSorting: true,
       meta: { width: '10%' },
       cell: TypeCell,
     },
@@ -102,7 +112,7 @@ export function buildResourceColumns(t: TFunction): Array<DataTableColumnDef<Res
       id: 'status',
       accessorKey: 'status',
       header: t('label.status', 'Status'),
-      enableSorting: false,
+      enableSorting: true,
       meta: { width: '10%' },
       cell: StatusCell,
     },
@@ -110,7 +120,10 @@ export function buildResourceColumns(t: TFunction): Array<DataTableColumnDef<Res
       id: 'lastAccess',
       accessorKey: 'lastLogon',
       header: t('label.last_access', 'Last Access'),
-      enableSorting: false,
+      enableSorting: true,
+      // Most recent first. Without it the first direction depends on the data: TanStack reads it
+      // from the first row with a value, and resources that never logged in have none.
+      sortDescFirst: true,
       meta: { width: '14%' },
       cell: LastAccessCell,
     },

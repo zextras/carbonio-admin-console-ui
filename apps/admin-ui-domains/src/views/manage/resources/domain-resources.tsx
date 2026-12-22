@@ -46,7 +46,7 @@ import { type ResourceEntry, useCalResourceList } from '../../../services/use-ca
 import { EditAccount } from '../../edit-account/edit-account';
 import { CreateResource } from './create-resource';
 import styles from './domain-resources.module.css';
-import { buildResourceColumns, RESOURCE_SORTABLE_IDS } from './resource-columns';
+import { buildResourceColumns, RESOURCE_SORT_FIELDS } from './resource-columns';
 import { ResourceDeleteDialog } from './resource-delete-dialog';
 import { type ResourceRow, toResourceRow } from './resource-row';
 import { useResourceBulkActions } from './use-resource-bulk-actions';
@@ -68,12 +68,17 @@ const TYPE_OPTIONS = [
   { value: 'Equipment', labelKey: 'label.equipment', labelDefault: 'Equipment' },
 ] as const;
 
+/** The server field a column sorts by; a column that cannot sort falls back to the default one. */
+function sortField(columnId: string): string {
+  return RESOURCE_SORT_FIELDS[columnId as keyof typeof RESOURCE_SORT_FIELDS] ?? RESOURCE_SORT_FIELDS.displayName;
+}
+
 function sortingToParams(sorting: ResourceSortState): {
   sortBy: string;
   sortOrder: typeof ASC | typeof DESC;
 } {
-  const entry = sorting.find((item) => RESOURCE_SORTABLE_IDS.has(item.id)) ?? DISPLAY_NAME_SORT[0];
-  return { sortBy: entry.id, sortOrder: entry.desc ? DESC : ASC };
+  const entry = sorting.find((item) => item.id in RESOURCE_SORT_FIELDS) ?? DISPLAY_NAME_SORT[0];
+  return { sortBy: sortField(entry.id), sortOrder: entry.desc ? DESC : ASC };
 }
 
 function toRows(entries: Array<ResourceEntry> | undefined): Array<ResourceRow> {
@@ -164,7 +169,7 @@ export const DomainResources = () => {
   ): void {
     setSorting((prev) => {
       const next = typeof updater === 'function' ? updater(prev) : updater;
-      const sortableOnly = next.filter((entry) => RESOURCE_SORTABLE_IDS.has(entry.id)).slice(0, 1);
+      const sortableOnly = next.filter((entry) => entry.id in RESOURCE_SORT_FIELDS).slice(0, 1);
       return sortableOnly.length > 0 ? sortableOnly : DISPLAY_NAME_SORT;
     });
   }

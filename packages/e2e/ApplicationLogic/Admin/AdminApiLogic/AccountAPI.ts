@@ -171,12 +171,17 @@ export function accountApi(page: Page, domain: string) {
   }
 
   // Creates a Location resource, active, as the Create Resource wizard does; returns its id.
-  async function createCalendarResource(email: string, displayName: string): Promise<string> {
+  // type is a zimbraCalResType; the Create Resource wizard defaults to a Location.
+  async function createCalendarResource(
+    email: string,
+    displayName: string,
+    type: 'Location' | 'Equipment' = 'Location',
+  ): Promise<string> {
     const body = await soapRequest('CreateCalendarResourceRequest', {
       name: email,
       a: [
         {n: 'displayName', _content: displayName},
-        {n: 'zimbraCalResType', _content: 'Location'},
+        {n: 'zimbraCalResType', _content: type},
       ],
     });
     const id: string | undefined = body.CreateCalendarResourceResponse?.calresource?.[0]?.id;

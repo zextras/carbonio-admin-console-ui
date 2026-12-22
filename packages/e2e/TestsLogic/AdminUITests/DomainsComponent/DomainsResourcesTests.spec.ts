@@ -13,6 +13,7 @@ type SeededResource = { name: string; email: string };
 type SeededResources = {
   // Shared by the names and emails of both resources: searching it lists exactly these two.
   prefix: string;
+  // first is a Location, second a Equipment: sorting by type lists second first.
   first: SeededResource;
   second: SeededResource;
 };
@@ -38,9 +39,10 @@ const test = base.extend<{ resources: SeededResources }>({
     const first = seededResource(prefix, 'a', server.domain);
     const second = seededResource(prefix, 'b', server.domain);
     const api = accountApi(adminPage, server.domain);
-    await Promise.all(
-      [first, second].map(({ email, name }) => api.createCalendarResource(email, name)),
-    );
+    await Promise.all([
+      api.createCalendarResource(first.email, first.name),
+      api.createCalendarResource(second.email, second.name, 'Equipment'),
+    ]);
     await use({ prefix, first, second });
     const ids = await Promise.all(
       [first, second].map(({ email }) => api.getCalendarResourceId(email)),
@@ -300,5 +302,27 @@ test.describe('Admin. Domains. Resources list tests.', () => {
     await expect(list.selectRowCheckbox(second.email), 'The clicked resource should be selected').toBeChecked();
     await expect(list.bulkToolbar(2), 'Both resources should be selected').toBeVisible();
     await expect(list.resourceEditor(second.email), 'The editor should not open').toBeHidden();
+  });
+
+  test('ATC02-09-18. Sort by the Type column. Equipment should be listed before Location, then after it', async ({
+    adminPage,
+    resources,
+  }) => {
+    const list = domainsResourcesList(adminPage);
+    const { first, second } = resources;
+    await list.searchInput.fill(resources.prefix);
+    await expect(list.resourceRow(resources.prefix), 'Both seeded resources should be listed').toHaveCount(2);
+
+    await list.columnHeader('Type').click();
+
+    await expect
+      .poll(() => list.rowOrder(), 'Equipment should sort before Location')
+      .toEqual([expect.stringContaining(second.email), expect.stringContaining(first.email)]);
+
+    await list.columnHeader('Type').click();
+
+    await expect
+      .poll(() => list.rowOrder(), 'Sorting the other way lists Location first')
+      .toEqual([expect.stringContaining(first.email), expect.stringContaining(second.email)]);
   });
 });

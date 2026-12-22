@@ -110,6 +110,9 @@ type SearchDirectoryParams = {
   limit?: number;
   types?: string;
   domain?: string;
+  // Sent as 1 for an ascending sort and omitted for a descending one.
+  sortBy?: string;
+  sortAscending?: number;
 };
 
 type SearchDirectoryResult = {
@@ -465,6 +468,39 @@ describe('DomainResources (browser)', () => {
       await page.getByText('Conference Room A').click();
 
       await expectResourceEditorOpen();
+    });
+  });
+
+  describe('Sorting', () => {
+    // The sort the view asked the server for, in order: [field, '1' ascending or '0' descending].
+    function requestedSorts(calls: Array<SearchDirectoryParams>): Array<[string, string]> {
+      return calls
+        .filter((call) => call.sortBy !== undefined)
+        .map((call) => [call.sortBy ?? '', call.sortAscending === 1 ? '1' : '0']);
+    }
+
+    // [header, server field, direction of the first click]: text columns start ascending, Last
+    // Access starts from the most recent.
+    it.each([
+      ['Type', 'zimbraCalResType', '1'],
+      ['Status', 'zimbraAccountStatus', '1'],
+      ['Last Access', 'zimbraLastLogonTimestamp', '0'],
+    ])('sorts by the %s column on the server field %s', async (header, field, firstDirection) => {
+      const sortCalls = interceptSearchDirectory(() => listResult(BULK_RESOURCES));
+      await setupBrowserTest(<DomainResources />);
+      await expect.element(page.getByText('Company Car')).toBeVisible();
+
+      await page.getByRole('button', { name: header, exact: true }).click();
+
+      await expect
+        .poll(() => requestedSorts(sortCalls).at(-1))
+        .toEqual([field, firstDirection]);
+
+      await page.getByRole('button', { name: header, exact: true }).click();
+
+      await expect
+        .poll(() => requestedSorts(sortCalls).at(-1))
+        .toEqual([field, firstDirection === '1' ? '0' : '1']);
     });
   });
 

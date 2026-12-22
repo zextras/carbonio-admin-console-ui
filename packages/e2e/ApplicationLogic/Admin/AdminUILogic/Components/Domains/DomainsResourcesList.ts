@@ -27,6 +27,19 @@ export function domainsResourcesList(page: Page) {
   // The editor a row click opens: a dialog named by the resource's email.
   const resourceEditor = (email: string) => page.getByRole('dialog', {name: email, exact: true});
 
+  // A sortable column header: the column header cell holds a button named after the column.
+  const columnHeader = (name: string) =>
+    tableContainer
+      .getByRole('columnheader', {name, exact: true})
+      .getByRole('button', {name, exact: true});
+
+  // The emails of the listed rows, top to bottom: the order the list is sorted in.
+  const rowOrder = () =>
+    tableContainer
+      .getByRole('row')
+      .allTextContents()
+      .then((texts) => texts.filter((text) => text.includes('@')));
+
   return {
     tableContainer,
     createResourceButton,
@@ -39,5 +52,7 @@ export function domainsResourcesList(page: Page) {
     undoButton,
     bulkConfirmButton,
     resourceEditor,
+    columnHeader,
+    rowOrder,
   };
 }
