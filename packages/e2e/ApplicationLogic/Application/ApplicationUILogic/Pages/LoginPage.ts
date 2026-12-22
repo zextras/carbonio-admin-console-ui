@@ -1,4 +1,4 @@
-import type {Browser, Page} from '@playwright/test';
+import type {Page} from '@playwright/test';
 
 export function loginPage(page: Page) {
   // No accessible name in shell: the login page and its form have no landmark or name (the test reads the page background).
@@ -15,10 +15,4 @@ export function loginPage(page: Page) {
     formText,
     formLogo,
   };
-}
-
-export async function openEndUserLoginPage(browser: Browser): Promise<Page> {
-  const page = await browser.newPage();
-  await page.goto('/');
-  return page;
 }

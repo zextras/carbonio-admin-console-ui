@@ -5,16 +5,13 @@ export function privacy(page: Page) {
 
   const saveButton = page.getByRole('button', {name: 'Save', exact: true});
 
-  // A switch matches only while it is in the given state, so the spec can wait for that state.
-  const enabledSwitch = (toggleName: string) => page.getByRole('switch', {name: toggleName, exact: true, checked: true});
-  const disabledSwitch = (toggleName: string) => page.getByRole('switch', {name: toggleName, exact: true, checked: false});
-  const toggleSwitch = (toggleName: string) => page.getByRole('switch', {name: toggleName, exact: true});
+  // With `checked`, the switch matches only while it is in that state, so the spec can wait for the state.
+  const toggleSwitch = (toggleName: string, checked?: boolean) =>
+    page.getByRole('switch', {name: toggleName, exact: true, checked});
 
   return {
     title,
     saveButton,
-    enabledSwitch,
-    disabledSwitch,
     toggleSwitch,
   };
 }

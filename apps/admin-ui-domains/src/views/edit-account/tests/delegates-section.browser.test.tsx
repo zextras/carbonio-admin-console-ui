@@ -52,7 +52,6 @@ function setupTest(contextOverrides: Record<string, unknown> = {}): void {
 			}}
 			contextOverrides={{
 				identitiesList: IDENTITIES,
-				folderList: [],
 				refetchGrants: vi.fn(),
 				...contextOverrides,
 			}}
@@ -109,15 +108,27 @@ describe('EditAccountDelegatesSection (browser)', () => {
 	it('advanced view shows the delegates table and opens the add-delegate wizard', async () => {
 		setupTest();
 
-		// label is inverted in the original UI: the simplified view shows
-		// "Switch to Simplified View" and clicking it opens the advanced view
-		await page.getByText('Switch to Simplified View').click();
+		await page.getByRole('button', { name: 'Switch to Advanced View' }).click();
 
 		await expect.element(page.getByText('DELEGATES')).toBeVisible();
 		await expect.element(page.getByText('Sharing Options')).toBeVisible();
 
 		await page.getByRole('button', { name: 'ADD NEW' }).click();
 		await expect.element(page.getByText('SELECT MODE')).toBeVisible();
+	});
+
+	it('each view links to the other one by its name', async () => {
+		setupTest();
+		const accountsInput = page.getByPlaceholder(/start typing an account/i);
+
+		await expect.element(accountsInput).toBeVisible();
+		await page.getByRole('button', { name: 'Switch to Advanced View' }).click();
+		await expect.element(page.getByRole('button', { name: 'ADD NEW' })).toBeVisible();
+		await expect.element(accountsInput).not.toBeInTheDocument();
+
+		await page.getByRole('button', { name: 'Switch to Simplified View' }).click();
+		await expect.element(accountsInput).toBeVisible();
+		await expect.element(page.getByRole('button', { name: 'ADD NEW' })).not.toBeInTheDocument();
 	});
 });
 
@@ -130,28 +141,43 @@ describe('EditAccountDelegatesSection advanced table (browser)', () => {
 	it('shows the empty state when there are no delegates', async () => {
 		setupTest({ identitiesList: [] });
 
-		await page.getByText('Switch to Simplified View').click();
+		await page.getByRole('button', { name: 'Switch to Advanced View' }).click();
 
 		await expect.element(page.getByText('This list is empty.')).toBeVisible();
 	});
 
-	it('keeps REMOVE disabled until a delegate row is selected', async () => {
+	it('keeps REMOVE and EDIT disabled until a delegate row is selected', async () => {
 		setupTest();
 
-		await page.getByText('Switch to Simplified View').click();
+		await page.getByRole('button', { name: 'Switch to Advanced View' }).click();
 
 		const removeButton = page.getByRole('button', { name: 'REMOVE' });
+		const editButton = page.getByRole('button', { name: 'EDIT' });
 		await expect.element(removeButton).toBeDisabled();
+		await expect.element(editButton).toBeDisabled();
 
 		await page.getByText('writer@example.com').click();
 		await expect.element(removeButton).toBeEnabled();
+		await expect.element(editButton).toBeEnabled();
+	});
+
+	it('clears the selection once the selected delegate is removed', async () => {
+		setupTest();
+
+		await page.getByRole('button', { name: 'Switch to Advanced View' }).click();
+		await page.getByText('writer@example.com').click();
+		await page.getByRole('button', { name: 'REMOVE' }).click();
+
+		await expect.element(page.getByText(/rights deleted successfully/i)).toBeVisible();
+		await expect.element(page.getByRole('button', { name: 'REMOVE' })).toBeDisabled();
+		await expect.element(page.getByRole('button', { name: 'EDIT' })).toBeDisabled();
 	});
 
 	it('removes a selected folder delegate with a folder revoke batch and a snackbar', async () => {
 		const refetchGrants = vi.fn();
 		setupTest({ refetchGrants });
 
-		await page.getByText('Switch to Simplified View').click();
+		await page.getByRole('button', { name: 'Switch to Advanced View' }).click();
 		await page.getByText('writer@example.com').click();
 		await page.getByRole('button', { name: 'REMOVE' }).click();
 
@@ -164,10 +190,10 @@ describe('EditAccountDelegatesSection advanced table (browser)', () => {
 		expect(refetchGrants).toHaveBeenCalled();
 	});
 
-	it('EDIT opens the wizard prefilled and re-grants the right after revoking it', async () => {
+	it('EDIT opens the wizard prefilled and saving it unchanged sends nothing', async () => {
 		setupTest();
 
-		await page.getByText('Switch to Simplified View').click();
+		await page.getByRole('button', { name: 'Switch to Advanced View' }).click();
 		await page.getByText('sender@example.com').click();
 		await page.getByRole('button', { name: 'EDIT' }).click();
 
@@ -188,15 +214,74 @@ describe('EditAccountDelegatesSection advanced table (browser)', () => {
 
 		await page.getByRole('button', { name: 'ADD', exact: true }).click();
 
-		await vi.waitFor(() => expect(mockBatchService.mock.calls).toHaveLength(2));
-		const revokeBatch = mockBatchService.mock.calls[0][0];
-		expect(revokeBatch.RevokeRightRequest).toHaveLength(1);
-		expect(revokeBatch.RevokeRightRequest[0].right._content).toBe('sendAs');
-		const grantBatch = mockBatchService.mock.calls[1][0];
-		expect(grantBatch.GrantRightRequest).toHaveLength(1);
-		expect(grantBatch.GrantRightRequest[0].grantee._content).toBe('sender@example.com');
-		expect(grantBatch.GrantRightRequest[0].right._content).toBe('sendAs');
 		await expect.element(page.getByText(/updated successfully/i)).toBeVisible();
+		await expect.element(page.getByText('Add user on Delegates List')).not.toBeInTheDocument();
+		expect(mockBatchService).not.toHaveBeenCalled();
+	});
+
+	it('EDIT sends one batch that swaps only the send right that changed', async () => {
+		setupTest();
+
+		await page.getByRole('button', { name: 'Switch to Advanced View' }).click();
+		await page.getByText('sender@example.com').click();
+		await page.getByRole('button', { name: 'EDIT' }).click();
+		await page.getByRole('button', { name: 'NEXT' }).click();
+		await page.getByRole('radio', { name: /recipients will see the sender/i }).click();
+		await page.getByRole('button', { name: 'NEXT' }).click();
+		await page.getByRole('button', { name: 'ADD', exact: true }).click();
+
+		await expect.element(page.getByText(/updated successfully/i)).toBeVisible();
+		expect(mockBatchService).toHaveBeenCalledTimes(1);
+		const batch = mockBatchService.mock.calls[0][0];
+		expect(batch.RevokeRightRequest).toHaveLength(1);
+		expect(batch.RevokeRightRequest[0].right._content).toBe('sendAs');
+		expect(batch.GrantRightRequest).toHaveLength(1);
+		expect(batch.GrantRightRequest[0].grantee._content).toBe('sender@example.com');
+		expect(batch.GrantRightRequest[0].right._content).toBe('sendOnBehalfOf');
+		expect(batch.FolderActionRequest).toHaveLength(0);
+	});
+
+	it('keeps the wizard open and shows the error when saving a delegate fails', async () => {
+		mockBatchService.mockResolvedValue({ Fault: [{ Reason: { Text: 'no such grant' } }] });
+		setupTest();
+
+		await page.getByRole('button', { name: 'Switch to Advanced View' }).click();
+		await page.getByText('sender@example.com').click();
+		await page.getByRole('button', { name: 'EDIT' }).click();
+		await page.getByRole('button', { name: 'NEXT' }).click();
+		await page.getByRole('radio', { name: /recipients will see the sender/i }).click();
+		await page.getByRole('button', { name: 'NEXT' }).click();
+		await page.getByRole('button', { name: 'ADD', exact: true }).click();
+
+		await expect.element(page.getByText('no such grant')).toBeVisible();
+		await expect.element(page.getByText(/updated successfully/i)).not.toBeInTheDocument();
+		await expect.element(page.getByText('Add user on Delegates List')).toBeVisible();
+	});
+
+	it('keeps the selection and shows the error when removing a delegate fails', async () => {
+		mockBatchService.mockResolvedValue({ Fault: [{ Reason: { Text: 'no such grant' } }] });
+		setupTest();
+
+		await page.getByRole('button', { name: 'Switch to Advanced View' }).click();
+		await page.getByText('writer@example.com').click();
+		await page.getByRole('button', { name: 'REMOVE' }).click();
+
+		await expect.element(page.getByText('no such grant')).toBeVisible();
+		await expect.element(page.getByText(/deleted successfully/i)).not.toBeInTheDocument();
+		await expect.element(page.getByRole('button', { name: 'REMOVE' })).toBeEnabled();
+	});
+
+	it('EDIT leaves the loaded delegates as they are until the changes are saved', async () => {
+		const identities = structuredClone(IDENTITIES);
+		setupTest({ identitiesList: identities });
+
+		await page.getByRole('button', { name: 'Switch to Advanced View' }).click();
+		await page.getByText('writer@example.com').click();
+		await page.getByRole('button', { name: 'EDIT' }).click();
+		await expect.element(page.getByText('Add user on Delegates List')).toBeVisible();
+		await page.getByRole('button', { name: 'CANCEL' }).click();
+
+		expect(identities).toEqual(IDENTITIES);
 	});
 
 	it('completes the add-delegate wizard granting the chosen sending option', async () => {
@@ -206,7 +291,7 @@ describe('EditAccountDelegatesSection advanced table (browser)', () => {
 		});
 		setupTest({ refetchGrants });
 
-		await page.getByText('Switch to Simplified View').click();
+		await page.getByRole('button', { name: 'Switch to Advanced View' }).click();
 		await page.getByRole('button', { name: 'ADD NEW' }).click();
 		await expect.element(page.getByText('SELECT MODE')).toBeVisible();
 
@@ -248,11 +333,79 @@ describe('EditAccountDelegatesSection advanced table (browser)', () => {
 		expect(refetchGrants).toHaveBeenCalled();
 	});
 
+	it('keeps NEXT disabled until a delegate is picked', async () => {
+		mockAccountListDirectory.mockResolvedValue({
+			account: [{ id: 'g-9', name: 'newbie@example.com' }],
+		});
+		setupTest();
+
+		await page.getByRole('button', { name: 'Switch to Advanced View' }).click();
+		await page.getByRole('button', { name: 'ADD NEW' }).click();
+		const nextButton = page.getByRole('button', { name: 'NEXT' });
+		await expect.element(nextButton).toBeDisabled();
+
+		await page.getByRole('combobox', { name: /search here for an account/i }).fill('new');
+		const suggestion = page.getByText('newbie@example.com');
+		await vi.waitFor(() => expect.element(suggestion).toBeVisible(), { timeout: 8_000 });
+		await suggestion.click();
+		await expect.element(nextButton).toBeEnabled();
+	});
+
+	it('keeps NEXT disabled until a sending mode is chosen for a send option', async () => {
+		setupTest();
+
+		await page.getByRole('button', { name: 'Switch to Advanced View' }).click();
+		await page.getByText('writer@example.com').click();
+		await page.getByRole('button', { name: 'EDIT' }).click();
+		await page.getByRole('button', { name: 'NEXT' }).click();
+		await page.getByText('What rights will the delegate have?').click();
+		await page.getByText('Send Mails only (no rights to read folders)').click();
+
+		const nextButton = page.getByRole('button', { name: 'NEXT' });
+		await expect.element(nextButton).toBeDisabled();
+		await page.getByRole('radio', { name: /send as \(recipients will display/i }).click();
+		await expect.element(nextButton).toBeEnabled();
+	});
+
+	it('shares all folders when a read option is chosen', async () => {
+		setupTest();
+
+		await page.getByRole('button', { name: 'Switch to Advanced View' }).click();
+		await page.getByText('sender@example.com').click();
+		await page.getByRole('button', { name: 'EDIT' }).click();
+		await page.getByRole('button', { name: 'NEXT' }).click();
+		await page.getByText('What rights will the delegate have?').click();
+		await page.getByText('Read Mails only (no rights to send mails)').click();
+
+		await expect
+			.element(page.getByRole('group', { name: 'Shared folders' }).getByRole('definition'))
+			.toHaveTextContent('All Folders ( it includes also folders that will be created later on)');
+		await expect.element(page.getByRole('button', { name: 'NEXT' })).toBeEnabled();
+	});
+
+	it('disables ADD while the delegate is being saved', async () => {
+		mockBatchService.mockReturnValue(new Promise(() => {}));
+		setupTest();
+
+		await page.getByRole('button', { name: 'Switch to Advanced View' }).click();
+		await page.getByText('sender@example.com').click();
+		await page.getByRole('button', { name: 'EDIT' }).click();
+		await page.getByRole('button', { name: 'NEXT' }).click();
+		await page.getByRole('radio', { name: /recipients will see the sender/i }).click();
+		await page.getByRole('button', { name: 'NEXT' }).click();
+		const addButton = page.getByRole('button', { name: 'ADD', exact: true });
+		await addButton.click();
+
+		await vi.waitFor(() => expect(mockBatchService).toHaveBeenCalled());
+		await expect.element(addButton).toBeDisabled();
+	});
+
 	it('CANCEL closes the wizard and BACK returns to the previous step', async () => {
 		setupTest();
 
-		await page.getByText('Switch to Simplified View').click();
-		await page.getByRole('button', { name: 'ADD NEW' }).click();
+		await page.getByRole('button', { name: 'Switch to Advanced View' }).click();
+		await page.getByText('sender@example.com').click();
+		await page.getByRole('button', { name: 'EDIT' }).click();
 		await expect.element(page.getByText('SELECT MODE')).toBeVisible();
 
 		await page.getByRole('button', { name: 'NEXT' }).click();
@@ -314,9 +467,65 @@ describe('EditAccountDelegatesSection simplified rights actions (browser)', () =
 		expect(batch.GrantRightRequest).toHaveLength(1);
 		expect(batch.GrantRightRequest[0].right._content).toBe('sendAs');
 		expect(batch.GrantRightRequest[0].grantee._content).toBe('newbie@example.com');
-		expect(batch.RevokeRightRequest).toHaveLength(1);
-		expect(batch.RevokeRightRequest[0].right._content).toBe('sendOnBehalfOf');
+		// newbie has no Send on Behalf of right to revoke
+		expect(batch.RevokeRightRequest).toHaveLength(0);
 		expect(batch.FolderActionRequest).toHaveLength(0);
+		await expect.element(page.getByText(/created successfully/i)).toBeVisible();
+		await expect.element(addButton).toBeDisabled();
+	});
+
+	it('keeps the selection and shows the error when adding the rights fails', async () => {
+		mockBatchService.mockResolvedValue({ Fault: [{ Reason: { Text: 'permission denied' } }] });
+		mockAccountListDirectory.mockResolvedValue({
+			account: [{ id: 'a-9', name: 'newbie@example.com' }],
+		});
+		setupTest();
+
+		const chipInput = page.getByPlaceholder(/start typing an account/i);
+		await userEvent.type(chipInput, 'newbie');
+		const suggestion = page.getByText('newbie@example.com');
+		await vi.waitFor(() => expect.element(suggestion).toBeVisible(), { timeout: 8_000 });
+		await suggestion.click();
+		await page.getByText('Send', { exact: true }).click();
+		const addButton = page.getByRole('button', {
+			name: /add the account \/ group with selected rights/i,
+		});
+		await addButton.click();
+
+		await expect.element(page.getByText('permission denied')).toBeVisible();
+		await expect.element(page.getByText(/created successfully/i)).not.toBeInTheDocument();
+		await expect.element(addButton).toBeEnabled();
+	});
+
+	it('shows the error and no success message when removing a right fails', async () => {
+		mockBatchService.mockResolvedValue({ Fault: [{ Reason: { Text: 'permission denied' } }] });
+		setupTest();
+
+		await page.getByText('sender@example.com').click();
+		await page.getByRole('button', { name: 'REMOVE' }).nth(2).click();
+
+		await expect.element(page.getByText('permission denied')).toBeVisible();
+		await expect.element(page.getByText(/deleted successfully/i)).not.toBeInTheDocument();
+	});
+
+	it('disables the add-rights button while the rights are being added', async () => {
+		mockBatchService.mockReturnValue(new Promise(() => {}));
+		mockAccountListDirectory.mockResolvedValue({
+			account: [{ id: 'a-9', name: 'newbie@example.com' }],
+		});
+		setupTest();
+
+		await userEvent.type(page.getByPlaceholder(/start typing an account/i), 'newbie');
+		const suggestion = page.getByText('newbie@example.com');
+		await vi.waitFor(() => expect.element(suggestion).toBeVisible(), { timeout: 8_000 });
+		await suggestion.click();
+		await page.getByText('Send', { exact: true }).click();
+		const addButton = page.getByRole('button', {
+			name: /add the account \/ group with selected rights/i,
+		});
+		await addButton.click();
+
+		await vi.waitFor(() => expect(mockBatchService).toHaveBeenCalled());
 		await expect.element(addButton).toBeDisabled();
 	});
 

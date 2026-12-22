@@ -54,6 +54,8 @@ export const ActivationTokenSection = ({ onMenuOptionSelect }: ActivationTokenSe
   const [open, setOpen] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
   const contentId = useId();
+  const menuButtonId = useId();
+  const menuId = useId();
   const [showToken, setShowToken] = useState(false);
   const [changeTokenModalOpen, setChangeTokenModalOpen] = useState(false);
   const [deactivateModalOpen, setDeactivateModalOpen] = useState(false);
@@ -169,13 +171,22 @@ export const ActivationTokenSection = ({ onMenuOptionSelect }: ActivationTokenSe
                   ? `${styles.menuTriggerButton} ${styles.menuTriggerButtonOpen}`
                   : styles.menuTriggerButton
               }
+              id={menuButtonId}
               aria-label={t('label.moreOptions', 'More options')}
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              aria-controls={menuOpen ? menuId : undefined}
               onClick={(): void => setMenuOpen((prev) => !prev)}
             >
               <ds-icon icon="MoreVertical" size="1.5rem" />
             </button>
             {menuOpen && (
-              <div role="menu" className={styles.activationMenuList}>
+              <div
+                id={menuId}
+                role="menu"
+                aria-labelledby={menuButtonId}
+                className={styles.activationMenuList}
+              >
                 <button
                   type="button"
                   role="menuitem"

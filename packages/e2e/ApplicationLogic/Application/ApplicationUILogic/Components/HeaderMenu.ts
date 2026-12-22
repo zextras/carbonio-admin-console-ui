@@ -1,4 +1,4 @@
-import type {Locator, Page} from '@playwright/test';
+import {expect, type Locator, type Page} from '@playwright/test';
 import {appLocators} from '../Pages/BaseApplicationPage';
 
 export function headerMenu(page: Page) {
@@ -16,21 +16,10 @@ export function headerMenu(page: Page) {
   // No accessible name in shell: the logo container has no name.
   const mainLogo = mainContainer.locator('[data-testid="HeaderMainLogoContainer"]');
 
-  async function openNewItemMenu(option: Locator, item?: Locator) {
-    if (!(await dropdownContainer.isVisible())) {
-      await newItemMenuButton.click();
-    }
-    await dropdownContainer.waitFor({state: 'visible'});
-    await option.waitFor({state: 'visible'});
-    await option.hover();
-    if (item) {
-      await item.waitFor({state: 'visible'});
-      await item.click();
-      // No accessible name in shell: the new-item modal has no dialog role; the first one is the one just opened.
-      await page.locator(appLocators.modalWindowLocator).first().waitFor({state: 'visible'});
-      await dropdownContainer.waitFor({state: 'hidden', timeout: 5000}).catch(() => {});
-      return;
-    }
+  async function openNewItemMenu(option: Locator) {
+    await expect(dropdownContainer, 'The New menu should start closed').toBeHidden();
+    await newItemMenuButton.click();
+    await expect(option, 'The New menu should be open').toBeVisible();
     await option.click();
   }
 

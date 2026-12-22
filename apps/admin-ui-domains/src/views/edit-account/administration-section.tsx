@@ -4,10 +4,11 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSelector } from '@tanstack/react-store';
-import { Container, Row, Switch } from '@zextras/ui-components';
+import { Container, Row, Switch, useSnackbar } from '@zextras/ui-components';
 import { useIsAdvanced, useUserSettings } from '@zextras/ui-shared';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { TRUE } from '../../constants';
@@ -42,7 +43,48 @@ export const EditAccountAdministrationSection = () => {
     queryKey: globalLoginAsEnabledQueryKey,
     queryFn: getGlobalLoginAsEnabled,
     enabled: isAdvanced && isGlobalAdmin,
+    refetchOnMount: 'always',
   });
+  const queryClient = useQueryClient();
+  const createSnackbar = useSnackbar();
+  const [isCheckingLoginAs, setIsCheckingLoginAs] = useState(false);
+
+  function handleLoginAsCheck(isEnabled: boolean): void {
+    if (isEnabled) {
+      toggleAccountValue('loginAs', true, false);
+      return;
+    }
+    createSnackbar({
+      severity: 'warning',
+      label: t(
+        'account_details.login_as_user_disabled_globally',
+        '"Login as user" has been disabled globally',
+      ),
+    });
+  }
+
+  function handleLoginAsCheckError(error: unknown): void {
+    createSnackbar({
+      severity: 'error',
+      label:
+        error instanceof Error && error.message
+          ? error.message
+          : t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
+    });
+  }
+
+  function onLoginAsToggle(): void {
+    setIsCheckingLoginAs(true);
+    queryClient
+      .query({
+        queryKey: globalLoginAsEnabledQueryKey,
+        queryFn: getGlobalLoginAsEnabled,
+        staleTime: 0,
+      })
+      .then(handleLoginAsCheck)
+      .catch(handleLoginAsCheckError)
+      .finally(() => setIsCheckingLoginAs(false));
+  }
 
   const showDelegatedRights =
     isAdvanced &&
@@ -118,9 +160,9 @@ export const EditAccountAdministrationSection = () => {
           <Row width="100%" padding={{ top: 'large', left: 'large' }} mainAlignment="flex-start">
             <Row width="40%" mainAlignment="flex-start">
               <Switch
-                disabled={isSaving || accountDetail.loginAs === undefined}
+                disabled={isSaving || isCheckingLoginAs || accountDetail.loginAs === undefined}
                 value={accountDetail.loginAs === true}
-                onClick={(): void => toggleAccountValue('loginAs', true, false)}
+                onClick={onLoginAsToggle}
                 label={t('account_details.show_login_as_user', 'Show "Login as user"')}
               />
             </Row>

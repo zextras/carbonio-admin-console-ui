@@ -6,6 +6,7 @@ import {domainsResourcesList} from '../../../ApplicationLogic/Admin/AdminUILogic
 import {domainsSideMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsSideMenu';
 import {createResourceModal} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Modals/CreateResourceModal';
 import {test as base} from '../../fixtures';
+import {uniquePrefix} from '../../uniquePrefix';
 
 const test = base.extend({
   adminPage: async ({adminPage, server}, use) => {
@@ -21,8 +22,8 @@ test.describe('Admin. Domains. Resources tests. @AdminTests', () => {
   let resourceName: string;
   let resourceEmail: string;
 
-  test.beforeEach(({server}) => {
-    resourceName = 'res' + Date.now().toString().slice(-6);
+  test.beforeEach(({server}, testInfo) => {
+    resourceName = 'res' + uniquePrefix(testInfo);
     resourceEmail = `${resourceName}@${server.domain}`;
   });
 
@@ -58,8 +59,9 @@ test.describe('Admin. Domains. Resources tests. @AdminTests', () => {
   }) => {
     await domainsResourcesList(adminPage).createResourceButton.click();
     const modal = createResourceModal(adminPage);
+    await expect(modal.title, 'Create Resource modal should be open').toBeVisible();
     await modal.cancelButton.click();
-    await expect(modal.title, 'Create Resource modal should not be visible').not.toBeVisible();
+    await expect(modal.title, 'Create Resource modal should not be visible').toBeHidden();
   });
 
   test('ATC02-09-05. Click Close in Create Resource modal. Create Resource modal should not be visible @AdminTests @shallow', async ({
@@ -67,13 +69,13 @@ test.describe('Admin. Domains. Resources tests. @AdminTests', () => {
   }) => {
     await domainsResourcesList(adminPage).createResourceButton.click();
     const modal = createResourceModal(adminPage);
+    await expect(modal.title, 'Create Resource modal should be open').toBeVisible();
     await modal.closeButton.click();
-    await expect(modal.title, 'Create Resource modal should not be visible').not.toBeVisible();
+    await expect(modal.title, 'Create Resource modal should not be visible').toBeHidden();
   });
 
   test('ATC02-09-06. Create a resource. The resource should be visible in the Resources table @AdminTests', async ({
     adminPage,
-    server,
   }) => {
     const list = domainsResourcesList(adminPage);
     await list.createResourceButton.click();
@@ -84,8 +86,6 @@ test.describe('Admin. Domains. Resources tests. @AdminTests', () => {
     await modal.nextButton.click();
     await modal.createButton.click();
     await expect(list.resourceRow(resourceEmail), 'Resource should be visible in the Resources table').toBeVisible();
-    const id = await accountApi(adminPage, server.domain).getCalendarResourceId(resourceEmail);
-    await deleteAdminApi(adminPage, server).deleteCalendarResource(id);
   });
 
   test('ATC02-09-07. Open Create Resource modal. Details, Sharing and Create tabs should be visible @AdminTests @shallow', async ({

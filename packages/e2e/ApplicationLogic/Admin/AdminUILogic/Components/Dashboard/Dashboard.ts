@@ -3,7 +3,8 @@ import {escapeRegExp} from '../../../adminActions';
 
 export function dashboard(page: Page) {
   const welcomeMessage = page.getByText('Carbonio Admin', {exact: true});
-  const quickAccess = page.getByText('Quick Access to demo.zextras.io', {exact: true});
+  // The title names the domain of the logged-in admin (useDomainInformation in packages/ui-shared).
+  const quickAccess = (domain: string) => page.getByText(`Quick Access to ${domain}`, {exact: true});
   const yourNotifications = page.getByText('Your Notifications', {exact: true});
   const serversList = page.getByRole('columnheader', {name: 'Server name', exact: true});
 
@@ -28,17 +29,12 @@ export function dashboard(page: Page) {
 
   const chevronLeft = page.getByRole('button', {name: 'Expand navigation', exact: true});
 
-  // A Quick Access "Open" does nothing until the console has loaded the admin's domain
-  // (openOperationView in apps/admin-ui-dashboard/src/views/dashboard/dashboard-view.tsx returns
-  // while its queries are pending). Under load that outlasts the first click: click until the
-  // dashboard is left.
+  // A Quick Access "Open" is disabled until the console has loaded the admin's domain and searched for it
+  // (isOwnDomainLoading in apps/admin-ui-dashboard/src/views/dashboard/dashboard-view.tsx).
   async function openQuickAccess(button: Locator) {
-    await expect(async () => {
-      if (await button.isVisible()) {
-        await button.click({timeout: 2_000});
-      }
-      await expect(button).not.toBeVisible({timeout: 2_000});
-    }, 'The Quick Access button should open its list').toPass({timeout: 20_000});
+    await expect(button, 'The Quick Access button should be enabled once the domain is loaded').toBeEnabled();
+    await button.click();
+    await expect(button, 'The Quick Access button should open its list').toBeHidden();
   }
 
   return {

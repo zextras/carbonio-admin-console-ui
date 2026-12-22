@@ -12,9 +12,9 @@ import {
 	Container,
 	CustomChip,
 	Row,
+	useSnackbar,
 } from '@zextras/ui-components';
 import { useDebouncedValue } from '@zextras/ui-shared';
-import { cloneDeep, find, findIndex, map, pullAt } from 'lodash-es';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -22,10 +22,14 @@ import { useAccountListDirectory } from '../../../services/use-account-list-dire
 import { useBatchDelegates } from '../../../services/use-batch-delegates';
 import { isValidEmail } from '../../utility/utils';
 import { useAccountForm } from '../account-form-context';
+import styles from './simplified-rights-actions.module.css';
 import {
 	buildDelegateSearchQuery,
 	buildSimplifiedGrantBatch,
+	delegateErrorSnackbar,
+	isEmptyBatch,
 	parseDelegateDirectoryOptions,
+	selectedDelegateOptions,
 } from './utils';
 
 const DELEGATE_SEARCH_ATTRS =
@@ -37,7 +41,8 @@ type SimplifiedRightsActionsProps = {
 
 export const SimplifiedRightsActions = ({ refetchGrants }: SimplifiedRightsActionsProps) => {
 	const [t] = useTranslation();
-	const { form } = useAccountForm();
+	const createSnackbar = useSnackbar();
+	const { form, identitiesList } = useAccountForm();
 	const accountDetail = useSelector(form.store, (s) => s.values as Record<string, any>);
 
 	const [selectedAccounts, setSelectedAccounts] = useState<any>([]);
@@ -51,7 +56,7 @@ export const SimplifiedRightsActions = ({ refetchGrants }: SimplifiedRightsActio
 	const debouncedSearch = useDebouncedValue(searchText, 700);
 	const searchQuery = buildDelegateSearchQuery(debouncedSearch ?? '');
 
-	const { data: options = [] } = useAccountListDirectory(
+	const { data: searchResults = [], isPlaceholderData } = useAccountListDirectory(
 		{
 			attr: DELEGATE_SEARCH_ATTRS,
 			type: 'distributionlists,accounts',
@@ -63,6 +68,10 @@ export const SimplifiedRightsActions = ({ refetchGrants }: SimplifiedRightsActio
 		},
 		searchQuery.length > 2,
 	);
+	// ChipInput opens its suggestions when the options go from empty to non-empty,
+	// so they are emptied after each pick and while the results of an earlier search
+	// are kept on screen: every new search opens them again.
+	const options = searchText && !isPlaceholderData ? searchResults : [];
 
 	const batchDelegates = useBatchDelegates(accountDetail?.zimbraId);
 
@@ -70,34 +79,56 @@ export const SimplifiedRightsActions = ({ refetchGrants }: SimplifiedRightsActio
 		setSearchText(textContent ?? '');
 	};
 
-	const addAccountGroupRights = (): void => {
-		const { revokeUsrRigths, grantUsrRigths, folderUsrRights } = buildSimplifiedGrantBatch(
-			simpleSelectedList,
-			{ sendRightCheck, sendBehalfRightCheck, readWriteRightCheck, readRightCheck },
-			accountDetail?.zimbraMailDeliveryAddress,
-		);
-
-		batchDelegates.mutate(
-			{
-				reqObject: {
-					RevokeRightRequest: revokeUsrRigths,
-					GrantRightRequest: grantUsrRigths,
-					FolderActionRequest: folderUsrRights,
-					_jsns: 'urn:zimbra',
-				},
-				otherAccount: accountDetail?.zimbraMailDeliveryAddress,
-			},
-			{
-				onSettled: (): void => {
-					refetchGrants();
-				},
-			},
-		);
+	const resetSelection = (): void => {
 		setSelectedAccounts([]);
 		setSimpleSelectedList([]);
 		setReadRightCheck(false);
 		setReadWriteRightCheck(false);
 		setSendRightCheck(false);
+		setSendBehalfRightCheck(false);
+	};
+
+	const addAccountGroupRights = (): void => {
+		const { revokeUsrRigths, grantUsrRigths, folderUsrRights } = buildSimplifiedGrantBatch(
+			simpleSelectedList,
+			{ sendRightCheck, sendBehalfRightCheck, readWriteRightCheck, readRightCheck },
+			accountDetail?.zimbraMailDeliveryAddress,
+			identitiesList,
+		);
+		const batch = {
+			RevokeRightRequest: revokeUsrRigths,
+			GrantRightRequest: grantUsrRigths,
+			FolderActionRequest: folderUsrRights,
+		};
+		// Chips typed by hand that match no account grant nothing.
+		if (isEmptyBatch(batch)) {
+			return;
+		}
+
+		batchDelegates.mutate(
+			{
+				reqObject: { ...batch, _jsns: 'urn:zimbra' },
+				otherAccount: accountDetail?.zimbraMailDeliveryAddress,
+			},
+			{
+				onSuccess: (): void => {
+					resetSelection();
+					createSnackbar({
+						severity: 'success',
+						label: t(
+							'account_details.delegate_created_successfully',
+							'Delegate`s rights created successfully',
+						),
+					});
+				},
+				onError: (error): void => {
+					createSnackbar(delegateErrorSnackbar(t, error));
+				},
+				onSettled: (): void => {
+					refetchGrants();
+				},
+			},
+		);
 	};
 
 	return (
@@ -114,32 +145,9 @@ export const SimplifiedRightsActions = ({ refetchGrants }: SimplifiedRightsActio
 					bottomBorderColor="gray3"
 					onInputType={filterOptions as NonNullable<ChipInputProps['onInputType']>}
 					value={selectedAccounts}
-					onChange={(contacts: any): void => {
-						const data: any = [];
-						let listArr = cloneDeep(simpleSelectedList);
-						map(contacts, (contact: any) => {
-							data.push(contact);
-							if (!find(listArr, { label: contact.label }) && find(options, { label: contact.label })) {
-								listArr.push(find(options, { label: contact.label }));
-							}
-						});
-						const pullIndex: any = [];
-						map(listArr, (ele: any, index) => {
-							const indexEle = findIndex(contacts, { label: ele.label });
-							if (indexEle < 0) {
-								pullIndex.push(index);
-							}
-						});
-						if (pullIndex.length) {
-							listArr = pullAt(listArr, pullIndex);
-						}
-						setSimpleSelectedList(listArr);
-						const filterData: any = [];
-						map(data, (ele) => {
-							if (isValidEmail(ele.label ?? '')) filterData.push(ele);
-						});
-						setSelectedAccounts(filterData);
-
+					onChange={(contacts: Array<any>): void => {
+						setSimpleSelectedList(selectedDelegateOptions(contacts, simpleSelectedList, options));
+						setSelectedAccounts(contacts.filter((contact) => isValidEmail(contact.label ?? '')));
 						setSearchText('');
 					}}
 					requireUniqueChips
@@ -148,7 +156,10 @@ export const SimplifiedRightsActions = ({ refetchGrants }: SimplifiedRightsActio
 				/>
 			</Container>
 			<Container mainAlignment="flex-start">
-				<Row width="100%" padding={{ top: 'large' }} mainAlignment="space-between">
+				<fieldset
+					className={styles.rights}
+					aria-label={t('account_details.rights_to_add', 'Rights to add')}
+				>
 					<Row width="50%" mainAlignment="flex-start" padding={{ top: 'large', bottom: 'large' }}>
 						<ds-text as="h2" size="small" color="gray0" weight="bold">
 							{t('label.read_options', 'Read options')}
@@ -211,7 +222,7 @@ export const SimplifiedRightsActions = ({ refetchGrants }: SimplifiedRightsActio
 							label={t('account_details.send_on_behalf_of_check', 'Send on Behalf of')}
 						/>
 					</Row>
-				</Row>
+				</fieldset>
 			</Container>
 			<Container mainAlignment="flex-start">
 				<Row width="100%" padding={{ top: 'large' }} mainAlignment="space-between">
@@ -229,7 +240,9 @@ export const SimplifiedRightsActions = ({ refetchGrants }: SimplifiedRightsActio
 								readRightCheck ||
 								readWriteRightCheck ||
 								sendBehalfRightCheck
-							) || !selectedAccounts?.length
+							) ||
+							!selectedAccounts?.length ||
+							batchDelegates.isPending
 						}
 					/>
 				</Row>

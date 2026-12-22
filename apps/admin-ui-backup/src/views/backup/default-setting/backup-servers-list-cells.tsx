@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { Row, Tooltip } from '@zextras/ui-components';
+import { Tooltip } from '@zextras/ui-components';
 import { useTranslation } from 'react-i18next';
 
 type StatusTextProps = {
@@ -46,15 +46,19 @@ export const SpaceCell = ({ value, tooltip }: SpaceCellProps) => {
   const [t] = useTranslation();
   const naLabel = t('label.na', 'N/A');
   return (
-    <Row mainAlignment="flex-start" width="100%">
+    <div className="flex w-full items-center gap-sm">
       <ds-icon icon="FolderOutline"></ds-icon>
-      <Row padding={{ left: 'small' }}>
-        <Tooltip placement="bottom" label={tooltip || naLabel}>
-          <ds-text as="span" size="small" weight="light" color={value ? 'gray0' : 'error'}>
-            {value || naLabel}
-          </ds-text>
-        </Tooltip>
-      </Row>
-    </Row>
+      <Tooltip placement="bottom" label={tooltip || naLabel}>
+        <ds-text
+          as="span"
+          size="small"
+          weight="light"
+          overflow="break-word"
+          color={value ? 'gray0' : 'error'}
+        >
+          {value || naLabel}
+        </ds-text>
+      </Tooltip>
+    </div>
   );
 };

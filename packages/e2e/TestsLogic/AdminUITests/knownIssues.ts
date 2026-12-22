@@ -23,5 +23,6 @@ export const DarkModeOverriddenByUserPreference =
 
 // How long the check of a known issue waits for what the bug keeps from showing. The check is the canary of
 // its fix, so while the bug is there it only costs time. One second is enough for what comes with the render
-// of its screen; what arrives with a later request keeps waiting 5 s.
+// of its screen; what arrives with a later request, or may, waits KnownIssueLateTimeout.
 export const KnownIssueTimeout = 1_000;
+export const KnownIssueLateTimeout = 5_000;

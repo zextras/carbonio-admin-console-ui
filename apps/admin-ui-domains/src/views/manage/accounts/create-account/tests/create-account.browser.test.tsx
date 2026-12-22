@@ -12,8 +12,9 @@ import {
   createBrowserZextrasActionInterceptor,
   getQueryClient,
   setupBrowserTest as _setupBrowserTest,
+  worker,
 } from 'admin-ui-test-utils';
-import { HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw';
 import { type ReactElement } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
@@ -410,6 +411,71 @@ describe('CreateAccount API Integration (browser)', () => {
         expect.objectContaining({ n: 'displayName' }),
       ]),
     );
+  });
+
+  // Submitting before the selected domain arrived sent CreateAccountRequest for "name@undefined".
+  it('keeps Create disabled until the selected domain loads, then creates the account in it', async () => {
+    let releaseDomain: () => void = () => undefined;
+    const domainReleased = new Promise<void>((resolve) => {
+      releaseDomain = resolve;
+    });
+    worker.use(
+      http.post('/service/admin/soap/GetDomainRequest', async () => {
+        await domainReleased;
+        return HttpResponse.json({
+          Body: {
+            GetDomainResponse: {
+              domain: [
+                {
+                  id: DOMAIN_ID,
+                  name: DOMAIN_NAME,
+                  a: [{ n: 'zimbraDomainStatus', _content: 'active' }],
+                },
+              ],
+            },
+          },
+        });
+      }),
+    );
+    const createInterceptor = await createBrowserAPIInterceptor(
+      'post',
+      '/service/admin/soap/CreateAccountRequest',
+      () =>
+        HttpResponse.json({
+          Body: {
+            CreateAccountResponse: {
+              account: [{ id: 'new-account-123', name: 'john.doe@test-domain.com' }],
+            },
+          },
+        }),
+    );
+    // No seeded domain: the wizard opens while GetDomain is still pending.
+    _setupBrowserTest(<CreateAccount {...mockProps} />, {
+      queryClient: getQueryClient(),
+      withDomainIdRoute: true,
+      initialRouterEntry: `/${DOMAIN_ID}`,
+    });
+
+    await userEvent.fill(page.getByLabelText('Name', { exact: true }), 'John');
+    await userEvent.fill(page.getByLabelText('Surname'), 'Doe');
+    await userEvent.fill(page.getByLabelText(/^Password/), 'SecurePass123!');
+    await userEvent.fill(page.getByLabelText(/^Repeat Password/), 'SecurePass123!');
+    const createButton = page.getByRole('button', { name: /CREATE WITH THESE DATA/i });
+    await expect.element(createButton).toBeDisabled();
+
+    releaseDomain();
+    await expect.element(createButton).toBeEnabled();
+    await userEvent.click(createButton);
+
+    await expect.poll(() => createInterceptor.getLastRequest()).toBeTruthy();
+    const body = (await createInterceptor.getLastRequest().json()) as {
+      Body: { CreateAccountRequest: { name: string } };
+    };
+    expect(body.Body.CreateAccountRequest.name).toBe('john.doe@test-domain.com');
+    expect(createInterceptor.getCalledTimes()).toBe(1);
+    await expect
+      .element(page.getByText('The account has been created successfully'))
+      .toBeVisible();
   });
 
   it('should block creation and show a visible error when the surname is missing', async () => {
