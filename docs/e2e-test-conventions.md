@@ -18,11 +18,11 @@ Retries), eslint-plugin-playwright 2.12.3, and `packages/e2e/README.md`.
 Respect the test pyramid. An e2e test is slow, needs a server and fails for reasons outside the
 console, so it covers only what the other layers cannot prove:
 
-| Layer | Covers | Where |
-|---|---|---|
-| Unit (jsdom) | Pure logic, small components | `*.test.ts(x)` |
-| Browser (Vitest + MSW) | Every UI state and branch: filters, empty/error states, partial failures, validation, copy | `*.browser.test.tsx`, see `docs/browser-test-conventions.md` |
-| **E2E (this file)** | **The main paths against the real server**: the request the console sends is accepted, the server state really changes, the UI shows the real result | `packages/e2e/TestsLogic/**/*.spec.ts` |
+| Layer                  | Covers                                                                                                                                               | Where                                                        |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Unit (jsdom)           | Pure logic, small components                                                                                                                         | `*.test.ts(x)`                                               |
+| Browser (Vitest + MSW) | Every UI state and branch: filters, empty/error states, partial failures, validation, copy                                                           | `*.browser.test.tsx`, see `docs/browser-test-conventions.md` |
+| **E2E (this file)**    | **The main paths against the real server**: the request the console sends is accepted, the server state really changes, the UI shows the real result | `packages/e2e/TestsLogic/**/*.spec.ts`                       |
 
 Add a few e2e tests per feature, one per main path (create, search, the bulk action, delete...).
 Leave edge cases, error copy and every UI state to the browser tests.
@@ -45,7 +45,7 @@ Leave edge cases, error copy and every UI state to the browser tests.
 6. **Lint and type-check**: `pnpm lint:e2e` and `pnpm --filter @zextras/admin-ui-e2e type-check`.
    `pnpm lint` does not cover this package.
 7. Update the test count in `packages/e2e/README.md` (`npx playwright test --list
-   --project=chromium` from `packages/e2e`; the total includes the setup step).
+--project=chromium` from `packages/e2e`; the total includes the setup step).
 
 ## Part 1. Playwright rules
 
@@ -88,8 +88,8 @@ Leave edge cases, error copy and every UI state to the browser tests.
 // Don't
 await page.getByRole('checkbox').nth(2).check();
 // Do: scope to the row that holds the data, then the control by its name
-const row = table.getByRole('row').filter({hasText: email});
-await row.getByRole('checkbox', {name: 'Select row', exact: true}).check();
+const row = table.getByRole('row').filter({ hasText: email });
+await row.getByRole('checkbox', { name: 'Select row', exact: true }).check();
 ```
 
 ### Assertions
@@ -112,7 +112,9 @@ await row.getByRole('checkbox', {name: 'Select row', exact: true}).check();
 
 ```ts
 // Server state: poll the SOAP helper, never read it once right after the click
-await expect.poll(() => api.getCalendarResourceStatus(email), 'The resource should be closed').toBe('closed');
+await expect
+  .poll(() => api.getCalendarResourceStatus(email), 'The resource should be closed')
+  .toBe('closed');
 ```
 
 ### Waiting and actions
@@ -203,16 +205,16 @@ await expect.poll(() => api.getCalendarResourceStatus(email), 'The resource shou
 
 ## Repository helpers
 
-| Need | Use |
-|---|---|
-| Logged-in admin console, accounts, server addresses | fixtures in `TestsLogic/fixtures.ts`: `adminPage`, `userPage`, `accounts`, `server` |
-| Open a tab of the console | `openAdminTab(page, 'domains')` (`adminActions.ts`) |
-| Unique names per test | `uniquePrefix(testInfo)` (`TestsLogic/uniquePrefix.ts`) |
-| Create / read / delete server data | `accountApi`, `deleteAdminApi`, `baseAdminApi`, `cosApi` (`AdminApiLogic/`) |
-| Snackbar text | `adminNotifications(page).withText(text)`, `clickAndAwaitNotification` |
-| RegExp with data inside | `escapeRegExp(text)` |
-| Read-only field value | `labeledValue(page, label)` |
-| Long waits with a reason | constants in `TestsLogic/timeouts.ts` |
+| Need                                                | Use                                                                                                                  |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Logged-in admin console, accounts, server addresses | fixtures in `TestsLogic/fixtures.ts`: `adminPage`, `userPage`, `accounts`, `server`                                  |
+| Open a tab of the console                           | `openAdminTab(page, 'domains')` (`adminActions.ts`)                                                                  |
+| Unique names per test                               | `uniquePrefix(testInfo)` (`TestsLogic/uniquePrefix.ts`)                                                              |
+| Create / read / delete server data                  | `accountApi`, `deleteAdminApi`, `baseAdminApi`, `cosApi`, `delegatesApi`, `resetApi`, `toggleApi` (`AdminApiLogic/`) |
+| Snackbar text                                       | `adminNotifications(page).withText(text)`, `clickAndAwaitNotification`                                               |
+| RegExp with data inside                             | `escapeRegExp(text)`                                                                                                 |
+| Read-only field value                               | `labeledValue(page, label)`                                                                                          |
+| Long waits with a reason                            | constants in `TestsLogic/timeouts.ts`                                                                                |
 
 ## Example: a self-cleaning seeded fixture
 
@@ -221,16 +223,22 @@ test fails (PW02, PW03, PW05, PW06, PW32, R16). Fixtures are lazy: only the test
 `resources` create any.
 
 ```ts
-const test = base.extend<{resources: SeededResources}>({
-  resources: async ({adminPage, server}, use, testInfo) => {
+const test = base.extend<{ resources: SeededResources }>({
+  resources: async ({ adminPage, server }, use, testInfo) => {
     const prefix = 'res' + uniquePrefix(testInfo);
     const first = seededResource(prefix, 'a', server.domain);
     const second = seededResource(prefix, 'b', server.domain);
     const api = accountApi(adminPage, server.domain);
-    await Promise.all([first, second].map(({email, name}) => api.createCalendarResource(email, name)));
-    await use({prefix, first, second});
-    const ids = await Promise.all([first, second].map(({email}) => api.getCalendarResourceId(email)));
-    await Promise.all(ids.map((id) => deleteAdminApi(adminPage, server).deleteCalendarResource(id)));
+    await Promise.all(
+      [first, second].map(({ email, name }) => api.createCalendarResource(email, name)),
+    );
+    await use({ prefix, first, second });
+    const ids = await Promise.all(
+      [first, second].map(({ email }) => api.getCalendarResourceId(email)),
+    );
+    await Promise.all(
+      ids.map((id) => deleteAdminApi(adminPage, server).deleteCalendarResource(id)),
+    );
   },
 });
 
@@ -255,7 +263,7 @@ test('ATC02-09-15. Close two resources in bulk, then undo. Both should be closed
 
 - **Assert the outcome, not the copy, when the server can partially fail.** Under parallel load
   the server can fault one item of a `BatchRequest` (seen: `service.FAILURE: visiting blob digests
-  list for mailbox N`), and the console then correctly shows "1 succeeded, 1 failed". Check the
+list for mailbox N`), and the console then correctly shows "1 succeeded, 1 failed". Check the
   rows leaving the list and the server state over SOAP; leave the exact snackbar copy to the
   browser tests.
 - **A locator that stops matching can be a console bug.** When a search box with text was named

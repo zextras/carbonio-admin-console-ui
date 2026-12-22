@@ -213,6 +213,7 @@ Existing call sites (~3,300) are migrated incrementally. When modifying a file t
 - Unit tests use `.test.ts`/`.test.tsx` and run in jsdom
 - Use `admin-ui-test-utils` for shared test utilities
 - Full browser-test conventions (setup, locators, interactions, TanStack Form, MSW) are documented in `docs/browser-test-conventions.md`
+- E2E tests (`packages/e2e`, Playwright against a real server) follow `docs/e2e-test-conventions.md`: read it before adding or changing a spec, screen helper or SOAP helper. Keep e2e to the main paths (test pyramid); every UI state belongs in browser tests
 - **Never use `getByTestId`** in browser tests — it couples tests to implementation details invisible to users. Prefer user-facing selectors in this priority order:
   1. `getByRole` (e.g. `getByRole('button', { name: 'Save' })`)
   2. `getByLabelText` (e.g. `getByLabelText('Domain Name')`)
