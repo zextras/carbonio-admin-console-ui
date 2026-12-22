@@ -5,7 +5,7 @@
  */
 
 import { useQueryClient } from '@tanstack/react-query';
-import type { PaginationState, Updater } from '@tanstack/react-table';
+import type { PaginationState, RowSelectionState, Updater } from '@tanstack/react-table';
 import {
   buildFilterChips,
   Button,
@@ -78,6 +78,13 @@ function sortingToParams(sorting: ResourceSortState): {
 
 function toRows(entries: Array<ResourceEntry> | undefined): Array<ResourceRow> {
   return (entries ?? []).map(toResourceRow);
+}
+
+/** The selection with `rowId` added, or removed when it is already selected. */
+function toggleRowSelection(selection: RowSelectionState, rowId: string): RowSelectionState {
+  return selection[rowId]
+    ? Object.fromEntries(Object.entries(selection).filter(([id]) => id !== rowId))
+    : { ...selection, [rowId]: true };
 }
 
 export const DomainResources = () => {
@@ -165,6 +172,15 @@ export const DomainResources = () => {
   const rows = toRows(data?.calresource);
   const { bulkActions, onBulkAction } = useResourceBulkActions(rows);
   const hasSelection = Object.values(rowSelection).some(Boolean);
+
+  /** While rows are selected, a row click adds or removes that row instead of opening the editor. */
+  function handleRowClick(row: ResourceRow): void {
+    if (hasSelection) {
+      setRowSelection(toggleRowSelection(rowSelection, row.id));
+    } else {
+      openEditView(row);
+    }
+  }
 
   /** Selection is per page: a bulk action only touches rows the admin can see. */
   function handlePaginationChange(updater: Updater<PaginationState>): void {
@@ -320,7 +336,7 @@ export const DomainResources = () => {
                   onRetry={() => {
                     void refetch();
                   }}
-                  onRowClick={openEditView}
+                  onRowClick={handleRowClick}
                   emptyTitle={t('label.this_list_is_empty', 'This list is empty.')}
                   emptyDescription={
                     <Trans

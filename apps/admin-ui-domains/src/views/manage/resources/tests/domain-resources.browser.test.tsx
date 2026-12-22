@@ -468,6 +468,53 @@ describe('DomainResources (browser)', () => {
     });
   });
 
+  describe('Row click while rows are selected', () => {
+    it('selects the clicked row instead of opening the editor', async () => {
+      interceptSearchDirectory(() => listResult(BULK_RESOURCES));
+      await setupBrowserTest(<DomainResources />);
+      await expect.element(page.getByText('Company Car')).toBeVisible();
+
+      await selectRows(0);
+      await page.getByText('Projector').click();
+
+      await expect
+        .element(page.getByRole('toolbar', { name: 'Bulk actions, 2 selected' }))
+        .toBeVisible();
+      await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('deselects a selected row on click', async () => {
+      interceptSearchDirectory(() => listResult(BULK_RESOURCES));
+      await setupBrowserTest(<DomainResources />);
+      await expect.element(page.getByText('Company Car')).toBeVisible();
+
+      await selectRows(0, 2);
+      await page.getByText('Company Car').click();
+
+      await expect
+        .element(page.getByRole('toolbar', { name: 'Bulk actions, 1 selected' }))
+        .toBeVisible();
+      await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('opens the editor again once the last selected row is clicked off', async () => {
+      interceptSearchDirectory(() => listResult(BULK_RESOURCES));
+      interceptGetResourceAccount();
+      await setupBrowserTest(<DomainResources />);
+      await expect.element(page.getByText('Company Car')).toBeVisible();
+
+      await selectRows(0);
+      await page.getByText('Conference Room A').click();
+      await expect
+        .element(page.getByRole('searchbox', { name: `I'm looking for this resource…` }))
+        .toBeVisible();
+
+      await page.getByText('Conference Room A').click();
+
+      await expectResourceEditorOpen();
+    });
+  });
+
   describe('Row actions', () => {
     it('opens the resource editor from the row action menu', async () => {
       interceptSearchDirectory();

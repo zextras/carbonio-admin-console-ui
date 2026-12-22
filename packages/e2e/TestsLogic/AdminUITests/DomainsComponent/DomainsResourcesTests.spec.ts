@@ -283,4 +283,22 @@ test.describe('Admin. Domains. Resources list tests.', () => {
       .poll(() => api.getCalendarResourceId(second.email), 'The second resource should be deleted')
       .toBeUndefined();
   });
+
+  test('ATC02-09-17. Select a resource, then click another row. Both should be selected and no editor should open', async ({
+    adminPage,
+    resources,
+  }) => {
+    const list = domainsResourcesList(adminPage);
+    const { first, second } = resources;
+    await list.searchInput.fill(resources.prefix);
+    await expect(list.resourceRow(resources.prefix), 'Both seeded resources should be listed').toHaveCount(2);
+    await list.selectRowCheckbox(first.email).check();
+    await expect(list.bulkToolbar(1), 'One resource should be selected').toBeVisible();
+
+    await list.resourceRow(second.email).click();
+
+    await expect(list.selectRowCheckbox(second.email), 'The clicked resource should be selected').toBeChecked();
+    await expect(list.bulkToolbar(2), 'Both resources should be selected').toBeVisible();
+    await expect(list.resourceEditor(second.email), 'The editor should not open').toBeHidden();
+  });
 });

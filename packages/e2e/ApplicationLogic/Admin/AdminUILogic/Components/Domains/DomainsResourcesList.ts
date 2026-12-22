@@ -24,6 +24,9 @@ export function domainsResourcesList(page: Page) {
   const bulkConfirmDialog = page.getByRole('dialog', {name: 'Are you sure?', exact: true});
   const bulkConfirmButton = bulkConfirmDialog.getByRole('button', {name: 'Confirm', exact: true});
 
+  // The editor a row click opens: a dialog named by the resource's email.
+  const resourceEditor = (email: string) => page.getByRole('dialog', {name: email, exact: true});
+
   return {
     tableContainer,
     createResourceButton,
@@ -35,5 +38,6 @@ export function domainsResourcesList(page: Page) {
     bulkActionButton,
     undoButton,
     bulkConfirmButton,
+    resourceEditor,
   };
 }
