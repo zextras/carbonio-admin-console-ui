@@ -26,7 +26,11 @@ const ACCOUNT_TABS: ReadonlyArray<string> = [
   ADMINISTRATION,
 ];
 
-const RESOURCE_HIDDEN_TABS: ReadonlySet<string> = new Set([USER_PREFERENCES, SECURITY]);
+const RESOURCE_HIDDEN_TABS: ReadonlySet<string> = new Set([
+  USER_PREFERENCES,
+  SECURITY,
+  ADMINISTRATION,
+]);
 
 export function editAccountTabIds(kind: AccountKind, isAdvanced: boolean): Array<string> {
   return [...ACCOUNT_TABS, ...(isAdvanced ? [DELEGATES] : [])].filter(

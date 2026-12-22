@@ -85,9 +85,9 @@ describe('EditAccount for a resource (browser)', () => {
     await expect.element(page.getByText('GENERAL', { exact: true })).toBeVisible();
     await expect.element(page.getByText('PROFILE', { exact: true })).toBeVisible();
     await expect.element(page.getByText('CONFIGURATION', { exact: true })).toBeVisible();
-    await expect.element(page.getByText('ADMINISTRATION', { exact: true })).toBeVisible();
     await expect.element(page.getByText('USER PREFERENCES')).not.toBeInTheDocument();
     await expect.element(page.getByText('SECURITY', { exact: true })).not.toBeInTheDocument();
+    await expect.element(page.getByText('ADMINISTRATION', { exact: true })).not.toBeInTheDocument();
   });
 
   it('keeps every tab for accounts', async () => {
@@ -96,6 +96,7 @@ describe('EditAccount for a resource (browser)', () => {
 
     await expect.element(page.getByText('USER PREFERENCES')).toBeVisible();
     await expect.element(page.getByText('SECURITY', { exact: true })).toBeVisible();
+    await expect.element(page.getByText('ADMINISTRATION', { exact: true })).toBeVisible();
   });
 
   it('shows the resource block and hides person fields', async () => {

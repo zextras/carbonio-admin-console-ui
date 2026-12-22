@@ -18,12 +18,11 @@ describe('editAccountTabIds', () => {
     ]);
   });
 
-  it('omits user preferences and security for resources', () => {
+  it('omits user preferences, security and administration for resources', () => {
     expect(editAccountTabIds('resource', true)).toEqual([
       'general',
       'profile',
       'configuration',
-      'administration',
       'delegates',
     ]);
   });
