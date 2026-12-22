@@ -200,6 +200,7 @@ export type {
 export {
   DataTableCustomize,
   type DataTableCustomizeProps,
+  type DataTableWidth,
 } from './components/display/data-table/toolbar/customize';
 export { DataTableFilterChips } from './components/display/data-table/toolbar/filter-chips';
 export {

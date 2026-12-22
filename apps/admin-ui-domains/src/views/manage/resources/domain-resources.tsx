@@ -43,6 +43,7 @@ import { useSelectedDomain } from '../../../hooks/use-selected-domain';
 import { useServerTableState } from '../../../hooks/use-server-table-state';
 import { domainQueryKeys } from '../../../services/domain-query-keys';
 import { type ResourceEntry, useCalResourceList } from '../../../services/use-cal-resource';
+import { useResourcesTableWidthStore } from '../../../store/resources-table-width';
 import { EditAccount } from '../../edit-account/edit-account';
 import { CreateResource } from './create-resource';
 import styles from './domain-resources.module.css';
@@ -108,6 +109,8 @@ export const DomainResources = () => {
   const [resourceToDelete, setResourceToDelete] = useState<ResourceRow | null>(null);
   const [showCreateView, setShowCreateView] = useState(false);
   const [totalRowCount, setTotalRowCount] = useState<number | undefined>();
+  const tableWidth = useResourcesTableWidthStore((s) => s.width);
+  const setTableWidth = useResourcesTableWidthStore((s) => s.setWidth);
 
   const {
     sorting,
@@ -315,7 +318,7 @@ export const DomainResources = () => {
                         onFiltersChange={setFilters}
                         onApplyResetSelection={noop}
                       />
-                      <DataTableCustomize />
+                      <DataTableCustomize width={tableWidth} onWidthChange={setTableWidth} />
                     </DataTableToolbar>
                   )}
                   <DataTableBulkBar

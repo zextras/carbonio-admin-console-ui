@@ -33,6 +33,22 @@ export function domainsResourcesList(page: Page) {
       .getByRole('columnheader', {name, exact: true})
       .getByRole('button', {name, exact: true});
 
+  // The Customize panel of the table toolbar: density, width and column choices.
+  const customizeButton = page
+    .getByRole('toolbar', {name: 'Table actions', exact: true})
+    .getByRole('button', {name: 'Customize', exact: true});
+  const customizeDialog = page.getByRole('dialog', {name: 'Customize table', exact: true});
+  const widthOption = (option: 'Standard' | 'Full width') =>
+    customizeDialog.getByRole('radiogroup', {name: 'Width', exact: true}).getByRole('radio', {name: option, exact: true});
+
+  // Width of the area the table is laid out in, in pixels. Measured on the toolbar, which spans
+  // that area: the <table> sizes to its content and can be wider than the area, scrolling sideways.
+  const tableAreaWidth = () =>
+    page
+      .getByRole('toolbar', {name: 'Table actions', exact: true})
+      .boundingBox()
+      .then((box) => box?.width ?? 0);
+
   // The emails of the listed rows, top to bottom: the order the list is sorted in.
   const rowOrder = () =>
     tableContainer
@@ -54,5 +70,8 @@ export function domainsResourcesList(page: Page) {
     resourceEditor,
     columnHeader,
     rowOrder,
+    customizeButton,
+    widthOption,
+    tableAreaWidth,
   };
 }

@@ -504,6 +504,33 @@ describe('DomainResources (browser)', () => {
     });
   });
 
+  describe('Table width', () => {
+    function widthOption(name: 'Standard' | 'Full width') {
+      return page.getByRole('radiogroup', { name: 'Width' }).getByRole('radio', { name });
+    }
+
+    it('remembers the Full width choice when the page is opened again', async () => {
+      interceptSearchDirectory();
+      const firstVisit = await setupBrowserTest(<DomainResources />);
+      await expect.element(page.getByText('Conference Room A')).toBeVisible();
+      await page.getByRole('button', { name: 'Customize' }).click();
+      await expect.element(widthOption('Standard')).toBeChecked();
+
+      await widthOption('Full width').click();
+      await expect.element(widthOption('Full width')).toBeChecked();
+      await firstVisit.unmount();
+
+      await setupBrowserTest(<DomainResources />);
+      await expect.element(page.getByText('Conference Room A')).toBeVisible();
+      await page.getByRole('button', { name: 'Customize' }).click();
+      await expect.element(widthOption('Full width')).toBeChecked();
+
+      // Back to the default, so the choice does not leak into later tests.
+      await widthOption('Standard').click();
+      await expect.element(widthOption('Standard')).toBeChecked();
+    });
+  });
+
   describe('Row click while rows are selected', () => {
     it('selects the clicked row instead of opening the editor', async () => {
       interceptSearchDirectory(() => listResult(BULK_RESOURCES));

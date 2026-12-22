@@ -325,4 +325,31 @@ test.describe('Admin. Domains. Resources list tests.', () => {
       .poll(() => list.rowOrder(), 'Sorting the other way lists Location first')
       .toEqual([expect.stringContaining(first.email), expect.stringContaining(second.email)]);
   });
+
+  // The domains content panel is capped (1125px, 981px with the main menu expanded); at the
+  // 1536px viewport Full width lifts the cap by about 100px, so a 50px margin proves it.
+  test('ATC02-09-19. Choose Full width in Customize. The table should widen, stay wide after a reload and narrow back with Standard', async ({
+    adminPage,
+  }) => {
+    const list = domainsResourcesList(adminPage);
+    await expect(list.tableContainer, 'The Resources table should be visible').toBeVisible();
+    const standardWidth = await list.tableAreaWidth();
+
+    await list.customizeButton.click();
+    await list.widthOption('Full width').check();
+
+    await expect.poll(() => list.tableAreaWidth(), 'The table should get wider').toBeGreaterThan(standardWidth + 50);
+
+    await adminPage.reload();
+    await expect(list.tableContainer, 'The Resources table should be visible again').toBeVisible();
+
+    await expect
+      .poll(() => list.tableAreaWidth(), 'The table should stay wide after a reload')
+      .toBeGreaterThan(standardWidth + 50);
+
+    await list.customizeButton.click();
+    await list.widthOption('Standard').check();
+
+    await expect.poll(() => list.tableAreaWidth(), 'The table should narrow back').toBeCloseTo(standardWidth, 0);
+  });
 });
