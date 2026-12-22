@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { useSelector } from '@tanstack/react-store';
-import { LabeledValue, Row, TextInput } from '@zextras/ui-components';
+import { LabeledValue, TextInput } from '@zextras/ui-components';
 import { useIsAdvanced } from '@zextras/ui-shared';
 import { map } from 'lodash-es';
 import { ChangeEvent, ReactElement, useState } from 'react';
@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { ManageAliases } from '../../../components/manageAliases';
 import { useAccountForm, useSetAccountValues } from '../account-form-context';
 import { EditAccountQuotaBar } from '../parts/edit-account-quota-bar';
+import styles from './account-info-fields.module.css';
 import { DomainRenameFields } from './domain-rename-fields';
 import { getAccountUserType } from './utils';
 
@@ -68,20 +69,20 @@ export const AccountInfoFields = ({ onNavigateToAdministration }: AccountInfoFie
   );
 
   return (
-    <Row mainAlignment="flex-start" padding={{ left: 'small' }} width="100%">
-      <Row padding={{ top: 'large' }} width="100%" mainAlignment="space-between">
+    <div className={styles.group}>
+      <div className={styles.heading}>
         <ds-text as="h2" size="small" color="gray0" weight="bold">
           {t('label.account', 'Account')}
         </ds-text>
-      </Row>
+      </div>
       {!isResource && (
-        <Row padding={{ vertical: 'large', left: 'large' }} width="100%" mainAlignment="flex-start">
+        <div className={styles.quota}>
           <EditAccountQuotaBar />
-        </Row>
+        </div>
       )}
       {!isResource && (
-        <Row padding={{ top: 'large', left: 'large' }} width="100%" mainAlignment="space-between">
-          <Row width="32%" mainAlignment="space-between">
+        <div className={styles.field}>
+          <div className={styles.third}>
             <TextInput
               required
               label={t('label.surname', 'Surname')}
@@ -90,8 +91,8 @@ export const AccountInfoFields = ({ onNavigateToAdministration }: AccountInfoFie
               name="sn"
               value={values?.sn ?? ''}
             />
-          </Row>
-          <Row width="32%" mainAlignment="space-between">
+          </div>
+          <div className={styles.third}>
             <TextInput
               label={t('label.second_name_initials', 'Middle Name Initials')}
               autoComplete="off"
@@ -99,8 +100,8 @@ export const AccountInfoFields = ({ onNavigateToAdministration }: AccountInfoFie
               name="initials"
               value={values?.initials ?? ''}
             />
-          </Row>
-          <Row width="32%" mainAlignment="space-between">
+          </div>
+          <div className={styles.third}>
             <TextInput
               label={t('label.person_name', 'Name')}
               autoComplete="off"
@@ -108,19 +109,14 @@ export const AccountInfoFields = ({ onNavigateToAdministration }: AccountInfoFie
               name="givenName"
               value={values?.givenName ?? ''}
             />
-          </Row>
-        </Row>
+          </div>
+        </div>
       )}
-      <Row width="100%" padding={{ top: 'large', left: 'large' }} mainAlignment="space-between">
+      <div className={styles.field}>
         <DomainRenameFields />
-      </Row>
-      <Row
-        width="100%"
-        padding={{ top: 'large', left: 'large' }}
-        mainAlignment="space-between"
-        crossAlignment="flex-start"
-      >
-        <Row width="49%" mainAlignment="flex-start">
+      </div>
+      <div className={styles.fieldTop}>
+        <div className={styles.half}>
           <ManageAliases
             viewType="small"
             aliasType="accounts"
@@ -133,24 +129,19 @@ export const AccountInfoFields = ({ onNavigateToAdministration }: AccountInfoFie
               }))
             }
           />
-        </Row>
+        </div>
         {!isResource && (
-          <Row width="49%" mainAlignment="flex-start">
+          <div className={styles.half}>
             <LabeledValue
               label={t('label.type', 'Type')}
               value={accountUserType}
               CustomIcon={createNavigateToAdministrationIcon(onNavigateToAdministration)}
             />
-          </Row>
+          </div>
         )}
-      </Row>
-      <Row
-        width="100%"
-        padding={{ top: 'large', left: 'large' }}
-        mainAlignment="space-between"
-        crossAlignment="flex-start"
-      >
-        <Row width={showOtpCount ? '49%' : '100%'} mainAlignment="flex-start">
+      </div>
+      <div className={styles.fieldTop}>
+        <div className={showOtpCount ? styles.half : styles.full}>
           <TextInput
             label={t('label.advance_edit_display_name', 'Display Name')}
             autoComplete="off"
@@ -158,17 +149,17 @@ export const AccountInfoFields = ({ onNavigateToAdministration }: AccountInfoFie
             onChange={changeAccDetail}
             name="displayName"
           />
-        </Row>
+        </div>
         {showOtpCount && (
-          <Row width="49%" mainAlignment="flex-start">
+          <div className={styles.half}>
             <LabeledValue
               label={t('account_details.otp_devices', 'OTP Devices')}
               value={otpList?.length || 0}
               defaultValue={0}
             />
-          </Row>
+          </div>
         )}
-      </Row>
-    </Row>
+      </div>
+    </div>
   );
 };

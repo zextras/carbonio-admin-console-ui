@@ -4,13 +4,14 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { useSelector } from '@tanstack/react-store';
-import { Container, LabeledValue, ListRow, Row } from '@zextras/ui-components';
+import { LabeledValue } from '@zextras/ui-components';
 import { useCosList } from '@zextras/ui-shared';
 import { useTranslation } from 'react-i18next';
 
 import { useSelectedDomain } from '../../../hooks/use-selected-domain';
 import { RESOURCE_TYPE, SCHEDULE_POLICY_TYPE, STATUS, TRUE_FALSE } from './resource-constants';
 import { useResourceForm } from './resource-form-context';
+import styles from './resource-section.module.css';
 import { SendInviteAccounts } from './send-invite-accounts';
 
 export const ResourceCreateSection = () => {
@@ -82,137 +83,101 @@ export const ResourceCreateSection = () => {
     : t('label.auto', 'Auto');
 
   return (
-    <Container mainAlignment="flex-start">
-      <Container
-        mainAlignment="flex-start"
-        crossAlignment="flex-start"
-        height="calc(100vh - 300px)"
-        background="white"
-        style={{ overflow: 'auto', padding: '16px' }}
-      >
-        <Row>
+    <div className={styles.stack}>
+      <div className={styles.scrollArea}>
+        <div className={styles.sectionTitle}>
           <ds-text as="h3" size="small" weight="bold">
             {t('label.details', 'Details')}
           </ds-text>
-        </Row>
-        <ListRow>
-          <Container
-            mainAlignment="flex-start"
-            crossAlignment="flex-start"
-            orientation="horizontal"
-            padding={{ top: 'large' }}
-          >
+        </div>
+        <div className={styles.line}>
+          <div className={styles.fieldsStart}>
             <LabeledValue label={t('label.resource_name', 'ResourceName')} value={displayName} />
-          </Container>
-        </ListRow>
-        <ListRow>
-          <Container
-            mainAlignment="space-between"
-            crossAlignment="flex-end"
-            orientation="horizontal"
-            padding={{ top: 'large' }}
-          >
-            <Row width="45%">
+          </div>
+        </div>
+        <div className={styles.line}>
+          <div className={styles.fieldsBottom}>
+            <div className={styles.half}>
               <LabeledValue label={t('label.name', 'Name')} value={name} />
-            </Row>
-            <Row width="10%" style={{ padding: '0.5rem 0.75rem' }}>
+            </div>
+            <div className={styles.atValue}>
               <ds-icon icon="AtOutline" color="gray0" size="large"></ds-icon>
-            </Row>
-            <Row width="45%">
+            </div>
+            <div className={styles.half}>
               <LabeledValue label={t('label.domain', 'Domain')} value={domainName} />
-            </Row>
-          </Container>
-        </ListRow>
-        <ListRow>
-          <Container
-            mainAlignment="space-between"
-            crossAlignment="flex-start"
-            orientation="horizontal"
-            padding={{ top: 'large' }}
-          >
-            <Container padding={{ right: 'large' }}>
+            </div>
+          </div>
+        </div>
+        <div className={styles.line}>
+          <div className={styles.fields}>
+            <div className={styles.fieldSpaced}>
               <LabeledValue label={t('label.type', 'Type')} value={resourceTypeLabel} />
-            </Container>
-            <Container padding={{ right: 'large' }}>
+            </div>
+            <div className={styles.fieldSpaced}>
               <LabeledValue label={t('label.status', 'Status')} value={accountStatusLabel} />
-            </Container>
-            <Container>
+            </div>
+            <div className={styles.field}>
               <LabeledValue
                 label={t('label.class_of_service', 'Class of Service')}
                 value={cosLabel}
               />
-            </Container>
-          </Container>
-        </ListRow>
-        <ListRow>
-          <Container
-            mainAlignment="space-between"
-            crossAlignment="flex-start"
-            orientation="horizontal"
-            padding={{ top: 'large' }}
-          >
-            <Container padding={{ right: 'large' }}>
+            </div>
+          </div>
+        </div>
+        <div className={styles.line}>
+          <div className={styles.fields}>
+            <div className={styles.fieldSpaced}>
               <LabeledValue label={t('label.auto_refuse', 'Auto-Refuse')} value={autoRefuseLabel} />
-            </Container>
-            <Container padding={{ right: 'large' }}>
+            </div>
+            <div className={styles.fieldSpaced}>
               <LabeledValue
                 label={t('label.maximum_conflict', 'Maximum Conflict')}
                 value={zimbraCalResMaxNumConflictsAllowed}
               />
-            </Container>
-            <Container>
+            </div>
+            <div className={styles.field}>
               <LabeledValue
                 label={t('label.percentage_maximum_conflict', '% Maximum Conflict')}
                 value={zimbraCalResMaxPercentConflictsAllowed}
               />
-            </Container>
-          </Container>
-        </ListRow>
-        <ListRow>
-          <Container
-            mainAlignment="space-between"
-            crossAlignment="flex-start"
-            orientation="horizontal"
-            padding={{ top: 'large' }}
-          >
+            </div>
+          </div>
+        </div>
+        <div className={styles.line}>
+          <div className={styles.fields}>
             <LabeledValue
               label={t('label.schedule_policy', 'Set Policy')}
               value={schedulePolicyLabel}
             />
-          </Container>
-        </ListRow>
-        <Row width="100%" padding={{ top: 'medium' }}>
+          </div>
+        </div>
+        <div className={styles.divider}>
           <ds-divider color="gray3"></ds-divider>
-        </Row>
+        </div>
         <SendInviteAccounts
           isEditable={false}
           sendInviteList={sendInviteList}
           setSendInviteList={(v) => form.setFieldValue('sendInviteList', v)}
           hideSearchBar
         />
-        <Row width="100%" padding={{ top: 'medium' }}>
+        <div className={styles.divider}>
           <ds-divider color="gray3"></ds-divider>
-        </Row>
-        <Row padding={{ top: 'large' }}>
+        </div>
+        <div className={styles.descriptionTitle}>
           <ds-text as="h3" size="small" weight="bold">
             {t('label.description', 'Description')}
           </ds-text>
-        </Row>
-        <ListRow>
-          <Container
-            mainAlignment="space-between"
-            crossAlignment="flex-start"
-            orientation="horizontal"
-            padding={{ top: 'large' }}
-          >
-            <Row padding={{ top: 'small', bottom: 'small', left: 'medium', right: 'medium' }}>
+        </div>
+        <div className={styles.line}>
+          <div className={styles.fields}>
+            <div className={styles.notes}>
               <ds-text as="p" size="small">
                 {zimbraNotes}
               </ds-text>
-            </Row>
-          </Container>
-        </ListRow>
-      </Container>
-    </Container>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 };

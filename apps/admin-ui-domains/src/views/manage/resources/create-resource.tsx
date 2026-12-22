@@ -5,13 +5,14 @@
  */
 
 import { useSelector } from '@tanstack/react-store';
-import { Button, Container, HorizontalWizard, WizardInSection } from '@zextras/ui-components';
+import { Button, HorizontalWizard, WizardInSection } from '@zextras/ui-components';
 import { type TFunction } from 'i18next';
 import { type ComponentProps, type ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useSelectedDomain } from '../../../hooks/use-selected-domain';
 import { useCreateCalResource } from '../../../services/use-cal-resource';
+import styles from './create-resource.module.css';
 import { SCHEDULE_POLICY_TYPE } from './resource-constants';
 import { ResourceCreateSection } from './resource-create-section';
 import { ResourceDetailSection } from './resource-detail-section';
@@ -197,25 +198,7 @@ export const CreateResource = ({ onClose }: CreateResourceProps) => {
   ];
 
   return (
-    <Container
-      role="dialog"
-      aria-label={t('label.create_resource', 'Create Resource')}
-      background="gray5"
-      mainAlignment="flex-start"
-      style={{
-        position: 'absolute',
-        top: '43px',
-        right: '0px',
-        bottom: '0px',
-        left: 'max(calc(100% - 680px), 12px)',
-        transition: 'left 0.2s ease-in-out',
-        height: 'auto',
-        width: 'auto',
-        maxHeight: '100%',
-        overflow: 'hidden',
-        boxShadow: '-6px 4px 5px 0px rgba(0, 0, 0, 0.1)',
-      }}
-    >
+    <dialog open aria-label={t('label.create_resource', 'Create Resource')} className={styles.panel}>
       <ResourceFormContext.Provider value={{ form }}>
         <HorizontalWizard
           steps={wizardSteps}
@@ -225,6 +208,6 @@ export const CreateResource = ({ onClose }: CreateResourceProps) => {
           setToggleWizardSection={onClose}
         />
       </ResourceFormContext.Provider>
-    </Container>
+    </dialog>
   );
 };

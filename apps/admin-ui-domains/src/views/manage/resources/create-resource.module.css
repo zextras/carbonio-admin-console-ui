@@ -1,0 +1,38 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Zextras <https://www.zextras.com>
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+/* A non-modal side panel over the resource list. The resets undo the user-agent <dialog>
+   styles (centered fit-content box with border, padding and canvas colors).
+   z-index: the list's sticky header cells are z-index 6 (7 when pinned) in the same stacking
+   context, so without one the header row paints over the panel. 10 matches the Create Account
+   panel over the same data table. */
+.panel {
+  position: absolute;
+  z-index: 10;
+  top: 43px;
+  right: 0;
+  bottom: 0;
+  left: max(calc(100% - 680px), 12px);
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  width: auto;
+  max-width: none;
+  height: auto;
+  max-height: 100%;
+  margin: 0;
+  border: none;
+  border-radius: var(--border-radius);
+  padding: 0;
+  overflow: hidden;
+  color: inherit;
+  background: var(--color-gray5-regular);
+  box-shadow: -6px 4px 5px 0 rgba(0, 0, 0, 0.1);
+  transition: left 0.2s ease-in-out;
+}

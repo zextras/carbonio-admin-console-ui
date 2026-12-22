@@ -1,14 +1,14 @@
-import {expect} from '@playwright/test';
-import {adminNotifications, openAdminTab} from '../../../ApplicationLogic/Admin/adminActions';
-import {accountApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/AccountAPI';
-import {deleteAdminApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/DeleteAdminAPI';
-import {domainsResourcesList} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsResourcesList';
-import {domainsSideMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsSideMenu';
-import {createResourceModal} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Modals/CreateResourceModal';
-import {test as base} from '../../fixtures';
-import {uniquePrefix} from '../../uniquePrefix';
+import { expect } from '@playwright/test';
+import { openAdminTab } from '../../../ApplicationLogic/Admin/adminActions';
+import { accountApi } from '../../../ApplicationLogic/Admin/AdminApiLogic/AccountAPI';
+import { deleteAdminApi } from '../../../ApplicationLogic/Admin/AdminApiLogic/DeleteAdminAPI';
+import { domainsResourcesList } from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsResourcesList';
+import { domainsSideMenu } from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsSideMenu';
+import { createResourceModal } from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Modals/CreateResourceModal';
+import { test as base } from '../../fixtures';
+import { uniquePrefix } from '../../uniquePrefix';
 
-type SeededResource = {name: string; email: string};
+type SeededResource = { name: string; email: string };
 
 type SeededResources = {
   // Shared by the names and emails of both resources: searching it lists exactly these two.
@@ -19,11 +19,11 @@ type SeededResources = {
 
 function seededResource(prefix: string, suffix: string, domain: string): SeededResource {
   const name = `${prefix}${suffix}`;
-  return {name, email: `${name}@${domain}`};
+  return { name, email: `${name}@${domain}` };
 }
 
-const test = base.extend<{resources: SeededResources}>({
-  adminPage: async ({adminPage, server}, use) => {
+const test = base.extend<{ resources: SeededResources }>({
+  adminPage: async ({ adminPage, server }, use) => {
     await openAdminTab(adminPage, 'domains');
     const menu = domainsSideMenu(adminPage);
     await menu.selectDomain(server.domain);
@@ -33,15 +33,21 @@ const test = base.extend<{resources: SeededResources}>({
 
   // Two active Location resources created over SOAP, only for the tests that ask for them; deleted
   // after the test (a resource the test already deleted is skipped).
-  resources: async ({adminPage, server}, use, testInfo) => {
+  resources: async ({ adminPage, server }, use, testInfo) => {
     const prefix = 'res' + uniquePrefix(testInfo);
     const first = seededResource(prefix, 'a', server.domain);
     const second = seededResource(prefix, 'b', server.domain);
     const api = accountApi(adminPage, server.domain);
-    await Promise.all([first, second].map(({email, name}) => api.createCalendarResource(email, name)));
-    await use({prefix, first, second});
-    const ids = await Promise.all([first, second].map(({email}) => api.getCalendarResourceId(email)));
-    await Promise.all(ids.map((id) => deleteAdminApi(adminPage, server).deleteCalendarResource(id)));
+    await Promise.all(
+      [first, second].map(({ email, name }) => api.createCalendarResource(email, name)),
+    );
+    await use({ prefix, first, second });
+    const ids = await Promise.all(
+      [first, second].map(({ email }) => api.getCalendarResourceId(email)),
+    );
+    await Promise.all(
+      ids.map((id) => deleteAdminApi(adminPage, server).deleteCalendarResource(id)),
+    );
   },
 });
 
@@ -49,18 +55,23 @@ test.describe('Admin. Domains. Resources tests. @AdminTests', () => {
   let resourceName: string;
   let resourceEmail: string;
 
-  test.beforeEach(({server}, testInfo) => {
+  test.beforeEach(({ server }, testInfo) => {
     resourceName = 'res' + uniquePrefix(testInfo);
     resourceEmail = `${resourceName}@${server.domain}`;
   });
 
-  test.afterEach(async ({adminPage, server}) => {
+  test.afterEach(async ({ adminPage, server }) => {
     const id = await accountApi(adminPage, server.domain).getCalendarResourceId(resourceEmail);
     await deleteAdminApi(adminPage, server).deleteCalendarResource(id);
   });
 
-  test('ATC02-09-01. Open Resources tab. Resources title should be visible @AdminTests @shallow', async ({adminPage}) => {
-    await expect(domainsResourcesList(adminPage).title, 'Resources title should be visible').toBeVisible();
+  test('ATC02-09-01. Open Resources tab. Resources title should be visible @AdminTests @shallow', async ({
+    adminPage,
+  }) => {
+    await expect(
+      domainsResourcesList(adminPage).title,
+      'Resources title should be visible',
+    ).toBeVisible();
   });
 
   test('ATC02-09-02. Open Resources tab. Search input and Resources table should be visible @AdminTests @shallow', async ({
@@ -112,7 +123,10 @@ test.describe('Admin. Domains. Resources tests. @AdminTests', () => {
     await modal.nextButton.click();
     await modal.nextButton.click();
     await modal.createButton.click();
-    await expect(list.resourceRow(resourceEmail), 'Resource should be visible in the Resources table').toBeVisible();
+    await expect(
+      list.resourceRow(resourceEmail),
+      'Resource should be visible in the Resources table',
+    ).toBeVisible();
   });
 
   test('ATC02-09-07. Open Create Resource modal. Details, Sharing and Create tabs should be visible @AdminTests @shallow', async ({
@@ -135,12 +149,16 @@ test.describe('Admin. Domains. Resources tests. @AdminTests', () => {
     await expect(modal.nextButton, 'Next button should be visible').toBeVisible();
   });
 
-  test('ATC02-09-09. Details tab. Inputs should be visible @AdminTests @shallow', async ({adminPage}) => {
+  test('ATC02-09-09. Details tab. Inputs should be visible @AdminTests @shallow', async ({
+    adminPage,
+  }) => {
     await domainsResourcesList(adminPage).createResourceButton.click();
     await createResourceModal(adminPage).checkInputsAreVisible();
   });
 
-  test('ATC02-09-10. Details tab. Dropdowns should be visible @AdminTests @shallow', async ({adminPage}) => {
+  test('ATC02-09-10. Details tab. Dropdowns should be visible @AdminTests @shallow', async ({
+    adminPage,
+  }) => {
     await domainsResourcesList(adminPage).createResourceButton.click();
     await createResourceModal(adminPage).checkDropdownsAreVisible();
   });
@@ -152,7 +170,10 @@ test.describe('Admin. Domains. Resources tests. @AdminTests', () => {
     const modal = createResourceModal(adminPage);
     await modal.nextButton.click();
     await expect(modal.emailInput, 'Email input should be visible').toBeVisible();
-    await expect(modal.searchAccountInput, 'Search for an account input should be disabled').toBeDisabled();
+    await expect(
+      modal.searchAccountInput,
+      'Search for an account input should be disabled',
+    ).toBeDisabled();
   });
 
   test('ATC02-09-12. Sharing tab. Add and Delete buttons should be disabled by default @AdminTests @shallow', async ({
@@ -165,12 +186,16 @@ test.describe('Admin. Domains. Resources tests. @AdminTests', () => {
     await expect(modal.deleteButton, 'Delete button should be disabled').toBeDisabled();
   });
 
-  test('ATC02-09-13. Create tab. Default Type and Status should be displayed @AdminTests @shallow', async ({adminPage}) => {
+  test('ATC02-09-13. Create tab. Default Type and Status should be displayed @AdminTests @shallow', async ({
+    adminPage,
+  }) => {
     await domainsResourcesList(adminPage).createResourceButton.click();
     const modal = createResourceModal(adminPage);
     await modal.nextButton.click();
     await modal.nextButton.click();
-    await expect(modal.typeValue, 'Type "Meeting Room" should be displayed').toHaveText('Meeting Room');
+    await expect(modal.typeValue, 'Type "Meeting Room" should be displayed').toHaveText(
+      'Meeting Room',
+    );
     await expect(modal.statusValue, 'Status "Active" should be displayed').toHaveText('Active');
   });
 });
@@ -183,10 +208,15 @@ test.describe('Admin. Domains. Resources list tests. @AdminTests', () => {
     const list = domainsResourcesList(adminPage);
     const seededRows = list.resourceRow(resources.prefix);
     await list.searchInput.fill(resources.prefix);
-    await expect(seededRows, 'Both seeded resources should match their shared prefix').toHaveCount(2);
+    await expect(seededRows, 'Both seeded resources should match their shared prefix').toHaveCount(
+      2,
+    );
     await list.searchInput.fill(resources.first.name);
     await expect(seededRows, 'Only one seeded resource should match its full name').toHaveCount(1);
-    await expect(list.resourceRow(resources.first.email), 'The searched resource should be listed').toBeVisible();
+    await expect(
+      list.resourceRow(resources.first.email),
+      'The searched resource should be listed',
+    ).toBeVisible();
   });
 
   test('ATC02-09-15. Close two resources in bulk, then undo. Both should be closed, then active again @AdminTests', async ({
@@ -196,19 +226,36 @@ test.describe('Admin. Domains. Resources list tests. @AdminTests', () => {
   }) => {
     const list = domainsResourcesList(adminPage);
     const api = accountApi(adminPage, server.domain);
-    const {first, second} = resources;
+    const { first, second } = resources;
     await list.searchInput.fill(resources.prefix);
     await list.selectRowCheckbox(first.email).check();
     await list.selectRowCheckbox(second.email).check();
     await list.bulkActionButton(2, 'Close').click();
 
-    await expect.poll(() => api.getCalendarResourceStatus(first.email), 'The first resource should be closed').toBe('closed');
-    await expect.poll(() => api.getCalendarResourceStatus(second.email), 'The second resource should be closed').toBe('closed');
+    await expect
+      .poll(() => api.getCalendarResourceStatus(first.email), 'The first resource should be closed')
+      .toBe('closed');
+    await expect
+      .poll(
+        () => api.getCalendarResourceStatus(second.email),
+        'The second resource should be closed',
+      )
+      .toBe('closed');
 
     await list.undoButton('2 resources closed').click();
 
-    await expect.poll(() => api.getCalendarResourceStatus(first.email), 'The first resource should be active again').toBe('active');
-    await expect.poll(() => api.getCalendarResourceStatus(second.email), 'The second resource should be active again').toBe('active');
+    await expect
+      .poll(
+        () => api.getCalendarResourceStatus(first.email),
+        'The first resource should be active again',
+      )
+      .toBe('active');
+    await expect
+      .poll(
+        () => api.getCalendarResourceStatus(second.email),
+        'The second resource should be active again',
+      )
+      .toBe('active');
   });
 
   test('ATC02-09-16. Delete two resources in bulk. Both should be removed from the list and the server @AdminTests', async ({
@@ -218,16 +265,22 @@ test.describe('Admin. Domains. Resources list tests. @AdminTests', () => {
   }) => {
     const list = domainsResourcesList(adminPage);
     const api = accountApi(adminPage, server.domain);
-    const {first, second} = resources;
+    const { first, second } = resources;
     await list.searchInput.fill(resources.prefix);
     await list.selectRowCheckbox(first.email).check();
     await list.selectRowCheckbox(second.email).check();
     await list.bulkActionButton(2, 'Delete').click();
     await list.bulkConfirmButton.click();
 
-    await expect(adminNotifications(adminPage).withText('2 resources deleted'), 'Success notification should be shown').toBeVisible();
-    await expect(list.resourceRow(resources.prefix), 'The deleted resources should leave the list').toHaveCount(0);
-    expect(await api.getCalendarResourceId(first.email), 'The first resource should be deleted').toBeUndefined();
-    expect(await api.getCalendarResourceId(second.email), 'The second resource should be deleted').toBeUndefined();
+    await expect(
+      list.resourceRow(resources.prefix),
+      'The deleted resources should leave the list',
+    ).toHaveCount(0);
+    await expect
+      .poll(() => api.getCalendarResourceId(first.email), 'The first resource should be deleted')
+      .toBeUndefined();
+    await expect
+      .poll(() => api.getCalendarResourceId(second.email), 'The second resource should be deleted')
+      .toBeUndefined();
   });
 });

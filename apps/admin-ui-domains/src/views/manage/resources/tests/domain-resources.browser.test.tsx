@@ -237,6 +237,19 @@ function statusChanges(body: BatchBody | undefined): Array<[string, string | und
   ]);
 }
 
+type Point = { x: number; y: number };
+
+/** Center of the overlap of two boxes, or undefined when they do not overlap. */
+function overlapCenter(a: DOMRect, b: DOMRect): Point | undefined {
+  const left = Math.max(a.left, b.left);
+  const right = Math.min(a.right, b.right);
+  const top = Math.max(a.top, b.top);
+  const bottom = Math.min(a.bottom, b.bottom);
+  return left < right && top < bottom
+    ? { x: (left + right) / 2, y: (top + bottom) / 2 }
+    : undefined;
+}
+
 async function selectRows(...indexes: Array<number>): Promise<void> {
   for (const index of indexes) {
     await userEvent.click(page.getByRole('checkbox', { name: 'Select row' }).nth(index));
@@ -418,6 +431,30 @@ describe('DomainResources (browser)', () => {
       await page.getByRole('button', { name: 'Create resource' }).click();
 
       await expect.element(page.getByText('Create Resource')).toBeVisible();
+    });
+
+    it('paints the create wizard above the sticky table header', async () => {
+      interceptSearchDirectory();
+      await setupBrowserTest(<DomainResources />);
+      await expect.element(page.getByText('Conference Room A')).toBeVisible();
+
+      await page.getByRole('button', { name: 'Create resource' }).click();
+      const dialog = page.getByRole('dialog', { name: 'Create Resource' });
+      await expect.element(dialog).toBeVisible();
+
+      const panel = dialog.element();
+      const headerCells = page
+        .getByRole('table', { name: 'Resources' })
+        .element()
+        .querySelectorAll('th');
+      const covered = [...headerCells]
+        .map((header) =>
+          overlapCenter(header.getBoundingClientRect(), panel.getBoundingClientRect()),
+        )
+        .filter((point): point is Point => point !== undefined);
+      expect(covered.length).toBeGreaterThan(0);
+      const topmost = covered.map(({ x, y }) => document.elementFromPoint(x, y));
+      expect(topmost.every((element) => element !== null && panel.contains(element))).toBe(true);
     });
 
     it('opens the resource editor on row click', async () => {
