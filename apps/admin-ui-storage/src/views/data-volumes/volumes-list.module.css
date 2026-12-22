@@ -1,0 +1,64 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Zextras <https://www.zextras.com>
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  background: var(--color-white);
+  overflow-y: auto;
+  position: relative;
+  box-sizing: border-box;
+}
+
+.title {
+  width: 100%;
+  padding: var(--padding-size-large);
+  box-sizing: border-box;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  height: calc(100vh - 12.5rem);
+  padding-top: var(--padding-size-extralarge);
+  padding-bottom: var(--padding-size-large);
+  box-sizing: border-box;
+  overflow-y: auto;
+  background: var(--color-gray6-regular);
+}
+
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  gap: 1rem;
+  padding: var(--padding-size-small) var(--padding-size-large) 0;
+  box-sizing: border-box;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  padding: var(--padding-size-extralarge);
+  box-sizing: border-box;
+}
+
+.sectionTitle {
+  margin: 0 0 var(--padding-size-large);
+  
+}
+
+.tableHost {
+  width: 100%;
+  min-width: 0;
+}

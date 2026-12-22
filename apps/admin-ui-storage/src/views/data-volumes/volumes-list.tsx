@@ -5,17 +5,7 @@
  */
 
 import { useQueryClient } from '@tanstack/react-query';
-import {
-  Button,
-  ClickableRowFactory,
-  Container,
-  CustomHeaderFactory,
-  ModalOverlay,
-  Row,
-  Table,
-  THeader,
-  useSnackbar,
-} from '@zextras/ui-components';
+import { Button, ModalOverlay, useSnackbar } from '@zextras/ui-components';
 import { postSoapFetchRequest, soapFetch, useAllServers, useIsAdvanced } from '@zextras/ui-shared';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -30,14 +20,10 @@ import {
   CUSTOM_S3,
   EMC,
   FILEBLOB,
-  FLEX_START,
-  LOCAL_VALUE,
-  NO,
   OPENIO,
   S3,
   SCALITYS3,
   SWIFT,
-  YES,
   ZIMBRA_ADMIN_URN,
 } from '../../constants';
 import { createVoume } from '../../services/create-volume-service';
@@ -47,13 +33,13 @@ import { setCurrentVolumeRequest } from '../../services/set-current-volume-servi
 import { useAllVolumes } from '../../services/use-all-volumes';
 import { useListS3Connectors } from '../../services/use-list-s3-connectors';
 import { VerifyProgress } from '../s3-connectors/parts/verify/verify-progress';
-import { indexerHeaders, volTableHeader } from '../utility/utils';
 import { CreateMailstoresVolume } from './create-volume/advanced-create-volume/create-mailstores-volume';
 import { NewVolume } from './create-volume/new-volume';
 import { DeleteVolumeModel } from './delete-volume-model';
-import { IndexerVolumeTable } from './indexer-volume-table';
 import { ModifyVolume } from './modify-volume/modify-volume';
+import { VolumeDataTable } from './volume-data-table';
 import { VolumeErrorDetailsModal } from './volume-error-details-modal';
+import styles from './volumes-list.module.css';
 
 type SoapContentResponse = {
   Body?: {
@@ -114,154 +100,34 @@ function extractErrorDetailsMessage(error: unknown, fallback: string): string {
   );
 }
 
-function VolumeListTable({
-  volumes,
-  selectedRows,
-  onSelectionChange,
-  headers,
-  onClick,
-  isAdvanced,
-  label,
-}: Readonly<{
-  label: string;
-  volumes: Array<Volume>;
-  selectedRows: Array<string>;
-  onSelectionChange: (selected: string[]) => void;
-  headers: THeader[];
-  onClick: (i: number) => void;
-  isAdvanced: boolean;
-}>) {
-  const [t] = useTranslation();
-  const tableRows = volumes.map((v, i) => {
-    const columns = [
-      <Row
-        key={i}
-        onClick={(): void => {
-          onClick(i);
-        }}
-        style={{ textAlign: 'left', justifyContent: FLEX_START }}
-      >
-        <ds-text as="span" size="small" weight="regular">
-          {v?.id}
-        </ds-text>
-      </Row>,
-      <Row
-        key={i}
-        onClick={(): void => {
-          onClick(i);
-        }}
-        style={{ textAlign: 'left', justifyContent: FLEX_START }}
-      >
-        <ds-text as="span" size="small" weight="light">
-          {v?.name}
-        </ds-text>
-      </Row>,
-      isAdvanced && (
-        <Row
-          key={i}
-          onClick={(): void => {
-            onClick(i);
-          }}
-          style={{ textAlign: 'left', justifyContent: FLEX_START }}
-        >
-          <ds-text as="span" size="small" weight="light">
-            {v?.storeType === LOCAL_VALUE
-              ? t('volume.volume_allocation_list.local_block_device', 'Local Block Device')
-              : t('volume.volume_allocation_list.object_storage', 'Object Storage')}
-          </ds-text>
-        </Row>
-      ),
-      <Row
-        key={i}
-        onClick={(): void => {
-          onClick(i);
-        }}
-        style={{ textAlign: 'left', justifyContent: FLEX_START }}
-      >
-        <ds-text as="span" size="small" weight="light">
-          {v?.storeType === LOCAL_VALUE ? v?.path : v?.rootpath}
-        </ds-text>
-      </Row>,
-      <Row
-        key={i}
-        onClick={(): void => {
-          onClick(i);
-        }}
-        style={{ textAlign: 'left', justifyContent: FLEX_START }}
-      >
-        <ds-text as="span" color={v?.isCurrent ? 'text' : 'error'} size="small" weight="light">
-          {v?.isCurrent ? YES : NO}
-        </ds-text>
-      </Row>,
-      <Row
-        key={i}
-        onClick={(): void => {
-          onClick(i);
-        }}
-        style={{ textAlign: 'left', justifyContent: FLEX_START }}
-      >
-        <ds-text as="span" color={v?.compressed ? 'text' : 'error'} size="small" weight="light">
-          {v?.compressed ? YES : NO}
-        </ds-text>
-      </Row>,
-      <Row key={v?.id} orientation="vertical" mainAlignment="center" crossAlignment="flex-start">
-        <button
-          type="button"
-          onClick={(): void => {
-            onClick(i);
-          }}
-          style={{
-            background: 'none',
-            border: 'none',
-            cursor: 'pointer',
-            padding: '14px 0px 0px 14px',
-            display: 'inline-flex',
-            alignItems: 'center',
-          }}
-        >
-          <ds-icon icon="ArrowForwardOutline" size="18px" color="primary" />
-        </button>
-      </Row>,
-    ];
+type VolumeSectionProps = {
+  readonly title: string;
+  readonly emptyTitle: string;
+  readonly volumes: Array<Volume>;
+  readonly isAdvanced: boolean;
+  readonly includeCompression: boolean;
+  readonly isPending: boolean;
+  readonly isError: boolean;
+  readonly onRetry: () => void;
+  readonly onOpen: (volume: Volume) => void;
+};
 
-    return {
-      id: String(v?.id ?? ''),
-      columns: columns.filter((column) => column !== false), // Changed filter condition to remove false instead of null
-      clickable: true,
-    };
-  });
-  return (
-    <Container crossAlignment="flex-start">
-      <Table
-        label={label}
-        headers={headers}
-        rows={tableRows}
-        showCheckbox={false}
-        multiSelect={false}
-        selectedRows={selectedRows as [] | [string]}
-        onSelectionChange={onSelectionChange}
-        RowFactory={ClickableRowFactory}
-        HeaderFactory={CustomHeaderFactory}
-      />
-      {tableRows?.length === 0 && (
-        <Row padding={{ top: 'extralarge', horizontal: 'extralarge' }} width="fill">
-          <ds-text as="p">{t('label.empty_table', 'Empty Table')}</ds-text>
-        </Row>
-      )}
-    </Container>
-  );
-}
+const VolumeSection = ({ title, ...tableProps }: VolumeSectionProps) => (
+  <section className={styles.section}>
+    <div className={styles.sectionTitle}>
+      <ds-text as="h3">{title}</ds-text>
+    </div>
+    <div className={styles.tableHost}>
+      <VolumeDataTable label={title} {...tableProps} />
+    </div>
+  </section>
+);
 
 export function VolumesDetailPanel() {
   const { server = '' } = useParams<{ server: string }>();
   const [t] = useTranslation();
   const { data: isVolumeAllDetail = [] } = useListS3Connectors();
   const isAdvanced = useIsAdvanced();
-  const volIndexerHeaders = indexerHeaders(t, isAdvanced);
-  const volPrimarySecondaryHeaders = volTableHeader(t, isAdvanced);
-  const [priamryVolumeSelection, setPriamryVolumeSelection] = useState<string[]>([]);
-  const [secondaryVolumeSelection, setSecondaryVolumeSelection] = useState<string[]>([]);
-  const [indexerVolumeSelection, setIndexerVolumeSelection] = useState<string[]>([]);
   const [toggleWizardLocal, setToggleWizardLocal] = useState(false);
   const [toggleWizardExternal, setToggleWizardExternal] = useState(false);
   const [modifyVolumeToggle, setModifyVolumeToggle] = useState<boolean>(false);
@@ -286,11 +152,12 @@ export function VolumesDetailPanel() {
   const [errorDetailsMessage, setErrorDetailsMessage] = useState<string>('');
   const [isErrorDetailsOpen, setIsErrorDetailsOpen] = useState<boolean>(false);
   const queryClient = useQueryClient();
-  const { data: volumeList = { primaries: [], indexes: [], secondaries: [] } } = useAllVolumes(
-    server,
-    selectedServerId,
-    isAdvanced,
-  );
+  const {
+    data: volumeList = { primaries: [], indexes: [], secondaries: [] },
+    isPending: volumesPending,
+    isError: volumesError,
+    refetch: refetchVolumes,
+  } = useAllVolumes(server, selectedServerId, isAdvanced);
   const invalidateVolumes = (): void => {
     void queryClient.invalidateQueries({
       queryKey: s3ConnectorVolumeQueryKeys.allVolumes(selectedServerId),
@@ -678,12 +545,14 @@ export function VolumesDetailPanel() {
     }
   };
 
-  const handleClick = (i: number, data: Volume[]): void => {
-    const volumeObject = data?.find((_volume: Volume, index: number) => index === i);
-    const typeVol = volumeObject as Volume;
-    setVolume(typeVol);
+  function openVolume(nextVolume: Volume): void {
+    setVolume(nextVolume);
     setModifyVolumeToggle(true);
-  };
+  }
+
+  function retryVolumes(): void {
+    void refetchVolumes();
+  }
 
   return (
     <>
@@ -744,13 +613,7 @@ export function VolumesDetailPanel() {
         }}
       />
 
-      <Container
-        orientation="column"
-        crossAlignment="flex-start"
-        mainAlignment="flex-start"
-        style={{ overflowY: 'auto', position: 'relative' }}
-        background="white"
-      >
+      <div className={styles.panel}>
         {open && (
           <DeleteVolumeModel
             open={open}
@@ -759,130 +622,66 @@ export function VolumesDetailPanel() {
             volumeDetail={volume}
           />
         )}
-        <Row mainAlignment="flex-start" padding={{ all: 'large' }}>
+        <div className={styles.title}>
           <ds-text as="h2" weight="bold">
             {t('volume.serverName_volumes', '{{serverName}} Volumes', {
               serverName: server,
             })}
           </ds-text>
-        </Row>
+        </div>
         <ds-divider></ds-divider>
-        <Container
-          orientation="column"
-          crossAlignment="flex-start"
-          mainAlignment="flex-start"
-          width="100%"
-          height="calc(100vh - 12.5rem)"
-          padding={{ top: 'extralarge', bottom: 'large' }}
-        >
-          <Container height="fit" crossAlignment="flex-start" background="gray6">
-            <Row
-              width="100%"
-              mainAlignment="flex-end"
-              orientation="horizontal"
-              padding={{ top: 'small', right: 'large', left: 'large' }}
-              style={{ gap: '1rem' }}
-            >
-              <Button
-                label={t('label.new_volume_button', 'NEW VOLUME')}
-                icon="PlusOutline"
-                color="primary"
-                onClick={(): void => {
-                  if (isAdvanced) {
-                    setToggleWizardExternal(!toggleWizardExternal);
-                  } else {
-                    setToggleWizardLocal(!toggleWizardLocal);
-                  }
-                }}
-              />
-            </Row>
-            <Row
-              width="100%"
-              mainAlignment="flex-start"
-              orientation="horizontal"
-              padding={{ horizontal: 'large', top: 'large', bottom: 'large' }}
-            >
-              <ds-text as="h3">{t('volume.primary_helperText', 'Primary')}</ds-text>
-            </Row>
-            <Row padding={{ horizontal: 'large', bottom: 'extralarge' }} width="100%">
-              <VolumeListTable
-                label={t('volume.primary_helperText', 'Primary')}
-                volumes={volumeList?.primaries}
-                headers={volPrimarySecondaryHeaders}
-                selectedRows={priamryVolumeSelection}
-                onSelectionChange={(selected: string[]): void => {
-                  setPriamryVolumeSelection(selected);
-                }}
-                onClick={(i: number): void => {
-                  handleClick(i, volumeList?.primaries);
-                }}
-                isAdvanced={isAdvanced}
-              />
-            </Row>
-            {isAdvanced && (
-              <>
-                <Row
-                  width="100%"
-                  mainAlignment="flex-start"
-                  orientation="horizontal"
-                  padding={{
-                    horizontal: 'large',
-                    bottom: 'large',
-                    top: 'small',
-                  }}
-                >
-                  <ds-text as="h3">{t('volume.secondary_helperText', 'Secondary')}</ds-text>
-                </Row>
-                <Row padding={{ horizontal: 'large', bottom: 'extralarge' }} width="100%">
-                  <VolumeListTable
-                    label={t('volume.secondary_helperText', 'Secondary')}
-                    volumes={volumeList?.secondaries}
-                    headers={volPrimarySecondaryHeaders}
-                    selectedRows={secondaryVolumeSelection}
-                    onSelectionChange={(selected: string[]): void => {
-                      setSecondaryVolumeSelection(selected);
-                    }}
-                    onClick={(i: number): void => {
-                      handleClick(i, volumeList?.secondaries);
-                    }}
-                    isAdvanced={isAdvanced}
-                  />
-                </Row>
-              </>
-            )}
-
-            <Row
-              width="100%"
-              mainAlignment="flex-start"
-              orientation="horizontal"
-              padding={{ horizontal: 'large', bottom: 'large' }}
-            >
-              <ds-text as="h3">{t('volume.indexer_helperText', 'Indexer')}</ds-text>
-            </Row>
-            <Row
-              padding={{
-                horizontal: 'large',
-                bottom: 'extralarge',
+        <div className={styles.content}>
+          <div className={styles.toolbar}>
+            <Button
+              label={t('label.new_volume_button', 'NEW VOLUME')}
+              icon="PlusOutline"
+              color="primary"
+              onClick={(): void => {
+                if (isAdvanced) {
+                  setToggleWizardExternal(!toggleWizardExternal);
+                } else {
+                  setToggleWizardLocal(!toggleWizardLocal);
+                }
               }}
-              width="100%"
-            >
-              <IndexerVolumeTable
-                label={t('volume.indexer_helperText', 'Indexer')}
-                volumes={volumeList?.indexes}
-                headers={volIndexerHeaders}
-                selectedRows={indexerVolumeSelection}
-                onSelectionChange={(selected: string[]): void => {
-                  setIndexerVolumeSelection(selected);
-                }}
-                onClick={(i: number): void => {
-                  handleClick(i, volumeList?.indexes);
-                }}
-                isAdvanced={isAdvanced}
-              />
-            </Row>
-          </Container>
-        </Container>
-      </Container>
+            />
+          </div>
+          <VolumeSection
+            title={t('volume.primary_helperText', 'Primary')}
+            emptyTitle={t('volume.no_primary_volumes', 'No primary volumes')}
+            volumes={volumeList.primaries}
+            isAdvanced={isAdvanced}
+            includeCompression
+            isPending={volumesPending}
+            isError={volumesError}
+            onRetry={retryVolumes}
+            onOpen={openVolume}
+          />
+          {isAdvanced && (
+            <VolumeSection
+              title={t('volume.secondary_helperText', 'Secondary')}
+              emptyTitle={t('volume.no_secondary_volumes', 'No secondary volumes')}
+              volumes={volumeList.secondaries}
+              isAdvanced={isAdvanced}
+              includeCompression
+              isPending={volumesPending}
+              isError={volumesError}
+              onRetry={retryVolumes}
+              onOpen={openVolume}
+            />
+          )}
+          <VolumeSection
+            title={t('volume.indexer_helperText', 'Indexer')}
+            emptyTitle={t('volume.no_indexer_volumes', 'No indexer volumes')}
+            volumes={volumeList.indexes}
+            isAdvanced={isAdvanced}
+            includeCompression={false}
+            isPending={volumesPending}
+            isError={volumesError}
+            onRetry={retryVolumes}
+            onOpen={openVolume}
+          />
+        </div>
+      </div>
     </>
   );
 }

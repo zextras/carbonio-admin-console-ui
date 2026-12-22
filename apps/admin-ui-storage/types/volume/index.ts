@@ -371,19 +371,6 @@ export type MailstoresCreateProps = {
 };
 
 /**
- * Props for IndexerVolumeTable
- */
-export type IndexerVolumeTableProps = {
-  readonly label: string;
-  readonly volumes: Array<Volume>;
-  readonly selectedRows: Array<string>;
-  readonly onSelectionChange: (selected: Array<string>) => void;
-  readonly headers: Array<{ id: string; label: string; width: string; bold?: boolean }>;
-  readonly onClick: (index: number) => void;
-  readonly isAdvanced: boolean;
-};
-
-/**
  * Props for DeleteVolumeModel
  */
 export type DeleteVolumeModelProps = {
