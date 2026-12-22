@@ -51,7 +51,7 @@ const test = base.extend<{ resources: SeededResources }>({
   },
 });
 
-test.describe('Admin. Domains. Resources tests. @AdminTests', () => {
+test.describe('Admin. Domains. Resources tests.', () => {
   let resourceName: string;
   let resourceEmail: string;
 
@@ -65,7 +65,7 @@ test.describe('Admin. Domains. Resources tests. @AdminTests', () => {
     await deleteAdminApi(adminPage, server).deleteCalendarResource(id);
   });
 
-  test('ATC02-09-01. Open Resources tab. Resources title should be visible @AdminTests @shallow', async ({
+  test('ATC02-09-01. Open Resources tab. Resources title should be visible @shallow', async ({
     adminPage,
   }) => {
     await expect(
@@ -74,7 +74,7 @@ test.describe('Admin. Domains. Resources tests. @AdminTests', () => {
     ).toBeVisible();
   });
 
-  test('ATC02-09-02. Open Resources tab. Search input and Resources table should be visible @AdminTests @shallow', async ({
+  test('ATC02-09-02. Open Resources tab. Search input and Resources table should be visible @shallow', async ({
     adminPage,
   }) => {
     const list = domainsResourcesList(adminPage);
@@ -82,7 +82,7 @@ test.describe('Admin. Domains. Resources tests. @AdminTests', () => {
     await expect(list.tableContainer, 'Resources table should be visible').toBeVisible();
   });
 
-  test('ATC02-09-03. Click Create Resource button. Create Resource modal should be visible @AdminTests @shallow', async ({
+  test('ATC02-09-03. Click Create Resource button. Create Resource modal should be visible @shallow', async ({
     adminPage,
   }) => {
     await domainsResourcesList(adminPage).createResourceButton.click();
@@ -92,7 +92,7 @@ test.describe('Admin. Domains. Resources tests. @AdminTests', () => {
     ).toBeVisible();
   });
 
-  test('ATC02-09-04. Click Cancel in Create Resource modal. Create Resource modal should not be visible @AdminTests @shallow', async ({
+  test('ATC02-09-04. Click Cancel in Create Resource modal. Create Resource modal should not be visible @shallow', async ({
     adminPage,
   }) => {
     await domainsResourcesList(adminPage).createResourceButton.click();
@@ -102,7 +102,7 @@ test.describe('Admin. Domains. Resources tests. @AdminTests', () => {
     await expect(modal.title, 'Create Resource modal should not be visible').toBeHidden();
   });
 
-  test('ATC02-09-05. Click Close in Create Resource modal. Create Resource modal should not be visible @AdminTests @shallow', async ({
+  test('ATC02-09-05. Click Close in Create Resource modal. Create Resource modal should not be visible @shallow', async ({
     adminPage,
   }) => {
     await domainsResourcesList(adminPage).createResourceButton.click();
@@ -112,7 +112,7 @@ test.describe('Admin. Domains. Resources tests. @AdminTests', () => {
     await expect(modal.title, 'Create Resource modal should not be visible').toBeHidden();
   });
 
-  test('ATC02-09-06. Create a resource. The resource should be visible in the Resources table @AdminTests', async ({
+  test('ATC02-09-06. Create a resource. The resource should be visible in the Resources table', async ({
     adminPage,
   }) => {
     const list = domainsResourcesList(adminPage);
@@ -129,7 +129,7 @@ test.describe('Admin. Domains. Resources tests. @AdminTests', () => {
     ).toBeVisible();
   });
 
-  test('ATC02-09-07. Open Create Resource modal. Details, Sharing and Create tabs should be visible @AdminTests @shallow', async ({
+  test('ATC02-09-07. Open Create Resource modal. Details, Sharing and Create tabs should be visible @shallow', async ({
     adminPage,
   }) => {
     await domainsResourcesList(adminPage).createResourceButton.click();
@@ -139,7 +139,7 @@ test.describe('Admin. Domains. Resources tests. @AdminTests', () => {
     await expect(modal.createTab, 'Create tab should be visible').toBeVisible();
   });
 
-  test('ATC02-09-08. Open Create Resource modal. Cancel, Back and Next buttons should be visible @AdminTests @shallow', async ({
+  test('ATC02-09-08. Open Create Resource modal. Cancel, Back and Next buttons should be visible @shallow', async ({
     adminPage,
   }) => {
     await domainsResourcesList(adminPage).createResourceButton.click();
@@ -149,21 +149,21 @@ test.describe('Admin. Domains. Resources tests. @AdminTests', () => {
     await expect(modal.nextButton, 'Next button should be visible').toBeVisible();
   });
 
-  test('ATC02-09-09. Details tab. Inputs should be visible @AdminTests @shallow', async ({
+  test('ATC02-09-09. Details tab. Inputs should be visible @shallow', async ({
     adminPage,
   }) => {
     await domainsResourcesList(adminPage).createResourceButton.click();
     await createResourceModal(adminPage).checkInputsAreVisible();
   });
 
-  test('ATC02-09-10. Details tab. Dropdowns should be visible @AdminTests @shallow', async ({
+  test('ATC02-09-10. Details tab. Dropdowns should be visible @shallow', async ({
     adminPage,
   }) => {
     await domainsResourcesList(adminPage).createResourceButton.click();
     await createResourceModal(adminPage).checkDropdownsAreVisible();
   });
 
-  test('ATC02-09-11. Sharing tab. Email input should be visible and Search for an account input should be disabled by default @AdminTests @shallow', async ({
+  test('ATC02-09-11. Sharing tab. Email input should be visible and Search for an account input should be disabled by default @shallow', async ({
     adminPage,
   }) => {
     await domainsResourcesList(adminPage).createResourceButton.click();
@@ -176,7 +176,7 @@ test.describe('Admin. Domains. Resources tests. @AdminTests', () => {
     ).toBeDisabled();
   });
 
-  test('ATC02-09-12. Sharing tab. Add and Delete buttons should be disabled by default @AdminTests @shallow', async ({
+  test('ATC02-09-12. Sharing tab. Add and Delete buttons should be disabled by default @shallow', async ({
     adminPage,
   }) => {
     await domainsResourcesList(adminPage).createResourceButton.click();
@@ -186,7 +186,7 @@ test.describe('Admin. Domains. Resources tests. @AdminTests', () => {
     await expect(modal.deleteButton, 'Delete button should be disabled').toBeDisabled();
   });
 
-  test('ATC02-09-13. Create tab. Default Type and Status should be displayed @AdminTests @shallow', async ({
+  test('ATC02-09-13. Create tab. Default Type and Status should be displayed @shallow', async ({
     adminPage,
   }) => {
     await domainsResourcesList(adminPage).createResourceButton.click();
@@ -200,8 +200,8 @@ test.describe('Admin. Domains. Resources tests. @AdminTests', () => {
   });
 });
 
-test.describe('Admin. Domains. Resources list tests. @AdminTests', () => {
-  test('ATC02-09-14. Search for a resource. Only the matching resource should be listed @AdminTests', async ({
+test.describe('Admin. Domains. Resources list tests.', () => {
+  test('ATC02-09-14. Search for a resource. Only the matching resource should be listed', async ({
     adminPage,
     resources,
   }) => {
@@ -219,7 +219,7 @@ test.describe('Admin. Domains. Resources list tests. @AdminTests', () => {
     ).toBeVisible();
   });
 
-  test('ATC02-09-15. Close two resources in bulk, then undo. Both should be closed, then active again @AdminTests', async ({
+  test('ATC02-09-15. Close two resources in bulk, then undo. Both should be closed, then active again', async ({
     adminPage,
     server,
     resources,
@@ -258,7 +258,7 @@ test.describe('Admin. Domains. Resources list tests. @AdminTests', () => {
       .toBe('active');
   });
 
-  test('ATC02-09-16. Delete two resources in bulk. Both should be removed from the list and the server @AdminTests', async ({
+  test('ATC02-09-16. Delete two resources in bulk. Both should be removed from the list and the server', async ({
     adminPage,
     server,
     resources,

@@ -49,7 +49,7 @@ async function cosOrConfigRightsGranted(response: Response): Promise<Array<strin
     .map((target) => target.type);
 }
 
-test.describe('Admin. Domains tests. @AdminTests', () => {
+test.describe('Admin. Domains tests.', () => {
   let dateTimePrefix: string;
   let testDomainName: string;
   let testDomainNameForLogin: string;
@@ -145,7 +145,7 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
     await mailPage.close();
   });
 
-  test.describe('Admin. Domains tests. @AdminTests', () => {
+  test.describe('Admin. Domains tests.', () => {
     test.beforeEach(async ({adminPage, server, accounts}) => {
       await accountApi(adminPage, server.domain).disableAccountConfigurationToggle(
         accounts.second.login,

@@ -66,7 +66,7 @@ async function saveAccountConfigurationChanges(adminPage: Page): Promise<void> {
   await modal.closeModalButton.click();
 }
 
-test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () => {
+test.describe('Admin. Domains - User Account Settings tests.', () => {
   let mailSubject: string;
   let mailBody: string;
 

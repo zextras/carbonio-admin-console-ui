@@ -199,9 +199,10 @@ await expect
 - **R16 A test that creates a domain, account, resource, list, COS or other object deletes it**
   in a hook or fixture, so the next run starts clean. Name test domains
   `<uniquePrefix>test-domain.com` so the setup project also removes leftovers.
-- **R17 Every test is tagged `@AdminTests`**; `@shallow` marks render-only checks (skipped by
-  `pnpm e2e`) and `@smoke` the quick-check set. Titles carry the test id:
-  `ATC02-09-14. <action>. <expected result> @AdminTests`.
+- **R17 Titles carry the test id and only the tags that select tests**:
+  `ATC02-09-14. <action>. <expected result>`. `@shallow` marks render-only checks (skipped by
+  `pnpm e2e`) and `@smoke` the quick-check set. Add no suite-wide tag: every test in the package
+  is an admin test, so a tag on all of them selects nothing.
 
 ## Repository helpers
 
@@ -242,7 +243,7 @@ const test = base.extend<{ resources: SeededResources }>({
   },
 });
 
-test('ATC02-09-15. Close two resources in bulk, then undo. Both should be closed, then active again @AdminTests', async ({
+test('ATC02-09-15. Close two resources in bulk, then undo. Both should be closed, then active again', async ({
   adminPage,
   server,
   resources,
@@ -282,7 +283,8 @@ list for mailbox N`), and the console then correctly shows "1 succeeded, 1 faile
 - [ ] Every locator is role/label/text based, `exact: true`, scoped, with no `nth`/`first`/`last`.
 - [ ] Every assertion is web-first or `expect.poll`, and can fail when the behaviour breaks.
 - [ ] No fixed waits, no `force`, no conditionals, no shared mutable state.
-- [ ] Title has the id and `@AdminTests`; state shared with other tests has a lock.
+- [ ] Title has the id and only `@shallow`/`@smoke` where they apply; state shared with other
+      tests has a lock.
 - [ ] `pnpm lint:e2e` and the e2e `type-check` pass.
 - [ ] The test passes with `--repeat-each=5` and in a run with its neighbours.
 - [ ] The README test count is updated.

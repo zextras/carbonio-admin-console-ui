@@ -51,7 +51,7 @@ async function switchToggleAndVerifySaved(adminPage: Page, server: Server, toggl
   );
 }
 
-test.describe('Admin. Privacy Settings. @AdminTests', () => {
+test.describe('Admin. Privacy Settings.', () => {
   // The tests switch the same three server-wide privacy settings.
   test.describe.configure({mode: 'default', lock: 'privacy-toggles'});
 
@@ -74,31 +74,31 @@ test.describe('Admin. Privacy Settings. @AdminTests', () => {
     }
   });
 
-  test('ATC07-01-01. Check Privacy tab to be opened @AdminTests @shallow', async ({adminPage}) => {
+  test('ATC07-01-01. Check Privacy tab to be opened @shallow', async ({adminPage}) => {
     await expect(privacy(adminPage).title).toBeVisible();
   });
 
-  test('ATC07-01-02. Enable "Send full error data" toggle button and verify it is enabled @AdminTests', async ({adminPage, server}) => {
+  test('ATC07-01-02. Enable "Send full error data" toggle button and verify it is enabled', async ({adminPage, server}) => {
     await switchToggleAndVerifySaved(adminPage, server, Toggles.sendFullErrorData, true);
   });
 
-  test('ATC07-01-03. Enable "Allow data analytics" toggle button and verify it is enabled @AdminTests', async ({adminPage, server}) => {
+  test('ATC07-01-03. Enable "Allow data analytics" toggle button and verify it is enabled', async ({adminPage, server}) => {
     await switchToggleAndVerifySaved(adminPage, server, Toggles.allowDataAnalytics, true);
   });
 
-  test('ATC07-01-04. Enable "Allow surveys for feedback" toggle button and verify it is enabled @AdminTests', async ({adminPage, server}) => {
+  test('ATC07-01-04. Enable "Allow surveys for feedback" toggle button and verify it is enabled', async ({adminPage, server}) => {
     await switchToggleAndVerifySaved(adminPage, server, Toggles.allowSurveysForFeedback, true);
   });
 
-  test('ATC07-01-05. Disable "Send full error data" toggle button and verify it is disabled @AdminTests', async ({adminPage, server}) => {
+  test('ATC07-01-05. Disable "Send full error data" toggle button and verify it is disabled', async ({adminPage, server}) => {
     await switchToggleAndVerifySaved(adminPage, server, Toggles.sendFullErrorData, false);
   });
 
-  test('ATC07-01-06. Disable "Allow data analytics" toggle button and verify it is disabled @AdminTests', async ({adminPage, server}) => {
+  test('ATC07-01-06. Disable "Allow data analytics" toggle button and verify it is disabled', async ({adminPage, server}) => {
     await switchToggleAndVerifySaved(adminPage, server, Toggles.allowDataAnalytics, false);
   });
 
-  test('ATC07-01-07. Disable "Allow surveys for feedback" toggle button and verify it is disabled @AdminTests', async ({adminPage, server}) => {
+  test('ATC07-01-07. Disable "Allow surveys for feedback" toggle button and verify it is disabled', async ({adminPage, server}) => {
     await switchToggleAndVerifySaved(adminPage, server, Toggles.allowSurveysForFeedback, false);
   });
 });

@@ -73,7 +73,7 @@ The tests may run on a server that holds other data, e.g. one filled by a seeder
 
 A new test that changes something other tests read needs a lock named after that state, or a place in one of the groups above. A test that fails only in a full run, and passes alone, usually lacks one.
 
-Tags: `@AdminTests` on every test, `@smoke` on nine tests for a quick check.
+Tags: `@smoke` on nine tests for a quick check, `@shallow` on the render-only checks.
 
 ## Accounts
 
