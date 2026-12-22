@@ -44,8 +44,8 @@ Leave edge cases, error copy and every UI state to the browser tests.
    lacks a lock (R15).
 6. **Lint and type-check**: `pnpm lint:e2e` and `pnpm --filter @zextras/admin-ui-e2e type-check`.
    `pnpm lint` does not cover this package.
-7. Update the test count in `packages/e2e/README.md` (`npx playwright test --list
---project=chromium` from `packages/e2e`; the total includes the setup step).
+7. Update the test count in `packages/e2e/README.md`: from `packages/e2e`, run
+   `npx playwright test --list --project=chromium` (the total includes the setup step).
 
 ## Part 1. Playwright rules
 
