@@ -358,7 +358,7 @@ placeholderData: keepPreviousData,
 - Error handling: use snackbar feedback for user-facing errors
 
 ### SonarLint-sensitive patterns
-`pnpm sonarlint` reports these rules on PRs — write code that avoids them from the start. S6819 and S6759 are also enforced by `pnpm lint` (non-test sources only, like Sonar), so they fail locally without waiting for the SonarQube analysis:
+`pnpm sonarlint` reports these rules on PRs — write code that avoids them from the start. S6819, S6759 and S7780 are also enforced by `pnpm lint` (non-test sources only, like Sonar), so they fail locally without waiting for the SonarQube analysis:
 - **No component definitions inside components** (S6478): define subcomponents at module level. When they must capture parent data (handlers, values), use a module-level *factory* (`function createXButtons(dep) { return function XButton() {...} }`) or pass data as props. This applies to `CustomIcon`-style render props too.
 - **No array-index keys** (S6479): key by a stable id (`item.id ?? item.label`), never `` `list${index}` ``.
 - **`.find(…)` over `.filter(…)[0]`** (S7750).
@@ -366,6 +366,7 @@ placeholderData: keepPreviousData,
 - **No negated conditions with an else branch** (S7735): `if (!a) { … } else { … }` and `!a ? x : y` are harder to read — invert the condition and swap the branches (`if (a) { … } else { … }`, `a ? y : x`). Negation without an else (`if (!a) { … }`) is fine.
 - **`??` over undefined-check ternaries** (S6606).
 - **`replaceAll()` / regex literals** over `new RegExp(...)` + `replace` (S6325/S7781).
+- **`String.raw` over escaped backslashes** (S7780, lint: `local/prefer-string-raw`): write ``String.raw`\5c` `` instead of `'\\5c'`. Strings ending in `\` and positions that require a plain literal (object keys, import sources) are exempt.
 - **Native elements over ARIA roles** (S6819, lint: `local/prefer-tag-over-role`): never put a `role` on an HTML element that has a native equivalent — `<fieldset>` instead of `div role="group"` (reset its UA `margin`, `padding`, `border` and `min-width`), `<dl>`/`<dt>`/`<dd>` instead of `role="term"`/`role="definition"`, `<dialog>` instead of `role="dialog"`, `<output>` instead of `role="status"`, `<input type="radio">` / `<input type="checkbox">` instead of `role="radio"` / `role="checkbox"`, and a real `<button type="button">` instead of `div role="button"` + manual `onKeyDown` (add button-reset CSS). Keep `aria-label`/`aria-labelledby` so the accessible name — and the role-based tests — stay the same. Roles set on React components or custom elements are not reported.
 - **Alias repeated union types** (S4323): `type QuotaLimitValue = number | 'unlimited' | undefined;` once, use everywhere.
 - **`globalThis` over `window`** (S7764).

@@ -20,11 +20,11 @@ export const DOMAIN_SEARCH_ATTRIBUTES: Array<string> = ['zimbraDomainName'];
 export const COS_SEARCH_ATTRIBUTES: Array<string> = ['cn'];
 
 const LDAP_FILTER_ESCAPES: Record<string, string> = {
-	'\\': '\\5c',
-	'*': '\\2a',
-	'(': '\\28',
-	')': '\\29',
-	'\0': '\\00',
+	'\\': String.raw`\5c`,
+	'*': String.raw`\2a`,
+	'(': String.raw`\28`,
+	')': String.raw`\29`,
+	'\0': String.raw`\00`,
 };
 
 /**
