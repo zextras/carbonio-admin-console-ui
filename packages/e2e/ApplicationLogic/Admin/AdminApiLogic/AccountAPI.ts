@@ -170,6 +170,28 @@ export function accountApi(page: Page, domain: string) {
     return body.Body.GetCalendarResourceResponse.calresource[0].id;
   }
 
+  // Creates a Location resource, active, as the Create Resource wizard does; returns its id.
+  async function createCalendarResource(email: string, displayName: string): Promise<string> {
+    const body = await soapRequest('CreateCalendarResourceRequest', {
+      name: email,
+      a: [
+        {n: 'displayName', _content: displayName},
+        {n: 'zimbraCalResType', _content: 'Location'},
+      ],
+    });
+    const id: string | undefined = body.CreateCalendarResourceResponse?.calresource?.[0]?.id;
+    expect(id, `CreateCalendarResourceResponse should hold the id of ${email}`).toBeTruthy();
+    return id ?? '';
+  }
+
+  async function getCalendarResourceStatus(email: string): Promise<string> {
+    const body = await soapRequest('GetCalendarResourceRequest', {calresource: {by: 'name', _content: email}});
+    const statusAttr = normalizeAccountAttrs(body.GetCalendarResourceResponse?.calresource?.[0]?.a).find(
+      (attr) => attr.n === 'zimbraAccountStatus',
+    );
+    return statusAttr ? getAttrValue(statusAttr) : '';
+  }
+
   async function getDistributionListId(email: string): Promise<string | undefined> {
     const response = await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.GetDistributionListRequest}`, {
       data: {
@@ -425,6 +447,8 @@ export function accountApi(page: Page, domain: string) {
     accountExists,
     getAccountIdByGetAccount,
     getCalendarResourceId,
+    createCalendarResource,
+    getCalendarResourceStatus,
     getDistributionListId,
     getAccountStatus,
     getAccountDisplayName,
