@@ -205,7 +205,7 @@ function fill(name: string): Array<[string, Rule]> {
 
 const NEUTRALS = ['gray0', 'gray1', 'gray2', 'gray3', 'gray4', 'text', 'secondary', 'header'];
 const FILLS = ['primary', 'warning', 'error', 'success', 'info'];
-const TINTED_STATUSES = ['warning', 'info', 'error'];
+const TINTED_STATUSES = ['info', 'error'];
 
 /** How the dark half of every scheme-dependent token is derived from the light halves. */
 export const DARK_RULES: Readonly<Record<string, Rule>> = Object.fromEntries([
@@ -226,6 +226,13 @@ export const DARK_RULES: Readonly<Record<string, Rule>> = Object.fromEntries([
   ['--color-error-text-regular', textOn(SURFACE, '--color-error-banner')],
   ...TINTED_STATUSES.map((name) => [`--color-${name}-banner`, tintOf(`--color-${name}-regular`)]),
   [
+    '--color-warning-banner',
+    fixed(
+      '#4d3a0f',
+      'yellow darkens to khaki: this is the warning-fill hue at the success banner lightness and chroma',
+    ),
+  ],
+  [
     '--color-success-banner',
     fixed(
       '#234629',
@@ -235,9 +242,10 @@ export const DARK_RULES: Readonly<Record<string, Rule>> = Object.fromEntries([
   ...['hover', 'active', 'focus'].map((state) => [`--color-transparent-${state}`, OVERLAY]),
   ['--tag-low-text', INVERT],
   ['--tag-low-bg', INVERT],
-  ['--tag-moderate-text', textOn('--tag-moderate-bg')],
+  // Status badges also put the tag texts on the info/warning banners.
+  ['--tag-moderate-text', textOn('--tag-moderate-bg', '--color-info-banner')],
   ['--tag-moderate-bg', tintOf('--tag-moderate-text')],
-  ['--tag-high-text', textOn('--tag-high-bg')],
+  ['--tag-high-text', textOn('--tag-high-bg', '--color-warning-banner')],
   ['--tag-high-bg', tintOf('--tag-high-text')],
   ['--tag-over-bg', tintOf('--color-error-regular')],
   ['--trial-box-color', textOn(TRIAL_BOX_BG)],

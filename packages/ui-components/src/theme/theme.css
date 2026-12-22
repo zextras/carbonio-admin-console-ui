@@ -155,7 +155,7 @@
 
   /* Banner colors - matches Theme.palette */
   --color-success-banner: light-dark(#e0f9c3, #234629);
-  --color-warning-banner: light-dark(#fff7de, #3e361f);
+  --color-warning-banner: light-dark(#fff7de, #4d3a0f);
   --color-info-banner: light-dark(#d3ebf8, #203845);
   --color-error-banner: light-dark(#f6d6d5, #492a2a);
 
@@ -275,9 +275,9 @@
   /* not yet defined in Theme.palette, but added here for completeness */
   --tag-low-text: light-dark(#3c4042, #d3d8db);
   --tag-low-bg: light-dark(#f4f4f4, #232323);
-  --tag-moderate-text: light-dark(#116fa1, #4396ca);
+  --tag-moderate-text: light-dark(#116fa1, #53a5da);
   --tag-moderate-bg: light-dark(#def3ff, #1e2a31);
-  --tag-high-text: light-dark(#995f1f, #b97d40);
+  --tag-high-text: light-dark(#995f1f, #d89a5d);
   --tag-high-bg: light-dark(#fffaf5, #242323);
   --tag-over-bg: light-dark(#fff2f1, #2d2425);
   --trial-box-color: light-dark(#c97f00, #c97f00);
