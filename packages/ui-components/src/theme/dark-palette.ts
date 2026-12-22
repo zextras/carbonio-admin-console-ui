@@ -22,6 +22,7 @@
  * - textState: hover/active/disabled of a text role keep light's lightness offset from the
  *            regular state, mirrored (darker in light becomes lighter in dark).
  * - overlay: black overlays become white overlays with the same alpha.
+ * - fixed:   a chosen dark value, for the few tokens no rule renders well. Each states why.
  */
 
 type Triple = readonly [number, number, number];
@@ -35,7 +36,8 @@ export type Rule =
   | { readonly kind: 'tint'; readonly accent: string }
   | { readonly kind: 'text'; readonly on: ReadonlyArray<string> }
   | { readonly kind: 'textState'; readonly regular: string }
-  | { readonly kind: 'overlay' };
+  | { readonly kind: 'overlay' }
+  | { readonly kind: 'fixed'; readonly value: string; readonly reason: string };
 
 /** OKLab lightness of the dark surface (light white) and of dark text (light #333333). */
 const DARK_SURFACE_L = 0.22;
@@ -176,6 +178,10 @@ const SAME: Rule = { kind: 'same' };
 const INVERT: Rule = { kind: 'invert' };
 const OVERLAY: Rule = { kind: 'overlay' };
 
+function fixed(value: string, reason: string): Rule {
+  return { kind: 'fixed', value, reason };
+}
+
 function invertOf(source: string): Rule {
   return { kind: 'invert', source };
 }
@@ -199,7 +205,7 @@ function fill(name: string): Array<[string, Rule]> {
 
 const NEUTRALS = ['gray0', 'gray1', 'gray2', 'gray3', 'gray4', 'text', 'secondary', 'header'];
 const FILLS = ['primary', 'warning', 'error', 'success', 'info'];
-const STATUSES = ['success', 'warning', 'info', 'error'];
+const TINTED_STATUSES = ['warning', 'info', 'error'];
 
 /** How the dark half of every scheme-dependent token is derived from the light halves. */
 export const DARK_RULES: Readonly<Record<string, Rule>> = Object.fromEntries([
@@ -218,7 +224,14 @@ export const DARK_RULES: Readonly<Record<string, Rule>> = Object.fromEntries([
   ),
   ['--color-success-text-regular', textOn(SURFACE, '--color-success-banner')],
   ['--color-error-text-regular', textOn(SURFACE, '--color-error-banner')],
-  ...STATUSES.map((name) => [`--color-${name}-banner`, tintOf(`--color-${name}-regular`)]),
+  ...TINTED_STATUSES.map((name) => [`--color-${name}-banner`, tintOf(`--color-${name}-regular`)]),
+  [
+    '--color-success-banner',
+    fixed(
+      '#234629',
+      'the light success hues are yellow-green, which turns olive when darkened: this is a true green (the hue of success-text) at banner lightness',
+    ),
+  ],
   ...['hover', 'active', 'focus'].map((state) => [`--color-transparent-${state}`, OVERLAY]),
   ['--tag-low-text', INVERT],
   ['--tag-low-bg', INVERT],
@@ -303,6 +316,8 @@ export function deriveDark(light: LightTokens, name: string): string {
       return textState(light, value, rule.regular);
     case 'overlay':
       return overlay(value);
+    case 'fixed':
+      return rule.value;
     default:
       return unknownRule(rule);
   }

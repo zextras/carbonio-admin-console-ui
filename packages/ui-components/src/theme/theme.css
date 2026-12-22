@@ -146,7 +146,7 @@
   --color-primary-text-focus: light-dark(#225ca8, #77b4ff);
   --color-primary-text-disabled: light-dark(#aac8ee, #344e6e);
   /* success/error used as text on their banner tints (status badges) */
-  --color-success-text-regular: light-dark(#1f7a34, #79ce84);
+  --color-success-text-regular: light-dark(#1f7a34, #66bb72);
   --color-error-text-regular: light-dark(#b3261e, #fc6c5c);
 
   /* Black & White - matches Theme.palette.black/white */
@@ -154,7 +154,7 @@
   --color-white: #ffffff;
 
   /* Banner colors - matches Theme.palette */
-  --color-success-banner: light-dark(#e0f9c3, #40512f);
+  --color-success-banner: light-dark(#e0f9c3, #234629);
   --color-warning-banner: light-dark(#fff7de, #3e361f);
   --color-info-banner: light-dark(#d3ebf8, #203845);
   --color-error-banner: light-dark(#f6d6d5, #492a2a);
