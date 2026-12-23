@@ -65,6 +65,7 @@
 }
 
 .label {
+  font-family: var(--font-family);
   color: var(--color-text-regular);
   font-size: var(--font-size-medium);
   line-height: normal;
@@ -73,6 +74,7 @@
 }
 
 .description {
+  font-family: var(--font-family);
   color: var(--color-gray1-focus);
   font-size: var(--font-size-small);
   line-height: normal;
