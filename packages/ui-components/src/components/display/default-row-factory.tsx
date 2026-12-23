@@ -6,9 +6,9 @@
 
 import clsx from 'clsx';
 import { useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { Checkbox } from '../inputs/Checkbox';
-import { Row } from '../layout/Row';
 import { TRow } from './Table';
 import styles from './Table.module.css';
 
@@ -31,7 +31,8 @@ export const DefaultRowFactory = ({
   multiSelect,
   showCheckbox,
 }: TRowProps): React.JSX.Element => {
-  const ckbRef = useRef<HTMLDivElement>(null);
+  const [t] = useTranslation();
+  const ckbRef = useRef<HTMLInputElement>(null);
   const trRef = useRef<HTMLTableRowElement>(null);
   const clickableRow = (!showCheckbox && row.clickable === undefined) || row.clickable;
 
@@ -77,23 +78,22 @@ export const DefaultRowFactory = ({
       )}
     >
       <td>
-        <Row mainAlignment="center">
+        <div className="flex justify-center">
           {showCheckbox && (
             <Checkbox
               ref={ckbRef}
               className={clsx(styles.checkbox, displayBlockCheckbox && styles.show)}
-              size="small"
-              value={selected}
-              onClick={_onChange}
-              iconColor={displayBlockCheckbox ? 'primary' : 'text'}
+              checked={selected}
+              onChange={_onChange}
+              aria-label={t('label.select_row', 'Select row {{index}}', { index })}
             />
           )}
           {(!showCheckbox || !displayBlockCheckbox) && (
-            <ds-text as="span">
+            <ds-text as="span" className={clsx(styles.text, showCheckbox && styles.hidden)}>
               {index}
             </ds-text>
           )}
-        </Row>
+        </div>
       </td>
       {rowData}
     </tr>

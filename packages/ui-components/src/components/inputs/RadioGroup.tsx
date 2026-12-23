@@ -4,67 +4,64 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import React, { FieldsetHTMLAttributes, useState } from 'react';
+import clsx from 'clsx';
+import { useId } from 'react';
 
-import { type RadioProps } from './Radio';
+import { RadioGroupContext } from './radio-group-context';
 import styles from './RadioGroup.module.css';
 
-type RadioValue<T extends RadioProps['value']> = RadioProps<T>['value'];
-
-type RadioGroupProps<T extends RadioProps['value']> = Omit<
-  FieldsetHTMLAttributes<HTMLFieldSetElement>,
-  'onChange'
+type RadioGroupProps<T extends string = string> = Omit<
+  React.ComponentPropsWithRef<'fieldset'>,
+  'onChange' | 'role'
 > & {
-  defaultValue?: RadioValue<T>;
-  value?: RadioValue<T>;
-  onChange?: (value: RadioValue<T>) => void;
-  children: React.ReactElement<RadioProps<T>>[];
+  /** Selected value; the group is always controlled. `undefined` selects nothing. */
+  value: T | undefined;
+  /** Fired with the value of the radio the user selects. */
+  onChange: (value: T) => void;
+  /** Visible group title, rendered as <legend>. Without it, pass `aria-label` or `aria-labelledby`. */
+  legend?: React.ReactNode;
+  /** Shared native `name` of the radios; generated when omitted. */
+  name?: string;
+  /** Disables every radio of the group. */
+  disabled?: boolean;
 };
 
-type RadioGroupType = <T extends RadioProps['value'] = string>(
-  p: RadioGroupProps<T> & React.RefAttributes<HTMLFieldSetElement>,
-) => React.ReactElement | null;
-
-const RadioGroupComponent = <T extends RadioProps['value'] = string>(
-  { children, value, defaultValue, onChange, ...fieldsetProps }: RadioGroupProps<T>,
-  ref: React.Ref<HTMLFieldSetElement>,
-) => {
-  const [internalValue, setInternalValue] = useState<RadioValue<T> | undefined>(defaultValue);
-  const currentValue = value ?? internalValue;
-  const uncontrolledMode = value === undefined;
-
-  const handleOnClick = (newValue: RadioValue<T>) => {
-    if (uncontrolledMode) {
-      setInternalValue(newValue);
-    } else if (newValue !== currentValue) {
-      onChange?.(newValue);
-    }
+/**
+ * Native `<fieldset role="radiogroup">` whose Radio children share one `name`,
+ * so Arrow keys move the selection and Tab enters/leaves the group.
+ */
+const RadioGroup = <T extends string = string>({
+  value,
+  onChange,
+  legend,
+  name,
+  disabled = false,
+  className,
+  children,
+  ...rest
+}: RadioGroupProps<T>) => {
+  const generatedName = useId();
+  const context = {
+    name: name ?? generatedName,
+    value,
+    disabled,
+    onChange: (selected: string) => onChange(selected as T),
   };
 
-  const radioClickHandler =
-    (radio: RadioGroupProps<T>['children'][number]): RadioProps['onClick'] =>
-    (e) => {
-      radio.props.onClick?.(e);
-      handleOnClick(radio.props.value);
-    };
-
-  const items = children.map((radio) =>
-    React.cloneElement(radio, {
-      key: radio.key ?? `${radio.props.value}`,
-      checked: radio.props.value === currentValue,
-      onClick: radioClickHandler(radio),
-      disabled: radio.props.disabled === true || fieldsetProps.disabled === true,
-    }),
-  );
-
   return (
-    <fieldset ref={ref} className={styles.fieldset} {...fieldsetProps}>
-      {items}
+    <fieldset
+      role="radiogroup"
+      className={clsx(styles.group, className)}
+      disabled={disabled}
+      {...rest}
+    >
+      {legend !== undefined && legend !== null && (
+        <legend className={styles.legend}>{legend}</legend>
+      )}
+      <RadioGroupContext.Provider value={context}>{children}</RadioGroupContext.Provider>
     </fieldset>
   );
 };
 
-const RadioGroup = RadioGroupComponent as RadioGroupType;
-
-export { RadioGroup, RadioGroupComponent };
+export { RadioGroup };
 export type { RadioGroupProps };

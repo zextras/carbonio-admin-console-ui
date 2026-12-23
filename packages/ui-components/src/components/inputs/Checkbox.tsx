@@ -5,120 +5,72 @@
  */
 
 import clsx from 'clsx';
-import React, { useRef } from 'react';
+import { useId } from 'react';
 
-import { useCheckbox } from '../../hooks/useCheckbox';
-import { useCombinedRefs } from '../../hooks/useCombinedRefs';
-import { resolveThemeColor } from '../../theme/theme-utils';
-import { AnyColor } from '../../types/utils';
-import { Container, ContainerProps } from '../layout/Container';
-import { Padding } from '../layout/Padding';
 import styles from './Checkbox.module.css';
+import rowStyles from './selection-row.module.css';
+import { hasContent, SelectionRowText } from './selection-row-text';
 
-type CheckboxSize = 'medium' | 'small';
-
-export type CheckboxProps = Omit<ContainerProps, 'onChange' | 'onClick'> & {
-  /** status of the Checkbox */
-  defaultChecked?: boolean;
-  /** Checkbox value */
-  value?: boolean;
-  /** Checkbox size
-   * @deprecated use size instead
-   */
-  iconSize?: 'small' | 'medium' | 'large' | 'extralarge';
-  /** Checkbox color */
-  iconColor?: AnyColor;
-  /** Checkbox text */
-  label?: string;
-  /** Checkbox padding */
-  padding?: ContainerProps['padding'];
-  /** whether to disable the checkbox or not */
-  disabled?: boolean;
-  /** click callback */
-  onClick?: (event: Event) => void;
-  /** change callback */
-  onChange?: (checked: boolean) => void;
-  /** available sizes */
-  size?: CheckboxSize;
-  ref?: React.Ref<HTMLDivElement>;
+export type CheckboxProps = Omit<React.ComponentPropsWithRef<'input'>, 'type' | 'id'> & {
+  /** Visible title, rendered as the clickable <label>. Without it, pass `aria-label`. */
+  label?: React.ReactNode;
+  /** Non-interactive secondary text under the title, linked via aria-describedby. */
+  description?: React.ReactNode;
 };
 
+/**
+ * Accessible checkbox built on a native `<input type="checkbox">`.
+ * Only the control and the title toggle it; the description is not clickable.
+ * `className` and `style` are applied to the row; `ref` and every other prop go to the input.
+ */
 export const Checkbox = ({
-  defaultChecked = false,
-  value,
   label,
-  iconSize,
-  iconColor = 'gray0',
-  padding,
-  disabled = false,
-  onClick,
-  onChange,
-  size = 'medium',
-  ref,
+  description,
+  disabled,
+  className,
+  style,
+  'aria-describedby': callerDescribedBy,
   ...rest
 }: CheckboxProps) => {
-  const innerRef = useRef<HTMLDivElement>(null);
-  const ckbRef = useCombinedRefs(ref, innerRef);
-  const checked = useCheckbox({
-    ref: ckbRef,
-    defaultChecked,
-    value,
-    disabled,
-    onClick,
-    onChange,
-  });
-
-  const computedIconSize =
-    // TODO simplify when iconSize will be removed
-    iconSize ?? (size === 'medium' ? 'large' : 'medium');
-
-  const iconWrapperClassName = clsx(styles.iconWrapper, disabled && styles.disabled);
-
-  const iconWrapperStyle = {
-    '--icon-wrapper-height':
-      size === 'medium'
-        ? 'calc(var(--font-size-medium) * 1.5)'
-        : 'calc(var(--font-size-small) * 1.5)',
-    '--icon-color-focus': resolveThemeColor(iconColor, 'focus'),
-    '--icon-color-hover': resolveThemeColor(iconColor, 'hover'),
-    '--icon-color-active': resolveThemeColor(iconColor, 'active'),
-  } as React.CSSProperties;
+  const inputId = useId();
+  const descriptionId = useId();
+  const hasLabel = hasContent(label);
+  const hasDescription = hasContent(description);
+  const describedBy = clsx(callerDescribedBy, hasDescription && descriptionId);
 
   return (
-    <Container
-      ref={ckbRef}
-      orientation="horizontal"
-      width="fit"
-      height="fit"
-      padding={padding}
-      style={{ cursor: disabled ? 'default' : 'pointer' }}
-      crossAlignment="flex-start"
-      data-testid={'checkbox'}
-      {...rest}
+    <div
+      className={clsx(rowStyles.root, styles.root, className)}
+      style={style}
+      data-disabled={disabled === true ? true : undefined}
     >
-      <div className={iconWrapperClassName} style={iconWrapperStyle} tabIndex={disabled ? -1 : 0}>
-        <ds-icon
-          icon={checked ? 'CheckmarkSquare' : 'Square'}
-          size={computedIconSize}
-          color={iconColor}
-          disabled={disabled || undefined}
+      <span className={rowStyles.control}>
+        <input
+          id={inputId}
+          type="checkbox"
+          className={clsx(rowStyles.input, styles.input)}
+          disabled={disabled}
+          aria-describedby={describedBy || undefined}
+          {...rest}
         />
-      </div>
-      {label && (
-        <Padding left="small">
-          <ds-text
-            as="label"
-            className={styles.customText}
-            size={size}
-            weight="regular"
-            overflow="break-word"
-            disabled={disabled}
-            color="gray0"
-          >
-            {label}
-          </ds-text>
-        </Padding>
+        <svg
+          className={clsx(rowStyles.icon, styles.icon)}
+          viewBox="0 0 20 20"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <rect className={styles.box} x="3.33" y="3.33" width="13.33" height="13.33" rx="1.67" />
+          <path className={styles.check} d="M7.08 9.91 9.11 12.23 12.92 7.49" />
+        </svg>
+      </span>
+      {(hasLabel || hasDescription) && (
+        <SelectionRowText
+          inputId={inputId}
+          descriptionId={descriptionId}
+          label={label}
+          description={description}
+        />
       )}
-    </Container>
+    </div>
   );
 };
