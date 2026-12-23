@@ -58,4 +58,19 @@ describe('useDomainNavigation', () => {
     expect(result.isDomainSelect).toBe(false);
     expect(result.domainView).toBe('global/settings');
   });
+
+  it('should keep the domain and section selected while an account is edited', () => {
+    const result = renderHookAtRoute('/manage/domains/domain-1/accounts/edit/account-1');
+
+    expect(result.isDomainSelect).toBe(true);
+    expect(result.selectedDomainId).toBe('domain-1');
+    expect(result.domainView).toBe('accounts');
+  });
+
+  it('should keep the global section selected while an administrator is edited', () => {
+    const result = renderHookAtRoute('/manage/domains/global/administrators/edit/account-1');
+
+    expect(result.isGlobalRoute).toBe(true);
+    expect(result.domainView).toBe('global/administrators');
+  });
 });

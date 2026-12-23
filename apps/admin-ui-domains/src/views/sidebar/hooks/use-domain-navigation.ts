@@ -34,10 +34,10 @@ export const useDomainNavigation = (): UseDomainNavigationReturn => {
   const isGlobalRoute = !!globalMatch;
   const domainMatch = isGlobalRoute
     ? null
-    : matchPath(`${DOMAINS_BASE}/:domainId/:operation`, pathname);
+    : matchPath(`${DOMAINS_BASE}/:domainId/:operation/*`, pathname);
   const selectedDomainId = domainMatch?.params.domainId ?? '';
   const isDomainSelect = !!selectedDomainId;
-  const globalSub = globalMatch ? (globalMatch.params['*'] ?? '') : '';
+  const globalSub = globalMatch ? (globalMatch.params['*'] ?? '').split('/')[0] : '';
   const globalView = globalSub ? `${GLOBAL_ROUTE}/${globalSub}` : GLOBAL_SETTINGS_ROUTE;
   const domainView = isGlobalRoute
     ? globalView

@@ -49,6 +49,7 @@ type RenderOptions = {
   moduleCrumbMenu?: Array<CrumbMenuItem>;
   nonNavigableSegments?: Array<string>;
   labelOverrides?: Record<string, string>;
+  hiddenSegments?: Array<string>;
   loading?: boolean;
 };
 
@@ -61,6 +62,7 @@ function renderPageHeader({
   moduleCrumbMenu = [],
   nonNavigableSegments,
   labelOverrides,
+  hiddenSegments,
   loading,
 }: RenderOptions = {}) {
   vi.mocked(useLastLoginTimestamp).mockReturnValue({ data: lastLoginTimestamp } as never);
@@ -74,6 +76,7 @@ function renderPageHeader({
           crumbMenuHeaders={crumbMenuHeaders}
           nonNavigableSegments={nonNavigableSegments}
           labelOverrides={labelOverrides}
+          hiddenSegments={hiddenSegments}
           loading={loading}
         />
         <LocationProbe />
@@ -553,6 +556,51 @@ describe('PageHeader', () => {
       expect(domainText.getAttribute('role')).toBeNull();
       expect(domainText.getAttribute('tabindex')).toBeNull();
       expect(domainText.className).toContain(breadcrumbStyles.labelCurrent);
+    });
+  });
+
+  describe('Hidden segments', () => {
+    const translations: Record<string, string> = {
+      ...TRANSLATIONS,
+      accounts: 'Accounts',
+      edit: 'Edit',
+    };
+
+    it('omits a hidden segment from the trail while keeping the crumbs after it', () => {
+      renderPageHeader({
+        path: '/manage/domains/accounts/edit/account-1',
+        translations,
+        hiddenSegments: ['edit'],
+        labelOverrides: { 'account-1': 'john@example.com' },
+      });
+      expect(screen.queryByText('Edit')).toBeNull();
+      expect(screen.getByText('Accounts')).not.toBeNull();
+      expect(screen.getByText('john@example.com')).not.toBeNull();
+    });
+
+    it('navigates to the full path of a crumb that follows a hidden segment', () => {
+      renderPageHeader({
+        path: '/manage/domains/accounts/edit/account-1/details',
+        translations,
+        hiddenSegments: ['edit'],
+        labelOverrides: { 'account-1': 'john@example.com' },
+      });
+      fireEvent.click(screen.getByText('john@example.com'));
+      expect(screen.getByTestId('location').textContent).toBe(
+        '/manage/domains/accounts/edit/account-1',
+      );
+    });
+
+    it('renders one separator fewer when a segment is hidden', () => {
+      renderPageHeader({
+        path: '/dashboard/domains/edit/users',
+        translations,
+        hiddenSegments: ['edit'],
+      });
+      const separatorElements = getAllDsTexts().filter(
+        (el) => el.textContent?.includes('/') && el.closest('[aria-hidden="true"]') != null,
+      );
+      expect(separatorElements).toHaveLength(2);
     });
   });
 
