@@ -34,6 +34,7 @@ function setupBrowserTest(
     ui: ReactElement,
     domainId: string = DOMAIN_ID,
     domainName: string = DOMAIN_NAME,
+    subPath: string = '',
 ): Promise<{ queryClient: QueryClient; render: RenderResult }> {
     const queryClient = getQueryClient();
     const domains: Array<[string, string]> = [
@@ -50,7 +51,7 @@ function setupBrowserTest(
     return _setupBrowserTest(ui, {
         queryClient,
         withDomainIdRoute: true,
-        initialRouterEntry: `/${domainId}`,
+        initialRouterEntry: `/${domainId}${subPath}`,
     }).then((render) => ({ queryClient, render }));
 }
 
@@ -768,6 +769,75 @@ describe('ManageAccounts (browser)', () => {
             await expect
                 .element(page.getByRole('heading', { name: 'user1@example.com' }))
                 .toBeVisible();
+        });
+
+        describe('Editor in the content panel', () => {
+            const EDIT_PATH = `/${DOMAIN_ID}/accounts/edit/acc-1`;
+
+            function currentPath(): string | undefined {
+                return useContextBridge.getState().functions.getHistory?.()?.location?.pathname;
+            }
+
+            const editorHeading = () => page.getByRole('heading', { name: 'user1@example.com' });
+            const accountsTable = () => page.getByRole('table', { name: 'Accounts' });
+            const searchInput = () => page.getByLabelText("I'm looking for this account…");
+
+            it('opens the editor in place of the list and changes the URL', async () => {
+                setupEditAccountInterceptors();
+                setupSearchDirectoryInterceptor();
+                await setupBrowserTest(<ManageAccounts />, DOMAIN_ID, DOMAIN_NAME, '/accounts');
+
+                await page.getByText('user1@example.com').click();
+
+                await expect.element(editorHeading()).toBeVisible();
+                await expect.poll(currentPath).toBe(EDIT_PATH);
+                await expect.element(accountsTable()).not.toBeVisible();
+                expect(page.getByRole('dialog').elements()).toHaveLength(0);
+            });
+
+            it('shows the list again with its search kept after closing the editor', async () => {
+                setupEditAccountInterceptors();
+                setupSearchDirectoryInterceptor();
+                await setupBrowserTest(<ManageAccounts />, DOMAIN_ID, DOMAIN_NAME, '/accounts');
+                await userEvent.fill(searchInput(), 'user1');
+
+                await page.getByText('user1@example.com').click();
+                await expect.element(editorHeading()).toBeVisible();
+                await page.getByRole('button', { name: 'Close' }).click();
+
+                await expect.element(accountsTable()).toBeVisible();
+                await expect.element(searchInput()).toHaveValue('user1');
+                await expect.poll(currentPath).toBe(`/${DOMAIN_ID}/accounts`);
+                expect(editorHeading().elements()).toHaveLength(0);
+            });
+
+            it('closes the editor on browser Back', async () => {
+                setupEditAccountInterceptors();
+                setupSearchDirectoryInterceptor();
+                await setupBrowserTest(<ManageAccounts />, DOMAIN_ID, DOMAIN_NAME, '/accounts');
+
+                await page.getByText('user1@example.com').click();
+                await expect.element(editorHeading()).toBeVisible();
+                useContextBridge.getState().functions.getHistory?.()?.goBack();
+
+                await expect.element(accountsTable()).toBeVisible();
+                await expect.poll(currentPath).toBe(`/${DOMAIN_ID}/accounts`);
+                expect(editorHeading().elements()).toHaveLength(0);
+            });
+
+            it('opens the editor from a direct link', async () => {
+                setupEditAccountInterceptors();
+                setupSearchDirectoryInterceptor();
+                await setupBrowserTest(
+                    <ManageAccounts />,
+                    DOMAIN_ID,
+                    DOMAIN_NAME,
+                    '/accounts/edit/acc-1',
+                );
+
+                await expect.element(editorHeading()).toBeVisible();
+                await expect.element(accountsTable()).not.toBeVisible();
+            });
         });
     });
 

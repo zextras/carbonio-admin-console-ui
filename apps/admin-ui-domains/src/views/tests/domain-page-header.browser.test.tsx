@@ -137,9 +137,33 @@ describe('DomainPageHeader', () => {
 
       const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' });
       await expect.element(breadcrumb.getByText(ACCOUNT_NAME)).toBeVisible();
-      await expect.element(breadcrumb.getByText('Accounts')).toBeVisible();
+      await expect.element(breadcrumb.getByRole('link', { name: 'Accounts' })).toBeVisible();
       expect(breadcrumb.getByText('Edit').elements()).toHaveLength(0);
       expect(breadcrumb.getByText('Account-1').elements()).toHaveLength(0);
+    });
+
+    it('keeps the section menu on the section crumb, not on the account crumb', async () => {
+      interceptHeaderApis();
+      interceptEditedAccount();
+      const queryClient = getQueryClient();
+      queryClient.setQueryData(domainByIdKey(DOMAIN_ID, 1), { id: DOMAIN_ID, name: DOMAIN_NAME });
+
+      await setupBrowserTest(<DomainPageHeader />, {
+        initialRouterEntry: `/manage/domains/${DOMAIN_ID}/accounts/edit/${ACCOUNT_ID}`,
+        queryClient,
+      });
+
+      const sectionCrumb = page
+        .getByRole('listitem')
+        .filter({ has: page.getByRole('link', { name: 'Accounts' }) });
+      const accountCrumb = page.getByRole('listitem').filter({ hasText: ACCOUNT_NAME });
+      await expect.element(accountCrumb).toBeVisible();
+      await expect
+        .element(sectionCrumb.getByRole('button', { name: 'Show sections' }))
+        .toBeVisible();
+      expect(accountCrumb.getByRole('button', { name: 'Show sections' }).elements()).toHaveLength(
+        0,
+      );
     });
 
     it('shows the account name instead of the edit and id segments in global administrators', async () => {

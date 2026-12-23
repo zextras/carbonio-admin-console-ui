@@ -22,6 +22,7 @@ import {
   DISCLAIMER,
   DISTRIBUTION_LIST,
   DOMAINS_ROUTE_ID,
+  EDIT_ROUTE,
   GAL,
   GENERAL_SETTINGS,
   GLOBAL_ROUTE,
@@ -33,6 +34,7 @@ import {
   VIRTUAL_HOSTS,
   WHITELABEL_SETTINGS,
 } from '../constants';
+import { useAccountDetail } from '../services/use-account-detail';
 import { GLOBAL_SECTION_ROUTES } from './global-section-routes';
 
 const DOMAIN_DETAIL_SECTIONS: Array<SectionRoute> = [
@@ -70,9 +72,36 @@ const DOMAIN_DETAIL_SECTIONS: Array<SectionRoute> = [
 
 const NON_DOMAIN_SEGMENTS = new Set([GLOBAL_ROUTE, CREATE_NEW_DOMAIN_ROUTE_ID]);
 
+type EditRouteParts = {
+  /** The list section path, without the `edit/<accountId>` suffix. */
+  sectionPath: string;
+  /** The account id following the `edit` segment, when the account editor is open. */
+  accountId: string | undefined;
+};
+
+function splitEditRoute(pathname: string): EditRouteParts {
+  const segments = pathname.split('/');
+  const editIndex = segments.indexOf(EDIT_ROUTE);
+  return editIndex === -1
+    ? { sectionPath: pathname, accountId: undefined }
+    : {
+        sectionPath: segments.slice(0, editIndex).join('/'),
+        accountId: segments[editIndex + 1] || undefined,
+      };
+}
+
+/** A label override for a path segment, once both the segment and its label are known. */
+function crumbLabel(
+  segment: string | undefined,
+  label: string | undefined,
+): Record<string, string> {
+  return segment && label ? { [segment]: label } : {};
+}
+
 export const DomainPageHeader = () => {
   const [t] = useTranslation();
   const { pathname } = useLocation();
+  const { sectionPath, accountId } = splitEditRoute(pathname);
 
   const domainsAppPath = `/${MANAGE}/${DOMAINS_ROUTE_ID}`;
 
@@ -93,17 +122,20 @@ export const DomainPageHeader = () => {
       ? buildSectionMenu(`${domainsAppPath}/${segmentAfterBase}`, DOMAIN_DETAIL_SECTIONS, t)
       : undefined;
   const isGlobalSection =
-    pathname === globalBase || globalSections.some((s) => s.path === pathname);
+    sectionPath === globalBase || globalSections.some((s) => s.path === sectionPath);
   const globalSectionMenu = isGlobalSection ? globalSections : undefined;
   const sectionMenu = domainSectionMenu ?? globalSectionMenu;
 
-  const crumbMenus = sectionMenu ? { [pathname]: sectionMenu } : undefined;
+  const crumbMenus = sectionMenu ? { [sectionPath]: sectionMenu } : undefined;
   const nonNavigableSegments =
     isDomainId && segmentAfterBase ? [GLOBAL_ROUTE, segmentAfterBase] : [GLOBAL_ROUTE];
-  const labelOverrides =
-    domainName && segmentAfterBase ? { [segmentAfterBase]: domainName } : undefined;
+  const { data: editedAccount } = useAccountDetail(accountId);
+  const labelOverrides = {
+    ...crumbLabel(segmentAfterBase, domainName),
+    ...crumbLabel(accountId, editedAccount?.name),
+  };
   const loading = isDomainId && !domainName;
-  const crumbMenuHeaders = isDomainId && domainName ? { [pathname]: domainName } : undefined;
+  const crumbMenuHeaders = isDomainId && domainName ? { [sectionPath]: domainName } : undefined;
 
   return (
     <PageHeader
@@ -111,6 +143,7 @@ export const DomainPageHeader = () => {
       crumbMenuHeaders={crumbMenuHeaders}
       nonNavigableSegments={nonNavigableSegments}
       labelOverrides={labelOverrides}
+      hiddenSegments={[EDIT_ROUTE]}
       loading={loading}
     />
   );
