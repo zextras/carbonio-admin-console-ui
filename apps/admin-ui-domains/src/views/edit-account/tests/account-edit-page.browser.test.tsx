@@ -72,6 +72,25 @@ describe('AccountEditPage', () => {
     await expect.element(page.getByRole('button', { name: 'Close' })).toBeVisible();
   });
 
+  it('exposes the editor as a region named after the account, holding its tabs', async () => {
+    interceptExistingAccount();
+
+    await setupBrowserTest(
+      <AccountEditPage
+        accountId={ACCOUNT_ID}
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+        onDeleted={vi.fn()}
+      />,
+      { withDomainIdRoute: true, initialRouterEntry: '/domain-1' },
+    );
+
+    const editor = page.getByRole('region', { name: ACCOUNT_NAME, exact: true });
+    await expect.element(editor).toBeVisible();
+    await expect.element(editor.getByRole('tablist')).toBeVisible();
+    await expect.element(editor.getByRole('button', { name: 'Close' })).toBeVisible();
+  });
+
   it('tells the user and closes when the account does not exist', async () => {
     interceptMissingAccount();
     const onClose = vi.fn();
@@ -94,10 +113,12 @@ describe('AccountEditPage', () => {
   describe('inside the content area', () => {
     // Mirrors the domains content panel: a column flex box, offset from the page edges by the
     // header and sidebar, that clips what does not fit.
-    function contentAreaStyle(height: string): React.CSSProperties {
+    function contentAreaStyle(height: string, centered = false): React.CSSProperties {
       return {
         display: 'flex',
         flexDirection: 'column',
+        // The global sections sit in a Container with its default centered alignment.
+        ...(centered ? { justifyContent: 'center', alignItems: 'center' } : {}),
         width: '700px',
         height,
         margin: '120px 0 0 300px',
@@ -105,10 +126,13 @@ describe('AccountEditPage', () => {
       };
     }
 
-    async function renderInContentArea(height = 'calc(100vh - 200px)'): Promise<HTMLElement> {
+    async function renderInContentArea(
+      height = 'calc(100vh - 200px)',
+      centered = false,
+    ): Promise<HTMLElement> {
       interceptExistingAccount();
       await setupBrowserTest(
-        <section aria-label="Content area" style={contentAreaStyle(height)}>
+        <section aria-label="Content area" style={contentAreaStyle(height, centered)}>
           <AccountEditPage
             accountId={ACCOUNT_ID}
             onClose={vi.fn()}
@@ -173,6 +197,25 @@ describe('AccountEditPage', () => {
       await expect.element(page.getByLabelText('Fax Number')).toBeInTheDocument();
 
       expect(tabBarTop()).toBe(generalTabBarTop);
+    });
+
+    it('fills a content area that centers its children, so it stays at the top on every tab', async () => {
+      // Taller than the editor's content: a centered editor that does not fill the area would
+      // move up and down as tabs of different length are shown.
+      const area = (await renderInContentArea('1600px', true)).getBoundingClientRect();
+      // A short tab: far shorter than the content area.
+      await page.getByRole('tab', { name: 'ADMINISTRATION' }).click();
+      await expect
+        .element(page.getByRole('tab', { name: 'ADMINISTRATION' }))
+        .toHaveAttribute('aria-selected', 'true');
+
+      const editor = page
+        .getByRole('region', { name: ACCOUNT_NAME, exact: true })
+        .element()
+        .getBoundingClientRect();
+
+      expect(editor.top).toBe(area.top);
+      expect(editor.height).toBe(area.height);
     });
   });
 });

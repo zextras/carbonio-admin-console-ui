@@ -1,11 +1,11 @@
 import {type Page} from '@playwright/test';
-import {accountDialog} from './DomainsUserNameModal';
+import {accountEditor} from './DomainsUserNameModal';
 
 export function userNameGeneralTab(page: Page) {
-  const dialog = accountDialog(page);
+  const editor = accountEditor(page);
 
-  const password = dialog.getByRole('textbox', {name: 'Password', exact: true});
-  const reapeatPassword = dialog.getByRole('textbox', {name: 'Repeat Password', exact: true});
+  const password = editor.getByRole('textbox', {name: 'Password', exact: true});
+  const reapeatPassword = editor.getByRole('textbox', {name: 'Repeat Password', exact: true});
   const languageDropdown = page.getByRole('button', {name: 'Language', exact: true});
 
   async function enterPassword(newPassword: string) {

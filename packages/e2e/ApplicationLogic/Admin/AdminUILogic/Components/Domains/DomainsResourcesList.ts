@@ -25,8 +25,8 @@ export function domainsResourcesList(page: Page) {
       .filter({hasText: message})
       .getByRole('button', {name: 'Undo', exact: true});
 
-  // The editor a row click opens: a dialog named by the resource's email.
-  const resourceEditor = (email: string) => page.getByRole('dialog', {name: email, exact: true});
+  // The editor a row click opens in place of the list: a region named by the resource's email.
+  const resourceEditor = (email: string) => page.getByRole('region', {name: email, exact: true});
 
   // A sortable column header: the column header cell holds a button named after the column.
   const columnHeader = (name: string) =>

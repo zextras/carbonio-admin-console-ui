@@ -1,9 +1,9 @@
 import {type Page} from '@playwright/test';
-import {accountDialog} from './DomainsUserNameModal';
+import {accountEditor} from './DomainsUserNameModal';
 
-// A delegated admin row opens that account's panel.
+// A delegated admin row opens that account's editor.
 export function domainsDelegatedAdminsModal(page: Page) {
-  const mainContainer = accountDialog(page);
+  const mainContainer = accountEditor(page);
 
   return {
     mainContainer,

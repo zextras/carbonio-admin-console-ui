@@ -1,9 +1,9 @@
 import {type Page} from '@playwright/test';
 
-// The account edit view: a dialog named by the account (carbonio-admin-console-ui
-// apps/admin-ui-domains/src/views/manage/accounts/manage-accounts.tsx, ModalOverlay label).
+// The account editor: a region named by the account, opened in the domains content panel
+// (apps/admin-ui-domains/src/views/edit-account/edit-account.tsx).
 export function domainsAdministratorsModal(page: Page, account: string) {
-  const mainContainer = page.getByRole('dialog', {name: account, exact: true});
+  const mainContainer = page.getByRole('region', {name: account, exact: true});
   const tab = (name: string) => mainContainer.getByRole('tab', {name, exact: true});
 
   const generalTab = tab('GENERAL');

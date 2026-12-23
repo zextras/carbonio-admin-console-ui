@@ -169,7 +169,7 @@ export const EditAccount = ({
   return (
     <AccountFormContext.Provider value={accountForm}>
       {(!hasName || isSaving || isSectionLoading) && <ds-spinner></ds-spinner>}
-      <div className={styles.root}>
+      <section className={styles.root} aria-label={account.name}>
         <div className={styles.header}>
           <div className={styles.headerSpacer}></div>
           <div className={styles.title}>
@@ -230,7 +230,7 @@ export const EditAccount = ({
           {change === DELEGATES && <EditAccountDelegatesSection />}
           {change === ADMINISTRATION && <EditAccountAdministrationSection />}
         </div>
-      </div>
+      </section>
       <RouteLeavingGuard when={isDirty} onSave={onSave} />
       <UnsavedChangesModal
         open={showModal}

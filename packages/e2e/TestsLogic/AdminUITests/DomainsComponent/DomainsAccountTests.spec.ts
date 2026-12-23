@@ -1,15 +1,29 @@
 import {expect} from '@playwright/test';
-import {adminNotifications, openAdminTab} from '../../../ApplicationLogic/Admin/adminActions';
+import {adminNotifications, escapeRegExp, openAdminTab} from '../../../ApplicationLogic/Admin/adminActions';
 import {accountApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/AccountAPI';
 import {deleteAdminApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/DeleteAdminAPI';
 import {domainsAccountsList} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsAccountsList';
+import {domainsAdministratorsModal} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsAdministratorsModal';
 import {domainsSideMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsSideMenu';
 import {createAccountWizardModal} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Modals/CreateAccountWizardModal';
 import {notifications} from '../../../ApplicationLogic/Application/appData/appConstants';
 import {sideSecondarySettingsMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Settings/SideSecondarySettingsMenu';
 import {sideMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/SideMenu';
-import {test} from '../../fixtures';
+import {test as base} from '../../fixtures';
+import {uniquePrefix} from '../../uniquePrefix';
 import {KnownIssueLateTimeout} from '../knownIssues';
+
+// An account of its own, so the editor test reads nothing other tests change; deleted afterwards.
+const test = base.extend<{seededAccount: {id: string; name: string}}>({
+  seededAccount: async ({adminPage, server}, use, testInfo) => {
+    const created = await accountApi(adminPage, server.domain).createAccount(
+      `edit${uniquePrefix(testInfo)}@${server.domain}`,
+      'Autotest-Pass-123!',
+    );
+    await use(created);
+    await deleteAdminApi(adminPage, server).deleteAccount([created.id]);
+  },
+});
 
 test.describe('Admin. Domains tests.', () => {
   test.afterEach(async ({adminPage, server, accounts}) => {
@@ -133,5 +147,36 @@ test.describe('Admin. Domains tests.', () => {
         ).toHaveText(customDisplayName);
       });
     });
+  });
+});
+
+test.describe('Admin. Domains tests. Account editor', () => {
+  test('ATC02-01-05. Open an account from the list, reload, then close it. The editor should open in the content panel at its own address and close back to the list', async ({
+    adminPage,
+    server,
+    seededAccount,
+  }) => {
+    await openAdminTab(adminPage, 'domains');
+    const menu = domainsSideMenu(adminPage);
+    await menu.selectDomain(server.domain);
+    await menu.accountsItem.click();
+    const list = domainsAccountsList(adminPage);
+    const editor = domainsAdministratorsModal(adminPage, seededAccount.name);
+
+    await list.chooseAccountName(seededAccount.name);
+
+    await expect(editor.mainContainer, 'The editor should open in the content panel').toBeVisible();
+    await expect(adminPage, 'The address should name the edited account').toHaveURL(
+      new RegExp(`/accounts/edit/${escapeRegExp(seededAccount.id)}$`),
+    );
+    await expect(list.searchInput, 'The list should give way to the editor').toBeHidden();
+
+    await adminPage.reload();
+    await expect(editor.mainContainer, 'The editor should reopen from its address').toBeVisible();
+
+    await editor.closeButton.click();
+    await expect(list.searchInput, 'Closing should show the list again').toBeVisible();
+    await expect(adminPage, 'Closing should return to the list address').toHaveURL(/\/accounts$/);
+    await expect(editor.mainContainer, 'The editor should be closed').toBeHidden();
   });
 });

@@ -8,6 +8,8 @@
 
 .root {
   box-sizing: border-box;
+  flex: 1 1 auto;
+  min-height: 0;
   height: auto;
   overflow: hidden;
   max-height: 100%;
@@ -31,7 +33,6 @@
   width: 100%;
   max-width: 100%;
   height: 56px;
-  /* only the tab content gives up space; the header keeps its height on every tab */
   flex-shrink: 0;
 }
 

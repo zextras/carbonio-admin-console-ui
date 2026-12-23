@@ -1,14 +1,14 @@
 import {type Page} from '@playwright/test';
 
-// The account panel is a dialog named by the account; callers don't always know which account
-// opened it, so it is the dialog holding the account tabs.
-export function accountDialog(page: Page) {
-  return page.getByRole('dialog').filter({has: page.getByRole('tablist')});
+// The account editor opens in the domains content panel as a region named by the account; callers
+// don't always know which account opened it, so it is the region holding the account tabs.
+export function accountEditor(page: Page) {
+  return page.getByRole('region').filter({has: page.getByRole('tablist')});
 }
 
 export function domainsUserNameModal(page: Page) {
-  const dialog = accountDialog(page);
-  const tab = (name: string) => dialog.getByRole('tab', {name, exact: true});
+  const editor = accountEditor(page);
+  const tab = (name: string) => editor.getByRole('tab', {name, exact: true});
 
   const generalTab = tab('GENERAL');
   const profileTab = tab('PROFILE');
@@ -17,13 +17,13 @@ export function domainsUserNameModal(page: Page) {
   const administrationTab = tab('ADMINISTRATION');
   const delegatesTab = tab('DELEGATES');
 
-  const deleteButton = dialog.getByRole('button', {name: 'Delete', exact: true});
+  const deleteButton = editor.getByRole('button', {name: 'Delete', exact: true});
   // Formerly "VIEW MAIL". Shown only when the logged-in admin has the adminLoginAs right
   // (admin console account-header-actions.tsx).
-  const loginAsUserButton = dialog.getByRole('button', {name: 'LOGIN AS USER', exact: true});
+  const loginAsUserButton = editor.getByRole('button', {name: 'LOGIN AS USER', exact: true});
 
-  const saveButton = dialog.getByRole('button', {name: 'Save', exact: true});
-  const closeModalButton = dialog.getByRole('button', {name: 'Close', exact: true});
+  const saveButton = editor.getByRole('button', {name: 'Save', exact: true});
+  const closeModalButton = editor.getByRole('button', {name: 'Close', exact: true});
 
   return {
     generalTab,
