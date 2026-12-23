@@ -22,9 +22,8 @@ import {
 import { domainQueryKeys } from '../../../services/domain-query-keys';
 import type { ResourceRow } from './resource-row';
 
+export const RESOURCE_BULK_ACTIVATE = 'activate';
 export const RESOURCE_BULK_CLOSE = 'close';
-
-const CLOSED = 'closed';
 
 type BulkActionResult = { undo?: DataTableBulkUndo } | undefined;
 
@@ -59,11 +58,47 @@ async function runBatch(
   return outcome;
 }
 
+/** A bulk action that sets the selected resources to one status, with the texts it shows. */
+type StatusAction = {
+  id: string;
+  status: string;
+  label: (t: TFunction) => string;
+  doneLabel: (t: TFunction, count: number) => string;
+  alreadyLabel: (t: TFunction) => string;
+  failedLabel: (t: TFunction) => string;
+};
+
+/** The status actions of the bulk bar, in button order. */
+const STATUS_ACTIONS: ReadonlyArray<StatusAction> = [
+  {
+    id: RESOURCE_BULK_ACTIVATE,
+    status: 'active',
+    label: (t) => t('label.activate', 'Activate'),
+    doneLabel: (t, count) =>
+      t('label.resources_activated_count', '{{count}} resources activated', { count }),
+    alreadyLabel: (t) =>
+      t('label.resources_already_active', 'The selected resources are already active'),
+    failedLabel: (t) =>
+      t('label.resources_activate_failed', 'Could not activate the selected resources'),
+  },
+  {
+    id: RESOURCE_BULK_CLOSE,
+    status: 'closed',
+    label: (t) => t('label.close', 'Close'),
+    doneLabel: (t, count) =>
+      t('label.resources_closed_count', '{{count}} resources closed', { count }),
+    alreadyLabel: (t) =>
+      t('label.resources_already_closed', 'The selected resources are already closed'),
+    failedLabel: (t) => t('label.resources_close_failed', 'Could not close the selected resources'),
+  },
+];
+
 /**
- * What the undo snackbar says after a close: how many closed, or, when some failed, how many
- * succeeded and failed as a warning, which stays until closed.
+ * What the undo snackbar says after a status action: how many changed, or, when some failed,
+ * how many succeeded and failed as a warning, which stays until closed.
  */
-function closedUndoMessage(
+function undoMessage(
+  action: StatusAction,
   outcome: BatchOutcome,
   t: TFunction,
 ): Pick<DataTableBulkUndo, 'message' | 'severity'> {
@@ -75,12 +110,7 @@ function closedUndoMessage(
           failed: outcome.failedIds.length,
         }),
       }
-    : {
-        severity: 'success',
-        message: t('label.resources_closed_count', '{{count}} resources closed', {
-          count: outcome.succeededIds.length,
-        }),
-      };
+    : { severity: 'success', message: action.doneLabel(t, outcome.succeededIds.length) };
 }
 
 async function restoreStatuses(changes: Array<StatusChange>, context: BulkContext): Promise<void> {
@@ -100,22 +130,24 @@ async function restoreStatuses(changes: Array<StatusChange>, context: BulkContex
   }
 }
 
-async function closeResources(
+/**
+ * Set the selected resources that are not in the action's status yet to it, and offer an undo
+ * that puts each one back to the status it had.
+ */
+async function setResourcesStatus(
   selected: Array<ResourceRow>,
+  action: StatusAction,
   context: BulkContext,
 ): Promise<BulkActionResult> {
   const { t, notify } = context;
-  const targets = selected.filter((row) => row.status !== CLOSED);
+  const targets = selected.filter((row) => row.status !== action.status);
   if (targets.length === 0) {
-    notify({
-      severity: 'info',
-      label: t('label.resources_already_closed', 'The selected resources are already closed'),
-    });
+    notify({ severity: 'info', label: action.alreadyLabel(t) });
     return undefined;
   }
   const outcome = await runBatch(
-    () => batchSetCalResourceStatus(targets.map(({ id }) => ({ id, status: CLOSED }))),
-    t('label.resources_close_failed', 'Could not close the selected resources'),
+    () => batchSetCalResourceStatus(targets.map(({ id }) => ({ id, status: action.status }))),
+    action.failedLabel(t),
     context,
   );
   const previous = targets
@@ -123,7 +155,7 @@ async function closeResources(
     .map(({ id, status }) => ({ id, status }));
   return {
     undo: {
-      ...closedUndoMessage(outcome, t),
+      ...undoMessage(action, outcome, t),
       onUndo: () => {
         void restoreStatuses(previous, context);
       },
@@ -149,16 +181,18 @@ export function useResourceBulkActions(rows: Array<ResourceRow>): {
     },
   };
 
-  const bulkActions: Array<DataTableBulkAction> = [
-    { id: RESOURCE_BULK_CLOSE, label: t('label.close', 'Close'), reversible: true },
-  ];
+  const bulkActions: Array<DataTableBulkAction> = STATUS_ACTIONS.map((action) => ({
+    id: action.id,
+    label: action.label(t),
+    reversible: true,
+  }));
 
   function onBulkAction(event: DataTableBulkActionEvent): Promise<BulkActionResult> {
     const selected = rows.filter((row) => event.selectedRowIds.includes(row.id));
-    if (event.action.id === RESOURCE_BULK_CLOSE) {
-      return closeResources(selected, context);
-    }
-    return Promise.resolve(undefined);
+    const statusAction = STATUS_ACTIONS.find((action) => action.id === event.action.id);
+    return statusAction
+      ? setResourcesStatus(selected, statusAction, context)
+      : Promise.resolve(undefined);
   }
 
   return { bulkActions, onBulkAction };

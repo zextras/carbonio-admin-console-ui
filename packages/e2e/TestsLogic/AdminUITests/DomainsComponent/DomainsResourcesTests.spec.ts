@@ -326,4 +326,40 @@ test.describe('Admin. Domains. Resources list tests.', () => {
 
     await expect.poll(() => list.tableAreaWidth(), 'The table should narrow back').toBeCloseTo(standardWidth, 0);
   });
+
+  test('ATC02-09-20. Activate a closed and a locked resource in bulk, then undo. Both should be active, then back to closed and locked', async ({
+    adminPage,
+    server,
+    resources,
+  }) => {
+    const list = domainsResourcesList(adminPage);
+    const api = accountApi(adminPage, server.domain);
+    const { first, second } = resources;
+    await api.setCalendarResourceStatus(first.email, 'closed');
+    await api.setCalendarResourceStatus(second.email, 'locked');
+    await list.searchInput.fill(resources.prefix);
+    // Activate skips rows it sees as active: wait for the search results, not the rows of the
+    // previous list that stay shown while they load.
+    await expect(list.resourceRow(first.email), 'The first resource should show as closed').toContainText('Closed');
+    await expect(list.resourceRow(second.email), 'The second resource should show as locked').toContainText('Locked');
+    await list.selectRowCheckbox(first.email).check();
+    await list.selectRowCheckbox(second.email).check();
+    await list.bulkActionButton(2, 'Activate').click();
+
+    await expect
+      .poll(() => api.getCalendarResourceStatus(first.email), 'The closed resource should be active')
+      .toBe('active');
+    await expect
+      .poll(() => api.getCalendarResourceStatus(second.email), 'The locked resource should be active')
+      .toBe('active');
+
+    await list.undoButton('2 resources activated').click();
+
+    await expect
+      .poll(() => api.getCalendarResourceStatus(first.email), 'The first resource should be closed again')
+      .toBe('closed');
+    await expect
+      .poll(() => api.getCalendarResourceStatus(second.email), 'The second resource should be locked again')
+      .toBe('locked');
+  });
 });

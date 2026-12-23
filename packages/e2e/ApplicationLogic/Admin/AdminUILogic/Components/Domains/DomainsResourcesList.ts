@@ -14,7 +14,7 @@ export function domainsResourcesList(page: Page) {
   // The bulk bar replaces the search toolbar while rows are selected; its name counts the selection.
   const bulkToolbar = (selected: number) =>
     page.getByRole('toolbar', {name: `Bulk actions, ${selected} selected`, exact: true});
-  const bulkActionButton = (selected: number, action: 'Close') =>
+  const bulkActionButton = (selected: number, action: 'Activate' | 'Close') =>
     bulkToolbar(selected).getByRole('button', {name: action, exact: true});
 
   // The Undo button of a reversible bulk action: the app's standard snackbar, in the

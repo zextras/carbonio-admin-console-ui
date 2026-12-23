@@ -642,6 +642,99 @@ describe('DomainResources (browser)', () => {
   });
 
   describe('Bulk actions', () => {
+    // BULK_RESOURCES: res-1 Conference Room A active, res-2 Projector closed, res-3 Company Car locked.
+    it('activates the selected resources and undoes to their previous status', async () => {
+      interceptSearchDirectory(() => listResult(BULK_RESOURCES));
+      const batches = interceptBatch(answerModify());
+      await setupBrowserTest(<DomainResources />);
+      await expect.element(page.getByText('Company Car')).toBeVisible();
+
+      await selectRows(1, 2);
+      await bulkButton(2, 'Activate').click();
+
+      await expect.poll(() => batches.length).toBe(1);
+      expect(statusChanges(batches[0])).toEqual([
+        ['res-2', 'active'],
+        ['res-3', 'active'],
+      ]);
+      await expect
+        .element(notifications().getByText('2 resources activated', { exact: true }))
+        .toBeVisible();
+
+      await notifications().getByRole('button', { name: 'Undo' }).click();
+
+      await expect.poll(() => batches.length).toBe(2);
+      expect(statusChanges(batches[1])).toEqual([
+        ['res-2', 'closed'],
+        ['res-3', 'locked'],
+      ]);
+      await expect.element(page.getByText('Resources restored')).toBeVisible();
+    });
+
+    it('activates only the selected resources that are not active yet', async () => {
+      interceptSearchDirectory(() => listResult(BULK_RESOURCES));
+      const batches = interceptBatch(answerModify());
+      await setupBrowserTest(<DomainResources />);
+      await expect.element(page.getByText('Company Car')).toBeVisible();
+
+      await selectRows(0, 1);
+      await bulkButton(2, 'Activate').click();
+
+      await expect.poll(() => batches.length).toBe(1);
+      expect(statusChanges(batches[0])).toEqual([['res-2', 'active']]);
+      await expect.element(page.getByText('1 resources activated')).toBeVisible();
+    });
+
+    it('says so when every selected resource is already active', async () => {
+      interceptSearchDirectory(() => listResult(BULK_RESOURCES));
+      const batches = interceptBatch(answerModify());
+      await setupBrowserTest(<DomainResources />);
+      await expect.element(page.getByText('Company Car')).toBeVisible();
+
+      await selectRows(0);
+      await bulkButton(1, 'Activate').click();
+
+      await expect
+        .element(page.getByText('The selected resources are already active'))
+        .toBeVisible();
+      expect(batches).toHaveLength(0);
+    });
+
+    it('reports a partly failed activation and undoes only the activated resources', async () => {
+      interceptSearchDirectory(() => listResult(BULK_RESOURCES));
+      const batches = interceptBatch(answerModify(['res-3']));
+      await setupBrowserTest(<DomainResources />);
+      await expect.element(page.getByText('Company Car')).toBeVisible();
+
+      await selectRows(1, 2);
+      await bulkButton(2, 'Activate').click();
+
+      await expect
+        .element(notifications().getByText('1 succeeded, 1 failed', { exact: true }))
+        .toBeVisible();
+      await notifications().getByRole('button', { name: 'Undo' }).click();
+
+      await expect.poll(() => batches.length).toBe(2);
+      expect(statusChanges(batches[1])).toEqual([['res-2', 'closed']]);
+      await expect.element(page.getByText('Resources restored')).toBeVisible();
+    });
+
+    it('keeps the selection when every activation fails', async () => {
+      interceptSearchDirectory(() => listResult(BULK_RESOURCES));
+      interceptBatch(answerModify(['res-2', 'res-3']));
+      await setupBrowserTest(<DomainResources />);
+      await expect.element(page.getByText('Company Car')).toBeVisible();
+
+      await selectRows(1, 2);
+      await bulkButton(2, 'Activate').click();
+
+      await expect
+        .element(page.getByText('Could not activate the selected resources'))
+        .toBeVisible();
+      await expect.element(page.getByRole('checkbox', { name: 'Select row' }).nth(1)).toBeChecked();
+      await expect.element(page.getByRole('checkbox', { name: 'Select row' }).nth(2)).toBeChecked();
+    });
+
     it('closes the selected resources and undoes to their previous status', async () => {
       interceptSearchDirectory(() => listResult(BULK_RESOURCES));
       const batches = interceptBatch(answerModify());

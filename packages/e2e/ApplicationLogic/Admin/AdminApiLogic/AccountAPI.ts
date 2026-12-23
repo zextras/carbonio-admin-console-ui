@@ -197,6 +197,16 @@ export function accountApi(page: Page, domain: string) {
     return statusAttr ? getAttrValue(statusAttr) : '';
   }
 
+  // Sets a calendar resource's zimbraAccountStatus (active, closed, locked, maintenance…).
+  async function setCalendarResourceStatus(email: string, status: string): Promise<void> {
+    const id = await getCalendarResourceId(email);
+    expect(id, `${email} should exist`).toBeTruthy();
+    await soapRequest('ModifyCalendarResourceRequest', {
+      id,
+      a: [{n: 'zimbraAccountStatus', _content: status}],
+    });
+  }
+
   async function getDistributionListId(email: string): Promise<string | undefined> {
     const response = await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.GetDistributionListRequest}`, {
       data: {
@@ -454,6 +464,7 @@ export function accountApi(page: Page, domain: string) {
     getCalendarResourceId,
     createCalendarResource,
     getCalendarResourceStatus,
+    setCalendarResourceStatus,
     getDistributionListId,
     getAccountStatus,
     getAccountDisplayName,
