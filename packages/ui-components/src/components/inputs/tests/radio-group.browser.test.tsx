@@ -213,6 +213,23 @@ describe('RadioGroup', () => {
       expect(onChange).not.toHaveBeenCalled();
     });
 
+    it('should keep non-radio controls inside a disabled group enabled', async () => {
+      const onToggle = vi.fn();
+      await render(
+        <RadioGroup aria-label="Edition" value="mail" onChange={vi.fn()} disabled>
+          <Radio value="mail" label="Email" />
+          <button type="button" onClick={onToggle}>
+            Show details
+          </button>
+        </RadioGroup>,
+      );
+
+      await expect.element(page.getByRole('radio', { name: 'Email' })).toBeDisabled();
+      await expect.element(page.getByRole('button', { name: 'Show details' })).toBeEnabled();
+      await page.getByRole('button', { name: 'Show details' }).click();
+      expect(onToggle).toHaveBeenCalledOnce();
+    });
+
     it('should disable only the radio marked disabled inside an enabled group', async () => {
       await render(
         <RadioGroup aria-label="Edition" value="mail" onChange={vi.fn()}>

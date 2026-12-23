@@ -22,13 +22,21 @@ type RadioGroupProps<T extends string = string> = Omit<
   legend?: React.ReactNode;
   /** Shared native `name` of the radios; generated when omitted. */
   name?: string;
-  /** Disables every radio of the group. */
+  /**
+   * Disables every radio of the group. Other controls placed inside the group (e.g. a details
+   * toggle) stay enabled, so neither the native fieldset `disabled` nor `aria-disabled`
+   * (which ARIA propagates to every descendant) is set on the group.
+   */
   disabled?: boolean;
 };
 
 /**
  * Native `<fieldset role="radiogroup">` whose Radio children share one `name`,
  * so Arrow keys move the selection and Tab enters/leaves the group.
+ *
+ * The group resets the fieldset box (margin, padding, border) and sets the gap between radios in
+ * its CSS module, which wins over Tailwind utilities (they live in a cascade layer). For outer
+ * spacing wrap the group in an element; for a custom layout of the options wrap the children.
  */
 const RadioGroup = <T extends string = string>({
   value,
@@ -49,12 +57,7 @@ const RadioGroup = <T extends string = string>({
   };
 
   return (
-    <fieldset
-      role="radiogroup"
-      className={clsx(styles.group, className)}
-      disabled={disabled}
-      {...rest}
-    >
+    <fieldset role="radiogroup" className={clsx(styles.group, className)} {...rest}>
       {legend !== undefined && legend !== null && (
         <legend className={styles.legend}>{legend}</legend>
       )}
