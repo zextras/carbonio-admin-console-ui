@@ -94,19 +94,21 @@ describe('AccountEditPage', () => {
   describe('inside the content area', () => {
     // Mirrors the domains content panel: a column flex box, offset from the page edges by the
     // header and sidebar, that clips what does not fit.
-    const CONTENT_AREA_STYLE = {
-      display: 'flex',
-      flexDirection: 'column',
-      width: '700px',
-      height: 'calc(100vh - 200px)',
-      margin: '120px 0 0 300px',
-      overflow: 'hidden',
-    } as const;
+    function contentAreaStyle(height: string): React.CSSProperties {
+      return {
+        display: 'flex',
+        flexDirection: 'column',
+        width: '700px',
+        height,
+        margin: '120px 0 0 300px',
+        overflow: 'hidden',
+      };
+    }
 
-    async function renderInContentArea(): Promise<HTMLElement> {
+    async function renderInContentArea(height = 'calc(100vh - 200px)'): Promise<HTMLElement> {
       interceptExistingAccount();
       await setupBrowserTest(
-        <section aria-label="Content area" style={CONTENT_AREA_STYLE}>
+        <section aria-label="Content area" style={contentAreaStyle(height)}>
           <AccountEditPage
             accountId={ACCOUNT_ID}
             onClose={vi.fn()}
@@ -156,6 +158,21 @@ describe('AccountEditPage', () => {
 
       expect(tabContent).not.toBeNull();
       expect(tabContent?.getBoundingClientRect().bottom).toBeLessThanOrEqual(area.bottom);
+    });
+
+    it('keeps the header height when switching between tabs of different length', async () => {
+      // Tall enough that tabs overflow by different amounts: a shrinkable header would be
+      // squeezed differently on each tab (very short areas squeeze it to its minimum on all).
+      await renderInContentArea('800px');
+      const tabBarTop = () =>
+        page.getByText('GENERAL', { exact: true }).element().getBoundingClientRect().top;
+      await expect.element(page.getByLabelText('Description')).toBeInTheDocument();
+      const generalTabBarTop = tabBarTop();
+
+      await page.getByText('PROFILE', { exact: true }).click();
+      await expect.element(page.getByLabelText('Fax Number')).toBeInTheDocument();
+
+      expect(tabBarTop()).toBe(generalTabBarTop);
     });
   });
 });

@@ -202,7 +202,7 @@ export const EditAccount = ({
             />
           </div>
         </div>
-        <div>
+        <div className={styles.divider}>
           <ds-divider color="gray3"></ds-divider>
         </div>
         <div className={styles.tabBarSection}>
