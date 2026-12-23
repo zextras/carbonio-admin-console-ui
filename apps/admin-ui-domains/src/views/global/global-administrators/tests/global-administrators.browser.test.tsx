@@ -4,9 +4,11 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { createBrowserSoapAPIInterceptor, setupBrowserTest } from 'admin-ui-test-utils';
+import { useContextBridge } from '@zextras/ui-shared';
+import { createBrowserSoapAPIInterceptor, setupBrowserTest, worker } from 'admin-ui-test-utils';
+import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 
 import { GlobalAdministrators } from '../global-administrators';
 
@@ -190,22 +192,100 @@ describe('GlobalAdministrators (browser)', () => {
 		});
 	});
 
-	describe('Edit account flow', () => {
-		it('should open the edit-account view when a row is clicked', async () => {
-			setupSearchDirectoryInterceptor();
-			// minimal hydration for the edit-account form
-			createBrowserSoapAPIInterceptor('GetAccount', {
-				account: [ADMIN_ACCOUNTS[0]],
-			});
+	describe('Editor in the content panel', () => {
+		const LIST_PATH = '/global/administrators';
+		const editorHeading = () => page.getByRole('heading', { name: 'admin@example.com' });
+		const adminsTable = () =>
+			page.getByRole('table', { name: 'Administration Rights', exact: true });
 
-			setupBrowserTest(<GlobalAdministrators />);
+		function currentPath(): string | undefined {
+			return useContextBridge.getState().functions.getHistory?.()?.location?.pathname;
+		}
+
+		function interceptEditedAccount(): void {
+			// minimal hydration for the edit-account form
+			createBrowserSoapAPIInterceptor('GetAccount', { account: [ADMIN_ACCOUNTS[0]] });
+		}
+
+		it('opens the editor in place of the list and changes the URL', async () => {
+			setupSearchDirectoryInterceptor();
+			interceptEditedAccount();
+			setupBrowserTest(<GlobalAdministrators />, { initialRouterEntry: LIST_PATH });
 
 			await page.getByText('admin@example.com').click();
 
-			// the edit view shows the account name as its title
+			await expect.element(editorHeading()).toBeVisible();
+			await expect.poll(currentPath).toBe(`${LIST_PATH}/edit/acc-admin-1`);
+			await expect.element(adminsTable()).not.toBeInTheDocument();
+			expect(page.getByRole('dialog').elements()).toHaveLength(0);
+		});
+
+		it('shows the list again on its current page after closing the editor', async () => {
+			const manyAccounts = Array.from({ length: 15 }, (_, index) =>
+				buildAdminAccount(`admin${index + 1}@example.com`, `acc-${index + 1}`, true),
+			);
+			const offsets: Array<number | undefined> = [];
+			worker.use(
+				http.post('/service/admin/soap/SearchDirectoryRequest', async ({ request }) => {
+					const body = (await request.json()) as {
+						Body?: { SearchDirectoryRequest?: { offset?: number; types?: string } };
+					};
+					const params = body?.Body?.SearchDirectoryRequest;
+					// The editor searches the directory too (COS list); only list requests count.
+					if (params?.types === 'accounts') {
+						offsets.push(params.offset);
+					}
+					return HttpResponse.json({
+						Body: {
+							SearchDirectoryResponse: {
+								account: manyAccounts,
+								searchTotal: manyAccounts.length,
+								more: false,
+							},
+						},
+					});
+				}),
+			);
+			createBrowserSoapAPIInterceptor('GetAccount', { account: [manyAccounts[0]] });
+			setupBrowserTest(<GlobalAdministrators />, { initialRouterEntry: LIST_PATH });
+			await expect.element(page.getByText('admin1@example.com')).toBeVisible();
+			await userEvent.click(page.getByRole('button', { name: 'Next page' }));
+			await expect.poll(() => offsets.at(-1)).toBe(10);
+
+			await page.getByText('admin1@example.com').click();
 			await expect
-				.element(page.getByRole('heading', { name: 'admin@example.com' }))
+				.element(page.getByRole('heading', { name: 'admin1@example.com' }))
 				.toBeVisible();
+			await page.getByRole('button', { name: 'Close' }).click();
+
+			await expect.element(adminsTable()).toBeVisible();
+			await expect.poll(currentPath).toBe(LIST_PATH);
+			expect(offsets.at(-1)).toBe(10);
+		});
+
+		it('closes the editor on browser Back', async () => {
+			setupSearchDirectoryInterceptor();
+			interceptEditedAccount();
+			setupBrowserTest(<GlobalAdministrators />, { initialRouterEntry: LIST_PATH });
+
+			await page.getByText('admin@example.com').click();
+			await expect.element(editorHeading()).toBeVisible();
+			useContextBridge.getState().functions.getHistory?.()?.goBack();
+
+			await expect.element(adminsTable()).toBeVisible();
+			await expect.poll(currentPath).toBe(LIST_PATH);
+			expect(editorHeading().elements()).toHaveLength(0);
+		});
+
+		it('opens the editor from a direct link', async () => {
+			setupSearchDirectoryInterceptor();
+			interceptEditedAccount();
+			setupBrowserTest(<GlobalAdministrators />, {
+				initialRouterEntry: `${LIST_PATH}/edit/acc-admin-1`,
+			});
+
+			await expect.element(editorHeading()).toBeVisible();
+			await expect.element(adminsTable()).not.toBeInTheDocument();
 		});
 	});
 
