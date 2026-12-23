@@ -76,11 +76,11 @@ export const QuotaBarBreakdown = ({
   return (
     <Container mainAlignment="flex-start" height="fit" crossAlignment="flex-start" gap="0.5rem">
       <Container orientation="horizontal" width={'100%'} mainAlignment="space-between">
-        <ds-text size="medium" weight="bold" color="regular" as="h2">
+        <ds-text size="medium" weight="bold" color="text" as="h2">
           {t('label.storage_usage', 'Storage usage')}
         </ds-text>
         <Container orientation={'horizontal'} width={'fit'} gap={'0.25rem'}>
-          <ds-text size="small" color="regular" as="p">
+          <ds-text size="small" color="text" as="p">
             {sizeDescription}
           </ds-text>
           <TotalQuotaSourceIcon source={source} />

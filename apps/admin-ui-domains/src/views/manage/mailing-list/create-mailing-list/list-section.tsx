@@ -40,7 +40,7 @@ const LdapQueryIcon = (): React.ReactElement => {
     <ds-icon
       icon="CheckmarkOutline"
       size="large"
-      color="grey"
+      color="gray0"
       onClick={loadMembers}
       style={{ cursor: 'pointer' }}
     ></ds-icon>

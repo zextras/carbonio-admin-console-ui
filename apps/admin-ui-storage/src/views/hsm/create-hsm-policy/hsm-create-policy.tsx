@@ -40,7 +40,7 @@ export function HSMcreatePolicy() {
       </ListRow>
       <ListRow>
         <Padding left="large">
-          <ds-text as="span" size="small" weight="regular" color="secondry">
+          <ds-text as="span" size="small" weight="regular" color="secondary">
             {t('hsm.parameters', 'Parameters')}
           </ds-text>
         </Padding>
