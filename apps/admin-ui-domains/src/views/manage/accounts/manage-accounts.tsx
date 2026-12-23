@@ -35,7 +35,7 @@ import {
 	useDebouncedValue,
 } from '@zextras/ui-shared';
 import { noop } from 'lodash-es';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 
@@ -197,7 +197,6 @@ export const ManageAccounts = () => {
 	const { data: domain } = useSelectedDomain();
 	const domainName = domain?.name;
 
-	const [showAccountDetailView, setShowAccountDetailView] = useState<boolean>(false);
 	const [showCreateAccountView, setShowCreateAccountView] = useState<boolean>(false);
 	const { editingId, initialTab, openEditor, closeEditor } = useEditRoute();
 
@@ -278,18 +277,6 @@ export const ManageAccounts = () => {
 	const openCreatedAccount = (account: AccountRowItem): void => {
 		openEditor(account.id, { tab: ADMINISTRATION });
 	};
-
-	useEffect(() => {
-		const handleKeyEvent = (event: KeyboardEvent): void => {
-			if (event.key === 'Escape' && showAccountDetailView) {
-				setShowAccountDetailView(false);
-			}
-		};
-		globalThis.addEventListener('keydown', handleKeyEvent);
-		return () => {
-			globalThis.removeEventListener('keydown', handleKeyEvent);
-		};
-	}, [showAccountDetailView]);
 
 	const refreshAccountList = (): void => {
 		void queryClient.invalidateQueries({
@@ -589,10 +576,7 @@ export const ManageAccounts = () => {
 						setShowCreateAccountView={setShowCreateAccountView}
 						setIsAccountCreated={handleAccountCreated}
 						getAccountList={refreshAccountList}
-						setShowEditAccountView={noop}
-						openDetailView={openCreatedAccount}
-						setShowAccountDetailView={setShowAccountDetailView}
-						setDefaultTab={noop}
+						onOpenCreatedAccount={openCreatedAccount}
 					/>
 				</ModalOverlay>
 			)}

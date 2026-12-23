@@ -351,11 +351,8 @@ describe('CreateAccount API Integration (browser)', () => {
   const mockProps = {
     setShowCreateAccountView: vi.fn(),
     getAccountList: vi.fn(),
-    setShowEditAccountView: vi.fn(),
-    openDetailView: vi.fn(),
-    setShowAccountDetailView: vi.fn(),
+    onOpenCreatedAccount: vi.fn(),
     setIsAccountCreated: vi.fn(),
-    setDefaultTab: vi.fn(),
   };
 
   beforeEach(() => {
@@ -610,11 +607,8 @@ describe('CreateAccount OTP Step (browser)', () => {
   const wizardProps = {
     setShowCreateAccountView: vi.fn(),
     getAccountList: vi.fn(),
-    setShowEditAccountView: vi.fn(),
-    openDetailView: vi.fn(),
-    setShowAccountDetailView: vi.fn(),
+    onOpenCreatedAccount: vi.fn(),
     setIsAccountCreated: vi.fn(),
-    setDefaultTab: vi.fn(),
   };
 
   beforeEach(async () => {
@@ -743,7 +737,7 @@ describe('CreateAccount OTP Step (browser)', () => {
     expect(wizardProps.setIsAccountCreated).toHaveBeenCalledWith(true);
   });
 
-  it('should open the administration tab of the edit view when administration rights are enabled', async () => {
+  it('should hand the created account over to be opened when administration rights are enabled', async () => {
     mockCreateAccountSuccess();
     setupBrowserTest(<CreateAccount {...wizardProps} />);
 
@@ -753,12 +747,10 @@ describe('CreateAccount OTP Step (browser)', () => {
     await page.getByRole('button', { name: 'NEXT', exact: true }).click();
 
     expect(wizardProps.setShowCreateAccountView).toHaveBeenCalledWith(false);
-    expect(wizardProps.openDetailView).toHaveBeenCalledWith(
-      expect.objectContaining({ sn: 'Doe', givenName: 'John' }),
+    expect(wizardProps.onOpenCreatedAccount).toHaveBeenCalledTimes(1);
+    expect(wizardProps.onOpenCreatedAccount).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'new-account-otp' }),
     );
-    expect(wizardProps.setShowAccountDetailView).toHaveBeenCalledWith(false);
-    expect(wizardProps.setShowEditAccountView).toHaveBeenCalledWith(true);
-    expect(wizardProps.setDefaultTab).toHaveBeenCalledWith('administration');
   });
 
   it('should reset the form and return to the details step when CREATE ANOTHER ACCOUNT is clicked', async () => {
@@ -781,11 +773,8 @@ describe('CreateAccount COS Selection (browser)', () => {
   const selectionProps = {
     setShowCreateAccountView: vi.fn(),
     getAccountList: vi.fn(),
-    setShowEditAccountView: vi.fn(),
-    openDetailView: vi.fn(),
-    setShowAccountDetailView: vi.fn(),
+    onOpenCreatedAccount: vi.fn(),
     setIsAccountCreated: vi.fn(),
-    setDefaultTab: vi.fn(),
   };
 
   beforeEach(() => {

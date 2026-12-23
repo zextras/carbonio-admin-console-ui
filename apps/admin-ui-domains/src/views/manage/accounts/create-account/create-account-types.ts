@@ -41,9 +41,7 @@ export type CreateAccountFormApi = ReactFormExtendedApi<
 export type CreateAccountProps = {
   setShowCreateAccountView: (value: boolean) => void;
   getAccountList: () => void;
-  setShowEditAccountView: (value: boolean) => void;
-  openDetailView: (account: AccountRowItem) => void;
-  setShowAccountDetailView: (value: boolean) => void;
+  /** Opens the newly created account in the editor, to grant administration rights. */
+  onOpenCreatedAccount: (account: AccountRowItem) => void;
   setIsAccountCreated: (value: boolean) => void;
-  setDefaultTab: (tab: string) => void;
 };
