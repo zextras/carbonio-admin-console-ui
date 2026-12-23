@@ -5,9 +5,10 @@
  */
 
 import { type QueryClient } from '@tanstack/react-query';
-import { domainByIdKey } from '@zextras/ui-shared';
+import { domainByIdKey, useContextBridge } from '@zextras/ui-shared';
 import {
   advancedSupportedApiForBrowser,
+  createBrowserSoapAPIInterceptor,
   getQueryClient,
   heldSoapApiForBrowser,
   setupBrowserTest as _setupBrowserTest,
@@ -22,9 +23,17 @@ import { type RenderResult } from 'vitest-browser-react';
 
 import { ManageDelegates } from '../manage-delegates';
 
-vi.mock('../../../edit-account/edit-account', () => ({
-  EditAccount: (): ReactElement => <div>EDIT-ACCOUNT-VIEW</div>,
-}));
+function MockEditAccount({ onClose }: { onClose: () => void }): ReactElement {
+  return (
+    <div>
+      <span>EDIT-ACCOUNT-VIEW</span>
+      <button type="button" onClick={onClose}>
+        Close
+      </button>
+    </div>
+  );
+}
+vi.mock('../../../edit-account/edit-account', () => ({ EditAccount: MockEditAccount }));
 
 const DOMAIN_ID = 'test-domain-id';
 const DOMAIN_NAME = 'example.com';
@@ -56,6 +65,7 @@ function setupBrowserTest(
   options?: {
     queryClient?: QueryClient;
     extraDomainAttrs?: Array<{ n: string; _content: string }>;
+    subPath?: string;
   },
 ): Promise<RenderResult> {
   const queryClient = options?.queryClient ?? getQueryClient();
@@ -63,7 +73,7 @@ function setupBrowserTest(
   return _setupBrowserTest(ui, {
     queryClient,
     withDomainIdRoute: true,
-    initialRouterEntry: `/${DOMAIN_ID}`,
+    initialRouterEntry: `/${DOMAIN_ID}${options?.subPath ?? ''}`,
   });
 }
 
@@ -315,15 +325,79 @@ describe('ManageDelegates (browser)', () => {
     });
   });
 
-  describe('Edit account modal', () => {
-    it('should open the EditAccount view in a modal when a row is clicked', async () => {
+  describe('Editor in the content panel', () => {
+    const LIST_PATH = `/${DOMAIN_ID}/delegates_domain_admins`;
+    const editor = () => page.getByText('EDIT-ACCOUNT-VIEW');
+    const delegatesTable = () =>
+      page.getByRole('table', { name: 'Administration Rights', exact: true });
+
+    function currentPath(): string | undefined {
+      return useContextBridge.getState().functions.getHistory?.()?.location?.pathname;
+    }
+
+    function interceptEditedAccount(): void {
+      createBrowserSoapAPIInterceptor('GetAccount', { account: [DELEGATE_ACCOUNTS[0]] });
+    }
+
+    it('opens the editor in place of the list and changes the URL', async () => {
       setupSearchDirectoryHandler();
-      await setupBrowserTest(<ManageDelegates />);
-      await expect.element(page.getByText('delegated1@example.com')).toBeInTheDocument();
+      interceptEditedAccount();
+      await setupBrowserTest(<ManageDelegates />, { subPath: '/delegates_domain_admins' });
 
       await userEvent.click(page.getByText('delegated1@example.com'));
 
-      await expect.element(page.getByText('EDIT-ACCOUNT-VIEW')).toBeVisible();
+      await expect.element(editor()).toBeVisible();
+      await expect.poll(currentPath).toBe(`${LIST_PATH}/edit/del-1`);
+      await expect.element(delegatesTable()).not.toBeInTheDocument();
+      expect(page.getByRole('dialog').elements()).toHaveLength(0);
+    });
+
+    it('shows the list again on its current page after closing the editor', async () => {
+      const accountsRequests: Array<AccountsRequestParams> = [];
+      const manyAccounts = Array.from({ length: 15 }, (_, index) =>
+        buildDelegateAccount(`user${index + 1}@${DOMAIN_NAME}`, `many-${index + 1}`),
+      );
+      setupSearchDirectoryHandler(manyAccounts, {
+        onAccountsRequest: (params) => accountsRequests.push(params),
+      });
+      createBrowserSoapAPIInterceptor('GetAccount', { account: [manyAccounts[0]] });
+      await setupBrowserTest(<ManageDelegates />, { subPath: '/delegates_domain_admins' });
+      await expect.element(page.getByText('user1@example.com')).toBeInTheDocument();
+      await userEvent.click(page.getByRole('button', { name: 'Next page' }));
+      await expect.poll(() => accountsRequests.at(-1)?.offset).toBe(10);
+
+      await userEvent.click(page.getByText('user1@example.com'));
+      await expect.element(editor()).toBeVisible();
+      await userEvent.click(page.getByRole('button', { name: 'Close' }));
+
+      await expect.element(delegatesTable()).toBeVisible();
+      await expect.poll(currentPath).toBe(LIST_PATH);
+      expect(accountsRequests.at(-1)?.offset).toBe(10);
+    });
+
+    it('closes the editor on browser Back', async () => {
+      setupSearchDirectoryHandler();
+      interceptEditedAccount();
+      await setupBrowserTest(<ManageDelegates />, { subPath: '/delegates_domain_admins' });
+
+      await userEvent.click(page.getByText('delegated1@example.com'));
+      await expect.element(editor()).toBeVisible();
+      useContextBridge.getState().functions.getHistory?.()?.goBack();
+
+      await expect.element(delegatesTable()).toBeVisible();
+      await expect.poll(currentPath).toBe(LIST_PATH);
+      expect(editor().elements()).toHaveLength(0);
+    });
+
+    it('opens the editor from a direct link', async () => {
+      setupSearchDirectoryHandler();
+      interceptEditedAccount();
+      await setupBrowserTest(<ManageDelegates />, {
+        subPath: '/delegates_domain_admins/edit/del-1',
+      });
+
+      await expect.element(editor()).toBeVisible();
+      await expect.element(delegatesTable()).not.toBeInTheDocument();
     });
   });
 
@@ -361,10 +435,13 @@ describe('ManageDelegates (browser)', () => {
       setupInitializedDomainsHandler({ initialized: false });
       const qc = setupGlobalAdminWithCosLimits();
       worker.use(
-        http.post('/service/extension/zextras_admin/admin/initDomainForDelegation', async ({ request }) => {
-          initCalls.push((await request.json()) as { domain?: string });
-          return HttpResponse.json({ message: 'Domain initialized' });
-        }),
+        http.post(
+          '/service/extension/zextras_admin/admin/initDomainForDelegation',
+          async ({ request }) => {
+            initCalls.push((await request.json()) as { domain?: string });
+            return HttpResponse.json({ message: 'Domain initialized' });
+          },
+        ),
         http.post('/service/admin/soap/GrantRightRequest', async ({ request }) => {
           const body = (await request.json()) as GrantRightSoapBody;
           if (body?.Body?.GrantRightRequest) {
