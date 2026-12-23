@@ -104,6 +104,59 @@ describe('DomainPageHeader', () => {
     expect(page.getByText(DOMAIN_NAME, { exact: true }).elements()).toHaveLength(0);
   });
 
+  describe('while an account is edited', () => {
+    const ACCOUNT_ID = 'account-1';
+    const ACCOUNT_NAME = 'john@example.com';
+
+    function interceptEditedAccount(): void {
+      createBrowserSoapAPIInterceptor('GetAccount', {
+        account: [
+          {
+            id: ACCOUNT_ID,
+            name: ACCOUNT_NAME,
+            a: [
+              { n: 'mail', _content: ACCOUNT_NAME },
+              { n: 'zimbraId', _content: ACCOUNT_ID },
+              { n: 'zimbraAccountStatus', _content: 'active' },
+            ],
+          },
+        ],
+      });
+    }
+
+    it('shows the account name instead of the edit and id segments in a domain section', async () => {
+      interceptHeaderApis();
+      interceptEditedAccount();
+      const queryClient = getQueryClient();
+      queryClient.setQueryData(domainByIdKey(DOMAIN_ID, 1), { id: DOMAIN_ID, name: DOMAIN_NAME });
+
+      await setupBrowserTest(<DomainPageHeader />, {
+        initialRouterEntry: `/manage/domains/${DOMAIN_ID}/accounts/edit/${ACCOUNT_ID}`,
+        queryClient,
+      });
+
+      const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' });
+      await expect.element(breadcrumb.getByText(ACCOUNT_NAME)).toBeVisible();
+      await expect.element(breadcrumb.getByText('Accounts')).toBeVisible();
+      expect(breadcrumb.getByText('Edit').elements()).toHaveLength(0);
+      expect(breadcrumb.getByText('Account-1').elements()).toHaveLength(0);
+    });
+
+    it('shows the account name instead of the edit and id segments in global administrators', async () => {
+      interceptHeaderApis();
+      interceptEditedAccount();
+
+      await setupBrowserTest(<DomainPageHeader />, {
+        initialRouterEntry: `/manage/domains/global/administrators/edit/${ACCOUNT_ID}`,
+      });
+
+      const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' });
+      await expect.element(breadcrumb.getByText(ACCOUNT_NAME)).toBeVisible();
+      expect(breadcrumb.getByText('Edit').elements()).toHaveLength(0);
+      expect(breadcrumb.getByText('Account-1').elements()).toHaveLength(0);
+    });
+  });
+
   it('does not flash the previous domain name when navigating directly between two domains', async () => {
     interceptHeaderApis();
     const queryClient = getQueryClient();
