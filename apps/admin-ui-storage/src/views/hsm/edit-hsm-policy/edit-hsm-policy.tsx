@@ -18,7 +18,12 @@ import {
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { EditHsmPolicyProps, HsmPolicyFromServer, TabBarItem, Volume } from '../../../../types';
+import type {
+  EditHsmPolicyProps,
+  HsmPolicyFromServer,
+  TabBarItem,
+  Volume,
+} from '../../../../types';
 import { HSMContext } from '../hsm-context/hsm-context';
 import type { HsmPolicyFormValues } from '../types';
 import { EditHsmPolicyDetailSection } from './edit-hsm-policy-detail-section';
@@ -31,11 +36,7 @@ type ReusedDefaultTabBarProps = {
   readonly onClick: () => void;
 };
 
-function ReusedDefaultTabBar({
-  item,
-  selected,
-  onClick,
-}: ReusedDefaultTabBarProps) {
+function ReusedDefaultTabBar({ item, selected, onClick }: ReusedDefaultTabBarProps) {
   return (
     <DefaultTabBarItem
       item={item as unknown as { id: string; label: string }}
@@ -80,8 +81,7 @@ export function EditHsmPolicy({
   const parsedCriteria = parseHsmQueryCriteria(currentPolicy?.hsmQuery);
   const parsedVolumes = parseHsmQueryVolumes(currentPolicy?.hsmQuery);
   const initialSourceVolume = (volumeList ?? []).filter(
-    (item: Volume) =>
-      item?.id != null && parsedVolumes.sourceVolumeIds.includes(String(item.id)),
+    (item: Volume) => item?.id != null && parsedVolumes.sourceVolumeIds.includes(String(item.id)),
   );
   const initialDestinationVolume = (volumeList ?? []).filter(
     (item: Volume) =>
@@ -154,14 +154,15 @@ export function EditHsmPolicy({
         width: '40rem',
         overflow: 'hidden',
         transition: 'left 0.2s ease-in-out',
-        boxShadow: '-0.375rem 0.25rem 0.313rem 0rem rgba(0, 0, 0, 0.1)',
+        boxShadow:
+          '-0.375rem 0.25rem 0.313rem 0rem color-mix(in srgb, var(--color-black) 10%, transparent)',
       }}
     >
       <Row
         mainAlignment="flex-start"
         crossAlignment="center"
         orientation="horizontal"
-        background="white"
+        background="gray6"
         width="fill"
         height="3rem"
       >
@@ -215,7 +216,7 @@ export function EditHsmPolicy({
         mainAlignment="flex-start"
         crossAlignment="flex-start"
         height="calc(100vh - 9.5rem)"
-        background="white"
+        background="gray6"
         style={{ overflow: 'auto' }}
       >
         <Row width="100%" mainAlignment="flex-end" crossAlignment="flex-end">

@@ -45,13 +45,13 @@
 }
 
 .trackFill {
-  fill: #858c93;
+  fill: var(--color-secondary-regular);
   transition: fill 150ms ease;
 }
 
 .thumb {
   fill: var(--color-gray6-regular);
-  filter: drop-shadow(0 1.6px 3.2px rgba(39, 39, 39, 0.1));
+  filter: drop-shadow(0 1.6px 3.2px color-mix(in srgb, var(--color-black) 10%, transparent));
   transition: transform 150ms ease;
 }
 

@@ -115,8 +115,8 @@ const DefaultLabelFactory = <T,>({
     .join(', ');
 
   const hasSelection = selected.length > 0;
-  const labelColor = (disabled && 'gray2') || ((open || focus) && 'primary') || 'secondary';
-  const iconColor = (disabled && 'gray2') || ((open || focus) && 'primary') || 'secondary';
+  const labelColor = (disabled && 'gray2') || ((open || focus) && 'primary-text') || 'secondary';
+  const iconColor = (disabled && 'gray2') || ((open || focus) && 'primary-text') || 'secondary';
 
   const containerStyle: React.CSSProperties = {
     '--select-bg': resolveThemeColor(background, 'regular'),

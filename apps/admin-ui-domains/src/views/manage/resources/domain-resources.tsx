@@ -66,7 +66,7 @@ function ResourceTableCell({ onActivate, children }: Readonly<ResourceTableCellP
 }
 
 const SearchFunnelIcon = (): React.ReactElement => (
-  <ds-icon icon="FunnelOutline" size="large" color="primary"></ds-icon>
+  <ds-icon icon="FunnelOutline" size="large" color="primary-text"></ds-icon>
 );
 
 function buildStatusFilter(selectedItems: Array<{ value: string }>): string {
@@ -322,7 +322,7 @@ export const DomainResources = () => {
                     <ds-text
                       as="p"
                       weight="light"
-                      color="#828282"
+                      color="secondary"
                       size="large"
                       overflow="break-word"
                     >
@@ -339,7 +339,7 @@ export const DomainResources = () => {
                     <ds-text
                       as="p"
                       weight="light"
-                      color="#828282"
+                      color="secondary"
                       size="large"
                       overflow="break-word"
                     >

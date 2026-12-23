@@ -37,7 +37,7 @@
 
 .popover :global(.rdp-selected .rdp-day_button) {
   background-color: var(--color-primary-regular);
-  color: var(--color-gray6-regular);
+  color: var(--color-on-accent-regular);
   border: none;
 }
 

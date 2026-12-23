@@ -41,7 +41,7 @@ export const stepperStyles = css`
     flex-shrink: 0;
     border: 0.0625rem solid var(--color-primary-regular);
     background-color: var(--color-gray6-regular);
-    color: var(--color-primary-regular);
+    color: var(--color-primary-text-regular);
     font-size: var(--font-size-small);
     font-weight: var(--font-weight-medium);
   }
@@ -49,7 +49,7 @@ export const stepperStyles = css`
   .step[data-state='active'] .circle,
   .step[data-state='completed'] .circle {
     background-color: var(--color-primary-regular);
-    color: var(--color-white);
+    color: var(--color-on-accent-regular);
   }
 
   .connector {

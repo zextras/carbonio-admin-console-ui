@@ -42,7 +42,7 @@ export class DsStepper extends LitElement {
 
   private renderIndicatorContent(state: StepState, index: number): TemplateResult {
     if (state === 'completed') {
-      return html`<ds-icon icon="Checkmark" color="white" size="small"></ds-icon>`;
+      return html`<ds-icon icon="Checkmark" color="on-accent" size="small"></ds-icon>`;
     }
     return html`<span>${index + 1}</span>`;
   }

@@ -128,7 +128,7 @@ export const SendingOptionsSection: FC = () => {
         size="medium"
         weight="light"
         key={item?.id}
-        color="#828282"
+        color="secondary"
         onClick={(): void => {
           setSelectedGrantEmail([item]);
         }}

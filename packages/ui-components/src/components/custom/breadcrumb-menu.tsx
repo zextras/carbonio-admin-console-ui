@@ -197,7 +197,7 @@ export function BreadcrumbMenu({
             <ds-text as="span" size="small" weight="regular">
               {item.label}
             </ds-text>
-            {item.selected && <ds-icon color="primary" icon="Checkmark" size="large" />}
+            {item.selected && <ds-icon color="primary-text" icon="Checkmark" size="large" />}
           </button>
         ))}
       </div>

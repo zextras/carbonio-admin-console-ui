@@ -442,7 +442,7 @@ export function Connection({
 
       <Container
         width="100%"
-        background="white"
+        background="gray6"
         style={{ position: 'sticky', bottom: 0, zIndex: 1 }}
         height={'4.5rem'}
       >

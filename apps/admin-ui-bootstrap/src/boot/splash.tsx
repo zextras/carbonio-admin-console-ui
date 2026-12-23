@@ -10,7 +10,7 @@ import Helmet from '../svg/carbonio-head.svg';
 export function LoadingView() {
   return (
     <div className="splash">
-      <Helmet fill="#A3AEBC" />
+      <Helmet fill="currentColor" />
       <div className="loader">
         <div className="bar"></div>
       </div>

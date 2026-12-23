@@ -65,7 +65,7 @@ export const SessionsTable = () => {
         style={{ cursor: 'pointer' }}
         onClick={(): void => addSelection(item)}
       >
-        <ds-text as="span" size="small" weight="light" key={item?.zid} color="#828282">
+        <ds-text as="span" size="small" weight="light" key={item?.zid} color="secondary">
           {item?.name}
         </ds-text>
       </Container>,
@@ -75,7 +75,7 @@ export const SessionsTable = () => {
         style={{ cursor: 'pointer' }}
         onClick={(): void => addSelection(item)}
       >
-        <ds-text as="span" size="small" weight="light" key={item?.zid} color="#828282">
+        <ds-text as="span" size="small" weight="light" key={item?.zid} color="secondary">
           {item?.sid}
         </ds-text>
       </Container>,
@@ -85,7 +85,7 @@ export const SessionsTable = () => {
         style={{ cursor: 'pointer' }}
         onClick={(): void => addSelection(item)}
       >
-        <ds-text as="span" size="small" weight="light" key={item?.zid} color="#828282">
+        <ds-text as="span" size="small" weight="light" key={item?.zid} color="secondary">
           {''}
         </ds-text>
       </Container>,
@@ -95,7 +95,7 @@ export const SessionsTable = () => {
         style={{ cursor: 'pointer' }}
         onClick={(): void => addSelection(item)}
       >
-        <ds-text as="span" size="small" weight="light" key={item?.zid} color="#828282">
+        <ds-text as="span" size="small" weight="light" key={item?.zid} color="secondary">
           {''}
         </ds-text>
       </Container>,

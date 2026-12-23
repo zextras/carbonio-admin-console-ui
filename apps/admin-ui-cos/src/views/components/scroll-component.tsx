@@ -15,7 +15,7 @@ export const ScrollComponent = () => {
       <div className={styles.innerRow}>
         <ds-icon icon="ArrowheadDown" size="large"></ds-icon>
         <div className={styles.textPadding}>
-          <ds-text as="h2" size="large" weight="light" color="gray">
+          <ds-text as="h2" size="large" weight="light" color="secondary">
             {t('label.scroll_down_to_view_other_items', 'Scroll down to view other items')}
           </ds-text>
         </div>

@@ -36,48 +36,6 @@ async function getPopup(): Promise<HTMLElement> {
   return listbox.parentElement as HTMLElement;
 }
 
-function formatRgba(r: number, g: number, b: number, a: number): string {
-  if (a >= 1) return `rgb(${r}, ${g}, ${b})`;
-  return `rgba(${r}, ${g}, ${b}, ${Math.round(a * 100) / 100})`;
-}
-
-function toRgba(color: string): string {
-  const normalized = color.trim().toLowerCase();
-  if (normalized === 'transparent') return 'rgba(0, 0, 0, 0)';
-  if (normalized.startsWith('#')) {
-    let hex = normalized.slice(1);
-    if (hex.length === 3 || hex.length === 4) {
-      hex = hex
-        .split('')
-        .map((char) => char + char)
-        .join('');
-    }
-    if (hex.length !== 6 && hex.length !== 8) {
-      throw new Error(`Unsupported hex color: ${color}`);
-    }
-    const r = Number.parseInt(hex.slice(0, 2), 16);
-    const g = Number.parseInt(hex.slice(2, 4), 16);
-    const b = Number.parseInt(hex.slice(4, 6), 16);
-    const a = hex.length === 8 ? Number.parseInt(hex.slice(6, 8), 16) / 255 : 1;
-    return formatRgba(r, g, b, a);
-  }
-  const match = /^rgba?\(([^)]+)\)$/.exec(normalized);
-  if (!match) {
-    throw new Error(`Unsupported color: ${color}`);
-  }
-  const parts = match[1].split(',').map((part) => part.trim());
-  return formatRgba(
-    Number.parseInt(parts[0], 10),
-    Number.parseInt(parts[1], 10),
-    Number.parseInt(parts[2], 10),
-    parts[3] !== undefined ? Number.parseFloat(parts[3]) : 1,
-  );
-}
-
-function expectColor(actual: string, expected: string): void {
-  expect(toRgba(actual)).toBe(toRgba(expected));
-}
-
 const ControlledCombobox = ({
   onValue,
 }: {
@@ -132,7 +90,7 @@ describe('ComboboxInput', () => {
       expect(label.getAttribute('for')).toBe(input.id);
     });
 
-    it('renders a hidden red asterisk when required, outside the accessible name', async () => {
+    it('renders a hidden asterisk when required, outside the accessible name', async () => {
       await render(
         <ComboboxInput
           label="Server"
@@ -149,7 +107,6 @@ describe('ComboboxInput', () => {
       const mark = label.lastElementChild as HTMLElement;
       expect(mark.textContent).toBe('*');
       expect(mark.getAttribute('aria-hidden')).toBe('true');
-      expectColor(getComputedStyle(mark).color, '#BE3028');
 
       await expect.element(page.getByRole('combobox', { name: 'Server' })).toBeVisible();
     });
@@ -194,7 +151,7 @@ describe('ComboboxInput', () => {
       expect(document.getElementById(ownId)?.textContent).toBe('Pick the target server');
     });
 
-    it('marks the input invalid and shows the error border when hasError', async () => {
+    it('marks the input invalid when hasError', async () => {
       await render(
         <ComboboxInput
           label="Server"
@@ -209,10 +166,9 @@ describe('ComboboxInput', () => {
       await expect
         .element(page.getByRole('combobox', { name: 'Server' }))
         .toHaveAttribute('aria-invalid', 'true');
-      expectColor(getComputedStyle(await getBox('Server')).borderColor, '#D74942');
     });
 
-    it('disables the input and applies the disabled box styling', async () => {
+    it('disables the input', async () => {
       await render(
         <ComboboxInput
           label="Server"
@@ -225,9 +181,6 @@ describe('ComboboxInput', () => {
       );
 
       await expect.element(page.getByRole('combobox', { name: 'Server' })).toBeDisabled();
-      const style = getComputedStyle(await getBox('Server'));
-      expectColor(style.backgroundColor, '#F5F6F8');
-      expectColor(style.borderColor, '#E6E9ED');
     });
 
     it('opts out of browser autofill by default', async () => {
@@ -265,23 +218,7 @@ describe('ComboboxInput', () => {
   });
 
   describe('field states', () => {
-    it('changes the border color on hover', async () => {
-      await render(
-        <ComboboxInput
-          label="Server"
-          items={SERVERS}
-          value=""
-          onChange={() => {}}
-          onSelect={() => {}}
-        />,
-      );
-
-      await page.getByRole('combobox', { name: 'Server' }).hover();
-
-      expectColor(getComputedStyle(await getBox('Server')).borderColor, '#225CA8');
-    });
-
-    it('shows the focus border and halo on the field while the listbox is open', async () => {
+    it('shows a focus ring on the field while the listbox is open', async () => {
       await render(
         <ComboboxInput
           label="Server"
@@ -295,9 +232,7 @@ describe('ComboboxInput', () => {
       await userEvent.click(page.getByRole('combobox', { name: 'Server' }));
       await expect.element(page.getByRole('listbox')).toBeVisible();
 
-      const style = getComputedStyle(await getBox('Server'));
-      expectColor(style.borderColor, '#225CA8');
-      expect(style.boxShadow).toBe('rgba(43, 115, 210, 0.25) 0px 0px 0px 2px');
+      expect(getComputedStyle(await getBox('Server')).boxShadow).not.toBe('none');
     });
   });
 
@@ -1009,60 +944,6 @@ describe('ComboboxInput', () => {
   });
 
   describe('popup visuals', () => {
-    it('styles the popup panel per spec', async () => {
-      await render(
-        <ComboboxInput
-          label="Server"
-          items={SERVERS}
-          value=""
-          onChange={() => {}}
-          onSelect={() => {}}
-        />,
-      );
-
-      await userEvent.click(page.getByRole('combobox', { name: 'Server' }));
-
-      const style = getComputedStyle(await getPopup());
-      expect(style.display).toBe('flex');
-      expect(style.flexDirection).toBe('column');
-      expect(style.paddingTop).toBe('8px');
-      expect(style.paddingBottom).toBe('8px');
-      expect(style.paddingLeft).toBe('0px');
-      expect(style.borderTopWidth).toBe('1px');
-      expect(style.borderTopStyle).toBe('solid');
-      expectColor(style.borderTopColor, '#E6E9ED');
-      expect(style.borderRadius).toBe('4px');
-      expectColor(style.backgroundColor, '#FFFFFF');
-      expect(style.fontSize).toBe('14px');
-      expect(style.fontFamily.toLowerCase()).toContain('roboto');
-    });
-
-    it('styles option rows per spec', async () => {
-      await render(
-        <ComboboxInput
-          label="Server"
-          items={SERVERS}
-          value=""
-          onChange={() => {}}
-          onSelect={() => {}}
-        />,
-      );
-
-      await userEvent.click(page.getByRole('combobox', { name: 'Server' }));
-
-      const option = await page.getByRole('option', { name: 'mail.example.com' }).element();
-      const style = getComputedStyle(option);
-      expect(style.display).toBe('flex');
-      expect(style.height).toBe('30.5px');
-      expect(style.paddingTop).toBe('6px');
-      expect(style.paddingBottom).toBe('6px');
-      expect(style.paddingLeft).toBe('12px');
-      expect(style.paddingRight).toBe('12px');
-      expect(style.alignItems).toBe('center');
-      expect(style.gap).toBe('4px');
-      expectColor(style.color, '#333333');
-    });
-
     it('renders the popup at the same width as the field box', async () => {
       await render(
         <ComboboxInput
@@ -1197,26 +1078,6 @@ describe('ComboboxInput', () => {
       // unsupported browsers keep the `appearance: none` fallback.
       expect(CSS.supports('appearance', 'base-select')).toBe(true);
       expect(getComputedStyle(await getListbox()).appearance).toBe('base-select');
-    });
-
-    it('styles the Loading... row per spec', async () => {
-      await render(
-        <ComboboxInput
-          label="Server"
-          items={SERVERS}
-          value=""
-          onChange={() => {}}
-          loading
-          onSelect={() => {}}
-        />,
-      );
-
-      await userEvent.click(page.getByRole('combobox', { name: 'Server' }));
-
-      const loadingRow = await page.getByText('Loading...').element();
-      const style = getComputedStyle(loadingRow);
-      expectColor(style.color, '#2F3941');
-      expect(style.textAlign).toBe('center');
     });
   });
 

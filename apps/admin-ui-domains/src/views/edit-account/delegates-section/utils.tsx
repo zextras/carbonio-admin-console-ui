@@ -81,17 +81,17 @@ export function buildDelegateRows(identities: Array<DelegateIdentity>): Array<De
 		return {
 			id: grantee?.id ?? '',
 			columns: [
-				<ds-text as="span" size="medium" weight="light" key={`${grantee?.id}-name`} color="#414141">
+				<ds-text as="span" size="medium" weight="light" key={`${grantee?.id}-name`} color="gray0">
 					{grantee?.name || ' '}
 				</ds-text>,
-				<ds-text as="span" size="medium" weight="light" key={`${grantee?.id}-type`} color="#414141">
+				<ds-text as="span" size="medium" weight="light" key={`${grantee?.id}-type`} color="gray0">
 					{grantee?.type === 'usr' ? 'Single User' : 'Group'}
 				</ds-text>,
-				<ds-text as="span" size="medium" weight="light" key={`${grantee?.id}-rights`} color="#414141">
+				<ds-text as="span" size="medium" weight="light" key={`${grantee?.id}-rights`} color="gray0">
 					{item?.right?.[0]?._content === 'sendAs' ? 'Send As' : ''}
 					{item?.right?.[0]?._content === 'sendOnBehalfOf' ? 'Send on Behalf Of' : ''}
 				</ds-text>,
-				<ds-text as="span" size="medium" weight="light" key={`${grantee?.id}-sharing`} color="#414141">
+				<ds-text as="span" size="medium" weight="light" key={`${grantee?.id}-sharing`} color="gray0">
 					{item?.folder?.some((ele) => ele.perm.includes('r') && !ele.perm.includes('w'))
 						? 'Read'
 						: ' '}

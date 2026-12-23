@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { Button, Container, Padding, Select, SelectItem,TextInput } from '@zextras/ui-components';
+import { Button, Container, Padding, Select, SelectItem, TextInput } from '@zextras/ui-components';
 import { useTranslation } from 'react-i18next';
 
 import { MtaPostTuningFormApi } from '../types';
@@ -17,7 +17,7 @@ type BlacklistingSectionProps = Readonly<{
 
 const containerStyle = {
   borderRadius: '0.125rem 0.125rem 0 0',
-  borderBottom: '0.063rem solid #2196D3',
+  borderBottom: '0.063rem solid var(--color-info-regular)',
   marginTop: '0.938rem',
   marginBottom: '0.938rem',
 };
@@ -48,7 +48,7 @@ export const BlacklistingSection = ({
           mainAlignment="space-between"
           crossAlignment="flex-start"
           width="100%"
-          background="#D3EBF8"
+          background="info-banner"
           padding={{ all: 'small' }}
           style={containerStyle}
           height="auto"
@@ -63,7 +63,7 @@ export const BlacklistingSection = ({
               <Padding horizontal="small">
                 <ds-icon
                   icon="InfoOutline"
-                  color="#2196D3"
+                  color="info"
                   style={{ width: '1.25rem', height: '1.25rem' }}
                 ></ds-icon>
               </Padding>
@@ -111,7 +111,10 @@ export const BlacklistingSection = ({
               <Select
                 items={ignoreEnforceDropOptions}
                 label={t('mta.black_list_action', 'Blacklist Action')}
-                selection={ignoreEnforceDropOptions.find((item) => item.value === field.state.value) ?? ignoreEnforceDropOptions[0]}
+                selection={
+                  ignoreEnforceDropOptions.find((item) => item.value === field.state.value) ??
+                  ignoreEnforceDropOptions[0]
+                }
                 onChange={(v: string) => field.handleChange(v)}
               />
             )}
@@ -134,4 +137,4 @@ export const BlacklistingSection = ({
       </Container>
     </>
   );
-}
+};

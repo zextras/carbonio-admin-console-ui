@@ -14,6 +14,7 @@ import {
   type DropdownItem,
   type ItemClickHandler,
   resolveItemRole,
+  type SelectionIndicator,
 } from './dropdown-logic';
 
 export type DropdownItemListProps = {
@@ -22,6 +23,7 @@ export type DropdownItemListProps = {
   tabStopIndex: number;
   multiple: boolean;
   itemTextSize: ItemTextSize;
+  selectionIndicator: SelectionIndicator;
   createClickHandler: (onClick: DropdownItem['onClick']) => ItemClickHandler;
   onItemFocus: (index: number) => void;
 };
@@ -32,7 +34,7 @@ function buildItemElement(
   index: number,
   context: DropdownItemListProps,
 ): React.ReactNode {
-  const { id, icon, label, onClick, selected, disabled, type, ...itemProps } = item;
+  const { id, icon, label, description, onClick, selected, disabled, type, ...itemProps } = item;
   if (type === 'divider') {
     return <ds-divider key={id}></ds-divider>;
   }
@@ -42,6 +44,8 @@ function buildItemElement(
     <DropdownItemButton
       icon={icon}
       label={label ?? ''}
+      description={description}
+      selectionIndicator={context.selectionIndicator}
       role={resolveItemRole(selected, context.multiple)}
       aria-checked={selected}
       aria-disabled={disabled ? true : undefined}

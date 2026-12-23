@@ -47,12 +47,12 @@ export const DomainDetailPanel = ({ children }: DomainDetailPanelProps) => {
       {isDomainClosed && dismissedDomainName !== domain?.name ? (
         <Row background="warning" width="100%" padding="small" mainAlignment="space-between">
           <Row mainAlignment="flex-start">
-            <ds-icon icon="CloseCircleOutline" size="large" color="white"></ds-icon>
+            <ds-icon icon="CloseCircleOutline" size="large" color="on-status"></ds-icon>
             <Padding left="large">
               <Trans
                 i18nKey="label.this_domain_is_closed"
                 defaults="<text>The domain  <bold> {{domain}} </bold>  is closed</text>"
-                components={{ bold: <strong />, text: <ds-text as="p" color="white" /> }}
+                components={{ bold: <strong />, text: <ds-text as="p" color="on-status" /> }}
                 values={{
                   domain: domain?.name ?? '',
                 }}
@@ -65,7 +65,7 @@ export const DomainDetailPanel = ({ children }: DomainDetailPanelProps) => {
               <Button
                 type="outlined"
                 label={t('label.never_show_this_again', 'NEVER SHOW THIS AGAIN')}
-                color="white"
+                color="on-status"
                 backgroundColor="warning"
                 onClick={(): void => {
                   setDismissedDomainName(domain?.name ?? null);
@@ -80,7 +80,7 @@ export const DomainDetailPanel = ({ children }: DomainDetailPanelProps) => {
             <ds-icon
               icon="Close"
               size="large"
-              color="white"
+              color="on-status"
               style={{ cursor: 'pointer' }}
               onClick={(): void => {
                 setDismissedDomainName(domain?.name ?? null);

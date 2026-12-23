@@ -11,6 +11,7 @@ import testingLibrary from 'eslint-plugin-testing-library';
 import importX from 'eslint-plugin-import-x';
 import reactYouMightNotNeedAnEffect from 'eslint-plugin-react-you-might-not-need-an-effect';
 import sonarjs from 'eslint-plugin-sonarjs';
+import unicorn from 'eslint-plugin-unicorn';
 
 import noticeConfig from './notice.config.js';
 
@@ -124,11 +125,31 @@ const preferTagOverRole = {
   },
 };
 
+// SonarQube S6749 is eslint-plugin-react's `jsx-no-useless-fragment` (with `allowExpressions`),
+// except that Sonar does not report empty fragments (`<></>`). This wrapper runs the upstream rule
+// unchanged and forwards every other report, so lint flags exactly what Sonar would flag.
+const noUselessFragment = {
+  meta: react.rules['jsx-no-useless-fragment'].meta,
+  create(context) {
+    const nonEmptyOnlyContext = Object.create(context, {
+      report: {
+        value: (descriptor) => {
+          const node = descriptor.node;
+          if (node?.type === 'JSXFragment' && node.children.length === 0) return;
+          context.report(descriptor);
+        },
+      },
+    });
+    return react.rules['jsx-no-useless-fragment'].create(nonEmptyOnlyContext);
+  },
+};
+
 const localPlugin = {
   rules: {
     'use-state-symmetric-naming': useStateSymmetricNaming,
     'prefer-optional-chaining': preferOptionalChaining,
     'prefer-tag-over-role': preferTagOverRole,
+    'no-useless-fragment': noUselessFragment,
   },
 };
 
@@ -269,11 +290,16 @@ export default defineConfig(
   {
     files: ['packages/*/src/**/*.{ts,tsx}', 'apps/*/src/**/*.{ts,tsx}'],
     ignores: ['**/*.test.*', '**/tests/**', '**/mocks/**'],
+    plugins: { unicorn },
     rules: {
       // SonarQube S6819: use the native HTML element instead of an equivalent ARIA role
       'local/prefer-tag-over-role': 'error',
       // SonarQube S6759: `function`-declared components must have read-only props
       'sonarjs/prefer-read-only-props': 'error',
+      // SonarQube S6749: a fragment with only one child is redundant
+      'local/no-useless-fragment': ['error', { allowExpressions: true }],
+      // SonarQube S7765: use `.includes()` instead of `.some()`/`.indexOf()` to check existence
+      'unicorn/prefer-includes': 'error',
     },
   },
 

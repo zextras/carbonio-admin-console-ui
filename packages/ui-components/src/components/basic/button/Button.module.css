@@ -25,14 +25,14 @@
 }
 
 .outlined {
-  border: 0.0625rem solid var(--btn-color);
+  border: 0.0625rem solid var(--btn-border);
   padding: var(--btn-padding-adjusted, var(--btn-padding));
 }
 
 .button:focus:not(:disabled) {
   color: var(--btn-color-focus, var(--btn-color));
   background-color: var(--btn-bg-focus, var(--btn-bg));
-  border-color: var(--btn-color-focus, var(--btn-color));
+  border-color: var(--btn-border-focus, var(--btn-border));
 }
 
 .button:focus-visible:not(:disabled) {
@@ -43,13 +43,13 @@
 .button:hover:not(:disabled) {
   color: var(--btn-color-hover, var(--btn-color));
   background-color: var(--btn-bg-hover, var(--btn-bg));
-  border-color: var(--btn-color-hover, var(--btn-color));
+  border-color: var(--btn-border-hover, var(--btn-border));
 }
 
 .button:active:not(:disabled) {
   color: var(--btn-color-active, var(--btn-color));
   background-color: var(--btn-bg-active, var(--btn-bg));
-  border-color: var(--btn-color-active, var(--btn-color));
+  border-color: var(--btn-border-active, var(--btn-border));
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -62,13 +62,13 @@
   cursor: default;
   color: var(--btn-color-disabled, var(--btn-color));
   background-color: var(--btn-bg-disabled, var(--btn-bg));
-  border-color: var(--btn-color-disabled, var(--btn-color));
+  border-color: var(--btn-border-disabled, var(--btn-border));
 }
 
 .button[data-force-active='true'] {
   color: var(--btn-color-active, var(--btn-color));
   background-color: var(--btn-bg-active, var(--btn-bg));
-  border-color: var(--btn-color-active, var(--btn-color));
+  border-color: var(--btn-border-active, var(--btn-border));
 }
 
 .icon {

@@ -48,17 +48,52 @@ export const MailQueueTable = ({
 
   const headers = [
     { id: 'id', label: t('label.ID', 'ID'), width: contentColumnWidth, bold: true },
-    { id: 'arrivaltime', label: t('label.arrival_time', 'Arrival Time'), width: contentColumnWidth, bold: true },
+    {
+      id: 'arrivaltime',
+      label: t('label.arrival_time', 'Arrival Time'),
+      width: contentColumnWidth,
+      bold: true,
+    },
     { id: 'size', label: t('label.size_kb', 'Size (KB)'), width: contentColumnWidth, bold: true },
-    { id: 'fromdomain', label: t('label.from_domain', 'FromDomain'), width: contentColumnWidth, bold: true },
-    { id: 'todomain', label: t('label.to_domain', 'ToDomain'), width: contentColumnWidth, bold: true },
+    {
+      id: 'fromdomain',
+      label: t('label.from_domain', 'FromDomain'),
+      width: contentColumnWidth,
+      bold: true,
+    },
+    {
+      id: 'todomain',
+      label: t('label.to_domain', 'ToDomain'),
+      width: contentColumnWidth,
+      bold: true,
+    },
     { id: 'sender', label: t('label.sender', 'Sender'), width: contentColumnWidth, bold: true },
-    { id: 'receiver', label: t('label.receiver', 'Receiver'), width: contentColumnWidth, bold: true },
-    { id: 'hostorigin', label: t('label.host_origin', 'Host (Origin)'), width: contentColumnWidth, bold: true },
-    { id: 'iporigin', label: t('label.ip_origin', 'IP (Origin)'), width: contentColumnWidth, bold: true },
+    {
+      id: 'receiver',
+      label: t('label.receiver', 'Receiver'),
+      width: contentColumnWidth,
+      bold: true,
+    },
+    {
+      id: 'hostorigin',
+      label: t('label.host_origin', 'Host (Origin)'),
+      width: contentColumnWidth,
+      bold: true,
+    },
+    {
+      id: 'iporigin',
+      label: t('label.ip_origin', 'IP (Origin)'),
+      width: contentColumnWidth,
+      bold: true,
+    },
     { id: 'reason', label: t('label.reason', 'Reason'), width: contentColumnWidth, bold: true },
     { id: 'filter', label: t('label.filter', 'Filter'), width: contentColumnWidth, bold: true },
-    { id: 'received', label: t('label.received', 'Received'), width: contentColumnWidth, bold: true },
+    {
+      id: 'received',
+      label: t('label.received', 'Received'),
+      width: contentColumnWidth,
+      bold: true,
+    },
   ];
 
   return (
@@ -123,7 +158,7 @@ export const MailQueueTable = ({
             crossAlignment="center"
             style={{ textAlign: 'center' }}
           >
-            <ds-text as="p" weight="light" color="#828282" size="large" overflow="break-word">
+            <ds-text as="p" weight="light" color="secondary" size="large" overflow="break-word">
               {t('label.this_list_is_empty', 'This list is empty.')}
             </ds-text>
           </Row>
@@ -131,4 +166,4 @@ export const MailQueueTable = ({
       )}
     </>
   );
-}
+};

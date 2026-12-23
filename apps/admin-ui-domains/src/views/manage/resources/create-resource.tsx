@@ -219,7 +219,7 @@ export const CreateResource = ({ onClose }: CreateResourceProps) => {
         width: 'auto',
         maxHeight: '100%',
         overflow: 'hidden',
-        boxShadow: '-6px 4px 5px 0px rgba(0, 0, 0, 0.1)',
+        boxShadow: '-6px 4px 5px 0px color-mix(in srgb, var(--color-black) 10%, transparent)',
       }}
     >
       <ResourceFormContext.Provider value={{ form }}>

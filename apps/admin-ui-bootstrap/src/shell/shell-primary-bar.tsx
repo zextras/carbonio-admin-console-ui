@@ -182,21 +182,19 @@ const ShellPrimaryBar = ({ activeRoute }: ShellPrimaryBarProps) => {
                   />
                 )}
                 {view?.section && isOpen && (
-                  <>
-                    <Row
-                      mainAlignment="flex-start"
-                      crossAlignment="flex-start"
-                      width="100%"
-                      padding={{ left: 'large', right: 'large' }}
-                    >
-                      <ds-text as="strong" size="small" weight="bold" color="#CFD5DC">
-                        <Padding top="large" bottom="small">
-                          {view?.section?.label}
-                        </Padding>
-                      </ds-text>
-                      <ds-divider></ds-divider>
-                    </Row>
-                  </>
+                  <Row
+                    mainAlignment="flex-start"
+                    crossAlignment="flex-start"
+                    width="100%"
+                    padding={{ left: 'large', right: 'large' }}
+                  >
+                    <ds-text as="strong" size="small" weight="bold" color="gray2">
+                      <Padding top="large" bottom="small">
+                        {view?.section?.label}
+                      </Padding>
+                    </ds-text>
+                    <ds-divider></ds-divider>
+                  </Row>
                 )}
                 {view?.section && !isOpen && view?.children && (
                   <Container height="auto" padding={{ left: 'medium', right: 'medium' }}>

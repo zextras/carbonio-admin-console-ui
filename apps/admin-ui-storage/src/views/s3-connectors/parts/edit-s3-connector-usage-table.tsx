@@ -23,9 +23,7 @@ import logo from '../../../assets/gardian.svg';
 const PAGE_SIZE = 10;
 
 function SearchFilterInputIcon() {
-  return (
-    <ds-icon icon="FunnelOutline" size="large" color="primary"></ds-icon>
-  );
+  return <ds-icon icon="FunnelOutline" size="large" color="primary-text"></ds-icon>;
 }
 
 type EditS3ConnectorUsageTableProps = {
@@ -135,7 +133,7 @@ export function EditS3ConnectorUsageTable({
             <img src={logo} alt="logo" />
           </Row>
           <Row padding={{ top: 'extralarge' }} style={{ textAlign: 'center' }}>
-            <ds-text as="p" weight="light" color="#828282" size="large" overflow="break-word">
+            <ds-text as="p" weight="light" color="secondary" size="large" overflow="break-word">
               {t('label.this_list_is_empty', 'This list is empty.')}
             </ds-text>
           </Row>

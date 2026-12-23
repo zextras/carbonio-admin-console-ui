@@ -84,7 +84,7 @@ const EmptyState: FC = () => {
           overflow="break-word"
           style={{ whiteSpace: 'pre-line', textAlign: 'center' }}
         >
-          <ds-icon icon="Plus" size="large" color="primary"></ds-icon>
+          <ds-icon icon="Plus" size="large" color="primary-text"></ds-icon>
         </ds-text>
       </Padding>
     </Container>

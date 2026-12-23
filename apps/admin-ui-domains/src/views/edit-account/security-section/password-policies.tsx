@@ -105,7 +105,7 @@ export const PasswordPolicies = () => {
             width="100%"
             crossAlignment="center"
             mainAlignment="space-between"
-            background="#D3EBF8"
+            background="info-banner"
             padding={{
               all: 'large',
             }}
@@ -115,7 +115,7 @@ export const PasswordPolicies = () => {
               <Padding horizontal="small">
                 <ds-icon
                   icon="InfoOutline"
-                  color="primary"
+                  color="primary-text"
                   style={{ width: '20px', height: '20px' }}
                 ></ds-icon>
               </Padding>
@@ -207,20 +207,14 @@ export const PasswordPolicies = () => {
               <Container padding={{ right: 'small' }}>
                 <InheritedPolicyInput
                   {...fieldProps}
-                  label={t(
-                    'cos.minimum_upper_case_characters',
-                    'Minimum upper case characters',
-                  )}
+                  label={t('cos.minimum_upper_case_characters', 'Minimum upper case characters')}
                   inputName="zimbraPasswordMinUpperCaseChars"
                 />
               </Container>
               <Container padding={{ left: 'small' }}>
                 <InheritedPolicyInput
                   {...fieldProps}
-                  label={t(
-                    'cos.minimum_lower_case_characters',
-                    'Minimum lower case characters',
-                  )}
+                  label={t('cos.minimum_lower_case_characters', 'Minimum lower case characters')}
                   inputName="zimbraPasswordMinLowerCaseChars"
                 />
               </Container>

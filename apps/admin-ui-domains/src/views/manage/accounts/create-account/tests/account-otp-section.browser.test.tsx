@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { createBrowserAPIInterceptor, setupBrowserTest } from 'admin-ui-test-utils';
+import { createBrowserAPIInterceptor, setupBrowserTest, useDarkScheme } from 'admin-ui-test-utils';
 import { HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
@@ -151,7 +151,9 @@ describe('AccountOtpSection – QRCodeSVG', () => {
   describe('OTP options view (showOtpOptionSection = true)', () => {
     it('should NOT render the QRCodeSVG when showOtpOptionSection is true', async () => {
       setupBrowserTest(
-        <CreateAccountFormTestProvider values={{ ...baseAccountDetail, showOtpOptionSection: true }}>
+        <CreateAccountFormTestProvider
+          values={{ ...baseAccountDetail, showOtpOptionSection: true }}
+        >
           <AccountOtpSection setToggleNextBtn={mockSetToggleNextBtn} />
         </CreateAccountFormTestProvider>,
       );
@@ -161,7 +163,9 @@ describe('AccountOtpSection – QRCodeSVG', () => {
 
     it('should render the success banner and OTP switches', async () => {
       setupBrowserTest(
-        <CreateAccountFormTestProvider values={{ ...baseAccountDetail, showOtpOptionSection: true }}>
+        <CreateAccountFormTestProvider
+          values={{ ...baseAccountDetail, showOtpOptionSection: true }}
+        >
           <AccountOtpSection setToggleNextBtn={mockSetToggleNextBtn} />
         </CreateAccountFormTestProvider>,
       );
@@ -238,12 +242,28 @@ describe('AccountOtpSection – QRCodeSVG', () => {
       };
 
       expect(capturedRequestBody.Body.SendMsgRequest.m.e).toEqual(
-        expect.arrayContaining([
-          expect.objectContaining({ t: 't', a: 'recipient@example.com' }),
-        ]),
+        expect.arrayContaining([expect.objectContaining({ t: 't', a: 'recipient@example.com' })]),
       );
 
       await expect.element(page.getByText('recipient@example.com')).not.toBeInTheDocument();
     });
+  });
+});
+
+describe('AccountOtpSection – dark mode', () => {
+  useDarkScheme();
+
+  it('keeps the QR code on a light surface so it stays scannable', async () => {
+    setupBrowserTest(
+      <CreateAccountFormTestProvider values={baseAccountDetail}>
+        <AccountOtpSection setToggleNextBtn={mockSetToggleNextBtn} />
+      </CreateAccountFormTestProvider>,
+    );
+
+    const qr = page.getByRole('img', { name: 'QR code' });
+    await expect.element(qr).toBeVisible();
+    const container = qr.element().parentElement as HTMLElement;
+    expect(getComputedStyle(container).colorScheme).toBe('light only');
+    expect(getComputedStyle(container).backgroundColor).toBe('rgb(255, 255, 255)');
   });
 });

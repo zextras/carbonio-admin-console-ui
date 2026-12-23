@@ -20,7 +20,7 @@
 }
 
 .label:hover::part(text) {
-  color: var(--color-primary-regular);
+  color: var(--color-primary-text-regular);
   text-decoration: underline;
 }
 

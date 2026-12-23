@@ -168,7 +168,7 @@ export const ResourceEditDetailView = ({
           width: 'auto',
           maxHeight: '100%',
           overflow: 'hidden',
-          boxShadow: '-6px 4px 5px 0px rgba(0, 0, 0, 0.1)',
+          boxShadow: '-6px 4px 5px 0px color-mix(in srgb, var(--color-black) 10%, transparent)',
         }}
       >
         <Container crossAlignment="center" mainAlignment="center" height="100%">
@@ -410,14 +410,14 @@ const ResourceEditForm = ({ selectedResource, rawResource, onClose }: ResourceEd
         width: 'auto',
         maxHeight: '100%',
         overflow: 'hidden',
-        boxShadow: '-6px 4px 5px 0px rgba(0, 0, 0, 0.1)',
+        boxShadow: '-6px 4px 5px 0px color-mix(in srgb, var(--color-black) 10%, transparent)',
       }}
     >
       <Row
         mainAlignment="flex-start"
         crossAlignment="center"
         orientation="horizontal"
-        background="white"
+        background="gray6"
         width="fill"
         height="56px"
       >
@@ -471,7 +471,7 @@ const ResourceEditForm = ({ selectedResource, rawResource, onClose }: ResourceEd
         mainAlignment="flex-start"
         crossAlignment="flex-start"
         height="calc(100% - 64px)"
-        background="white"
+        background="gray6"
         style={{ overflow: 'auto' }}
       >
         <>

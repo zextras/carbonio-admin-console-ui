@@ -10,10 +10,10 @@
   position: relative;
   border: none;
   border-radius: 1.5rem;
-  background: var(--color-gray6-regular, white);
+  background: var(--color-gray6-regular);
   padding: 2rem 2rem 2rem;
   width: calc(500px - 4rem);
-  box-shadow: 0 0.25rem 1.5rem rgba(0, 0, 0, 0.08);
+  box-shadow: 0 0.25rem 1.5rem color-mix(in srgb, var(--color-black) 8%, transparent);
   color: var(--color-gray0-regular);
   overflow: visible;
 }
@@ -68,7 +68,7 @@
 }
 
 .popover::backdrop {
-  background: rgba(0, 0, 0, 0.04);
+  background: color-mix(in srgb, var(--color-black) 4%, transparent);
 }
 
 .description {

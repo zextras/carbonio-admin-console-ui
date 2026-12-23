@@ -31,3 +31,10 @@
 .restoreOtpModalInfoText {
   color: var(--gray1);
 }
+
+/* Third-party/foreign content that has no dark rendering: keep it on a light surface. */
+.pinLight {
+  color-scheme: only light;
+  background: var(--color-gray6-regular);
+  color: var(--color-text-regular);
+}

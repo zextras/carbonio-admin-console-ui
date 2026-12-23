@@ -185,7 +185,7 @@ function processDomainItem(
                 {defaultCosLabel}
               </ds-text>
             </Padding>
-            <ds-icon icon="Star" color="primary"></ds-icon>
+            <ds-icon icon="Star" color="primary-text"></ds-icon>
           </Row>
         )}
       </Container>,

@@ -11,7 +11,7 @@
   border: none;
   cursor: pointer;
   padding: 0;
-  color: var(--color-primary-regular);
+  color: var(--color-primary-text-regular);
 }
 
 .copyButton:focus-visible {
@@ -40,6 +40,6 @@
   padding: 0.375rem 1rem;
   border-radius: 100px;
   background: var(--color-success-banner);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-black) 15%, transparent);
   white-space: nowrap;
 }

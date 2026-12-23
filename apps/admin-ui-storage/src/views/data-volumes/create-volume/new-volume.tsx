@@ -170,28 +170,26 @@ export function NewVolume({
   };
 
   return (
-    <>
-      <NewVolumeActionsContext.Provider
-        value={{
-          isAdvanced,
-          onCancel: (): void => setToggleWizardLocal(false),
-          onPrev: (): void => {
-            setToggleWizardLocal(false);
-            setToggleWizardExternal(true);
-          },
-        }}
-      >
-        <VolumeContext.Provider value={{ form }}>
-          <HorizontalWizardV2
-            steps={wizardSteps}
-            Wrapper={WizardInSection}
-            onComplete={onComplete}
-            setToggleWizardSection={setToggleWizardLocal}
-            externalData={volName}
-          />
-        </VolumeContext.Provider>
-      </NewVolumeActionsContext.Provider>
-    </>
+    <NewVolumeActionsContext.Provider
+      value={{
+        isAdvanced,
+        onCancel: (): void => setToggleWizardLocal(false),
+        onPrev: (): void => {
+          setToggleWizardLocal(false);
+          setToggleWizardExternal(true);
+        },
+      }}
+    >
+      <VolumeContext.Provider value={{ form }}>
+        <HorizontalWizardV2
+          steps={wizardSteps}
+          Wrapper={WizardInSection}
+          onComplete={onComplete}
+          setToggleWizardSection={setToggleWizardLocal}
+          externalData={volName}
+        />
+      </VolumeContext.Provider>
+    </NewVolumeActionsContext.Provider>
   );
 }
 

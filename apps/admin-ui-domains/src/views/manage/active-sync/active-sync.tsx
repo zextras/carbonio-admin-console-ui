@@ -30,7 +30,7 @@ import { useActiveSyncDevices, useRemoveDevice } from '../../../services/use-act
 import { ActiveDeviceDetail } from './active-device-detail';
 
 const SearchFunnelIcon = (): ReactElement => (
-  <ds-icon icon="FunnelOutline" size="large" color="primary"></ds-icon>
+  <ds-icon icon="FunnelOutline" size="large" color="primary-text"></ds-icon>
 );
 
 type DeviceTableCellProps = {
@@ -202,7 +202,7 @@ export const ActiveSync = () => {
                 className="pt-xl text-center"
                 as="p"
                 weight="light"
-                color="#828282"
+                color="secondary"
                 size="large"
                 overflow="break-word"
               >
@@ -212,7 +212,7 @@ export const ActiveSync = () => {
                 className="w-[53%] pt-sm text-center"
                 as="p"
                 weight="light"
-                color="#828282"
+                color="secondary"
                 size="large"
                 overflow="break-word"
               >
@@ -225,7 +225,7 @@ export const ActiveSync = () => {
                 className="w-[53%] pt-sm pb-sm text-center"
                 as="p"
                 weight="light"
-                color="primary"
+                color="primary-text"
               >
                 {t('label.click_here', 'Click here')}
               </ds-text>
