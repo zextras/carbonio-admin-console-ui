@@ -14,15 +14,12 @@ export function domainsResourcesList(page: Page) {
   // The bulk bar replaces the search toolbar while rows are selected; its name counts the selection.
   const bulkToolbar = (selected: number) =>
     page.getByRole('toolbar', {name: `Bulk actions, ${selected} selected`, exact: true});
-  const bulkActionButton = (selected: number, action: 'Close' | 'Delete') =>
+  const bulkActionButton = (selected: number, action: 'Close') =>
     bulkToolbar(selected).getByRole('button', {name: action, exact: true});
 
   // The Undo toast of a reversible bulk action: an <output> holding the action's message.
   const undoButton = (message: string) =>
     page.getByRole('status').filter({hasText: message}).getByRole('button', {name: 'Undo', exact: true});
-
-  const bulkConfirmDialog = page.getByRole('dialog', {name: 'Are you sure?', exact: true});
-  const bulkConfirmButton = bulkConfirmDialog.getByRole('button', {name: 'Confirm', exact: true});
 
   // The editor a row click opens: a dialog named by the resource's email.
   const resourceEditor = (email: string) => page.getByRole('dialog', {name: email, exact: true});
@@ -66,7 +63,6 @@ export function domainsResourcesList(page: Page) {
     bulkToolbar,
     bulkActionButton,
     undoButton,
-    bulkConfirmButton,
     resourceEditor,
     columnHeader,
     rowOrder,

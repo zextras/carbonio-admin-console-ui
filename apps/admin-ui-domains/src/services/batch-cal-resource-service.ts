@@ -13,7 +13,6 @@ export type BatchOutcome = { succeededIds: Array<string>; failedIds: Array<strin
 type BatchItemResponse = { requestId?: string };
 
 const MODIFY_RESPONSE_KEY = 'ModifyCalendarResourceResponse';
-const DELETE_RESPONSE_KEY = 'DeleteCalendarResourceResponse';
 
 function toItemList(value: unknown): Array<BatchItemResponse> {
   if (Array.isArray(value)) {
@@ -57,17 +56,4 @@ export async function batchSetCalResourceStatus(
     MODIFY_RESPONSE_KEY,
     items.map(({ id }) => id),
   );
-}
-
-export async function batchDeleteCalResources(ids: Array<string>): Promise<BatchOutcome> {
-  const response = await batchService({
-    _jsns: 'urn:zimbra',
-    onerror: 'continue',
-    DeleteCalendarResourceRequest: ids.map((id) => ({
-      _jsns: ZIMBRA_ADMIN_URN,
-      requestId: id,
-      id,
-    })),
-  });
-  return parseBatchOutcome(response, DELETE_RESPONSE_KEY, ids);
 }

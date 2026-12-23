@@ -202,7 +202,6 @@ type BatchItem = { requestId: string; id: string; a?: Array<ResourceAttribute> }
 type BatchBody = {
   onerror?: string;
   ModifyCalendarResourceRequest?: Array<BatchItem>;
-  DeleteCalendarResourceRequest?: Array<BatchItem>;
 };
 
 /** Collects every BatchRequest body and answers it through `handler`. */
@@ -492,9 +491,7 @@ describe('DomainResources (browser)', () => {
 
       await page.getByRole('button', { name: header, exact: true }).click();
 
-      await expect
-        .poll(() => requestedSorts(sortCalls).at(-1))
-        .toEqual([field, firstDirection]);
+      await expect.poll(() => requestedSorts(sortCalls).at(-1)).toEqual([field, firstDirection]);
 
       await page.getByRole('button', { name: header, exact: true }).click();
 
@@ -718,26 +715,17 @@ describe('DomainResources (browser)', () => {
       await expect.element(page.getByRole('button', { name: 'Undo' })).not.toBeInTheDocument();
     });
 
-    it('deletes the selected resources after confirmation', async () => {
+    it('offers Close but no Delete for the selected resources', async () => {
+      // a bulk action closing large resources could take down the server
+      // this is a known backend issue
       interceptSearchDirectory(() => listResult(BULK_RESOURCES));
-      const batches = interceptBatch((body) => ({
-        DeleteCalendarResourceResponse: (body.DeleteCalendarResourceRequest ?? []).map((item) => ({
-          requestId: item.requestId,
-        })),
-      }));
       await setupBrowserTest(<DomainResources />);
       await expect.element(page.getByText('Company Car')).toBeVisible();
 
       await selectRows(0, 2);
-      await bulkButton(2, 'Delete').click();
-      await page.getByRole('button', { name: 'Confirm' }).click();
 
-      await expect.poll(() => batches.length).toBe(1);
-      expect(batches[0].DeleteCalendarResourceRequest?.map((item) => item.id)).toEqual([
-        'res-1',
-        'res-3',
-      ]);
-      await expect.element(page.getByText('2 resources deleted')).toBeVisible();
+      await expect.element(bulkButton(2, 'Close')).toBeVisible();
+      await expect.element(bulkButton(2, 'Delete')).not.toBeInTheDocument();
     });
 
     it('clears the selection with Deselect all', async () => {

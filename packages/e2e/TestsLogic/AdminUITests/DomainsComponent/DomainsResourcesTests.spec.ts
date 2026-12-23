@@ -260,32 +260,6 @@ test.describe('Admin. Domains. Resources list tests.', () => {
       .toBe('active');
   });
 
-  test('ATC02-09-16. Delete two resources in bulk. Both should be removed from the list and the server', async ({
-    adminPage,
-    server,
-    resources,
-  }) => {
-    const list = domainsResourcesList(adminPage);
-    const api = accountApi(adminPage, server.domain);
-    const { first, second } = resources;
-    await list.searchInput.fill(resources.prefix);
-    await list.selectRowCheckbox(first.email).check();
-    await list.selectRowCheckbox(second.email).check();
-    await list.bulkActionButton(2, 'Delete').click();
-    await list.bulkConfirmButton.click();
-
-    await expect(
-      list.resourceRow(resources.prefix),
-      'The deleted resources should leave the list',
-    ).toHaveCount(0);
-    await expect
-      .poll(() => api.getCalendarResourceId(first.email), 'The first resource should be deleted')
-      .toBeUndefined();
-    await expect
-      .poll(() => api.getCalendarResourceId(second.email), 'The second resource should be deleted')
-      .toBeUndefined();
-  });
-
   test('ATC02-09-17. Select a resource, then click another row. Both should be selected and no editor should open', async ({
     adminPage,
     resources,

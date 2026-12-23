@@ -15,7 +15,6 @@ import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
 import {
-  batchDeleteCalResources,
   type BatchOutcome,
   batchSetCalResourceStatus,
 } from '../../../services/batch-cal-resource-service';
@@ -23,7 +22,6 @@ import { domainQueryKeys } from '../../../services/domain-query-keys';
 import type { ResourceRow } from './resource-row';
 
 export const RESOURCE_BULK_CLOSE = 'close';
-export const RESOURCE_BULK_DELETE = 'delete';
 
 const CLOSED = 'closed';
 
@@ -119,27 +117,6 @@ async function closeResources(
   };
 }
 
-async function deleteResources(
-  selected: Array<ResourceRow>,
-  context: BulkContext,
-): Promise<BulkActionResult> {
-  const { t, notify } = context;
-  const outcome = await runBatch(
-    () => batchDeleteCalResources(selected.map(({ id }) => id)),
-    t('label.resources_delete_failed', 'Could not delete the selected resources'),
-    context,
-  );
-  if (outcome.failedIds.length === 0) {
-    notify({
-      severity: 'success',
-      label: t('label.resources_deleted_count', '{{count}} resources deleted', {
-        count: outcome.succeededIds.length,
-      }),
-    });
-  }
-  return undefined;
-}
-
 export function useResourceBulkActions(rows: Array<ResourceRow>): {
   bulkActions: Array<DataTableBulkAction>;
   onBulkAction: (event: DataTableBulkActionEvent) => Promise<BulkActionResult>;
@@ -160,16 +137,12 @@ export function useResourceBulkActions(rows: Array<ResourceRow>): {
 
   const bulkActions: Array<DataTableBulkAction> = [
     { id: RESOURCE_BULK_CLOSE, label: t('label.close', 'Close'), reversible: true },
-    { id: RESOURCE_BULK_DELETE, label: t('label.delete', 'Delete'), danger: true },
   ];
 
   function onBulkAction(event: DataTableBulkActionEvent): Promise<BulkActionResult> {
     const selected = rows.filter((row) => event.selectedRowIds.includes(row.id));
     if (event.action.id === RESOURCE_BULK_CLOSE) {
       return closeResources(selected, context);
-    }
-    if (event.action.id === RESOURCE_BULK_DELETE) {
-      return deleteResources(selected, context);
     }
     return Promise.resolve(undefined);
   }
