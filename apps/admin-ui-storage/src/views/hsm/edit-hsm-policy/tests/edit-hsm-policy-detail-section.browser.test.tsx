@@ -221,6 +221,18 @@ describe('EditHsmPolicyDetailSection (browser)', () => {
       });
     });
 
+    it('should group the item type checkboxes under the Items heading', async () => {
+      await setupBrowserTest(renderComponent(), {
+        initialRouterEntry: `/${SERVER_NAME}/hsm-settings`,
+      });
+
+      const items = page.getByRole('group', { name: 'Items' });
+      await items.getByRole('checkbox', { name: 'Message' }).click();
+
+      await expect.element(items.getByRole('checkbox', { name: 'Message' })).toBeChecked();
+      await expect.element(items.getByRole('checkbox', { name: 'All' })).not.toBeChecked();
+    });
+
     it('should toggle Message type when Message checkbox is clicked', async () => {
       await setupBrowserTest(renderComponent(), {
         initialRouterEntry: `/${SERVER_NAME}/hsm-settings`,
