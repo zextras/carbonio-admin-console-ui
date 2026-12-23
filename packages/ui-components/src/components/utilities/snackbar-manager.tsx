@@ -25,6 +25,8 @@ type SnackbarEntry = {
   element: JSX.Element;
 };
 
+type VisibleSnackbar = { id: number; onClose?: () => void };
+
 /** Errors and warnings interrupt the user and must stay until dismissed (WCAG 2.2.1). */
 function isUrgent(severity: SnackbarSeverity): boolean {
   return severity === 'error' || severity === 'warning';
@@ -48,12 +50,22 @@ function SnackbarManager({ children, autoHideDefaultTimeout }: SnackbarManagerPr
   const { t } = useTranslation();
   const [current, setCurrent] = useState<SnackbarEntry | null>(null);
   const lastIdRef = useRef(0);
+  /** The visible snackbar's id and close callback: whoever removes or replaces it calls it once. */
+  const visibleRef = useRef<VisibleSnackbar | null>(null);
 
-  const createSnackbar: CreateSnackbarFn = ({ label, severity = 'info', action }) => {
+  const createSnackbar: CreateSnackbarFn = ({ label, severity = 'info', action, onClose }) => {
     lastIdRef.current += 1;
     const id = lastIdRef.current;
+    const replaced = visibleRef.current;
+    visibleRef.current = { id, onClose };
+    replaced?.onClose?.();
     const remove = (): void => {
-      setCurrent((visible) => (visible?.id === id ? null : visible));
+      const visible = visibleRef.current;
+      if (visible?.id === id) {
+        visibleRef.current = null;
+        visible.onClose?.();
+      }
+      setCurrent((entry) => (entry?.id === id ? null : entry));
     };
     const urgent = isUrgent(severity);
     const handleAction = (): void => {

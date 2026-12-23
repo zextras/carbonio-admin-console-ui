@@ -4,29 +4,16 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { useSelector } from '@tanstack/react-store';
-import {
-  Container,
-  LabeledValue,
-  ListRow,
-  NumberInput,
-  PlainTextarea,
-  Row,
-  Select,
-  TextInput,
-} from '@zextras/ui-components';
+import { LabeledValue, NumberInput, PlainTextarea, Select, TextInput } from '@zextras/ui-components';
 import { useCosList } from '@zextras/ui-shared';
 import { ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useSelectedDomain } from '../../../hooks/use-selected-domain';
 import { checkValidUserName, convertToAscii, getModifiedName } from '../../utility/utils';
-import {
-  RESOURCE_TYPE,
-  SCHEDULE_POLICY_TYPE,
-  STATUS,
-  TRUE_FALSE,
-} from './resource-edit-detail-view';
+import { RESOURCE_TYPE, SCHEDULE_POLICY_TYPE, STATUS, TRUE_FALSE } from './resource-constants';
 import { useResourceForm } from './resource-form-context';
+import styles from './resource-section.module.css';
 
 type SelectOption = { label: string; value: string | number };
 
@@ -174,26 +161,15 @@ export const ResourceDetailSection = () => {
   }
 
   return (
-    <Container mainAlignment="flex-start">
-      <Container
-        mainAlignment="flex-start"
-        crossAlignment="flex-start"
-        height="calc(100vh - 300px)"
-        background="gray6"
-        style={{ overflow: 'auto', padding: '16px' }}
-      >
-        <Row>
+    <div className={styles.stack}>
+      <div className={styles.scrollArea}>
+        <div className={styles.sectionTitle}>
           <ds-text as="h3" size="small" weight="bold">
             {t('label.details', 'Details')}
           </ds-text>
-        </Row>
-        <ListRow>
-          <Container
-            mainAlignment="flex-start"
-            crossAlignment="flex-start"
-            orientation="horizontal"
-            padding={{ top: 'large' }}
-          >
+        </div>
+        <div className={styles.line}>
+          <div className={styles.fieldsStart}>
             <TextInput
               required
               label={t('label.resource_name', 'ResourceName')}
@@ -202,16 +178,11 @@ export const ResourceDetailSection = () => {
               autoComplete="off"
               onChange={changeDisplayName}
             />
-          </Container>
-        </ListRow>
-        <ListRow>
-          <Container
-            mainAlignment="space-between"
-            crossAlignment="center"
-            orientation="horizontal"
-            padding={{ top: 'large' }}
-          >
-            <Row width="45%">
+          </div>
+        </div>
+        <div className={styles.line}>
+          <div className={styles.fieldsCentered}>
+            <div className={styles.half}>
               <TextInput
                 required
                 label={t('label.name', 'Name')}
@@ -220,115 +191,95 @@ export const ResourceDetailSection = () => {
                 autoComplete="off"
                 onChange={changeResourceName}
               />
-            </Row>
-            <Row width="10%" style={{ padding: '12px' }}>
+            </div>
+            <div className={styles.atInput}>
               <ds-icon icon="AtOutline" color="gray0" size="large"></ds-icon>
-            </Row>
-            <Row width="45%" mainAlignment="flex-start" crossAlignment="flex-start" height="100%">
+            </div>
+            <div className={styles.halfStart}>
               <LabeledValue label={t('label.domain', 'Domain')} value={domainName} />
-            </Row>
-          </Container>
-        </ListRow>
-        <ListRow>
-          <Container
-            mainAlignment="space-between"
-            crossAlignment="flex-start"
-            orientation="horizontal"
-            padding={{ top: 'large' }}
-          >
-            <Container padding={{ right: 'large' }}>
+            </div>
+          </div>
+        </div>
+        <div className={styles.line}>
+          <div className={styles.fields}>
+            <div className={styles.fieldSpaced}>
               <Select
                 items={resourceTypeOptions}
                 label={t('label.type', 'Type')}
                 selection={selectedResourceType ?? resourceTypeOptions[0]}
                 onChange={onResourceTypeChange}
               />
-            </Container>
-            <Container padding={{ right: 'large' }}>
+            </div>
+            <div className={styles.fieldSpaced}>
               <Select
                 items={accountStatusOptions}
                 label={t('label.status', 'Status')}
                 selection={selectedAccountStatus ?? accountStatusOptions[0]}
                 onChange={onAccountStatusChange}
               />
-            </Container>
-            <Container>
+            </div>
+            <div className={styles.field}>
               <Select
                 items={cosItems}
                 label={t('label.class_of_service', 'Class of Service')}
                 selection={selectedCOS}
                 onChange={onCOSIdChange}
               />
-            </Container>
-          </Container>
-        </ListRow>
-        <ListRow>
-          <Container
-            mainAlignment="space-between"
-            crossAlignment="flex-start"
-            orientation="horizontal"
-            padding={{ top: 'large' }}
-          >
-            <Container padding={{ right: 'large' }}>
+            </div>
+          </div>
+        </div>
+        <div className={styles.line}>
+          <div className={styles.fields}>
+            <div className={styles.fieldSpaced}>
               <Select
                 items={autoRefuseOptions}
                 label={t('label.auto_refuse', 'Auto-Refuse')}
                 selection={selectedAutoRefuse ?? autoRefuseOptions[1]}
                 onChange={onAutoRefuseChange}
               />
-            </Container>
-            <Container padding={{ right: 'large' }}>
+            </div>
+            <div className={styles.fieldSpaced}>
               <NumberInput
                 label={t('label.maximum_conflict', 'Maximum Conflict')}
                 value={zimbraCalResMaxNumConflictsAllowed ?? ''}
                 name="zimbraCalResMaxNumConflictsAllowed"
                 onChange={changeMaxConflicts}
               />
-            </Container>
-            <Container>
+            </div>
+            <div className={styles.field}>
               <NumberInput
                 label={t('label.percentage_maximum_conflict', '% Maximum Conflict')}
                 value={zimbraCalResMaxPercentConflictsAllowed ?? ''}
                 name="zimbraCalResMaxPercentConflictsAllowed"
                 onChange={changeMaxPercentConflicts}
               />
-            </Container>
-          </Container>
-        </ListRow>
-        <ListRow>
-          <Container
-            mainAlignment="space-between"
-            crossAlignment="flex-start"
-            orientation="horizontal"
-            padding={{ top: 'large' }}
-          >
+            </div>
+          </div>
+        </div>
+        <div className={styles.line}>
+          <div className={styles.fields}>
             <Select
               items={schedulePolicyItems}
               label={t('label.schedule_policy', 'Set Policy')}
               selection={selectedSchedulePolicy ?? schedulePolicyItems[0]}
               onChange={onSchedulePolicyChange}
             />
-          </Container>
-        </ListRow>
-        <Row width="100%" padding={{ top: 'medium' }}>
+          </div>
+        </div>
+        <div className={styles.divider}>
           <ds-divider color="gray3"></ds-divider>
-        </Row>
-        <ListRow>
-          <Container
-            mainAlignment="space-between"
-            crossAlignment="flex-start"
-            orientation="horizontal"
-            padding={{ top: 'large' }}
-          >
+        </div>
+        <div className={styles.line}>
+          <div className={styles.fields}>
             <PlainTextarea
               label={t('label.description', 'Description')}
               value={zimbraNotes ?? ''}
               name="zimbraNotes"
               onChange={changeDescription}
             />
-          </Container>
-        </ListRow>
-      </Container>
-    </Container>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 };

@@ -8,6 +8,7 @@ import type { RowData, RowSelectionState } from '@tanstack/react-table';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useSnackbar } from '../../../../hooks/useSnackbar/useSnackbar';
 import { Button } from '../../../basic/button/button';
 import styles from '../data-table.module.css';
 import { useDataTableContext } from '../data-table-contexts';
@@ -15,7 +16,7 @@ import type { DataTableBulkAction, DataTableBulkJobState } from '../models/types
 import { type DataTableUiStore, useTableUi, useTableUiStore } from '../table-ui-store';
 import { DataTableConfirmDialog } from './confirm-dialog';
 import { DataTableSelectAllMatching } from './select-all-matching';
-import { DataTableUndoToast } from './undo-toast';
+import { useUndoShortcut } from './use-undo-shortcut';
 
 export type DataTableBulkActionEvent = {
   action: DataTableBulkAction;
@@ -30,12 +31,23 @@ export type DataTableBulkActionEvent = {
   selectedCount: number;
 };
 
+/**
+ * The undo a bulk action offers, shown in the app's snackbar with an Undo button. `success`
+ * (default) hides on its own after a few seconds; `warning`, for a partly failed action, stays
+ * until closed.
+ */
+export type DataTableBulkUndo = {
+  message: string;
+  onUndo: () => void;
+  severity?: 'success' | 'warning';
+};
+
 export type DataTableBulkBarProps = {
   /** Bulk action buttons shown in the selection banner. */
   actions?: Array<DataTableBulkAction>;
   onBulkAction?: (
     event: DataTableBulkActionEvent,
-  ) => void | Promise<{ undo?: { message: string; onUndo: () => void } } | undefined>;
+  ) => void | Promise<{ undo?: DataTableBulkUndo } | undefined>;
   /** Server-mode total for banner counts while all matching rows are selected. */
   totalMatchingCount?: number;
   /** Offer "select all matching" when the whole page is selected. */
@@ -151,6 +163,7 @@ export const DataTableBulkBar = <TData extends RowData>({
   const selectAllMatching = useTableUi((s) => s.selectAllMatching);
   const manualRowCount = useTableUi((s) => s.resolvedRowCount);
   const undoToast = useTableUi((s) => s.undoToast);
+  const createSnackbar = useSnackbar();
   const [pendingConfirm, setPendingConfirm] = useState<DataTableBulkAction | null>(null);
   const undoIdRef = useRef(0);
   const busyRef = useRef(false);
@@ -196,6 +209,36 @@ export const DataTableBulkBar = <TData extends RowData>({
     );
   }
 
+  /**
+   * Offer the undo of the last bulk action in the app's snackbar, with an Undo action and the
+   * Cmd/Ctrl+Z shortcut. The offer ends when the snackbar goes away: it hides on its own, is
+   * closed or replaced, or the undo runs.
+   */
+  function offerUndo(undo: DataTableBulkUndo): void {
+    undoIdRef.current += 1;
+    const id = undoIdRef.current;
+    function endOffer(): void {
+      if (uiStore.getState().undoToast?.id === id) {
+        uiStore.getState().setUndoToast(null);
+      }
+    }
+    const closeSnackbar = createSnackbar({
+      severity: undo.severity ?? 'success',
+      label: undo.message,
+      action: { label: t('data_table.undo', 'Undo'), onClick: runUndo },
+      onClose: endOffer,
+    });
+    function runUndo(): void {
+      undo.onUndo();
+      endOffer();
+      closeSnackbar();
+      uiStore.getState().announce(t('data_table.undone', 'Undone'));
+    }
+    uiStore.getState().setUndoToast({ id, message: undo.message, onUndo: runUndo });
+  }
+
+  useUndoShortcut(undoToast?.onUndo, () => uiStore.getState().modalOpen);
+
   async function executeBulkAction(action: DataTableBulkAction): Promise<void> {
     busyRef.current = true;
     try {
@@ -210,16 +253,7 @@ export const DataTableBulkBar = <TData extends RowData>({
         selectedCount: selectAll ? currentTotalMatching() : selectedRowIds.length,
       });
       if (result?.undo) {
-        undoIdRef.current += 1;
-        uiStore.getState().setUndoToast({
-          id: undoIdRef.current,
-          message: result.undo.message,
-          onUndo: () => {
-            result.undo?.onUndo();
-            uiStore.getState().setUndoToast(null);
-            uiStore.getState().announce(t('data_table.undone', 'Undone'));
-          },
-        });
+        offerUndo(result.undo);
       }
       if (!bulkJob) {
         clearSelection();
@@ -330,17 +364,6 @@ export const DataTableBulkBar = <TData extends RowData>({
             setPendingConfirm(null);
             void executeBulkAction(action);
           }}
-        />
-      )}
-      {undoToast && (
-        <DataTableUndoToast
-          key={undoToast.id}
-          message={undoToast.message}
-          onUndo={undoToast.onUndo}
-          onExpire={() => {
-            uiStore.getState().setUndoToast(null);
-          }}
-          ignoreShortcut={() => uiStore.getState().modalOpen}
         />
       )}
     </>

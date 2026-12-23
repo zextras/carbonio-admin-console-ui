@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { Button, Container, Modal, Padding, Row } from '@zextras/ui-components';
+import { Button, Modal } from '@zextras/ui-components';
 import { Trans, useTranslation } from 'react-i18next';
 
 import { useDeleteCalResource, useDisableCalResource } from '../../../services/use-cal-resource';
@@ -54,29 +54,27 @@ export const ResourceDeleteDialog = ({
       })}
       open
       customFooter={
-        <Container orientation="horizontal" mainAlignment="flex-end">
-          <Row style={{ gap: '1rem' }}>
-            <Button
-              label={t('label.delete_it_instead', 'Delete it instead')}
-              color="error"
-              type="outlined"
-              onClick={handleDelete}
-              disabled={isLoading}
-            />
-            <Button
-              label={t('label.close_the_resource', 'Close the resource')}
-              color="primary"
-              onClick={handleDisable}
-              disabled={isLoading || isAccountClosed}
-            />
-          </Row>
-        </Container>
+        <div className="flex justify-end gap-4">
+          <Button
+            label={t('label.delete_it_instead', 'Delete it instead')}
+            color="error"
+            type="outlined"
+            onClick={handleDelete}
+            disabled={isLoading}
+          />
+          <Button
+            label={t('label.close_the_resource', 'Close the resource')}
+            color="primary"
+            onClick={handleDisable}
+            disabled={isLoading || isAccountClosed}
+          />
+        </div>
       }
       showCloseIcon
       onClose={onClose}
     >
-      <Container mainAlignment="flex-start" crossAlignment="flex-start">
-        <Padding bottom="medium" top="medium">
+      <div className="flex flex-col items-start">
+        <div className="pt-md pb-md">
           <ds-text as="p" size="extralarge" overflow="break-word">
             <Trans
               i18nKey="label.deleting_account_content_1"
@@ -85,8 +83,8 @@ export const ResourceDeleteDialog = ({
               values={{ name: resourceName }}
             />
           </ds-text>
-        </Padding>
-        <Padding bottom="medium">
+        </div>
+        <div className="pb-md">
           <ds-text as="p" overflow="break-word">
             <Trans
               i18nKey="label.deleting_account_content_2"
@@ -94,8 +92,8 @@ export const ResourceDeleteDialog = ({
               components={{ bold: <strong /> }}
             />
           </ds-text>
-        </Padding>
-        <Padding bottom="medium">
+        </div>
+        <div className="pb-md">
           <ds-text as="p" overflow="break-word">
             <Trans
               i18nKey="label.deleting_account_content_3"
@@ -103,15 +101,15 @@ export const ResourceDeleteDialog = ({
               components={{ bold: <strong /> }}
             />
           </ds-text>
-        </Padding>
-        <Row padding={{ bottom: 'large' }} mainAlignment="center" crossAlignment="center" width="100%">
+        </div>
+        <div className="flex w-full items-center justify-center pb-lg">
           <ds-icon
             icon="AlertTriangleOutline"
             size="large"
             style={{ height: '48px', width: '48px' }}
           ></ds-icon>
-        </Row>
-      </Container>
+        </div>
+      </div>
     </Modal>
   );
 };

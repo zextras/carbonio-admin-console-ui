@@ -14,6 +14,7 @@ import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
 import { DARK, useDarkScheme } from '../../../../theme/tests/dark-scheme';
+import { SnackbarManager } from '../../../utilities/snackbar-manager';
 import { type DataTableBulkActionEvent, DataTableBulkBar } from '../bulk/bulk-bar';
 import { DataTableBulkJob } from '../bulk/bulk-job';
 import { DataTableRoot } from '../data-table-root';
@@ -54,7 +55,12 @@ await testI18n.init({
 });
 
 async function renderTable(ui: ReactElement): Promise<void> {
-  await render(<I18nextProvider i18n={testI18n}>{ui}</I18nextProvider>);
+  // The bulk bar offers undo in the app's snackbar, which the snackbar manager provides.
+  await render(
+    <I18nextProvider i18n={testI18n}>
+      <SnackbarManager>{ui}</SnackbarManager>
+    </I18nextProvider>,
+  );
 }
 
 /**
@@ -957,6 +963,17 @@ describe('DataTable (browser)', () => {
     await userEvent.click(page.getByRole('button', { name: 'Enable' }));
     expect(onBulkAction).toHaveBeenCalledOnce();
     await expect.element(page.getByText('1 item enabled')).toBeVisible();
+  });
+
+  it('keeps the search box name stable while the clear button is shown', async () => {
+    await renderTable(<BulkVariantATable onBulkAction={vi.fn()} />);
+
+    await userEvent.fill(page.getByRole('searchbox', { name: 'Search accounts' }), 'ada');
+
+    await expect.element(page.getByRole('button', { name: 'Clear search' })).toBeVisible();
+    await expect
+      .element(page.getByRole('searchbox', { name: 'Search accounts' }))
+      .toHaveValue('ada');
   });
 
   it('keeps the toolbar for bulk variant B and confirms danger actions', async () => {

@@ -125,6 +125,103 @@ const preferTagOverRole = {
   },
 };
 
+const BACKSLASH = '\\';
+
+function unescapeBackslash(text, quote = '') {
+  return text.replaceAll(/\\([\\'"])/g, (escaped, char) =>
+    char === BACKSLASH || char === quote ? char : escaped,
+  );
+}
+
+// Positions where the grammar only accepts a plain string literal, so `String.raw` is not an
+// option (module specifiers, non-computed keys, directives, TS literal types, JSX attributes).
+function isStringLiteralRequired(node) {
+  const { parent } = node;
+  const isNonComputedKey =
+    ['Property', 'MethodDefinition', 'PropertyDefinition', 'TSPropertySignature'].includes(
+      parent.type,
+    ) &&
+    parent.key === node &&
+    !parent.computed;
+  return (
+    isNonComputedKey ||
+    ('directive' in parent && parent.type === 'ExpressionStatement') ||
+    (parent.type === 'TSEnumMember' && parent.id === node) ||
+    (parent.type === 'TSModuleDeclaration' && parent.id === node) ||
+    (parent.type === 'ImportAttribute' && (parent.key === node || parent.value === node)) ||
+    ('source' in parent && parent.source === node) ||
+    [
+      'TSLiteralType',
+      'JSXAttribute',
+      'TSExternalModuleReference',
+      'ImportSpecifier',
+      'ExportSpecifier',
+    ].includes(parent.type)
+  );
+}
+
+function isConstAssertion(node) {
+  const { parent } = node;
+  return (
+    ['TSAsExpression', 'TSTypeAssertion'].includes(parent.type) &&
+    parent.typeAnnotation.type === 'TSTypeReference' &&
+    parent.typeAnnotation.typeName.type === 'Identifier' &&
+    parent.typeAnnotation.typeName.name === 'const'
+  );
+}
+
+// SonarQube S7780 is eslint-plugin-unicorn's `prefer-string-raw`. The plugin is not a
+// dependency, so this ports its detection: a single-line string (or untagged template) whose
+// only escapes are `\\` must use `String.raw` instead. A trailing backslash cannot be written
+// with `String.raw`, so those strings are skipped, as upstream does.
+const preferStringRaw = {
+  meta: {
+    type: 'suggestion',
+    docs: {
+      description: 'Prefer the `String.raw` tag to avoid escaping `\\` (Sonar S7780)',
+    },
+    schema: [],
+    messages: {
+      preferStringRaw: '`String.raw` should be used to avoid escaping `\\` (Sonar S7780).',
+    },
+  },
+  create(context) {
+    function isExempt(node) {
+      return isStringLiteralRequired(node) || isConstAssertion(node);
+    }
+    return {
+      Literal(node) {
+        if (typeof node.value !== 'string' || isExempt(node)) return;
+        const { raw } = node;
+        const skip =
+          raw.at(-2) === BACKSLASH ||
+          !raw.includes(BACKSLASH + BACKSLASH) ||
+          raw.includes('`') ||
+          raw.includes('${') ||
+          node.loc.start.line !== node.loc.end.line;
+        if (skip) return;
+        if (unescapeBackslash(raw.slice(1, -1), raw.charAt(0)) !== node.value) return;
+        context.report({ node, messageId: 'preferStringRaw' });
+      },
+      TemplateLiteral(node) {
+        const isTagged = node.parent.type === 'TaggedTemplateExpression' && node.parent.quasi === node;
+        if (isTagged || isExempt(node)) return;
+        const { quasis } = node;
+        const hasEscapes = quasis.some(({ value }) => value.cooked !== value.raw);
+        const onlyBackslashEscapes = quasis.every(
+          ({ value }) =>
+            typeof value.cooked === 'string' &&
+            value.cooked.at(-1) !== BACKSLASH &&
+            unescapeBackslash(value.raw) === value.cooked,
+        );
+        if (hasEscapes && onlyBackslashEscapes) {
+          context.report({ node, messageId: 'preferStringRaw' });
+        }
+      },
+    };
+  },
+};
+
 // SonarQube S6749 is eslint-plugin-react's `jsx-no-useless-fragment` (with `allowExpressions`),
 // except that Sonar does not report empty fragments (`<></>`). This wrapper runs the upstream rule
 // unchanged and forwards every other report, so lint flags exactly what Sonar would flag.
@@ -149,6 +246,7 @@ const localPlugin = {
     'use-state-symmetric-naming': useStateSymmetricNaming,
     'prefer-optional-chaining': preferOptionalChaining,
     'prefer-tag-over-role': preferTagOverRole,
+    'prefer-string-raw': preferStringRaw,
     'no-useless-fragment': noUselessFragment,
   },
 };
@@ -296,6 +394,8 @@ export default defineConfig(
       'local/prefer-tag-over-role': 'error',
       // SonarQube S6759: `function`-declared components must have read-only props
       'sonarjs/prefer-read-only-props': 'error',
+      // SonarQube S7780: use `String.raw` instead of escaping `\`
+      'local/prefer-string-raw': 'error',
       // SonarQube S6749: a fragment with only one child is redundant
       'local/no-useless-fragment': ['error', { allowExpressions: true }],
       // SonarQube S7765: use `.includes()` instead of `.some()`/`.indexOf()` to check existence

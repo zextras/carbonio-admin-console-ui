@@ -14,15 +14,15 @@ const test = base.extend({
   },
 });
 
-test.describe('Admin. Storage tests. @AdminTests @shallow', () => {
-  test('ATC03-02-01. Open Storage Tab. All lists should be visible. @smoke @AdminTests', async ({adminPage}) => {
+test.describe('Admin. Storage tests. @shallow', () => {
+  test('ATC03-02-01. Open Storage Tab. All lists should be visible. @smoke', async ({adminPage}) => {
     const menu = storageSideMenu(adminPage);
     await expect(menu.globalServersHeader, 'Global Servers list header should be visible').toBeVisible();
     await expect(menu.selectAServerInput, 'Server textbox should be visible').toBeVisible();
     await expect(menu.serverDetailsHeader, 'Server Details list header should be visible').toBeVisible();
   });
 
-  test('ATC03-02-02. Click on Show Servers Button. Server list dropdown should be visible @AdminTests', async ({adminPage}) => {
+  test('ATC03-02-02. Click on Show Servers Button. Server list dropdown should be visible', async ({adminPage}) => {
     const menu = storageSideMenu(adminPage);
     await menu.showServersButton.click();
     await expect(menu.dropdownContainer, 'Server list dropdown should be visible').toBeVisible();

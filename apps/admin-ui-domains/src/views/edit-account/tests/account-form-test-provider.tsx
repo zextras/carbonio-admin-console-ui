@@ -38,6 +38,7 @@ export const AccountFormTestProvider = ({
   const contextValue: AccountFormContextValue = {
     form,
     account: { id: values?.zimbraId ?? 'mock-zimbra-id', name: values?.name ?? '' },
+    kind: 'account',
     resetToSaved: () => {
       form.reset(values, { keepDefaultValues: true });
     },

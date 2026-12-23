@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { useDataTable } from '../create-data-table';
@@ -65,9 +65,17 @@ type HarnessProps = {
   onTableReady: (table: TestTable) => void;
   withFilters?: boolean;
   onDensityChange?: (density: 'comfortable' | 'compact') => void;
+  width?: 'standard' | 'full';
+  onWidthChange?: (width: 'standard' | 'full') => void;
 };
 
-const CustomizeHarness = ({ onTableReady, withFilters = false, onDensityChange }: HarnessProps) => {
+const CustomizeHarness = ({
+  onTableReady,
+  withFilters = false,
+  onDensityChange,
+  width,
+  onWidthChange,
+}: HarnessProps) => {
   const table = useDataTable<TestRow>({
     data: rows,
     columns,
@@ -98,7 +106,11 @@ const CustomizeHarness = ({ onTableReady, withFilters = false, onDensityChange }
               onApplyResetSelection={vi.fn()}
             />
           )}
-          <DataTableCustomize onDensityChange={onDensityChange} />
+          <DataTableCustomize
+            onDensityChange={onDensityChange}
+            width={width}
+            onWidthChange={onWidthChange}
+          />
         </TableConfigProvider>
       </table.AppTable>
     </TableUiProvider>
@@ -109,6 +121,8 @@ function renderHarness(
   options: {
     withFilters?: boolean;
     onDensityChange?: (density: 'comfortable' | 'compact') => void;
+    width?: 'standard' | 'full';
+    onWidthChange?: (width: 'standard' | 'full') => void;
   } = {},
 ): { getTable: () => TestTable } {
   const holder: { table?: TestTable } = {};
@@ -119,6 +133,8 @@ function renderHarness(
       }}
       withFilters={options.withFilters}
       onDensityChange={options.onDensityChange}
+      width={options.width}
+      onWidthChange={options.onWidthChange}
     />,
   );
   return { getTable: () => holder.table as TestTable };
@@ -154,6 +170,26 @@ describe('DataTableCustomize', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Compact' }));
     expect(screen.getByText('Density: compact')).toBeTruthy();
     expect(onDensityChange).toHaveBeenCalledWith('compact');
+  });
+
+  it('offers no width choice unless the view handles width changes', () => {
+    renderHarness();
+    openPanel();
+    expect(screen.getByRole('radiogroup', { name: 'Density' })).toBeTruthy();
+    expect(screen.queryByRole('radiogroup', { name: 'Width' })).toBeNull();
+  });
+
+  it('shows the current width and reports a width change', () => {
+    const onWidthChange = vi.fn();
+    renderHarness({ width: 'standard', onWidthChange });
+    openPanel();
+    const widthGroup = screen.getByRole('radiogroup', { name: 'Width' });
+    const standard = within(widthGroup).getByRole('radio', { name: 'Standard' });
+    const full = within(widthGroup).getByRole('radio', { name: 'Full width' });
+    expect((standard as HTMLInputElement).checked).toBe(true);
+    expect((full as HTMLInputElement).checked).toBe(false);
+    fireEvent.click(full);
+    expect(onWidthChange).toHaveBeenCalledWith('full');
   });
 
   it('writes visibility toggles through the table instance', () => {

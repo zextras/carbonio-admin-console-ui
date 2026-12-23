@@ -4,23 +4,18 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { useSelector } from '@tanstack/react-store';
-import {
-  ChipInput,
-  Container,
-  CustomChip,
-  PlainTextarea,
-  Row,
-  TextInput,
-} from '@zextras/ui-components';
+import { ChipInput, CustomChip, PlainTextarea, TextInput } from '@zextras/ui-components';
 import { ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useSelectedDomain } from '../../hooks/use-selected-domain';
 import { useAccountForm, useSetAccountValues } from './account-form-context';
+import styles from './general-section.module.css';
 import { AccountInfoFields } from './general-section/account-info-fields';
 import { AccountStatusFlags } from './general-section/account-status-flags';
 import { PasswordFields } from './general-section/password-fields';
 import { QuotaDisplay } from './general-section/quota-display';
+import { ResourceFields } from './general-section/resource-fields';
 import { SessionsTable } from './general-section/sessions-table';
 import { SettingsFields } from './general-section/settings-fields';
 import { hasExternalLdapUrl, isLdapAuthWithoutFallback } from './general-section/utils';
@@ -32,7 +27,9 @@ type EditAccountGeneralSectionProps = {
 export const EditAccountGeneralSection = ({
   onNavigateToAdministration,
 }: EditAccountGeneralSectionProps) => {
-  const { form, directMemberList, inDirectMemberList, allowedDeletePassword } = useAccountForm();
+  const { form, kind, directMemberList, inDirectMemberList, allowedDeletePassword } =
+    useAccountForm();
+  const isResource = kind === 'resource';
   const values = useSelector(form.store, (s) => s.values as Record<string, any>);
   const setAccountValues = useSetAccountValues();
   const { data: domain } = useSelectedDomain();
@@ -50,12 +47,10 @@ export const EditAccountGeneralSection = ({
   };
 
   return (
-    <Container
-      mainAlignment="flex-start"
-      padding={{ left: 'large', right: 'extralarge', bottom: 'large' }}
-    >
+    <div className={styles.section}>
+      {isResource && <ResourceFields />}
       <AccountInfoFields onNavigateToAdministration={onNavigateToAdministration} />
-      <QuotaDisplay />
+      {!isResource && <QuotaDisplay />}
       <AccountStatusFlags />
       <PasswordFields
         isHidePassword={isHidePassword}
@@ -64,21 +59,17 @@ export const EditAccountGeneralSection = ({
 
       {extLdapAuth && (
         <>
-          <Row width="100%">
+          <div className={styles.row}>
             <ds-divider></ds-divider>
-          </Row>
-          <Row mainAlignment="flex-start" padding={{ top: 'large', left: 'small' }} width="100%">
-            <Row padding={{ top: 'large' }} width="100%" mainAlignment="space-between">
+          </div>
+          <div className={styles.group}>
+            <div className={styles.heading}>
               <ds-text as="h2" size="small" color="gray0" weight="bold">
                 {t('domain.accounts.editAccount.externalldap', 'External LDAP')}
               </ds-text>
-            </Row>
-            <Row
-              padding={{ top: 'large', left: 'large' }}
-              width="100%"
-              mainAlignment="space-between"
-            >
-              <Row width="100%" mainAlignment="space-between">
+            </div>
+            <div className={styles.field}>
+              <div className={styles.fieldControl}>
                 <TextInput
                   label={t(
                     'domain.accounts.editAccount.externalldapReferenceForAuthentication',
@@ -89,25 +80,25 @@ export const EditAccountGeneralSection = ({
                   name="zimbraAuthLdapExternalDn"
                   value={values?.zimbraAuthLdapExternalDn ?? ''}
                 />
-              </Row>
-            </Row>
-          </Row>
+              </div>
+            </div>
+          </div>
         </>
       )}
-      <Row width="100%" padding={{ top: 'medium' }}>
+      <div className={styles.dividerMedium}>
         <ds-divider></ds-divider>
-      </Row>
+      </div>
       <SettingsFields />
-      <Row width="100%" padding={{ top: 'large' }}>
+      <div className={styles.dividerLarge}>
         <ds-divider></ds-divider>
-      </Row>
-      <Row padding={{ top: 'large' }} width="100%" mainAlignment="space-between">
+      </div>
+      <div className={styles.heading}>
         <ds-text as="h2" size="small" color="gray0" weight="bold">
           {t('label.distribution_list', 'Distribution List')}
         </ds-text>
-      </Row>
-      <Row padding={{ top: 'large', left: 'large' }} width="100%" mainAlignment="space-between">
-        <Row width="100%" mainAlignment="space-between">
+      </div>
+      <div className={styles.field}>
+        <div className={styles.fieldControl}>
           <ChipInput
             placeholder={t(
               'account_details.this_account_is_a_direct_member_of',
@@ -119,10 +110,10 @@ export const EditAccountGeneralSection = ({
             ChipComponent={CustomChip}
             maxChips={null}
           />
-        </Row>
-      </Row>
-      <Row padding={{ top: 'large', left: 'large' }} width="100%" mainAlignment="space-between">
-        <Row width="100%" mainAlignment="space-between">
+        </div>
+      </div>
+      <div className={styles.field}>
+        <div className={styles.fieldControl}>
           <ChipInput
             placeholder={t(
               'account_details.this_account_is_a_in_direct_member_of',
@@ -134,13 +125,13 @@ export const EditAccountGeneralSection = ({
             ChipComponent={CustomChip}
             maxChips={null}
           />
-        </Row>
-      </Row>
-      <Row width="100%" padding={{ top: 'medium' }}>
+        </div>
+      </div>
+      <div className={styles.dividerMedium}>
         <ds-divider></ds-divider>
-      </Row>
-      <Row mainAlignment="flex-start" padding={{ top: 'large', left: 'small' }} width="100%">
-        <Row padding={{ top: 'large', left: 'large' }} width="100%">
+      </div>
+      <div className={styles.group}>
+        <div className={styles.indented}>
           <TextInput
             label={t('label.description', 'Description')}
             autoComplete="off"
@@ -148,20 +139,20 @@ export const EditAccountGeneralSection = ({
             onChange={changeAccDetail}
             name="description"
           />
-        </Row>
-        <Row padding={{ top: 'large', left: 'large' }} width="100%">
+        </div>
+        <div className={styles.indented}>
           <PlainTextarea
             label={t('label.notes', 'Notes')}
             value={values?.zimbraNotes ?? ''}
             name="zimbraNotes"
             onChange={changeAccDetail}
           />
-        </Row>
-      </Row>
-      <Row width="100%" padding={{ top: 'medium' }}>
+        </div>
+      </div>
+      <div className={styles.dividerMedium}>
         <ds-divider></ds-divider>
-      </Row>
-      <SessionsTable />
-    </Container>
+      </div>
+      {!isResource && <SessionsTable />}
+    </div>
   );
 };

@@ -412,44 +412,6 @@
   flex: 1;
 }
 
-.undoToast {
-  position: fixed;
-  bottom: 1.5rem;
-  left: 50%;
-  z-index: 70;
-  display: flex;
-  gap: 0.75rem;
-  align-items: center;
-  padding: 0.75rem 1rem;
-  border-radius: 8px;
-  background: var(--color-gray0-regular);
-  color: var(--color-gray6-regular);
-  font-size: 0.875rem;
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--color-black) 25%, transparent);
-  transform: translateX(-50%);
-}
-
-.undoToastCheck {
-  color: var(--color-success-banner);
-  font-weight: 700;
-}
-
-.undoToastButton {
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--color-highlight-regular);
-  font: inherit;
-  font-size: 0.875rem;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.undoToastShortcut {
-  color: var(--color-gray2-regular);
-  font-size: 0.6875rem;
-}
-
 .confirmDialog {
   width: 23.75rem;
   max-width: calc(100vw - 2rem);
@@ -825,6 +787,15 @@
   align-items: center;
   min-width: 10rem;
   max-width: 24rem;
+}
+
+/* Fills .searchField so the input keeps its full width; the icon and the clear button stay
+   positioned against .searchField. */
+.searchLabel {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
 }
 
 .searchIcon {

@@ -5,7 +5,7 @@ import projectsData from '../../TestData/PlaywrightProjectsData.json';
 import {test} from '../fixtures';
 import {uniquePrefix} from '../uniquePrefix';
 
-test.describe('Admin. Создание почтового ящика через SOAP @AdminTests', () => {
+test.describe('Admin. Создание почтового ящика через SOAP', () => {
   let accountIdsToDelete: Array<string> = [];
   let domain: string;
   let password: string;
@@ -24,7 +24,7 @@ test.describe('Admin. Создание почтового ящика через 
     }
   });
 
-  test('ATC02-08-01. Create a new mailbox via Admin SOAP @AdminTests', async ({adminPage, server}) => {
+  test('ATC02-08-01. Create a new mailbox via Admin SOAP', async ({adminPage, server}) => {
     const created = await accountApi(adminPage, server.domain).createAccount(accountName, password);
     // Registered for the afterEach before any check, so a failed check does not leave the account behind.
     accountIdsToDelete.push(created.id);
@@ -32,7 +32,7 @@ test.describe('Admin. Создание почтового ящика через 
     expect(created.id).toBeTruthy();
   });
 
-  test('ATC02-08-02. Change the status of a mailbox via Admin SOAP @AdminTests', async ({adminPage, server}) => {
+  test('ATC02-08-02. Change the status of a mailbox via Admin SOAP', async ({adminPage, server}) => {
     const api = accountApi(adminPage, server.domain);
     const created = await api.createAccount(accountName, password);
     accountIdsToDelete.push(created.id);
@@ -44,7 +44,7 @@ test.describe('Admin. Создание почтового ящика через 
     await expect.poll(() => api.getAccountStatus(created.name)).toBe('closed');
   });
 
-  test('ATC02-08-03. Validate SOAP WSDL @AdminTests', async ({adminPage}) => {
+  test('ATC02-08-03. Validate SOAP WSDL', async ({adminPage}) => {
     const response = await adminPage.request.get('/service/wsdl/ZimbraAdminService.wsdl');
     expect(response.status()).toBe(200);
     const text = await response.text();

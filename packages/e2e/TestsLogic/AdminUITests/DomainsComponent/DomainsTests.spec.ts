@@ -49,7 +49,7 @@ const test = base.extend({
   },
 });
 
-test.describe('Admin. Domains tests. @AdminTests', () => {
+test.describe('Admin. Domains tests.', () => {
   let mailSubject: string;
   let mailBody: string;
   let testUser: string;
@@ -73,7 +73,7 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
     }
   });
 
-  test('ATC02-04-01. Open Domains Tab. All lists should be visible. @smoke @AdminTests @shallow', async ({adminPage}) => {
+  test('ATC02-04-01. Open Domains Tab. All lists should be visible. @smoke @shallow', async ({adminPage}) => {
     const menu = domainsSideMenu(adminPage);
     await expect(menu.globalHeader, 'Global list header should be visible').toBeVisible();
     await expect(menu.detailsHeader, 'Details list header should be visible').toBeVisible();
@@ -83,7 +83,7 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
   // The list shows the domains only while the search finds at most 20 (ATC02-04-15 covers more), and a server may
   // have more: the text filters the list to the test domain. Typing opens the list and Escape closes it keeping the
   // text, so the click is what opens it again.
-  test('ATC02-04-02. Click on Show Domains Button. Domains list dropdown should be visible @AdminTests @shallow', async ({
+  test('ATC02-04-02. Click on Show Domains Button. Domains list dropdown should be visible @shallow', async ({
     adminPage,
     server,
   }) => {
@@ -109,7 +109,7 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
     // Over 20 found domains the list shows a hint in their place (MAX_DOMAIN_DISPLAY in admin console
     // apps/admin-ui-domains/src/views/sidebar/components/domain-search-dropdown.tsx). The test creates 21 domains
     // of its own, so the hint shows however many the server already has.
-    test('ATC02-04-15. Click on Show Domains Button with more than 20 domains. The list should ask to type a filter @AdminTests', async ({
+    test('ATC02-04-15. Click on Show Domains Button with more than 20 domains. The list should ask to type a filter', async ({
       adminPage,
       server,
     }, testInfo) => {
@@ -131,7 +131,7 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
 
   // Picking a domain opens its Accounts list (carbonio-admin-console-ui f98586127, "navigate to accounts view on
   // domain select").
-  test('ATC02-04-03. Select first domain from dropdown. Domain accounts list should be visible @smoke @AdminTests @shallow', async ({
+  test('ATC02-04-03. Select first domain from dropdown. Domain accounts list should be visible @smoke @shallow', async ({
     adminPage,
     server,
   }) => {
@@ -139,7 +139,7 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
     await expect(domainsAccountsList(adminPage).title, 'The domain accounts list should be visible').toBeVisible();
   });
 
-  test('ATC02-04-04. Click on Domains tab. Domain list should be visible @smoke @AdminTests @shallow', async ({adminPage}) => {
+  test('ATC02-04-04. Click on Domains tab. Domain list should be visible @smoke @shallow', async ({adminPage}) => {
     await domainsSideMenu(adminPage).domainsItem.click();
     await expect(domainsList(adminPage).domainsListTable, 'Domains list should be visible').toBeVisible();
   });

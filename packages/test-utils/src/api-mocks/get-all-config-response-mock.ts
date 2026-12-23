@@ -1223,7 +1223,7 @@ export const allConfigBaseResponseMock = {
     },
     {
       n: 'zimbraClientTypeRegex',
-      _content: 'SyncClient:(.*)\\\\((.*)\\\\)$',
+      _content: String.raw`SyncClient:(.*)\\((.*)\\)$`,
     },
     {
       n: 'zimbraClientTypeRegex',
