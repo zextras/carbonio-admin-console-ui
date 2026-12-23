@@ -118,6 +118,16 @@ The deploy script:
 - Uploads the package to the remote host
 - Installs the package via apt
 
+### Seeding k3d
+
+```bash
+pnpm seed                                # the seeder command menu
+pnpm seed all                            # seed the local k3d (default target)
+pnpm seed all --target dt1-single-srv1   # seed another target
+```
+
+`pnpm seed` runs `pnpm seed` of the [carbonio-admin-seeder](https://github.com/zextras/carbonio-admin-seeder) checkout with the same arguments, so its README documents the commands, targets and password variables (`SEEDER_K3D_PASSWORD`, `SEEDER_ADMIN_PASSWORD`, ...). The checkout is looked for in `CARBONIO_ADMIN_SEEDER_DIR`, then next to this repository; its dependencies are installed on the first run. The script does not update the checkout: pull it, and run `pnpm install` in it when its lockfile changes.
+
 ### Testing
 
 ```bash
