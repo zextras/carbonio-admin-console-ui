@@ -232,6 +232,25 @@ describe('DomainContentPanel routing', () => {
     });
   });
 
+  describe('account editor routes', () => {
+    // The list owns its editor: an `edit/<id>` path must still reach the list view.
+    const editRoutes: Array<[string, string]> = [
+      [`/${DOMAIN_ID}/accounts/edit/acc-1`, 'VIEW:accounts'],
+      [`/${DOMAIN_ID}/resources/edit/res-1`, 'VIEW:resources'],
+      [`/${DOMAIN_ID}/delegates_domain_admins/edit/acc-1`, 'VIEW:delegates_domain_admins'],
+      ['/global/administrators/edit/acc-1', 'VIEW:global-administrators'],
+    ];
+
+    it.each(editRoutes)(
+      'renders the list view that owns the editor for %s',
+      async (entry, marker) => {
+        await setupBrowserTest(<DomainContentPanel />, { initialRouterEntry: entry });
+
+        await expect.element(page.getByText(marker)).toBeVisible();
+      },
+    );
+  });
+
   it('renders the layout shell with no leaf for an unknown operation', async () => {
     await setupBrowserTest(<DomainContentPanel />, {
       initialRouterEntry: `/${DOMAIN_ID}/totally-unknown-op`,

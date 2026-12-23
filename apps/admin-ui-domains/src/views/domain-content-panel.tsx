@@ -99,11 +99,15 @@ const GeneralInformation: FC = () => {
 export const DomainContentPanel = () => (
   <Suspense fallback={<ds-spinner />}>
     <Routes>
-      {GLOBAL_SECTION_ROUTES.map(({ id, Component }) =>
+      {GLOBAL_SECTION_ROUTES.map(({ id, Component, withEditor }) =>
         id === '' ? (
           <Route key={GLOBAL_ROUTE} path={GLOBAL_ROUTE} element={<Component />} />
         ) : (
-          <Route key={id} path={`${GLOBAL_ROUTE}/${id}`} element={<Component />} />
+          <Route
+            key={id}
+            path={`${GLOBAL_ROUTE}/${id}${withEditor ? '/*' : ''}`}
+            element={<Component />}
+          />
         ),
       )}
       <Route path=":domainId" element={<DomainOperationsLayout />}>
@@ -115,12 +119,12 @@ export const DomainContentPanel = () => (
         <Route path={TWO_FACTOR_AUTHENTICATION} element={<DomainTwoFactorAuthentication />} />
         <Route path={WHITELABEL_SETTINGS} element={<DomainTheme />} />
         <Route path={SAML} element={<DomainSaml />} />
-        <Route path={ACCOUNTS} element={<ManageAccounts />} />
+        <Route path={`${ACCOUNTS}/*`} element={<ManageAccounts />} />
         <Route path={ACTIVE_SYNC} element={<ActiveSync />} />
         <Route path={ADDRESS_BOOK} element={<DomainAddressBook />} />
-        <Route path={DELEGATES_DOMAIN_ADMINS} element={<ManageDelegates />} />
+        <Route path={`${DELEGATES_DOMAIN_ADMINS}/*`} element={<ManageDelegates />} />
         <Route path={DISTRIBUTION_LIST} element={<DomainMailingList />} />
-        <Route path={RESOURCES} element={<DomainResources />} />
+        <Route path={`${RESOURCES}/*`} element={<DomainResources />} />
         <Route path={RESTORE_ACCOUNT} element={<RestoreDeleteAccount />} />
         <Route path={DISCLAIMER} element={<DomainDisclaimer />} />
         <Route path="*" element={null} />

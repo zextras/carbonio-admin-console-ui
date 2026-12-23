@@ -33,6 +33,8 @@ export type GlobalSectionRoute = {
   labelDefault: string;
   /** Component rendered for this route. */
   Component: ComponentType;
+  /** The view opens the account editor on its own `edit/<accountId>` sub-path. */
+  withEditor?: boolean;
 };
 
 export const GLOBAL_SECTION_ROUTES: Array<GlobalSectionRoute> = [
@@ -59,6 +61,7 @@ export const GLOBAL_SECTION_ROUTES: Array<GlobalSectionRoute> = [
     labelKey: 'label.administrators',
     labelDefault: 'Administrators',
     Component: GlobalAdministrators,
+    withEditor: true,
   },
   {
     id: QUARANTINE,
