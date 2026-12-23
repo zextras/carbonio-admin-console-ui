@@ -39,7 +39,7 @@ import { useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 
-import { ASC, DESC, RECORD_DISPLAY_LIMIT } from '../../../constants';
+import { ADMINISTRATION, ASC, DESC, RECORD_DISPLAY_LIMIT } from '../../../constants';
 import { useQueryErrorSnackbar } from '../../../hooks/use-query-error-snackbar';
 import { useSelectedDomain } from '../../../hooks/use-selected-domain';
 import { useServerTableState } from '../../../hooks/use-server-table-state';
@@ -51,8 +51,9 @@ import {
 } from '../../../services/use-account-list-directory';
 import { useModifyAccountAttributes } from '../../../services/use-modify-account-attributes';
 import { getAccountStatusBadgeTone, getStatusDisplay } from '../../../utils/status';
-import { EditAccount } from '../../edit-account/edit-account';
+import { AccountEditPage } from '../../edit-account/account-edit-page';
 import { somethingWrongSnackbarConfig } from '../../edit-account/general-section/utils';
+import { useEditRoute } from '../../edit-account/use-edit-route';
 import {
 	AccountRowItem,
 	flattenAccountAttributes,
@@ -196,11 +197,9 @@ export const ManageAccounts = () => {
 	const { data: domain } = useSelectedDomain();
 	const domainName = domain?.name;
 
-	const [defaultTab, setDefaultTab] = useState('general');
-	const [selectedAccount, setSelectedAccount] = useState<AccountRowItem>({} as AccountRowItem);
 	const [showAccountDetailView, setShowAccountDetailView] = useState<boolean>(false);
 	const [showCreateAccountView, setShowCreateAccountView] = useState<boolean>(false);
-	const [showEditAccountView, setShowEditAccountView] = useState<boolean>(false);
+	const { editingId, initialTab, openEditor, closeEditor } = useEditRoute();
 
 	// #5: the query total is only available after the query hook runs, so
 	// feed it back into the table state via the documented adjust-state-
@@ -273,8 +272,11 @@ export const ManageAccounts = () => {
 	useQueryErrorSnackbar(error);
 
 	const openDetailView = (account: AccountRowItem): void => {
-		setSelectedAccount(account);
-		setShowEditAccountView(true);
+		openEditor(account.id);
+	};
+
+	const openCreatedAccount = (account: AccountRowItem): void => {
+		openEditor(account.id, { tab: ADMINISTRATION });
 	};
 
 	useEffect(() => {
@@ -440,7 +442,18 @@ export const ManageAccounts = () => {
 	const showPaginationControls = totalAccount > RECORD_DISPLAY_LIMIT;
 
 	return (
-		<div className={styles.page}>
+		<>
+			{editingId && (
+				<AccountEditPage
+					key={editingId}
+					accountId={editingId}
+					initialTab={initialTab}
+					onClose={closeEditor}
+					onSaved={refreshAccountList}
+					onDeleted={handleAccountDeleted}
+				/>
+			)}
+		<div className={styles.page} hidden={!!editingId}>
 			<div className={styles.headerOuterRow}>
 				<div className={styles.headerBar}>
 					<div className={styles.headerRow}>
@@ -562,24 +575,6 @@ export const ManageAccounts = () => {
 										<DataTableTableFooter paginationThreshold={RECORD_DISPLAY_LIMIT} />
 									))}
 							</DataTableRoot>
-							{showEditAccountView && (
-								<ModalOverlay
-									open={showEditAccountView}
-									label={selectedAccount?.name ?? ''}
-									maxWidth="58.75rem"
-								>
-									<EditAccount
-										account={selectedAccount}
-										onClose={(): void => {
-											setShowEditAccountView(false);
-											setDefaultTab('general');
-										}}
-										onSaved={refreshAccountList}
-										onDeleted={handleAccountDeleted}
-										defaultTab={defaultTab}
-									/>
-								</ModalOverlay>
-							)}
 						</div>
 					</div>
 				</div>
@@ -594,13 +589,14 @@ export const ManageAccounts = () => {
 						setShowCreateAccountView={setShowCreateAccountView}
 						setIsAccountCreated={handleAccountCreated}
 						getAccountList={refreshAccountList}
-						setShowEditAccountView={setShowEditAccountView}
-						openDetailView={openDetailView}
+						setShowEditAccountView={noop}
+						openDetailView={openCreatedAccount}
 						setShowAccountDetailView={setShowAccountDetailView}
-						setDefaultTab={setDefaultTab}
+						setDefaultTab={noop}
 					/>
 				</ModalOverlay>
 			)}
 		</div>
+		</>
 	);
 };

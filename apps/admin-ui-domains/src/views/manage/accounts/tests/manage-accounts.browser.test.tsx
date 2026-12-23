@@ -791,7 +791,7 @@ describe('ManageAccounts (browser)', () => {
 
                 await expect.element(editorHeading()).toBeVisible();
                 await expect.poll(currentPath).toBe(EDIT_PATH);
-                await expect.element(accountsTable()).not.toBeVisible();
+                await expect.element(accountsTable()).not.toBeInTheDocument();
                 expect(page.getByRole('dialog').elements()).toHaveLength(0);
             });
 
@@ -836,7 +836,7 @@ describe('ManageAccounts (browser)', () => {
                 );
 
                 await expect.element(editorHeading()).toBeVisible();
-                await expect.element(accountsTable()).not.toBeVisible();
+                await expect.element(accountsTable()).not.toBeInTheDocument();
             });
         });
     });
