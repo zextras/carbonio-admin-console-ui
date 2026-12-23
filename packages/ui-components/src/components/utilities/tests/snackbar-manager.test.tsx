@@ -7,7 +7,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { type CreateSnackbarFnArgs } from '@zextras/ui-shared';
 import { useContext } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Snackbar } from '../../feedback/snackbar/snackbar';
 import { SnackbarManager, SnackbarManagerContext } from '../snackbar-manager';
@@ -86,6 +86,49 @@ describe('SnackbarManager', () => {
     });
 
     expect(screen.queryByText('Closable')).toBeNull();
+  });
+
+  describe('onClose', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('is called once when the snackbar hides on its own', () => {
+      vi.useFakeTimers();
+      const onClose = vi.fn();
+      renderManager([{ args: { label: 'Saved', severity: 'success', onClose } }]);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Show Saved' }));
+      act(() => {
+        vi.advanceTimersByTime(5000);
+      });
+
+      expect(screen.queryByText('Saved')).toBeNull();
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('is called when another snackbar replaces this one', () => {
+      const onClose = vi.fn();
+      renderManager([{ args: { label: 'First', onClose } }, { args: { label: 'Second' } }]);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Show First' }));
+      expect(onClose).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByRole('button', { name: 'Show Second' }));
+
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('is called once when the action is clicked', () => {
+      const onClose = vi.fn();
+      renderManager([
+        { args: { label: 'Saved', action: { label: 'Undo', onClick: vi.fn() }, onClose } },
+      ]);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Show Saved' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
   });
 });
 

@@ -17,9 +17,13 @@ export function domainsResourcesList(page: Page) {
   const bulkActionButton = (selected: number, action: 'Close') =>
     bulkToolbar(selected).getByRole('button', {name: action, exact: true});
 
-  // The Undo toast of a reversible bulk action: an <output> holding the action's message.
+  // The Undo button of a reversible bulk action: the app's standard snackbar, in the
+  // Notifications region, holding the action's message.
   const undoButton = (message: string) =>
-    page.getByRole('status').filter({hasText: message}).getByRole('button', {name: 'Undo', exact: true});
+    page
+      .getByRole('region', {name: 'Notifications', exact: true})
+      .filter({hasText: message})
+      .getByRole('button', {name: 'Undo', exact: true});
 
   // The editor a row click opens: a dialog named by the resource's email.
   const resourceEditor = (email: string) => page.getByRole('dialog', {name: email, exact: true});

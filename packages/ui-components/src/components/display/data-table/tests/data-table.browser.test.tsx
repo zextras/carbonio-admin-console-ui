@@ -13,6 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
+import { SnackbarManager } from '../../../utilities/snackbar-manager';
 import { type DataTableBulkActionEvent, DataTableBulkBar } from '../bulk/bulk-bar';
 import { DataTableBulkJob } from '../bulk/bulk-job';
 import { DataTableRoot } from '../data-table-root';
@@ -53,7 +54,12 @@ await testI18n.init({
 });
 
 async function renderTable(ui: ReactElement): Promise<void> {
-  await render(<I18nextProvider i18n={testI18n}>{ui}</I18nextProvider>);
+  // The bulk bar offers undo in the app's snackbar, which the snackbar manager provides.
+  await render(
+    <I18nextProvider i18n={testI18n}>
+      <SnackbarManager>{ui}</SnackbarManager>
+    </I18nextProvider>,
+  );
 }
 
 /**

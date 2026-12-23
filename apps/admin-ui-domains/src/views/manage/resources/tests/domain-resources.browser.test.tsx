@@ -258,6 +258,10 @@ async function selectRows(...indexes: Array<number>): Promise<void> {
   }
 }
 
+function notifications() {
+  return page.getByRole('region', { name: 'Notifications' });
+}
+
 function bulkButton(selected: number, name: string) {
   return page
     .getByRole('toolbar', { name: `Bulk actions, ${selected} selected` })
@@ -657,9 +661,12 @@ describe('DomainResources (browser)', () => {
         ['res-1', 'closed'],
         ['res-3', 'closed'],
       ]);
-      await expect.element(page.getByText('2 resources closed')).toBeVisible();
+      // The standard success snackbar, in the app's Notifications region.
+      await expect
+        .element(notifications().getByText('2 resources closed', { exact: true }))
+        .toBeVisible();
 
-      await page.getByRole('button', { name: 'Undo' }).click();
+      await notifications().getByRole('button', { name: 'Undo' }).click();
 
       await expect.poll(() => batches.length).toBe(2);
       expect(statusChanges(batches[1])).toEqual([
@@ -692,8 +699,12 @@ describe('DomainResources (browser)', () => {
       await selectRows(0, 2);
       await bulkButton(2, 'Close').click();
 
-      await expect.element(page.getByText('1 succeeded, 1 failed')).toBeVisible();
-      await page.getByRole('button', { name: 'Undo' }).click();
+      // One warning snackbar reports the failure and offers the undo: Undo and Close buttons.
+      await expect
+        .element(notifications().getByText('1 succeeded, 1 failed', { exact: true }))
+        .toBeVisible();
+      await expect.element(notifications().getByRole('button', { name: 'Close' })).toBeVisible();
+      await notifications().getByRole('button', { name: 'Undo' }).click();
 
       await expect.poll(() => batches.length).toBe(2);
       expect(statusChanges(batches[1])).toEqual([['res-1', 'active']]);

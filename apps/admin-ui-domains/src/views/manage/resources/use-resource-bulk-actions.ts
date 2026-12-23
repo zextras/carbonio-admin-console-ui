@@ -9,6 +9,7 @@ import {
   type CreateSnackbarFn,
   type DataTableBulkAction,
   type DataTableBulkActionEvent,
+  type DataTableBulkUndo,
   useSnackbar,
 } from '@zextras/ui-components';
 import type { TFunction } from 'i18next';
@@ -25,7 +26,7 @@ export const RESOURCE_BULK_CLOSE = 'close';
 
 const CLOSED = 'closed';
 
-type BulkActionResult = { undo?: { message: string; onUndo: () => void } } | undefined;
+type BulkActionResult = { undo?: DataTableBulkUndo } | undefined;
 
 type StatusChange = { id: string; status: string };
 
@@ -38,12 +39,12 @@ type BulkContext = {
 /**
  * Run one batch request and turn its outcome into the bulk bar's contract:
  * a total failure (request error or nothing succeeded) rejects so the bar
- * keeps the selection; a partial failure resolves after a warning.
+ * keeps the selection; a partial failure resolves, and the caller reports it.
  */
 async function runBatch(
   request: () => Promise<BatchOutcome>,
   failLabel: string,
-  { t, notify, refreshList }: BulkContext,
+  { notify, refreshList }: BulkContext,
 ): Promise<BatchOutcome> {
   const outcome = await request()
     .catch((error: unknown) => {
@@ -55,16 +56,31 @@ async function runBatch(
     notify({ severity: 'error', label: failLabel });
     throw new Error(failLabel);
   }
-  if (outcome.failedIds.length > 0) {
-    notify({
-      severity: 'warning',
-      label: t('label.bulk_partial', '{{ok}} succeeded, {{failed}} failed', {
-        ok: outcome.succeededIds.length,
-        failed: outcome.failedIds.length,
-      }),
-    });
-  }
   return outcome;
+}
+
+/**
+ * What the undo snackbar says after a close: how many closed, or, when some failed, how many
+ * succeeded and failed as a warning, which stays until closed.
+ */
+function closedUndoMessage(
+  outcome: BatchOutcome,
+  t: TFunction,
+): Pick<DataTableBulkUndo, 'message' | 'severity'> {
+  return outcome.failedIds.length > 0
+    ? {
+        severity: 'warning',
+        message: t('label.bulk_partial', '{{ok}} succeeded, {{failed}} failed', {
+          ok: outcome.succeededIds.length,
+          failed: outcome.failedIds.length,
+        }),
+      }
+    : {
+        severity: 'success',
+        message: t('label.resources_closed_count', '{{count}} resources closed', {
+          count: outcome.succeededIds.length,
+        }),
+      };
 }
 
 async function restoreStatuses(changes: Array<StatusChange>, context: BulkContext): Promise<void> {
@@ -107,9 +123,7 @@ async function closeResources(
     .map(({ id, status }) => ({ id, status }));
   return {
     undo: {
-      message: t('label.resources_closed_count', '{{count}} resources closed', {
-        count: previous.length,
-      }),
+      ...closedUndoMessage(outcome, t),
       onUndo: () => {
         void restoreStatuses(previous, context);
       },

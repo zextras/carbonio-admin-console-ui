@@ -10,6 +10,7 @@ import { createStore, useStore } from 'zustand';
 export type DataTableDensity = 'comfortable' | 'compact';
 export type DataTableOpenPanel = 'filters' | 'customize' | null;
 export type DataTableEditingTarget = { rowId: string; columnId: string } | null;
+/** The undo the bulk bar offers in the app's snackbar; null once that snackbar is gone. */
 export type DataTableUndoToastState = {
   id: number;
   message: string;
