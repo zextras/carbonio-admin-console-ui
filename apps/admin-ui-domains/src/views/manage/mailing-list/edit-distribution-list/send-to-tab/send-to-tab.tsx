@@ -169,7 +169,7 @@ export const SendToTab: FC<SendToTabProps> = ({ form, searchUserLabelValue }) =>
       mainAlignment="flex-start"
       crossAlignment="flex-start"
       height="calc(100vh - 3.6rem)"
-      background="white"
+      background="gray6"
       width={'58.75rem'}
       style={{ overflow: 'auto' }}
     >

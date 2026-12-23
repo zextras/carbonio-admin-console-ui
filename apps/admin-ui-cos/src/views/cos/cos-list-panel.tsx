@@ -163,7 +163,11 @@ export const CosListPanel = () => {
       crossAlignment="flex-start"
       mainAlignment="flex-start"
       background="gray5"
-      style={{ overflow: 'auto', borderTop: '1px solid #FFFFFF', maxWidth: '265px' }}
+      style={{
+        overflow: 'auto',
+        borderTop: '1px solid var(--color-gray6-regular)',
+        maxWidth: '265px',
+      }}
     >
       <GeneralListPanel generalOptionItems={globalOptionItems} selectedOperationItem={cosView} />
       <div className="box-border w-full px-lg pt-lg">

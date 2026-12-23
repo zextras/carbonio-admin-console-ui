@@ -58,7 +58,7 @@ export const GeneralTab: FC<GeneralTabProps> = ({
       mainAlignment="flex-start"
       crossAlignment="flex-start"
       height="calc(100vh - 3.6rem)"
-      background="white"
+      background="gray6"
       width={'58.75rem'}
       style={{ overflow: 'auto' }}
     >
@@ -177,17 +177,12 @@ export const GeneralTab: FC<GeneralTabProps> = ({
       <ListRow padding={{ all: 'small' }}>
         <Container orientation="horizontal">
           <Container padding={{ right: 'large' }}>
-            <LabeledValue
-              label={t('label.members', 'Members')}
-              value={dlmCount}
-              textColor={'black'}
-            />
+            <LabeledValue label={t('label.members', 'Members')} value={dlmCount} />
           </Container>
           <Container>
             <LabeledValue
               label={t('label.alias_in_the_list', 'Alias in the List')}
               value={aliasCount}
-              textColor={'black'}
             />
           </Container>
         </Container>
@@ -196,14 +191,10 @@ export const GeneralTab: FC<GeneralTabProps> = ({
       <ListRow padding={{ all: 'small' }}>
         <Container padding={{ bottom: 'small' }} orientation="horizontal">
           <Container padding={{ right: 'large' }}>
-            <LabeledValue label={t('label.id_lbl', 'ID')} value={dlId} textColor={'black'} />
+            <LabeledValue label={t('label.id_lbl', 'ID')} value={dlId} />
           </Container>
           <Container>
-            <LabeledValue
-              label={t('label.creation_date', 'Creation Date')}
-              value={dlCreateDate}
-              textColor={'black'}
-            />
+            <LabeledValue label={t('label.creation_date', 'Creation Date')} value={dlCreateDate} />
           </Container>
         </Container>
       </ListRow>
@@ -259,7 +250,6 @@ export const GeneralTab: FC<GeneralTabProps> = ({
               <LabeledValue
                 label={t('label.distribution_lists', 'Distribution Lists')}
                 value={dlMembershipListNames}
-                textColor={'black'}
               />
             </Container>
           </ListRow>

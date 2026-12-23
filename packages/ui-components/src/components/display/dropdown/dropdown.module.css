@@ -39,6 +39,18 @@
   margin-right: var(--padding-size-small);
 }
 
+.itemText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.itemCheck {
+  margin-left: var(--padding-size-large);
+}
+
 .containerEl {
   user-select: none;
   outline: none;

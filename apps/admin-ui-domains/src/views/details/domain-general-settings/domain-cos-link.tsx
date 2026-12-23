@@ -192,7 +192,7 @@ export const DomainCosLink = ({
               <ds-text as="span" size="medium" weight="light" color="gray0">
                 {t('label.default_cos', 'Default COS')}
               </ds-text>
-              <ds-icon icon="Star" color="primary"></ds-icon>
+              <ds-icon icon="Star" color="primary-text"></ds-icon>
             </div>
           )}
         </div>,
@@ -203,7 +203,7 @@ export const DomainCosLink = ({
             <ds-text as="span">{t('label.set_as_default', 'Set as Default')}</ds-text>
             <ds-icon
               icon="StarOutline"
-              color="primary"
+              color="primary-text"
               onClick={(event: { stopPropagation: () => void }) => {
                 event.stopPropagation();
                 markAsDefaultCos(item.id);
@@ -211,7 +211,7 @@ export const DomainCosLink = ({
             ></ds-icon>
             <ds-icon
               icon="Close"
-              color="primary"
+              color="primary-text"
               onClick={(event: { stopPropagation: () => void }) => {
                 event.stopPropagation();
                 onRemoveCosLinkToDomain(item.id, item.value);

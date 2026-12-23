@@ -32,14 +32,14 @@ export const QuickAccessItem = ({ item, onOpen, isOpenDisabled }: QuickAccessIte
       <div className={styles.card} style={{ background: `var(--color-${item.bgColor})` }}>
         <ListRow crossAlignment="center">
           <div className={styles.cardHeader}>
-            <ds-text as="span" color="gray6" overflow="break-word" weight="light" size="medium">
+            <ds-text as="span" color="on-accent" overflow="break-word" weight="light" size="medium">
               {item.upperText}
             </ds-text>
             <div className={styles.operationText}>
               <ds-text
                 id={titleId}
                 as="strong"
-                color="gray6"
+                color="on-accent"
                 overflow="break-word"
                 weight="bold"
                 size="large"
@@ -50,7 +50,7 @@ export const QuickAccessItem = ({ item, onOpen, isOpenDisabled }: QuickAccessIte
           </div>
           <div className={styles.operationIcon}>
             <ds-icon
-              color="gray6"
+              color="on-accent"
               icon={item.operationIcon}
               size="large"
               aria-label={item.operationText}
@@ -69,10 +69,10 @@ export const QuickAccessItem = ({ item, onOpen, isOpenDisabled }: QuickAccessIte
             disabled={isOpenDisabled}
             onClick={() => onOpen(item.operation)}
           >
-            <ds-text as="span" color="gray6" overflow="break-word" weight="light" size="medium">
+            <ds-text as="span" color="on-accent" overflow="break-word" weight="light" size="medium">
               {item.bottomText}
             </ds-text>
-            <ds-icon color="gray6" icon={item.bottomIcon} size="medium" aria-hidden="true" />
+            <ds-icon color="on-accent" icon={item.bottomIcon} size="medium" aria-hidden="true" />
           </button>
         </ListRow>
       </div>

@@ -21,7 +21,7 @@ export const RestoreAccountHeader = ({ accountName, onBack }: RestoreAccountHead
         mainAlignment="flex-start"
         crossAlignment="center"
         orientation="horizontal"
-        background="white"
+        background="gray6"
         width="fill"
         height="3.5rem"
       >

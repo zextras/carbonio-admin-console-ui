@@ -51,28 +51,14 @@
 	padding: 15vh 30vw;
 	box-sizing: border-box;
 }
-@media (prefers-color-scheme: dark) {
-	.splash {
-		background: #00506D;
-		color: #FFFFFF;
-	}
-	.loader .bar {
-		background-color: #FFFFFF;
-	}
-	.loader {
-		background: #AAC8EE;
-	}
+/* light-dark() follows color-scheme, so the stored override applies (not only the OS) */
+.splash {
+	background: light-dark(#e5e5e5, #00506D);
+	color: light-dark(#A3AEBC, #FFFFFF);
 }
-
-@media (prefers-color-scheme: light) {
-	.splash {
-		background: #e5e5e5;
-		color: #A3AEBC;
-	}
-	.loader .bar {
-		background-color: #00506D;
-	}
-	.loader {
-		background: #FFFFFF;
-	}
+.loader .bar {
+	background-color: light-dark(#00506D, #FFFFFF);
+}
+.loader {
+	background: light-dark(#FFFFFF, #AAC8EE);
 }

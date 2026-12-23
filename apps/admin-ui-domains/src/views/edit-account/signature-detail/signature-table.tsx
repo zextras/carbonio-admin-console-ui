@@ -72,7 +72,7 @@ export const SignatureTable = ({
               crossAlignment="center"
               style={{ textAlign: 'center' }}
             >
-              <ds-text weight="light" color="#828282" size="large" overflow="break-word" as="p">
+              <ds-text weight="light" color="secondary" size="large" overflow="break-word" as="p">
                 {t('label.this_list_is_empty', 'This list is empty.')}
               </ds-text>
             </Row>
@@ -83,7 +83,7 @@ export const SignatureTable = ({
               padding={{ top: 'small' }}
               width="53%"
             >
-              <ds-text weight="light" color="#828282" size="large" overflow="break-word" as="p">
+              <ds-text weight="light" color="secondary" size="large" overflow="break-word" as="p">
                 {t('label.do_you_need_more_information', 'Do you need more information?')}
               </ds-text>
             </Row>
@@ -94,7 +94,7 @@ export const SignatureTable = ({
               padding={{ top: 'small' }}
               width="53%"
             >
-              <ds-text weight="light" color="primary" as="span">
+              <ds-text weight="light" color="primary-text" as="span">
                 {t('label.click_here', 'Click here')}
               </ds-text>
             </Row>

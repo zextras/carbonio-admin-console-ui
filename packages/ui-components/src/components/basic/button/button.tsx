@@ -165,45 +165,75 @@ function getThemeColorVar(colorName: string, state: string): string {
     return colorName;
   }
   const sanitized = colorName.replaceAll(/[^a-zA-Z0-9-]/g, '');
-  return `var(--color-${sanitized}-${state}, var(--color-${sanitized}-regular, ${colorName}))`;
+  const token = `--color-${sanitized}`;
+  // Single-valued tokens (e.g. --color-info-banner) have no -regular/-<state> variants.
+  return `var(${token}-${state}, var(${token}-regular, var(${token}, ${colorName})))`;
 }
 
-function getColorStyles(colorName: string, bgName: string): Record<string, string> {
-  return {
-    '--btn-color': getThemeColorVar(colorName, 'regular'),
-    '--btn-color-hover': getThemeColorVar(colorName, 'hover'),
-    '--btn-color-active': getThemeColorVar(colorName, 'active'),
-    '--btn-color-focus': getThemeColorVar(colorName, 'focus'),
-    '--btn-color-disabled': getThemeColorVar(colorName, 'disabled'),
-    '--btn-bg': getThemeColorVar(bgName, 'regular'),
-    '--btn-bg-hover': getThemeColorVar(bgName, 'hover'),
-    '--btn-bg-active': getThemeColorVar(bgName, 'active'),
-    '--btn-bg-focus': getThemeColorVar(bgName, 'focus'),
-    '--btn-bg-disabled': getThemeColorVar(bgName, 'disabled'),
-  };
+const COLOR_STATES = ['regular', 'hover', 'active', 'focus', 'disabled'] as const;
+
+/** Label colour of a filled button by fill: brand fills take on-accent, status fills on-status. */
+const FILLED_LABEL_COLORS: Partial<Record<string, string>> = {
+  primary: 'on-accent',
+  error: 'on-status',
+  warning: 'on-status',
+  success: 'on-status',
+  info: 'on-status',
+};
+
+/** Colours whose text variant differs from their border/fill (brand blue is dim as dark text). */
+const TEXT_VARIANTS: Partial<Record<string, string>> = {
+  primary: 'primary-text',
+};
+
+function getStateVars(prefix: string, colorName: string): Record<string, string> {
+  return Object.fromEntries(
+    COLOR_STATES.map((state) => [
+      state === 'regular' ? prefix : `${prefix}-${state}`,
+      getThemeColorVar(colorName, state),
+    ]),
+  );
 }
 
-function getColors(
+function getColorStyles(
   type: ButtonType,
-  props: ButtonColorsByType,
-): Without$Prefix<Pick<StyledButtonProps, '$color' | '$backgroundColor'>> {
-  const colors: Without$Prefix<Pick<StyledButtonProps, '$color' | '$backgroundColor'>> = {
-    ...DEFAULT_COLORS[type],
+  colorName: string,
+  bgName: string,
+): Record<string, string> {
+  const textName = type === 'default' ? colorName : (TEXT_VARIANTS[colorName] ?? colorName);
+  return {
+    ...getStateVars('--btn-color', textName),
+    ...getStateVars('--btn-border', colorName),
+    ...getStateVars('--btn-bg', bgName),
   };
-  if ('backgroundColor' in props && props.backgroundColor) {
-    colors.backgroundColor = props.backgroundColor;
-  }
-  if ('labelColor' in props && props.labelColor) {
-    colors.color = props.labelColor;
-  }
-  if ('color' in props && props.color) {
-    if (type === 'default') {
-      colors.backgroundColor = props.color;
-    } else if (type === 'outlined' || type === 'ghost') {
-      colors.color = props.color;
-    }
-  }
-  return colors;
+}
+
+type ButtonColors = Without$Prefix<Pick<StyledButtonProps, '$color' | '$backgroundColor'>>;
+
+/** An empty colour prop counts as not given. */
+function givenColor(value: AnyColor | undefined): AnyColor | undefined {
+  return value === '' ? undefined : value;
+}
+
+/**
+ * `color` is the fill of a default button and the label of outlined/ghost ones; `labelColor`
+ * (default/outlined only) overrides the label, except on outlined where `color` wins.
+ */
+function getColors(type: ButtonType, props: ButtonColorsByType): ButtonColors {
+  const color = givenColor('color' in props ? props.color : undefined);
+  const labelColor = givenColor('labelColor' in props ? props.labelColor : undefined);
+  const backgroundProp = givenColor('backgroundColor' in props ? props.backgroundColor : undefined);
+  const backgroundColor =
+    (type === 'default' ? color : undefined) ??
+    backgroundProp ??
+    DEFAULT_COLORS[type].backgroundColor;
+  const labelOnFill =
+    labelColor ?? FILLED_LABEL_COLORS[backgroundColor] ?? DEFAULT_COLORS.default.color;
+  const labelOnOutline = color ?? labelColor ?? DEFAULT_COLORS[type].color;
+  return {
+    backgroundColor,
+    color: type === 'default' ? labelOnFill : labelOnOutline,
+  };
 }
 
 const WIDTHS: Record<ButtonWidth, { button: string; grid: string }> = {
@@ -338,7 +368,7 @@ const Button = ({
   const { padding, gap, icon: iconSize, label: textSize } = SIZES[size];
 
   const buttonClassName = getButtonClassName(type);
-  const colorStyles = getColorStyles(colors.color, colors.backgroundColor);
+  const colorStyles = getColorStyles(type, colors.color, colors.backgroundColor);
   const buttonStyle = getButtonStyle({ type, padding, gap, width, colorStyles });
   const gridStyle = getGridStyle(width, minWidth, padding);
 

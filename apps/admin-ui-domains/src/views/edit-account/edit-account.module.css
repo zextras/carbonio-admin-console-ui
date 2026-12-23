@@ -30,7 +30,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-start;
-  background: var(--color-white);
+  background: var(--color-gray6-regular);
   width: 100%;
   max-width: 100%;
   height: 56px;
@@ -68,7 +68,7 @@
   padding: var(--padding-size-small);
   width: 100%;
   height: 100%;
-  background: var(--color-white);
+  background: var(--color-gray6-regular);
   border-radius: var(--border-radius);
 }
 
@@ -81,7 +81,7 @@
   padding: 0 var(--padding-size-large);
   width: 100%;
   height: calc(100vh - 3.6rem);
-  background: var(--color-white);
+  background: var(--color-gray6-regular);
   border-radius: var(--border-radius);
   overflow: auto;
 }

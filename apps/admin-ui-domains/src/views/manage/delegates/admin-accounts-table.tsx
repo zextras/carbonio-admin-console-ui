@@ -4,11 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import {
-  CustomHeaderFactory,
-  HoverableRowFactory,
-  Table,
-} from '@zextras/ui-components';
+import { CustomHeaderFactory, HoverableRowFactory, Table } from '@zextras/ui-components';
 import type { TFunction } from 'i18next';
 import type { ReactElement, RefObject } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
@@ -45,7 +41,9 @@ function buildDelegateRows(
   }));
 }
 
-function buildHeaders(t: TFunction): Array<{ id: string; label: string; width: string; bold: boolean }> {
+function buildHeaders(
+  t: TFunction,
+): Array<{ id: string; label: string; width: string; bold: boolean }> {
   return [
     {
       id: 'account',
@@ -99,12 +97,12 @@ export const AdminAccountsTable = ({
             <img src={logo} alt="logo" />
           </div>
           <div className={styles.emptyTitleRow}>
-            <ds-text as="p" weight="light" color="#828282" size="large" overflow="break-word">
+            <ds-text as="p" weight="light" color="secondary" size="large" overflow="break-word">
               {t('label.this_list_is_empty', 'This list is empty.')}
             </ds-text>
           </div>
           <div className={styles.emptyHelpRow}>
-            <ds-text as="p" weight="light" color="#828282" size="large" overflow="break-word">
+            <ds-text as="p" weight="light" color="secondary" size="large" overflow="break-word">
               <Trans
                 i18nKey="label.create_account_list_msg"
                 defaults="You can create a new Account by clicking on <bold>Create</bold> button (upper left corner) or on the Add (<bold>+</bold>) button up here"

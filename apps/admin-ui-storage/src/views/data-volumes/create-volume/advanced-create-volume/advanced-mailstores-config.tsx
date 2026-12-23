@@ -341,7 +341,7 @@ export function AdvancedMailstoresConfig({
                       )}
                       onClick={(): void => openDocumentation(AMAZON_USERGUIDE_STORAGE_CLASS_LINK)}
                     >
-                      <ds-icon icon="ExternalLinkOutline" size="medium" color="primary" />
+                      <ds-icon icon="ExternalLinkOutline" size="medium" color="primary-text" />
                     </button>
                   </Tooltip>
                 </Row>
@@ -402,7 +402,7 @@ export function AdvancedMailstoresConfig({
                       openDocumentation(AMAZON_USERGUIDE_INTELLIGENT_TIERING_LINK)
                     }
                   >
-                    <ds-icon icon="ExternalLinkOutline" size="medium" color="primary" />
+                    <ds-icon icon="ExternalLinkOutline" size="medium" color="primary-text" />
                   </button>
                 </Tooltip>
               </Row>

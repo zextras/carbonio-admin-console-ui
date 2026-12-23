@@ -4,7 +4,14 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { Button, Container, Dropdown, type IconName, Tooltip } from '@zextras/ui-components';
+import {
+  Button,
+  Container,
+  Dropdown,
+  type DropdownItem,
+  type IconName,
+  Tooltip,
+} from '@zextras/ui-components';
 import {
   CARBONIO_CE_ADMIN_DOCUMENTATION_URL,
   logout,
@@ -20,6 +27,7 @@ import { useTranslation } from 'react-i18next';
 
 import styles from './bar.module.css';
 import { buildDocumentationUrl } from './build-documentation-url';
+import { ColorSchemeMenu } from './color-scheme-menu';
 import { useDocumentationBaseUrl } from './use-documentation-base-url';
 import { useDocumentationContext } from './use-documentation-context';
 import { openLink, useUtilityViews } from './utils';
@@ -74,7 +82,7 @@ export const ShellUtilityBar = () => {
   const helpTooltipLabel = t('label.documentation_for_module', 'Documentation: {{module}}', {
     module: moduleLabel,
   });
-  const accountItems = [
+  const accountItems: Array<DropdownItem> = [
     {
       id: 'logout',
       label: t('label.logout', 'Logout'),
@@ -103,11 +111,12 @@ export const ShellUtilityBar = () => {
             <ds-icon icon="QuestionMarkCircleOutline" color="currentColor" size="large" />
           </button>
         </Tooltip>
+        <ColorSchemeMenu />
         <Tooltip label={t('label.account_menu', 'Account menu')} placement="right-end">
           <Dropdown items={accountItems}>
             <button
               type="button"
-              className={clsx(styles.trigger, styles.accountTrigger)}
+              className={clsx(styles.trigger, styles.filledTrigger)}
               onClick={noop}
               aria-label={t('label.account_menu', 'Account menu')}
             >

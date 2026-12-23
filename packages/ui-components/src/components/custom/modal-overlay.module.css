@@ -12,8 +12,8 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.15);
-  box-shadow: 0 0 12px -1px #888;
+  background: color-mix(in srgb, var(--color-black) 15%, transparent);
+  box-shadow: 0 0 12px -1px color-mix(in srgb, var(--color-black) 47%, transparent);
   cursor: pointer;
   z-index: 998;
 }
@@ -29,6 +29,6 @@
   padding: 0;
   border: 0;
   color: inherit;
-  box-shadow: -6px 4px 5px 0px rgba(0, 0, 0, 0.1);
-  background-color: #ffffff;
+  box-shadow: -6px 4px 5px 0px color-mix(in srgb, var(--color-black) 10%, transparent);
+  background-color: var(--color-gray6-regular);
 }

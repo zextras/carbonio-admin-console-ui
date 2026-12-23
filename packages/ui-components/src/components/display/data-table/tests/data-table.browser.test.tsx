@@ -13,6 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
+import { DARK, useDarkScheme } from '../../../../theme/tests/dark-scheme';
 import { SnackbarManager } from '../../../utilities/snackbar-manager';
 import { type DataTableBulkActionEvent, DataTableBulkBar } from '../bulk/bulk-bar';
 import { DataTableBulkJob } from '../bulk/bulk-job';
@@ -1050,5 +1051,24 @@ describe('DataTable (browser)', () => {
 
     expect(Math.abs(header.getBoundingClientRect().top - headerTop)).toBeLessThan(1);
     expect(rowTop - firstCell.getBoundingClientRect().top).toBeGreaterThan(100);
+  });
+});
+
+describe('DataTable colours in dark mode', () => {
+  useDarkScheme();
+
+  it('draws the selection count with on-accent', async () => {
+    await renderTable(<ClientDataTable />);
+    await userEvent.click(page.getByRole('checkbox', { name: 'Select row' }).first());
+    const count = page.getByRole('toolbar', { name: /1 selected/ }).getByText('1', { exact: true });
+    await expect.element(count).toBeVisible();
+    expect(getComputedStyle(count.element()).color).toBe(DARK.onAccent);
+  });
+
+  it('draws the current page button with on-accent', async () => {
+    await renderTable(<ClientDataTable paginationThreshold={10} />);
+    const current = page.getByRole('button', { name: 'Page 1' });
+    await expect.element(current).toHaveAttribute('aria-current', 'page');
+    expect(getComputedStyle(current.element()).color).toBe(DARK.onAccent);
   });
 });

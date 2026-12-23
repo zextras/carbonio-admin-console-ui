@@ -8,5 +8,5 @@ import { type ReactElement } from 'react';
 
 /** Module-level filter icon used as Input's CustomIcon (SonarLint S6478-safe). */
 export const FilterColumnIcon = (): ReactElement => (
-	<ds-icon icon="FunnelOutline" size="large" color="primary"></ds-icon>
+  <ds-icon icon="FunnelOutline" size="large" color="primary-text"></ds-icon>
 );

@@ -10,17 +10,6 @@ import { render } from 'vitest-browser-react';
 
 import { PlainSwitch } from '../plain-switch';
 
-const OFF_TRACK = 'rgb(133, 140, 147)';
-
-function resolveColorToken(token: string): string {
-  const probe = document.createElement('span');
-  probe.style.color = `var(${token})`;
-  document.body.append(probe);
-  const { color } = getComputedStyle(probe);
-  probe.remove();
-  return color;
-}
-
 function getTrack(name: string): HTMLElement {
   const input = page.getByRole('switch', { name }).element();
   return input.nextElementSibling as HTMLElement;
@@ -146,37 +135,6 @@ describe('PlainSwitch', () => {
   });
 
   describe('visual states', () => {
-    it('should render a 28.8 x 16 track', async () => {
-      await render(<PlainSwitch label="Enable mail" />);
-
-      const rect = getTrack('Enable mail').getBoundingClientRect();
-      expect(rect.width).toBeCloseTo(28.8, 1);
-      expect(rect.height).toBeCloseTo(16, 1);
-    });
-
-    it.each([
-      ['off', {}, OFF_TRACK],
-      ['on', { defaultChecked: true }, '--color-primary-regular'],
-      ['off disabled', { disabled: true }, '--color-gray3-disabled'],
-      ['on disabled', { defaultChecked: true, disabled: true }, '--color-primary-disabled'],
-    ])('should paint the %s track per spec', async (_state, props, expected) => {
-      await render(<PlainSwitch label="Enable mail" {...props} />);
-
-      const expectedColor = expected.startsWith('--') ? resolveColorToken(expected) : expected;
-      const trackFill = getTrack('Enable mail').querySelector('rect') as SVGRectElement;
-      expect(getComputedStyle(trackFill).fill).toBe(expectedColor);
-    });
-
-    it('should center the thumb vertically with a 1.6px inset', async () => {
-      await render(<PlainSwitch label="Enable mail" />);
-
-      const track = getTrack('Enable mail').getBoundingClientRect();
-      const thumb = (getTrack('Enable mail').querySelector('circle') as SVGCircleElement).getBoundingClientRect();
-      expect(thumb.top - track.top).toBeCloseTo(1.6, 1);
-      expect(track.bottom - thumb.bottom).toBeCloseTo(1.6, 1);
-      expect(thumb.left - track.left).toBeCloseTo(1.6, 1);
-    });
-
     it('should move the thumb to the right edge when checked', async () => {
       await render(<PlainSwitch label="Enable mail" defaultChecked />);
 

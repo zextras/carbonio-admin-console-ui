@@ -17,31 +17,31 @@
 }
 
 .success {
-  background: #e6f4ea;
-  border-color: #b7e0c0;
-  color: #1f7a34;
+  background: var(--color-success-banner);
+  border-color: var(--color-success-disabled);
+  color: var(--color-success-text-regular);
 }
 
 .neutral {
-  background: #eef0f3;
-  border-color: #dadfe6;
-  color: #5a6472;
+  background: var(--color-gray4-regular);
+  border-color: var(--color-gray3-regular);
+  color: var(--color-gray1-regular);
 }
 
 .warning {
-  background: #fdf3e2;
-  border-color: #f3dcb0;
-  color: #8a5a00;
+  background: var(--color-warning-banner);
+  border-color: var(--color-warning-disabled);
+  color: var(--tag-high-text);
 }
 
 .danger {
-  background: #fdeceb;
-  border-color: #f4c7c3;
-  color: #b3261e;
+  background: var(--color-error-banner);
+  border-color: var(--color-error-disabled);
+  color: var(--color-error-text-regular);
 }
 
 .info {
-  background: #eaf2fc;
-  border-color: #c2dbf7;
-  color: #1f5cae;
+  background: var(--color-info-banner);
+  border-color: var(--color-info-disabled);
+  color: var(--tag-moderate-text);
 }

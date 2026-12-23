@@ -33,6 +33,6 @@
   overflow: hidden;
   color: inherit;
   background: var(--color-gray5-regular);
-  box-shadow: -6px 4px 5px 0 rgba(0, 0, 0, 0.1);
+  box-shadow: -6px 4px 5px 0 color-mix(in srgb, var(--color-black) 10%, transparent);
   transition: left 0.2s ease-in-out;
 }

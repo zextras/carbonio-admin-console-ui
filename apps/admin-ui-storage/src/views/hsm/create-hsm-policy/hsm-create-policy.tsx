@@ -27,7 +27,7 @@ export function HSMcreatePolicy() {
       mainAlignment="flex-start"
       crossAlignment="flex-start"
       height="calc(100vh - 300px)"
-      background="white"
+      background="gray6"
       style={{ overflow: 'auto' }}
       padding={{ all: 'large' }}
     >
@@ -40,7 +40,7 @@ export function HSMcreatePolicy() {
       </ListRow>
       <ListRow>
         <Padding left="large">
-          <ds-text as="span" size="small" weight="regular" color="secondry">
+          <ds-text as="span" size="small" weight="regular" color="secondary">
             {t('hsm.parameters', 'Parameters')}
           </ds-text>
         </Padding>

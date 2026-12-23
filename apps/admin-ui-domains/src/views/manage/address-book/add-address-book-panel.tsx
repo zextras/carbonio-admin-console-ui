@@ -226,7 +226,7 @@ export const AddAddressBookPanel = ({
       <Container
         mainAlignment="flex-start"
         crossAlignment="flex-start"
-        background="white"
+        background="gray6"
         height="calc(100vh - 8rem)"
         style={{ overflow: 'auto' }}
         padding={{ all: 'large' }}

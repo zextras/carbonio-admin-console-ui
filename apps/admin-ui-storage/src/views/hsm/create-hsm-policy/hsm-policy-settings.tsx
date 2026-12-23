@@ -34,9 +34,13 @@ export function HSMpolicySettings() {
   const [t] = useTranslation();
   const context = useContext(HSMContext);
   const { form, allVolumes } = context;
-  const [isMessageEnable, setIsMessageEnable] = useState<boolean>(form.state.values.isMessageEnabled);
+  const [isMessageEnable, setIsMessageEnable] = useState<boolean>(
+    form.state.values.isMessageEnabled,
+  );
   const [isEventEnable, setIsEventEnable] = useState<boolean>(form.state.values.isEventEnabled);
-  const [isContactEnable, setIsContactEnable] = useState<boolean>(form.state.values.isContactEnabled);
+  const [isContactEnable, setIsContactEnable] = useState<boolean>(
+    form.state.values.isContactEnabled,
+  );
   const [isDocument, setIsDocument] = useState<boolean>(form.state.values.isDocumentEnabled);
   const all = isDocument && isContactEnable && isMessageEnable && isEventEnable;
   const [value, setValue] = useState<string>();
@@ -127,10 +131,14 @@ export function HSMpolicySettings() {
   );
 
   const [selectedDestinationVolume, setSelectedDestinationVolume] = useState<Array<string>>(
-    form.state.values.destinationVolume.map((item) => String(item?.id)).filter((id) => id !== 'undefined'),
+    form.state.values.destinationVolume
+      .map((item) => String(item?.id))
+      .filter((id) => id !== 'undefined'),
   );
   const [selectedSourceVolume, setSelectedSourceVolume] = useState<Array<string>>(
-    form.state.values.sourceVolume.map((item) => String(item?.id)).filter((id) => id !== 'undefined'),
+    form.state.values.sourceVolume
+      .map((item) => String(item?.id))
+      .filter((id) => id !== 'undefined'),
   );
   const createSnackbar = useSnackbar();
 
@@ -211,7 +219,7 @@ export function HSMpolicySettings() {
               size="small"
               weight="light"
               key={item?.id}
-              color={item?.isCurrent ? 'gray0' : '#D74942'}
+              color={item?.isCurrent ? 'gray0' : 'error'}
             >
               {item?.isCurrent ? t('hsm.yes', 'Yes') : t('hsm.no', 'No')}
             </ds-text>,
@@ -241,7 +249,9 @@ export function HSMpolicySettings() {
     setSelectedScale(it);
   };
 
-  const [policyCriteria, setPolicyCriteria] = useState<Array<PolicyCriteriaItem>>(form.state.values.policyCriteria);
+  const [policyCriteria, setPolicyCriteria] = useState<Array<PolicyCriteriaItem>>(
+    form.state.values.policyCriteria,
+  );
 
   const onAdd = () => {
     const newCriteria = [
@@ -308,12 +318,12 @@ export function HSMpolicySettings() {
       mainAlignment="flex-start"
       crossAlignment="flex-start"
       height="calc(100vh - 12.5rem)"
-      background="white"
+      background="gray6"
       style={{ overflow: 'auto', padding: '1rem' }}
     >
       <ListRow>
         <Container padding={{ bottom: 'extralarge' }}>
-          <LabeledValue label={t('hsm.server', 'Server')}  value={server} />
+          <LabeledValue label={t('hsm.server', 'Server')} value={server} />
         </Container>
       </ListRow>
       <ListRow>
@@ -345,7 +355,10 @@ export function HSMpolicySettings() {
               const newValue = !isMessageEnable;
               setIsMessageEnable(newValue);
               form.setFieldValue('isMessageEnabled', newValue);
-              form.setFieldValue('isAllEnabled', newValue && isContactEnable && isEventEnable && isDocument);
+              form.setFieldValue(
+                'isAllEnabled',
+                newValue && isContactEnable && isEventEnable && isDocument,
+              );
             }}
           />
         </Container>
@@ -359,7 +372,10 @@ export function HSMpolicySettings() {
               const newValue = !isDocument;
               setIsDocument(newValue);
               form.setFieldValue('isDocumentEnabled', newValue);
-              form.setFieldValue('isAllEnabled', isMessageEnable && isContactEnable && isEventEnable && newValue);
+              form.setFieldValue(
+                'isAllEnabled',
+                isMessageEnable && isContactEnable && isEventEnable && newValue,
+              );
             }}
           />
         </Container>
@@ -373,7 +389,10 @@ export function HSMpolicySettings() {
               const newValue = !isEventEnable;
               setIsEventEnable(newValue);
               form.setFieldValue('isEventEnabled', newValue);
-              form.setFieldValue('isAllEnabled', isMessageEnable && isContactEnable && newValue && isDocument);
+              form.setFieldValue(
+                'isAllEnabled',
+                isMessageEnable && isContactEnable && newValue && isDocument,
+              );
             }}
           />
         </Container>
@@ -387,7 +406,10 @@ export function HSMpolicySettings() {
               const newValue = !isContactEnable;
               setIsContactEnable(newValue);
               form.setFieldValue('isContactEnabled', newValue);
-              form.setFieldValue('isAllEnabled', isMessageEnable && newValue && isEventEnable && isDocument);
+              form.setFieldValue(
+                'isAllEnabled',
+                isMessageEnable && newValue && isEventEnable && isDocument,
+              );
             }}
           />
         </Container>
@@ -503,7 +525,7 @@ export function HSMpolicySettings() {
             crossAlignment="center"
             style={{ textAlign: 'center' }}
           >
-            <ds-text as="p" weight="light" color="#828282" size="large" overflow="break-word">
+            <ds-text as="p" weight="light" color="secondary" size="large" overflow="break-word">
               {t('label.this_list_is_empty', 'This list is empty.')}
             </ds-text>
           </Row>
@@ -514,7 +536,7 @@ export function HSMpolicySettings() {
             padding={{ top: 'small' }}
             width="53%"
           >
-            <ds-text as="p" weight="light" color="#828282" size="large" overflow="break-word">
+            <ds-text as="p" weight="light" color="secondary" size="large" overflow="break-word">
               <Trans
                 i18nKey="label.do_you_need_more_information"
                 defaults="Do you need more information?"
@@ -528,7 +550,7 @@ export function HSMpolicySettings() {
             padding={{ top: 'small', bottom: 'small' }}
             width="53%"
           >
-            <ds-text as="span" weight="light" color="primary">
+            <ds-text as="span" weight="light" color="primary-text">
               {t('label.click_here', 'Click here')}
             </ds-text>
           </Row>
@@ -538,7 +560,7 @@ export function HSMpolicySettings() {
         <ds-divider></ds-divider>
       </Container>
 
-      <Container mainAlignment="flex-start" crossAlignment="flex-start" background="white">
+      <Container mainAlignment="flex-start" crossAlignment="flex-start" background="gray6">
         <ListRow>
           <Padding bottom="large">
             <ds-text as="h3" size="medium" weight="bold" color="gray0">
@@ -639,9 +661,7 @@ export function HSMpolicySettings() {
                 multiSelect
                 selectedRows={selectedDestinationVolume}
                 onSelectionChange={(selected: Array<string | number>): void => {
-                  const available = selectedSourceVolume.filter((item) =>
-                    selected?.includes(item),
-                  );
+                  const available = selectedSourceVolume.filter((item) => selected?.includes(item));
                   if (available.length > 0) {
                     createSnackbar({
                       severity: 'error',

@@ -6,119 +6,164 @@
 
 /*  this file defines CSS variables that map to the colors defined in Theme.palette */
 
+/*
+ * Dark mode: scheme-dependent colour tokens are light-dark(<light>, <dark>); tokens that look
+ * the same in both schemes (accent fills, the ink on them) keep a single value. Dark halves are
+ * derived from the light values by dark-palette.ts: after changing a light value, run
+ * `pnpm exec tsx scripts/dark-mode/derive-dark.ts --write`. tests/theme-tokens.test.ts checks it.
+ * The scheme follows the OS unless <meta name="color-scheme"> pins "light" or "dark".
+ * Do NOT register these tokens with @property: light-dark() must stay live for descendants.
+ */
+
 :root {
+  color-scheme: light dark;
+  accent-color: var(--color-primary-regular);
+  /* CanvasText keeps today's light default; dark text uses the token */
+  color: light-dark(CanvasText, var(--color-text-regular));
+
+  &:has(> head > meta[name='color-scheme'][content='dark']) {
+    color-scheme: dark;
+  }
+
+  &:has(> head > meta[name='color-scheme'][content='light']) {
+    color-scheme: light;
+  }
+
   /* Primary palette - matches Theme.palette.primary */
   --color-primary-regular: #2b73d2;
   --color-primary-hover: #225ca8;
   --color-primary-active: #1e5092;
   --color-primary-focus: #225ca8;
-  --color-primary-disabled: #aac8ee;
-  --color-primary-highlight: #d5e3f6;
+  --color-primary-disabled: light-dark(#aac8ee, #244269);
+  --color-primary-highlight: light-dark(#d5e3f6, #223146);
 
   /* Secondary palette - matches Theme.palette.secondary */
-  --color-secondary-regular: #828282;
-  --color-secondary-hover: #696969;
-  --color-secondary-active: #5c5c5c;
-  --color-secondary-focus: #696969;
-  --color-secondary-disabled: #cccccc;
+  --color-secondary-regular: light-dark(#828282, #898989);
+  --color-secondary-hover: light-dark(#696969, #a5a5a5);
+  --color-secondary-active: light-dark(#5c5c5c, #b4b4b4);
+  --color-secondary-focus: light-dark(#696969, #a5a5a5);
+  --color-secondary-disabled: light-dark(#cccccc, #434343);
 
   /* Header palette - matches Theme.palette.header */
-  --color-header-regular: #cfd5dc;
-  --color-header-hover: #b1bbc6;
-  --color-header-active: #a3aebc;
-  --color-header-focus: #b1bbc6;
-  --color-header-disabled: #cfd5dc;
+  --color-header-regular: light-dark(#cfd5dc, #383c42);
+  --color-header-hover: light-dark(#b1bbc6, #4b545e);
+  --color-header-active: light-dark(#a3aebc, #56606d);
+  --color-header-focus: light-dark(#b1bbc6, #4b545e);
+  --color-header-disabled: light-dark(#cfd5dc, #383c42);
 
   /* Gray scale - matches Theme.palette.gray0-6 */
-  --color-gray0-regular: #414141;
-  --color-gray0-hover: #282828;
-  --color-gray0-active: #1b1b1b;
-  --color-gray0-focus: #282828;
-  --color-gray0-disabled: #cccccc;
+  --color-gray0-regular: light-dark(#414141, #d5d5d5);
+  --color-gray0-hover: light-dark(#282828, #f7f7f7);
+  --color-gray0-active: light-dark(#1b1b1b, #ffffff);
+  --color-gray0-focus: light-dark(#282828, #f7f7f7);
+  --color-gray0-disabled: light-dark(#cccccc, #434343);
 
-  --color-gray1-regular: #5c5c5c;
-  --color-gray1-hover: #696969;
-  --color-gray1-active: #5c5c5c;
-  --color-gray1-focus: #696969;
-  --color-gray1-disabled: #cccccc;
+  --color-gray1-regular: light-dark(#5c5c5c, #b4b4b4);
+  --color-gray1-hover: light-dark(#696969, #a5a5a5);
+  --color-gray1-active: light-dark(#5c5c5c, #b4b4b4);
+  --color-gray1-focus: light-dark(#696969, #a5a5a5);
+  --color-gray1-disabled: light-dark(#cccccc, #434343);
 
-  --color-gray2-regular: #cfd5dc;
-  --color-gray2-hover: #b1bbc6;
-  --color-gray2-active: #a3aebc;
-  --color-gray2-focus: #b1bbc6;
-  --color-gray2-disabled: #cfd5dc;
+  --color-gray2-regular: light-dark(#cfd5dc, #383c42);
+  --color-gray2-hover: light-dark(#b1bbc6, #4b545e);
+  --color-gray2-active: light-dark(#a3aebc, #56606d);
+  --color-gray2-focus: light-dark(#b1bbc6, #4b545e);
+  --color-gray2-disabled: light-dark(#cfd5dc, #383c42);
 
-  --color-gray3-regular: #e6e9ed;
-  --color-gray3-hover: #c8cfd8;
-  --color-gray3-active: #bac2cd;
-  --color-gray3-focus: #c8cfd8;
-  --color-gray3-disabled: #e6e9ed;
+  --color-gray3-regular: light-dark(#e6e9ed, #292c2f);
+  --color-gray3-hover: light-dark(#c8cfd8, #3c4249);
+  --color-gray3-active: light-dark(#bac2cd, #464d56);
+  --color-gray3-focus: light-dark(#c8cfd8, #3c4249);
+  --color-gray3-disabled: light-dark(#e6e9ed, #292c2f);
 
-  --color-gray4-regular: #eeeff3;
-  --color-gray4-hover: #d0d3de;
-  --color-gray4-active: #c1c5d3;
-  --color-gray4-focus: #d0d3de;
-  --color-gray4-disabled: #eeeff3;
+  --color-gray4-regular: light-dark(#eeeff3, #252629);
+  --color-gray4-hover: light-dark(#d0d3de, #3a3c45);
+  --color-gray4-active: light-dark(#c1c5d3, #454854);
+  --color-gray4-focus: light-dark(#d0d3de, #3a3c45);
+  --color-gray4-disabled: light-dark(#eeeff3, #252629);
 
-  --color-gray5-regular: #f5f6f8;
-  --color-gray5-hover: #d7dbe3;
-  --color-gray5-active: #c8ced9;
-  --color-gray5-focus: #d7dbe3;
-  --color-gray5-disabled: #f5f6f8;
+  --color-gray5-regular: light-dark(#f5f6f8, #1b1b1b);
+  --color-gray5-hover: light-dark(#d7dbe3, #2d2d2d);
+  --color-gray5-active: light-dark(#c8ced9, #383838);
+  --color-gray5-focus: light-dark(#d7dbe3, #2d2d2d);
+  --color-gray5-disabled: light-dark(#f5f6f8, #1b1b1b);
 
-  --color-gray6-regular: #ffffff;
-  --color-gray6-hover: #e6e6e6;
-  --color-gray6-active: #d9d9d9;
-  --color-gray6-focus: #e6e6e6;
-  --color-gray6-disabled: #ffffff;
+  --color-gray6-regular: light-dark(#ffffff, #202123);
+  --color-gray6-hover: light-dark(#e6e6e6, #33373d);
+  --color-gray6-active: light-dark(#d9d9d9, #3d424b);
+  --color-gray6-focus: light-dark(#e6e6e6, #33373d);
+  --color-gray6-disabled: light-dark(#ffffff, #202123);
 
   /* Semantic colors - matches Theme.palette */
   --color-warning-regular: #ffc107;
   --color-warning-hover: #d39e00;
   --color-warning-active: #ba8b00;
   --color-warning-focus: #d39e00;
-  --color-warning-disabled: #ffe699;
+  --color-warning-disabled: light-dark(#ffe699, #7c6317);
 
   --color-error-regular: #d74942;
   --color-error-hover: #be3028;
   --color-error-active: #a92a24;
   --color-error-focus: #be3028;
-  --color-error-disabled: #edaeab;
+  --color-error-disabled: light-dark(#edaeab, #713331);
 
   --color-success-regular: #8bc34a;
   --color-success-hover: #71a436;
   --color-success-active: #639030;
   --color-success-focus: #71a436;
-  --color-success-disabled: #cee6b2;
+  --color-success-disabled: light-dark(#cee6b2, #4d6634);
 
   --color-info-regular: #2196d3;
   --color-info-hover: #1a75a7;
   --color-info-active: #176691;
   --color-info-focus: #1a75a7;
-  --color-info-disabled: #a7d7f1;
+  --color-info-disabled: light-dark(#a7d7f1, #204f68);
 
   /* Text - matches Theme.palette.text */
-  --color-text-regular: #333333;
-  --color-text-hover: #1a1a1a;
-  --color-text-active: #0d0d0d;
-  --color-text-focus: #1a1a1a;
-  --color-text-disabled: #cccccc;
+  --color-text-regular: light-dark(#333333, #e8e8e8);
+  --color-text-hover: light-dark(#1a1a1a, #ffffff);
+  --color-text-active: light-dark(#0d0d0d, #ffffff);
+  --color-text-focus: light-dark(#1a1a1a, #ffffff);
+  --color-text-disabled: light-dark(#cccccc, #434343);
+
+  /* Foregrounds on coloured surfaces: distinct from gray6, which turns dark in dark mode */
+  /* text and icons on primary/brand fills */
+  --color-on-accent-regular: #ffffff;
+  --color-on-accent-hover: #e6e6e6;
+  --color-on-accent-active: #d9d9d9;
+  --color-on-accent-focus: #e6e6e6;
+  --color-on-accent-disabled: #ffffff;
+  /* text and icons on error/warning/success/info fills */
+  --color-on-status-regular: #ffffff;
+  --color-on-status-hover: #e6e6e6;
+  --color-on-status-active: #d9d9d9;
+  --color-on-status-focus: #e6e6e6;
+  --color-on-status-disabled: #ffffff;
+  /* primary used as text (links, ghost/outlined buttons): brand blue is 3.4:1 on dark surface */
+  --color-primary-text-regular: light-dark(#2b73d2, #5098fa);
+  --color-primary-text-hover: light-dark(#225ca8, #77b4ff);
+  --color-primary-text-active: light-dark(#1e5092, #8cc2ff);
+  --color-primary-text-focus: light-dark(#225ca8, #77b4ff);
+  --color-primary-text-disabled: light-dark(#aac8ee, #344e6e);
+  /* success/error used as text on their banner tints (status badges) */
+  --color-success-text-regular: light-dark(#1f7a34, #66bb72);
+  --color-error-text-regular: light-dark(#b3261e, #fc6c5c);
 
   /* Black & White - matches Theme.palette.black/white */
   --color-black: #000000;
   --color-white: #ffffff;
 
   /* Banner colors - matches Theme.palette */
-  --color-success-banner: #e0f9c3;
-  --color-warning-banner: #fff7de;
-  --color-info-banner: #d3ebf8;
-  --color-error-banner: #f6d6d5;
+  --color-success-banner: light-dark(#e0f9c3, #234629);
+  --color-warning-banner: light-dark(#fff7de, #4d3a0f);
+  --color-info-banner: light-dark(#d3ebf8, #203845);
+  --color-error-banner: light-dark(#f6d6d5, #492a2a);
 
   /* Transparent - matches Theme.palette.transparent */
   --color-transparent: rgba(0, 0, 0, 0);
-  --color-transparent-hover: rgba(0, 0, 0, 0.05);
-  --color-transparent-active: rgba(0, 0, 0, 0.1);
-  --color-transparent-focus: rgba(0, 0, 0, 0.05);
+  --color-transparent-hover: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.05));
+  --color-transparent-active: light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.1));
+  --color-transparent-focus: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.05));
   --color-transparent-disabled: rgba(0, 0, 0, 0);
 
   /* Current color - matches Theme.palette.currentColor */
@@ -164,11 +209,11 @@
   --font-weight-bold: 700;
 
   /* Highlight palette - calculated from primary colors */
-  --color-highlight-regular: #d5e3f6;
-  --color-highlight-hover: #abc6ed;
-  --color-highlight-active: #96b8e9;
-  --color-highlight-focus: #abc6ed;
-  --color-highlight-disabled: #d5e3f6;
+  --color-highlight-regular: light-dark(#d5e3f6, #223146);
+  --color-highlight-hover: light-dark(#abc6ed, #244269);
+  --color-highlight-active: light-dark(#96b8e9, #254a7a);
+  --color-highlight-focus: light-dark(#abc6ed, #244269);
+  --color-highlight-disabled: light-dark(#d5e3f6, #223146);
 
   /* Avatar colors - matches Theme.avatarColors */
   --color-avatar-1: #ef9a9a;
@@ -223,23 +268,29 @@
   --color-avatar-50: #0288d1;
 
   /* Shadows - matches Theme.shadows */
-  --shadow-regular: 0 0 0.25rem 0 rgba(166, 166, 166, 0.5);
+  /* Dark shadows are black at the light alpha: a grey shadow would glow on a dark surface */
+  --shadow-regular: 0 0 0.25rem 0 light-dark(rgba(166, 166, 166, 0.5), rgba(0, 0, 0, 0.5));
   --shadow-snackbar: -2px 2px 5px 0 rgba(0, 0, 0, 0.25);
 
   /* not yet defined in Theme.palette, but added here for completeness */
-  --tag-low-text: #3c4042;
-  --tag-low-bg: #f4f4f4;
-  --tag-moderate-text: #116fa1;
-  --tag-moderate-bg: #def3ff;
-  --tag-high-text: #995f1f;
-  --tag-high-bg: #fffaf5;
-  --tag-over-bg: #fff2f1;
-  --trial-box-color: #c97f00;
-  --trial-box-bg: #fff7ed;
-  --trial-box-text: #bd6400;
+  --tag-low-text: light-dark(#3c4042, #d3d8db);
+  --tag-low-bg: light-dark(#f4f4f4, #232323);
+  --tag-moderate-text: light-dark(#116fa1, #53a5da);
+  --tag-moderate-bg: light-dark(#def3ff, #1e2a31);
+  --tag-high-text: light-dark(#995f1f, #d89a5d);
+  --tag-high-bg: light-dark(#fffaf5, #242323);
+  --tag-over-bg: light-dark(#fff2f1, #2d2425);
+  --trial-box-color: light-dark(#c97f00, #c97f00);
+  --trial-box-bg: light-dark(#fff7ed, #2b2721);
+  --trial-box-text: light-dark(#bd6400, #d17725);
 
   /* Breadcrumb bar border - not yet defined in Theme.palette */
-  --breadcrumb-bar-border: #e2e6ec;
+  --breadcrumb-bar-border: light-dark(#e2e6ec, #2b2e32);
+
+  /* Quota bar series (categorical; same hue in both schemes) */
+  --quota-mailbox: #10789f;
+  --quota-chats: #fd830b;
+  --quota-files: #2eaf96;
 
   /* Breakpoints */
   --breakpoint-lg: 992px;

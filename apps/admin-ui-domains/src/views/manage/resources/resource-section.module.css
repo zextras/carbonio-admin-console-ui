@@ -24,7 +24,7 @@
   height: calc(100vh - 300px);
   border-radius: var(--border-radius);
   padding: 16px;
-  background: var(--color-white);
+  background: var(--color-gray6-regular);
   overflow: auto;
 }
 

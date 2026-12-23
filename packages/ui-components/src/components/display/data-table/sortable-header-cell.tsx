@@ -23,14 +23,14 @@ function SortIcon({ sorted }: SortIconProps) {
   if (sorted === 'asc') {
     return (
       <span className={styles.sortIcon} aria-hidden="true">
-        <ds-icon icon="ChevronSortUpOutline" size="large" color="primary"></ds-icon>
+        <ds-icon icon="ChevronSortUpOutline" size="large" color="primary-text"></ds-icon>
       </span>
     );
   }
   if (sorted === 'desc') {
     return (
       <span className={styles.sortIcon} aria-hidden="true">
-        <ds-icon icon="ChevronSortDownOutline" size="large" color="primary"></ds-icon>
+        <ds-icon icon="ChevronSortDownOutline" size="large" color="primary-text"></ds-icon>
       </span>
     );
   }

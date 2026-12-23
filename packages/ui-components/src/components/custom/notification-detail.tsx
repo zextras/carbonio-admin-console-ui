@@ -91,7 +91,7 @@ const NotificationDetail: FC<NotificationDetailProps> = ({
         mainAlignment="flex-start"
         crossAlignment="center"
         orientation="horizontal"
-        background="white"
+        background="gray6"
         width="fill"
         height="4.15rem"
       >

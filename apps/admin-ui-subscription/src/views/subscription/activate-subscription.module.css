@@ -11,7 +11,7 @@
   height: auto;
   background: var(--color-gray6-regular);
   padding: 1.5rem;
-  box-shadow: 1px 1px 8px 0 rgba(0, 0, 0, 0.1);
+  box-shadow: 1px 1px 8px 0 color-mix(in srgb, var(--color-black) 10%, transparent);
 }
 
 .header {
