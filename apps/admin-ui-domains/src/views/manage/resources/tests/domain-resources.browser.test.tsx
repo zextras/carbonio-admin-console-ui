@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { domainByIdKey } from '@zextras/ui-shared';
+import { domainByIdKey, useContextBridge } from '@zextras/ui-shared';
 import {
   createBrowserSoapAPIInterceptor,
   getQueryClient,
@@ -26,7 +26,7 @@ const DOMAIN_NAME = 'example.com';
 const SYSTEM_EXCLUSION = '(!(zimbraIsSystemAccount=TRUE))';
 const SEARCH_LABEL = "I'm looking for this resource…";
 
-function setupBrowserTest(ui: ReactElement): Promise<RenderResult> {
+function setupBrowserTest(ui: ReactElement, subPath = ''): Promise<RenderResult> {
   const queryClient = getQueryClient();
   queryClient.setQueryData(domainByIdKey(DOMAIN_ID, 1), {
     id: DOMAIN_ID,
@@ -36,7 +36,7 @@ function setupBrowserTest(ui: ReactElement): Promise<RenderResult> {
   return _setupBrowserTest(ui, {
     queryClient,
     withDomainIdRoute: true,
-    initialRouterEntry: `/${DOMAIN_ID}`,
+    initialRouterEntry: `/${DOMAIN_ID}${subPath}`,
   });
 }
 
@@ -471,6 +471,70 @@ describe('DomainResources (browser)', () => {
       await page.getByText('Conference Room A').click();
 
       await expectResourceEditorOpen();
+    });
+  });
+
+  describe('Editor in the content panel', () => {
+    const LIST_PATH = `/${DOMAIN_ID}/resources`;
+
+    function currentPath(): string | undefined {
+      return useContextBridge.getState().functions.getHistory?.()?.location?.pathname;
+    }
+
+    const editorHeading = () => page.getByRole('heading', { name: 'room1@example.com' });
+    const resourcesTable = () => page.getByRole('table', { name: 'Resources' });
+
+    it('opens the editor in place of the list and changes the URL', async () => {
+      interceptSearchDirectory();
+      interceptGetResourceAccount();
+      await setupBrowserTest(<DomainResources />, '/resources');
+
+      await page.getByText('Conference Room A').click();
+
+      await expectResourceEditorOpen();
+      await expect.poll(currentPath).toBe(`${LIST_PATH}/edit/res-1`);
+      await expect.element(resourcesTable()).not.toBeInTheDocument();
+      expect(page.getByRole('dialog').elements()).toHaveLength(0);
+    });
+
+    it('shows the list again with its search kept after closing the editor', async () => {
+      interceptSearchDirectory();
+      interceptGetResourceAccount();
+      await setupBrowserTest(<DomainResources />, '/resources');
+      await userEvent.fill(page.getByLabelText(SEARCH_LABEL), 'room');
+
+      await page.getByText('Conference Room A').click();
+      await expectResourceEditorOpen();
+      await page.getByRole('button', { name: 'Close' }).click();
+
+      await expect.element(resourcesTable()).toBeVisible();
+      await expect.element(page.getByLabelText(SEARCH_LABEL)).toHaveValue('room');
+      await expect.poll(currentPath).toBe(LIST_PATH);
+      expect(editorHeading().elements()).toHaveLength(0);
+    });
+
+    it('closes the editor on browser Back', async () => {
+      interceptSearchDirectory();
+      interceptGetResourceAccount();
+      await setupBrowserTest(<DomainResources />, '/resources');
+
+      await page.getByText('Conference Room A').click();
+      await expectResourceEditorOpen();
+      useContextBridge.getState().functions.getHistory?.()?.goBack();
+
+      await expect.element(resourcesTable()).toBeVisible();
+      await expect.poll(currentPath).toBe(LIST_PATH);
+      expect(editorHeading().elements()).toHaveLength(0);
+    });
+
+    it('opens the resource editor from a direct link', async () => {
+      interceptSearchDirectory();
+      interceptGetResourceAccount();
+      await setupBrowserTest(<DomainResources />, '/resources/edit/res-1');
+
+      await expectResourceEditorOpen();
+      await expect.element(editorHeading()).toBeVisible();
+      await expect.element(resourcesTable()).not.toBeInTheDocument();
     });
   });
 
