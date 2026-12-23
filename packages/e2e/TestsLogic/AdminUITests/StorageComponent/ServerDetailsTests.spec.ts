@@ -29,6 +29,7 @@ test.describe('Admin. Server Details tests. @AdminTests @shallow', () => {
     const volumes = dataVolumes(adminPage);
     await expect(volumes.primaryVolumesTable, 'Primary volumes table should be visible').toBeVisible();
     await expect(volumes.secondaryVolumesTable, 'Secondary volumes table should be visible').toBeVisible();
+    await expect(volumes.indexerVolumesTable, 'Indexer volumes table should be visible').toBeVisible();
   });
 
   test('ATC03-01-03. Verify "Data Volumes" header title should be visible', async ({adminPage}) => {
@@ -178,5 +179,79 @@ test.describe('Admin. Server Details tests. @AdminTests @shallow', () => {
     await modal.createTab.click();
     await expect(modal.definitionContainer, 'Definition container should be visible').toBeVisible();
     await expect(modal.configurationContainer, 'Configuration container should be visible').toBeVisible();
+  });
+
+  test('ATC03-01-22. Verify volume table columns. Primary and Secondary include Compression, Indexer does not, and no table shows ID', async ({
+    adminPage,
+  }) => {
+    await storageSideMenu(adminPage).dataVolumesItem.click();
+    const volumes = dataVolumes(adminPage);
+    const sharedColumns = ['Name', 'Storage Type', 'Path', 'Current'];
+
+    for (const column of sharedColumns) {
+      await expect(
+        volumes.columnHeader(volumes.primaryVolumesTable, column),
+        `Primary should show the ${column} column`,
+      ).toBeVisible();
+      await expect(
+        volumes.columnHeader(volumes.secondaryVolumesTable, column),
+        `Secondary should show the ${column} column`,
+      ).toBeVisible();
+      await expect(
+        volumes.columnHeader(volumes.indexerVolumesTable, column),
+        `Indexer should show the ${column} column`,
+      ).toBeVisible();
+    }
+
+    await expect(
+      volumes.columnHeader(volumes.primaryVolumesTable, 'Compression'),
+      'Primary should show the Compression column',
+    ).toBeVisible();
+    await expect(
+      volumes.columnHeader(volumes.secondaryVolumesTable, 'Compression'),
+      'Secondary should show the Compression column',
+    ).toBeVisible();
+    await expect(
+      volumes.columnHeader(volumes.indexerVolumesTable, 'Compression'),
+      'Indexer should not show the Compression column',
+    ).toHaveCount(0);
+
+    await expect(
+      volumes.columnHeader(volumes.primaryVolumesTable, 'ID'),
+      'Primary should not show the ID column',
+    ).toHaveCount(0);
+    await expect(
+      volumes.columnHeader(volumes.secondaryVolumesTable, 'ID'),
+      'Secondary should not show the ID column',
+    ).toHaveCount(0);
+    await expect(
+      volumes.columnHeader(volumes.indexerVolumesTable, 'ID'),
+      'Indexer should not show the ID column',
+    ).toHaveCount(0);
+  });
+
+  test('ATC03-01-23. Verify each volume table result line matches its row count', async ({adminPage}) => {
+    await storageSideMenu(adminPage).dataVolumesItem.click();
+    const volumes = dataVolumes(adminPage);
+    const tables = [
+      {name: 'Primary', table: volumes.primaryVolumesTable, section: volumes.primarySection},
+      {name: 'Secondary', table: volumes.secondaryVolumesTable, section: volumes.secondarySection},
+      {name: 'Indexer', table: volumes.indexerVolumesTable, section: volumes.indexerSection},
+    ];
+
+    for (const {name, table, section} of tables) {
+      await expect(table, `${name} volumes table should be visible`).toBeVisible();
+      // The footer stays hidden while the table is loading, so wait for the count before reading rows.
+      await expect(
+        section.getByText(/^\d+ results?$/),
+        `${name} should show a result count`,
+      ).toBeVisible();
+      const rowCount = await volumes.volumeRows(table).count();
+      const resultLabel = volumes.resultCountLabel(rowCount);
+      await expect(
+        section.getByText(resultLabel, {exact: true}),
+        `${name} should show ${resultLabel}`,
+      ).toBeVisible();
+    }
   });
 });

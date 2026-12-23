@@ -7,7 +7,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Button, ModalOverlay, useSnackbar } from '@zextras/ui-components';
 import { postSoapFetchRequest, soapFetch, useAllServers, useIsAdvanced } from '@zextras/ui-shared';
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 
@@ -112,16 +112,21 @@ type VolumeSectionProps = {
   readonly onOpen: (volume: Volume) => void;
 };
 
-const VolumeSection = ({ title, ...tableProps }: VolumeSectionProps) => (
-  <section className={styles.section}>
-    <div className={styles.sectionTitle}>
-      <ds-text as="h3">{title}</ds-text>
-    </div>
-    <div className={styles.tableHost}>
-      <VolumeDataTable label={title} {...tableProps} />
-    </div>
-  </section>
-);
+const VolumeSection = ({ title, ...tableProps }: VolumeSectionProps) => {
+  const titleId = useId();
+  return (
+    <section className={styles.section} aria-labelledby={titleId}>
+      <div className={styles.sectionTitle}>
+        <ds-text as="h3" id={titleId}>
+          {title}
+        </ds-text>
+      </div>
+      <div className={styles.tableHost}>
+        <VolumeDataTable label={title} {...tableProps} />
+      </div>
+    </section>
+  );
+};
 
 export function VolumesDetailPanel() {
   const { server = '' } = useParams<{ server: string }>();
