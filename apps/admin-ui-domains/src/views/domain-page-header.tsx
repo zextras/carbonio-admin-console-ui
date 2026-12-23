@@ -35,6 +35,7 @@ import {
   WHITELABEL_SETTINGS,
 } from '../constants';
 import { useAccountDetail } from '../services/use-account-detail';
+import { splitEditRoute } from './edit-account/use-edit-route';
 import { GLOBAL_SECTION_ROUTES } from './global-section-routes';
 
 const DOMAIN_DETAIL_SECTIONS: Array<SectionRoute> = [
@@ -71,24 +72,6 @@ const DOMAIN_DETAIL_SECTIONS: Array<SectionRoute> = [
 ];
 
 const NON_DOMAIN_SEGMENTS = new Set([GLOBAL_ROUTE, CREATE_NEW_DOMAIN_ROUTE_ID]);
-
-type EditRouteParts = {
-  /** The list section path, without the `edit/<accountId>` suffix. */
-  sectionPath: string;
-  /** The account id following the `edit` segment, when the account editor is open. */
-  accountId: string | undefined;
-};
-
-function splitEditRoute(pathname: string): EditRouteParts {
-  const segments = pathname.split('/');
-  const editIndex = segments.indexOf(EDIT_ROUTE);
-  return editIndex === -1
-    ? { sectionPath: pathname, accountId: undefined }
-    : {
-        sectionPath: segments.slice(0, editIndex).join('/'),
-        accountId: segments[editIndex + 1] || undefined,
-      };
-}
 
 /** A label override for a path segment, once both the segment and its label are known. */
 function crumbLabel(
