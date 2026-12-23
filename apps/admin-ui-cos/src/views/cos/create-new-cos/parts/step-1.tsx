@@ -5,6 +5,7 @@
  */
 
 import { ListRow } from '@zextras/ui-components';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { CosNameField } from '../fields/cos-name-field';
@@ -22,6 +23,8 @@ type CreateNewCosStep1Props = {
 
 export const CreateNewCosStep1 = ({ form }: CreateNewCosStep1Props) => {
   const [t] = useTranslation();
+  const editionTitleId = useId();
+  const editionDescriptionId = useId();
 
   const sectionTitle = t('label.general_information', 'General Information');
   const editionSectionTitle = t('label.edition.title', 'Edition');
@@ -52,16 +55,20 @@ export const CreateNewCosStep1 = ({ form }: CreateNewCosStep1Props) => {
               <NotesField form={form} />
             </ListRow>
             <div className={styles.sectionTitle}>
-              <ds-text as="strong" size="small" weight="bold" color="gray0">
+              <ds-text as="strong" size="small" weight="bold" color="gray0" id={editionTitleId}>
                 {editionSectionTitle}
               </ds-text>
-              <ds-text as="span" size="small" color="gray0">
+              <ds-text as="span" size="small" color="gray0" id={editionDescriptionId}>
                 {editionSectionDescription}
               </ds-text>
             </div>
             <ListRow>
               <div className={styles.radioGroup}>
-                <EditionField form={form} />
+                <EditionField
+                  form={form}
+                  labelledBy={editionTitleId}
+                  describedBy={editionDescriptionId}
+                />
               </div>
             </ListRow>
           </div>

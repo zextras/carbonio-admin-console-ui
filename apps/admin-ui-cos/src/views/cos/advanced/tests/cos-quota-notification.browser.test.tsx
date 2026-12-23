@@ -160,6 +160,19 @@ describe('CosQuotaNotification', () => {
         .not.toBeInTheDocument();
     });
 
+    it('groups the two options in a radiogroup named by the section title', async () => {
+      await setupNotificationTest();
+      await waitForSection();
+
+      const group = page.getByRole('radiogroup', { name: 'Quota Notification Email' });
+      await expect
+        .element(group.getByRole('radio', { name: 'Use the Carbonio default text' }))
+        .toBeChecked();
+      await expect
+        .element(group.getByRole('radio', { name: 'Use a custom message for this COS' }))
+        .not.toBeChecked();
+    });
+
     it('shows the custom message of a customized COS', async () => {
       await setupNotificationTest({ config: CUSTOMIZED });
       await waitForSection();
