@@ -17,7 +17,7 @@ import {
   type SelectItem,
   Tooltip,
 } from '@zextras/ui-components';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
 import type { AddressBookEntry, AddressBookFolder } from '../../../../types';
@@ -134,6 +134,7 @@ const InlineExposeForm = ({
     folderId: '',
   });
   const folderMode = useSelector(form.store, (state) => state.values.folderMode);
+  const folderModeTitleId = useId();
   const folderId = useSelector(form.store, (state) => state.values.folderId);
   const selectedFolder = availableFolderItems.find((item) => item.value === folderId);
   const canSubmitAdd =
@@ -161,29 +162,23 @@ const InlineExposeForm = ({
       crossAlignment="flex-start"
       gap="0.75rem"
     >
-      <ds-text as="span" size="small" weight="bold">
+      <ds-text as="span" size="small" weight="bold" id={folderModeTitleId}>
         {t('label.add_address_books', 'Add address books')}
       </ds-text>
-      <RadioGroup
+      <RadioGroup<FolderMode>
+        aria-labelledby={folderModeTitleId}
         value={folderMode}
-        onChange={(value: string | undefined): void => {
-          if (value === 'all' || value === 'specific') {
-            form.setFieldValue('folderMode', value satisfies FolderMode);
-            if (value === 'all') {
-              form.setFieldValue('folderId', '');
-            }
+        onChange={(value): void => {
+          form.setFieldValue('folderMode', value);
+          if (value === 'all') {
+            form.setFieldValue('folderId', '');
           }
         }}
       >
-        <Radio
-          value="all"
-          label={t('label.all_address_books', 'All address books')}
-          iconColor="primary"
-        />
+        <Radio value="all" label={t('label.all_address_books', 'All address books')} />
         <Radio
           value="specific"
           label={t('label.a_specific_address_book', 'A specific address book')}
-          iconColor="primary"
         />
       </RadioGroup>
       {folderMode === 'specific' && (

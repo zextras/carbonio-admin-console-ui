@@ -160,68 +160,64 @@ export const SimplifiedRightsActions = ({ refetchGrants }: SimplifiedRightsActio
 					className={styles.rights}
 					aria-label={t('account_details.rights_to_add', 'Rights to add')}
 				>
-					<Row width="50%" mainAlignment="flex-start" padding={{ top: 'large', bottom: 'large' }}>
-						<ds-text as="h2" size="small" color="gray0" weight="bold">
-							{t('label.read_options', 'Read options')}
-						</ds-text>
-					</Row>
-					<Row width="50%" mainAlignment="flex-start" padding={{ top: 'large', bottom: 'large' }}>
-						<ds-text as="h2" size="small" color="gray0" weight="bold">
-							{t('label.sending_options', 'Send options')}
-						</ds-text>
-					</Row>
-					<Row width="25%" mainAlignment="flex-start">
+					<fieldset className={styles.rightsGroup}>
+						<legend className={styles.rightsLegend}>
+							<ds-text as="h2" size="small" color="gray0" weight="bold">
+								{t('label.read_options', 'Read options')}
+							</ds-text>
+						</legend>
 						<Checkbox
-							iconColor="primary"
-							value={readWriteRightCheck}
-							onClick={(): void => {
-								if (!readWriteRightCheck) {
+							className={styles.right}
+							checked={readWriteRightCheck}
+							onChange={(event): void => {
+								if (event.target.checked) {
 									setReadRightCheck(false);
 								}
-								setReadWriteRightCheck(!readWriteRightCheck);
+								setReadWriteRightCheck(event.target.checked);
 							}}
 							label={t('account_details.read_write', 'Read / Write')}
 						/>
-					</Row>
-					<Row width="25%" mainAlignment="flex-start">
 						<Checkbox
-							iconColor="primary"
-							value={readRightCheck}
-							onClick={(): void => {
-								if (!readRightCheck) {
+							className={styles.right}
+							checked={readRightCheck}
+							onChange={(event): void => {
+								if (event.target.checked) {
 									setReadWriteRightCheck(false);
 								}
-								setReadRightCheck(!readRightCheck);
+								setReadRightCheck(event.target.checked);
 							}}
 							label={t('account_details.read_only', 'Read Only')}
 						/>
-					</Row>
-					<Row width="25%" mainAlignment="flex-start">
+					</fieldset>
+					<fieldset className={styles.rightsGroup}>
+						<legend className={styles.rightsLegend}>
+							<ds-text as="h2" size="small" color="gray0" weight="bold">
+								{t('label.sending_options', 'Send options')}
+							</ds-text>
+						</legend>
 						<Checkbox
-							iconColor="primary"
-							value={sendRightCheck}
-							onClick={(): void => {
-								if (!sendRightCheck) {
+							className={styles.right}
+							checked={sendRightCheck}
+							onChange={(event): void => {
+								if (event.target.checked) {
 									setSendBehalfRightCheck(false);
 								}
-								setSendRightCheck(!sendRightCheck);
+								setSendRightCheck(event.target.checked);
 							}}
 							label={t('account_details.send_check', 'Send')}
 						/>
-					</Row>
-					<Row width="25%" mainAlignment="flex-start">
 						<Checkbox
-							iconColor="primary"
-							value={sendBehalfRightCheck}
-							onClick={(): void => {
-								if (!sendBehalfRightCheck) {
+							className={styles.right}
+							checked={sendBehalfRightCheck}
+							onChange={(event): void => {
+								if (event.target.checked) {
 									setSendRightCheck(false);
 								}
-								setSendBehalfRightCheck(!sendBehalfRightCheck);
+								setSendBehalfRightCheck(event.target.checked);
 							}}
 							label={t('account_details.send_on_behalf_of_check', 'Send on Behalf of')}
 						/>
-					</Row>
+					</fieldset>
 				</fieldset>
 			</Container>
 			<Container mainAlignment="flex-start">
