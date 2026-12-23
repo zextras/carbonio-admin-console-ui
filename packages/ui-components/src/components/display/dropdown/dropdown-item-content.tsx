@@ -15,7 +15,14 @@ export type ItemTextSize = NonNullable<React.ComponentPropsWithRef<'ds-text'>['s
 export type DropdownItemContentProps = {
   icon?: IconName;
   label: string;
+  description?: string;
+  /** Ids the item button points its aria-labelledby / aria-describedby at. */
+  labelId?: string;
+  descriptionId?: string;
+  /** Bold label: the `highlight` selection indicator. */
   selected?: boolean;
+  /** Trailing checkmark: the `checkmark` selection indicator. */
+  checked?: boolean;
   disabled?: boolean;
   itemTextSize: ItemTextSize;
   tooltipLabel?: string;
@@ -24,7 +31,11 @@ export type DropdownItemContentProps = {
 export const DropdownItemContent = ({
   icon,
   label,
+  description,
+  labelId,
+  descriptionId,
   selected,
+  checked,
   disabled,
   itemTextSize,
   tooltipLabel,
@@ -41,15 +52,32 @@ export const DropdownItemContent = ({
           aria-hidden="true"
         ></ds-icon>
       )}
-      <ds-text
-        as="span"
-        size={itemTextSize}
-        weight={selected ? 'bold' : 'regular'}
-        color={disabled ? 'secondary' : 'text'}
-        disabled={disabled}
-      >
-        {label}
-      </ds-text>
+      <span className={styles.itemText}>
+        <ds-text
+          id={labelId}
+          as="span"
+          size={itemTextSize}
+          weight={selected ? 'bold' : 'regular'}
+          color={disabled ? 'secondary' : 'text'}
+          disabled={disabled}
+        >
+          {label}
+        </ds-text>
+        {description && (
+          <ds-text id={descriptionId} as="span" size="small" color="secondary">
+            {description}
+          </ds-text>
+        )}
+      </span>
+      {checked && (
+        <ds-icon
+          className={styles.itemCheck}
+          icon="CheckmarkOutline"
+          size="medium"
+          color="primary"
+          aria-hidden="true"
+        ></ds-icon>
+      )}
     </div>
   </Tooltip>
 );

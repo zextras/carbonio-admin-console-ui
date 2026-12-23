@@ -14,9 +14,7 @@ import {
 } from '@zextras/ui-components';
 import {
   CARBONIO_CE_ADMIN_DOCUMENTATION_URL,
-  type ColorSchemePreference,
   logout,
-  useColorScheme,
   useIsAdvanced,
   useServerVersion,
   useUserAccount,
@@ -29,6 +27,7 @@ import { useTranslation } from 'react-i18next';
 
 import styles from './bar.module.css';
 import { buildDocumentationUrl } from './build-documentation-url';
+import { ColorSchemeMenu } from './color-scheme-menu';
 import { useDocumentationBaseUrl } from './use-documentation-base-url';
 import { useDocumentationContext } from './use-documentation-context';
 import { openLink, useUtilityViews } from './utils';
@@ -55,16 +54,6 @@ const UtilityBarItem = ({ view }: { view: UtilityView }) => {
   }
   return <view.button mode={mode} setMode={setMode} />;
 };
-
-const COLOR_SCHEME_OPTIONS: Array<{
-  value: ColorSchemePreference;
-  labelKey: string;
-  fallback: string;
-}> = [
-  { value: 'system', labelKey: 'label.color_scheme_system', fallback: 'System' },
-  { value: 'light', labelKey: 'label.color_scheme_light', fallback: 'Light' },
-  { value: 'dark', labelKey: 'label.color_scheme_dark', fallback: 'Dark' },
-];
 
 function clipTextAfterWords(text: string): string {
   const words = text?.split('');
@@ -93,20 +82,7 @@ export const ShellUtilityBar = () => {
   const helpTooltipLabel = t('label.documentation_for_module', 'Documentation: {{module}}', {
     module: moduleLabel,
   });
-  const { preference, setPreference } = useColorScheme();
-  const appearanceItems: Array<DropdownItem> = COLOR_SCHEME_OPTIONS.map(
-    ({ value, labelKey, fallback }) => ({
-      id: `color-scheme-${value}`,
-      label: t(labelKey, fallback),
-      selected: preference === value,
-      onClick: (): void => {
-        setPreference(value);
-      },
-    }),
-  );
   const accountItems: Array<DropdownItem> = [
-    ...appearanceItems,
-    { type: 'divider', id: 'appearance-divider' },
     {
       id: 'logout',
       label: t('label.logout', 'Logout'),
@@ -135,11 +111,12 @@ export const ShellUtilityBar = () => {
             <ds-icon icon="QuestionMarkCircleOutline" color="currentColor" size="large" />
           </button>
         </Tooltip>
+        <ColorSchemeMenu />
         <Tooltip label={t('label.account_menu', 'Account menu')} placement="right-end">
           <Dropdown items={accountItems}>
             <button
               type="button"
-              className={clsx(styles.trigger, styles.accountTrigger)}
+              className={clsx(styles.trigger, styles.filledTrigger)}
               onClick={noop}
               aria-label={t('label.account_menu', 'Account menu')}
             >

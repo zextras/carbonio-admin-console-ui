@@ -3,8 +3,8 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { fireEvent, render, screen } from '@testing-library/react';
-import type { ReactNode } from 'react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import type { ReactElement, ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@zextras/ui-components', () => ({
@@ -26,14 +26,16 @@ vi.mock('@zextras/ui-components', () => ({
 			id: string;
 			type?: 'divider';
 			label?: string;
+			description?: string;
 			selected?: boolean;
 			onClick?: () => void;
 		}>;
-		children?: ReactNode;
+		children: ReactElement<{ 'aria-label'?: string }>;
 	}) => (
 		<div>
 			{children}
-			<ul>
+			{/* Mirrors the real Dropdown: the menu is named after its trigger. */}
+			<ul aria-label={children.props['aria-label']}>
 				{items?.map((item) =>
 					item.type === 'divider' ? (
 						<li key={item.id}>
@@ -46,6 +48,7 @@ vi.mock('@zextras/ui-components', () => ({
 								type="button"
 								role={item.selected === undefined ? undefined : 'menuitemradio'}
 								aria-checked={item.selected}
+								aria-description={item.description}
 								onClick={item.onClick}
 							>
 								{item.label}
@@ -135,19 +138,40 @@ describe('ShellUtilityBar', () => {
 
 	const setPreference = vi.fn();
 
-	describe('Appearance', () => {
-		it('lists System, Light and Dark, then a divider, before Logout', () => {
+	describe('Colour scheme', () => {
+		it('shows the current preference on its own header button', () => {
+			vi.mocked(useColorScheme).mockReturnValue({
+				preference: 'light',
+				resolved: 'light',
+				setPreference,
+			});
 			render(<ShellUtilityBar />);
-			const options = screen.getAllByRole('menuitemradio');
+			const trigger = screen.getByRole('button', { name: 'Color scheme: Light' });
+			expect(trigger.textContent).toBe('Light');
+		});
+
+		it('lists System, Light and Dark in the colour-scheme menu', () => {
+			render(<ShellUtilityBar />);
+			const menu = screen.getByRole('list', { name: 'Color scheme: System' });
+			const options = within(menu).getAllByRole('menuitemradio');
 			expect(options.map((option) => option.textContent)).toEqual(['System', 'Light', 'Dark']);
-			const separator = screen.getByRole('separator');
-			const logoutButton = screen.getByRole('button', { name: 'Logout' });
+		});
+
+		it('describes System as following the device setting', () => {
+			render(<ShellUtilityBar />);
 			expect(
-				options[2].compareDocumentPosition(separator) & Node.DOCUMENT_POSITION_FOLLOWING,
-			).toBeTruthy();
-			expect(
-				separator.compareDocumentPosition(logoutButton) & Node.DOCUMENT_POSITION_FOLLOWING,
-			).toBeTruthy();
+				screen.getByRole('menuitemradio', { name: 'System' }).getAttribute('aria-description'),
+			).toBe('Follows your device setting');
+		});
+
+		it('leaves only Logout in the account menu', () => {
+			render(<ShellUtilityBar />);
+			const menu = screen.getByRole('list', { name: 'Account menu' });
+			expect(within(menu).getAllByRole('button').map((item) => item.textContent)).toEqual([
+				'Logout',
+			]);
+			expect(within(menu).queryAllByRole('menuitemradio')).toEqual([]);
+			expect(within(menu).queryByRole('separator')).toBeNull();
 		});
 
 		it('checks the option matching the current preference', () => {

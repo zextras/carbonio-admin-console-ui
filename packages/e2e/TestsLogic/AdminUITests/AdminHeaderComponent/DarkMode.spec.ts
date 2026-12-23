@@ -31,21 +31,23 @@ test.describe('Admin. Dark mode. @AdminTests', () => {
     await expect(adminHeaderMenu(adminPage).banner).toHaveCSS('background-color', DARK_HEADER);
   });
 
-  test('ATC11-02-02. Choosing Light in the Account menu survives a reload. @AdminTests', async ({adminPage}) => {
+  test('ATC11-02-02. Choosing Light in the colour-scheme menu survives a reload. @AdminTests', async ({adminPage}) => {
     const header = adminHeaderMenu(adminPage);
     await storePreference(adminPage, 'dark');
     await expect(header.banner).toHaveCSS('background-color', DARK_HEADER);
 
-    await header.accountMenuButton.click();
-    await header.accountMenuColorScheme('Light').click();
+    await expect(header.colorSchemeButton).toHaveAccessibleName('Color scheme: Dark');
+    await header.colorSchemeButton.click();
+    await header.colorSchemeOption('Light').click();
     await expect(header.banner).toHaveCSS('background-color', LIGHT_HEADER);
+    await expect(header.colorSchemeButton).toHaveAccessibleName('Color scheme: Light');
 
     await adminPage.reload();
     await expect(home(adminPage).title).toBeVisible();
     expect(await rootColorScheme(adminPage)).toBe('light');
     await expect(header.banner).toHaveCSS('background-color', LIGHT_HEADER);
-    await header.accountMenuButton.click();
-    await expect(header.accountMenuColorScheme('Light')).toBeChecked();
+    await header.colorSchemeButton.click();
+    await expect(header.colorSchemeOption('Light')).toBeChecked();
   });
 
   test('ATC11-02-03. The System preference follows a dark operating system. @AdminTests', async ({adminPage}) => {

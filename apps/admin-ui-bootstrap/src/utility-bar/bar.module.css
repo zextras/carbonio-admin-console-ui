@@ -25,7 +25,8 @@
   outline-offset: -0.125rem;
 }
 
-.accountTrigger {
+/* A trigger on a filled pill: the colour-scheme and account menus. */
+.filledTrigger {
   padding: 0.25rem 0.5rem;
   background-color: var(--color-gray2-regular);
 }
