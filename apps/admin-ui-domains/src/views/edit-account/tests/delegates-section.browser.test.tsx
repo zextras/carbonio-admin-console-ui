@@ -204,7 +204,7 @@ describe('EditAccountDelegatesSection advanced table (browser)', () => {
 			.element(page.getByText('Send Mails only (no rights to read folders)'))
 			.toBeVisible();
 		await expect
-			.element(page.getByRole('radio', { name: /send as \(recipients will display/i }))
+			.element(page.getByRole('radio', { name: /^Send as \(/ }))
 			.toBeChecked();
 
 		await page.getByRole('button', { name: 'NEXT' }).click();
@@ -226,7 +226,7 @@ describe('EditAccountDelegatesSection advanced table (browser)', () => {
 		await page.getByText('sender@example.com').click();
 		await page.getByRole('button', { name: 'EDIT' }).click();
 		await page.getByRole('button', { name: 'NEXT' }).click();
-		await page.getByRole('radio', { name: /recipients will see the sender/i }).click();
+		await page.getByRole('radio', { name: /^Send on behalf of \(/ }).click();
 		await page.getByRole('button', { name: 'NEXT' }).click();
 		await page.getByRole('button', { name: 'ADD', exact: true }).click();
 
@@ -249,7 +249,7 @@ describe('EditAccountDelegatesSection advanced table (browser)', () => {
 		await page.getByText('sender@example.com').click();
 		await page.getByRole('button', { name: 'EDIT' }).click();
 		await page.getByRole('button', { name: 'NEXT' }).click();
-		await page.getByRole('radio', { name: /recipients will see the sender/i }).click();
+		await page.getByRole('radio', { name: /^Send on behalf of \(/ }).click();
 		await page.getByRole('button', { name: 'NEXT' }).click();
 		await page.getByRole('button', { name: 'ADD', exact: true }).click();
 
@@ -311,9 +311,9 @@ describe('EditAccountDelegatesSection advanced table (browser)', () => {
 		await page.getByText('What rights will the delegate have?').click();
 		await page.getByText('Send Mails only (no rights to read folders)').click();
 		await expect
-			.element(page.getByRole('radio', { name: /recipients will see the sender/i }))
+			.element(page.getByRole('radio', { name: /^Send on behalf of \(/ }))
 			.toBeVisible();
-		await page.getByRole('radio', { name: /recipients will see the sender/i }).click();
+		await page.getByRole('radio', { name: /^Send on behalf of \(/ }).click();
 
 		await page.getByRole('button', { name: 'NEXT' }).click();
 		await expect
@@ -363,7 +363,7 @@ describe('EditAccountDelegatesSection advanced table (browser)', () => {
 
 		const nextButton = page.getByRole('button', { name: 'NEXT' });
 		await expect.element(nextButton).toBeDisabled();
-		await page.getByRole('radio', { name: /send as \(recipients will display/i }).click();
+		await page.getByRole('radio', { name: /^Send as \(/ }).click();
 		await expect.element(nextButton).toBeEnabled();
 	});
 
@@ -391,7 +391,7 @@ describe('EditAccountDelegatesSection advanced table (browser)', () => {
 		await page.getByText('sender@example.com').click();
 		await page.getByRole('button', { name: 'EDIT' }).click();
 		await page.getByRole('button', { name: 'NEXT' }).click();
-		await page.getByRole('radio', { name: /recipients will see the sender/i }).click();
+		await page.getByRole('radio', { name: /^Send on behalf of \(/ }).click();
 		await page.getByRole('button', { name: 'NEXT' }).click();
 		const addButton = page.getByRole('button', { name: 'ADD', exact: true });
 		await addButton.click();

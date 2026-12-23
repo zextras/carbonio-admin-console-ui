@@ -38,6 +38,17 @@ function setupSection(ui: ReactElement, contextOverrides: Record<string, unknown
 
 const ALL_FOLDERS = 'All Folders ( it includes also folders that will be created later on)';
 
+const DELEGATE = [{ name: 'partner@example.com', type: 'usr' }];
+
+/** Send as hides the delegate; send on behalf of shows both addresses. */
+const SEND_AS_OPTION = 'Send as (recipients will see jane@example.com as the sender)';
+const SEND_ON_BEHALF_OPTION =
+	'Send on behalf of (recipients will see partner@example.com on behalf of jane@example.com)';
+
+/** The sending option radios, found whatever addresses their descriptions hold. */
+const SEND_AS_RADIO = { name: /^Send as \(/ };
+const SEND_ON_BEHALF_RADIO = { name: /^Send on behalf of \(/ };
+
 /** The read-only "Shared folders" field of the wizard. */
 function sharedFolders() {
 	return page.getByRole('group', { name: 'Shared folders' });
@@ -70,13 +81,18 @@ describe('DelegateSetRightsSection (browser)', () => {
 		await selectRights('Send Mails only (no rights to read folders)');
 
 		await expect.element(page.getByText('Sending Options')).toBeVisible();
-		await expect
-			.element(page.getByRole('radio', { name: /send as \(recipients will display/i }))
-			.toBeVisible();
-		await expect
-			.element(page.getByRole('radio', { name: /recipients will see the sender/i }))
-			.toBeVisible();
+		await expect.element(page.getByRole('radio', SEND_AS_RADIO)).toBeVisible();
+		await expect.element(page.getByRole('radio', SEND_ON_BEHALF_RADIO)).toBeVisible();
 		await expect.element(sharedFolders()).not.toBeInTheDocument();
+	});
+
+	it('describes what recipients see for each sending option', async () => {
+		setupSection(<DelegateSetRightsSection />, {
+			deligateDetail: { grantee: DELEGATE, delegeteRights: SEND_MAILS_ONLY },
+		});
+
+		await expect.element(page.getByRole('radio', { name: SEND_AS_OPTION })).toBeVisible();
+		await expect.element(page.getByRole('radio', { name: SEND_ON_BEHALF_OPTION })).toBeVisible();
 	});
 
 	it('read-only rights say all folders are shared and keep the sending options hidden', async () => {
@@ -116,17 +132,11 @@ describe('DelegateSetRightsSection (browser)', () => {
 			},
 		});
 
-		await expect
-			.element(page.getByRole('radio', { name: /send as \(recipients will display/i }))
-			.toBeChecked();
-		await expect
-			.element(page.getByRole('radio', { name: /recipients will see the sender/i }))
-			.not.toBeChecked();
+		await expect.element(page.getByRole('radio', SEND_AS_RADIO)).toBeChecked();
+		await expect.element(page.getByRole('radio', SEND_ON_BEHALF_RADIO)).not.toBeChecked();
 
-		await page.getByRole('radio', { name: /recipients will see the sender/i }).click();
-		await expect
-			.element(page.getByRole('radio', { name: /recipients will see the sender/i }))
-			.toBeVisible();
+		await page.getByRole('radio', SEND_ON_BEHALF_RADIO).click();
+		await expect.element(page.getByRole('radio', SEND_ON_BEHALF_RADIO)).toBeVisible();
 	});
 
 	it('aligns the shared folders to the left, under the rights select', async () => {
@@ -166,9 +176,7 @@ describe('DelegateAddSection (browser)', () => {
 			)
 			.toBeVisible();
 		await expect.element(page.getByText('Sending Options')).toBeVisible();
-		await expect
-			.element(page.getByText(/send as \(recipients will display this sender email jane@example.com/i))
-			.toBeVisible();
+		await expect.element(page.getByText(SEND_AS_OPTION)).toBeVisible();
 	});
 
 	it('summarizes a send-on-behalf delegate', async () => {
@@ -186,11 +194,7 @@ describe('DelegateAddSection (browser)', () => {
 		await expect
 			.element(page.getByText('Send Mails only (no rights to read folders)'))
 			.toBeVisible();
-		await expect
-			.element(
-				page.getByText(/send on behalf of \(recipients will display this sender email jane@example.com/i),
-			)
-			.toBeVisible();
+		await expect.element(page.getByText(SEND_ON_BEHALF_OPTION)).toBeVisible();
 		await expect.element(sharedFolders()).not.toBeInTheDocument();
 	});
 

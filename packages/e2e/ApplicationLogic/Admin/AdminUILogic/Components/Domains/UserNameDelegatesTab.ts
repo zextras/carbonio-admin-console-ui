@@ -70,7 +70,7 @@ export function userNameDelegatesTab(page: Page) {
   const wizardAddButton = dialog.getByRole('button', {name: 'ADD', exact: true});
   const granteeInput = dialog.getByRole('combobox', {name: 'Search here for an Account', exact: true});
   const rightsSelect = dialog.getByRole('button', {name: 'What rights will the delegate have?', exact: true});
-  const sendAsRadio = dialog.getByRole('radio', {name: /^Send as \(recipients will display this sender email /});
+  const sendAsRadio = dialog.getByRole('radio', {name: /^Send as \(recipients will see \S+ as the sender\)$/});
   const sharedFolders = labeledValue(page, 'Shared folders', dialog);
   const selectFoldersRadio = dialog.getByRole('radio', {name: 'I want to select the Folders', exact: true});
 
