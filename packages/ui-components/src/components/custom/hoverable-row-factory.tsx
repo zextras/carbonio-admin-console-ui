@@ -4,13 +4,25 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import React, { ComponentType, ReactElement, ReactEventHandler, useRef, useState } from 'react';
+import clsx from 'clsx';
+import React, {
+  ComponentType,
+  ReactElement,
+  ReactEventHandler,
+  useId,
+  useRef,
+  useState,
+} from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { Checkbox, type CheckboxProps } from '../inputs/Checkbox';
 import styles from './hoverable-row-factory.module.css';
+import { rowCheckboxName } from './row-checkbox-name';
 
 export type TRow = {
   id: string;
+  /** Accessible name of the row's selection checkbox; defaults to the first cell's text. */
+  label?: string;
   columns: Array<string | ReactElement>;
   highlight?: boolean;
   clickable?: boolean;
@@ -40,20 +52,13 @@ function getTableRowClassNames(
   showCheckbox?: boolean,
   clickable?: boolean,
   customClass?: string,
-) {
-  const classNames = [styles.tableRow];
-
-  if (selected || highlight) {
-    classNames.push(styles.selected);
-  }
-  if (clickable === true || (typeof clickable === 'undefined' && showCheckbox === false)) {
-    classNames.push(styles.clickable);
-  }
-  if (customClass) {
-    classNames.push(customClass);
-  }
-
-  return classNames.join(' ');
+): string {
+  return clsx(
+    styles.tableRow,
+    (selected === true || highlight === true) && styles.selected,
+    (clickable === true || (clickable === undefined && showCheckbox === false)) && styles.clickable,
+    customClass,
+  );
 }
 
 function getTableCellClassName(
@@ -85,6 +90,8 @@ const HoverableRowFactory = ({
   rowClassName,
   cellClassName,
 }: HoverableRowProps): React.JSX.Element => {
+  const [t] = useTranslation();
+  const firstCellId = useId();
   const trRef = useRef<HTMLTableRowElement>(null);
   const ckbRef = useRef<HTMLSpanElement>(null);
   const [hovered, setHovered] = useState<boolean>(false);
@@ -139,7 +146,11 @@ const HoverableRowFactory = ({
   };
 
   const rowData = row.columns.map((column, i) => (
-    <td className={getTableCellClassName(styles.tableRowCell, cellClassName, i)} key={i}>
+    <td
+      className={getTableCellClassName(styles.tableRowCell, cellClassName, i)}
+      key={i}
+      id={i === 0 ? firstCellId : undefined}
+    >
       {typeof column === 'string' ? <ds-text as="span">{column}</ds-text> : column}
     </td>
   ));
@@ -172,7 +183,7 @@ const HoverableRowFactory = ({
             <CheckboxComponentToRender
               checked={selected}
               onChange={_onChange}
-              aria-label={`Select row ${index}`}
+              {...rowCheckboxName(row, firstCellId, t('label.select_row', 'Select row'))}
             />
           </span>
         )}

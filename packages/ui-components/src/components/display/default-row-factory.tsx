@@ -5,9 +5,10 @@
  */
 
 import clsx from 'clsx';
-import { useRef } from 'react';
+import { useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { rowCheckboxName } from '../custom/row-checkbox-name';
 import { Checkbox } from '../inputs/Checkbox';
 import { TRow } from './Table';
 import styles from './Table.module.css';
@@ -57,8 +58,12 @@ export const DefaultRowFactory = ({
     }
   };
 
+  const firstCellId = useId();
+
   const rowData = row.columns.map((column, i) => (
-    <td key={i}>{typeof column === 'string' ? <ds-text as="span">{column}</ds-text> : column}</td>
+    <td key={i} id={i === 0 ? firstCellId : undefined}>
+      {typeof column === 'string' ? <ds-text as="span">{column}</ds-text> : column}
+    </td>
   ));
 
   const displayBlockCheckbox = selected || (selectionMode && multiSelect);
@@ -85,7 +90,7 @@ export const DefaultRowFactory = ({
               className={clsx(styles.checkbox, displayBlockCheckbox && styles.show)}
               checked={selected}
               onChange={_onChange}
-              aria-label={t('label.select_row', 'Select row {{index}}', { index })}
+              {...rowCheckboxName(row, firstCellId, t('label.select_row', 'Select row'))}
             />
           )}
           {(!showCheckbox || !displayBlockCheckbox) && (

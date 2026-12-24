@@ -62,6 +62,8 @@ function selectedReducer(state: string[], action: SelectReducerAction): string[]
 
 type TRow = {
   id: string;
+  /** Accessible name of the row's selection checkbox; defaults to the first cell's text. */
+  label?: string;
   /** Each column can be a string or a React component */
   columns: Array<string | React.ReactElement>;
   /** Whether to highlight this row */

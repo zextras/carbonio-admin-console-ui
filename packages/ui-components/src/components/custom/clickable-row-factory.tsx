@@ -4,20 +4,26 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+import clsx from 'clsx';
 import {
   type ComponentType,
   type ReactElement,
   type ReactEventHandler,
   type ReactNode,
+  useId,
   useRef,
   useState,
 } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { Checkbox, type CheckboxProps } from '../inputs/Checkbox';
 import styles from './clickable-row-factory.module.css';
+import { rowCheckboxName } from './row-checkbox-name';
 
 export type ClickableRow = {
   id: string;
+  /** Accessible name of the row's selection checkbox; defaults to the first cell's text. */
+  label?: string;
   columns: Array<ReactElement | string>;
   highlight?: boolean;
   clickable?: boolean;
@@ -47,20 +53,13 @@ function getTableRowClassNames(
   showCheckbox?: boolean,
   clickable?: boolean,
   customClass?: string,
-) {
-  const classNames = [styles.tableRow];
-
-  if (selected || highlight) {
-    classNames.push(styles.selected);
-  }
-  if (clickable === true || (clickable === undefined && showCheckbox === false)) {
-    classNames.push(styles.clickable);
-  }
-  if (customClass) {
-    classNames.push(customClass);
-  }
-
-  return classNames.join(' ');
+): string {
+  return clsx(
+    styles.tableRow,
+    (selected === true || highlight === true) && styles.selected,
+    (clickable === true || (clickable === undefined && showCheckbox === false)) && styles.clickable,
+    customClass,
+  );
 }
 
 function getTableCellClassName(
@@ -97,6 +96,8 @@ export const ClickableRowFactory = ({
   cellClassName,
 }: ClickableRowFactoryProps) => {
   const ckbRef = useRef<HTMLSpanElement>(null);
+  const [t] = useTranslation();
+  const firstCellId = useId();
   const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [showCkb, setShowCkb] = useState<boolean>(selected || selectionMode);
   const clickableRow = (!showCheckbox && row.clickable === undefined) || row.clickable;
@@ -140,6 +141,7 @@ export const ClickableRowFactory = ({
     <td
       className={getTableCellClassName(styles.tableRowCell, cellClassName, i)}
       key={`${row.id}-col-${i}`}
+      id={i === 0 ? firstCellId : undefined}
     >
       {typeof column === 'string' ? <ds-text as="span">{column}</ds-text> : column}
     </td>
@@ -178,7 +180,7 @@ export const ClickableRowFactory = ({
             <CheckboxComponentToRender
               checked={selected}
               onChange={_onChange}
-              aria-label={`Select row ${index}`}
+              {...rowCheckboxName(row, firstCellId, t('label.select_row', 'Select row'))}
             />
           </span>
         )}

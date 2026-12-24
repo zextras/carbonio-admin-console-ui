@@ -12,7 +12,6 @@ import { render } from 'vitest-browser-react';
 
 import { Table, type THeader, type TRow } from '../Table';
 
-// Without an instance the interpolated default ("Select row {{index}}") leaks through verbatim.
 const testI18n = i18next.createInstance();
 await testI18n.init({
   lng: 'en',
@@ -61,7 +60,7 @@ describe('Table selection checkboxes', () => {
     await page.getByRole('button', { name: 'Before' }).element().focus();
     await userEvent.tab();
     await userEvent.tab();
-    await expect.element(page.getByRole('checkbox', { name: 'Select row 1' })).toHaveFocus();
+    await expect.element(page.getByRole('checkbox', { name: 'Alice' })).toHaveFocus();
     await userEvent.keyboard(' ');
 
     expect(onSelectionChange).toHaveBeenLastCalledWith(['r1']);
@@ -73,7 +72,7 @@ describe('Table selection checkboxes', () => {
     const selectAll = page.getByRole('checkbox', { name: 'Select all rows' });
 
     // The row checkbox is visually hidden until hover or focus, so it is selected from the keyboard.
-    page.getByRole('checkbox', { name: 'Select row 1' }).element().focus();
+    page.getByRole('checkbox', { name: 'Alice' }).element().focus();
     await userEvent.keyboard(' ');
     await expect.element(selectAll).toBePartiallyChecked();
     await expect.element(selectAll).not.toBeChecked();
@@ -85,5 +84,45 @@ describe('Table selection checkboxes', () => {
     await selectAll.click();
     await expect.element(selectAll).not.toBeChecked();
     await expect.element(selectAll).not.toBePartiallyChecked();
+  });
+
+  describe('row checkbox name', () => {
+    it('names the row checkbox after the first cell', async () => {
+      await renderWithI18n(
+        <Table
+          rows={[{ id: 'r1', columns: ['jane@example.com', 'Active'] }]}
+          onSelectionChange={vi.fn()}
+        />,
+      );
+
+      await expect
+        .element(page.getByRole('checkbox', { name: 'jane@example.com' }))
+        .toBeInTheDocument();
+    });
+
+    it('uses the row label when given', async () => {
+      await renderWithI18n(
+        <Table
+          rows={[
+            {
+              id: 'r1',
+              label: 'Jane',
+              columns: [<span key="avatar" aria-hidden="true" />, 'Active'],
+            },
+          ]}
+          onSelectionChange={vi.fn()}
+        />,
+      );
+
+      await expect.element(page.getByRole('checkbox', { name: 'Jane' })).toBeInTheDocument();
+    });
+
+    it('falls back to a translated name without columns', async () => {
+      await renderWithI18n(
+        <Table rows={[{ id: 'r1', columns: [] }]} onSelectionChange={vi.fn()} />,
+      );
+
+      await expect.element(page.getByRole('checkbox', { name: 'Select row' })).toBeInTheDocument();
+    });
   });
 });
