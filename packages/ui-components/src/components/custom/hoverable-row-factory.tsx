@@ -4,15 +4,9 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import React, {
-  FunctionComponent,
-  ReactElement,
-  ReactEventHandler,
-  useRef,
-  useState,
-} from 'react';
+import React, { ComponentType, ReactElement, ReactEventHandler, useRef, useState } from 'react';
 
-import { Checkbox } from '../inputs/Checkbox';
+import { Checkbox, type CheckboxProps } from '../inputs/Checkbox';
 import styles from './hoverable-row-factory.module.css';
 
 export type TRow = {
@@ -35,7 +29,7 @@ export interface HoverableRowProps {
   showCheckboxOnHover?: boolean;
   hoverDelay?: number;
   renderIndex?: (index: number) => React.ReactNode;
-  CheckboxComponent?: FunctionComponent<any>;
+  CheckboxComponent?: ComponentType<CheckboxProps>;
   rowClassName?: string;
   cellClassName?: string | ((colIndex: number) => string);
 }
@@ -92,7 +86,7 @@ const HoverableRowFactory = ({
   cellClassName,
 }: HoverableRowProps): React.JSX.Element => {
   const trRef = useRef<HTMLTableRowElement>(null);
-  const ckbRef = useRef<HTMLDivElement>(null);
+  const ckbRef = useRef<HTMLSpanElement>(null);
   const [hovered, setHovered] = useState<boolean>(false);
   const [hoverTimer, setHoverTimer] = useState<ReturnType<typeof setTimeout> | null>(null);
   const showCkb = !showCheckboxOnHover || selected || selectionMode || hovered;
@@ -138,6 +132,12 @@ const HoverableRowFactory = ({
 
   const hoverHandlersEnabled = showCheckboxOnHover && showCheckbox;
 
+  const hideOnBlur = (event: React.FocusEvent<HTMLTableRowElement>): void => {
+    if (!event.currentTarget.contains(event.relatedTarget)) {
+      hideCheckbox();
+    }
+  };
+
   const rowData = row.columns.map((column, i) => (
     <td className={getTableCellClassName(styles.tableRowCell, cellClassName, i)} key={i}>
       {typeof column === 'string' ? <ds-text as="span">{column}</ds-text> : column}
@@ -153,8 +153,8 @@ const HoverableRowFactory = ({
       onClick={onClick}
       onMouseEnter={hoverHandlersEnabled ? displayCheckbox : undefined}
       onMouseLeave={hoverHandlersEnabled ? hideCheckbox : undefined}
-      onFocus={hoverHandlersEnabled ? displayCheckbox : undefined}
-      onBlur={hoverHandlersEnabled ? hideCheckbox : undefined}
+      onFocus={hoverHandlersEnabled ? () => setHovered(true) : undefined}
+      onBlur={hoverHandlersEnabled ? hideOnBlur : undefined}
       className={getTableRowClassNames(
         selected,
         row.highlight,
@@ -164,16 +164,19 @@ const HoverableRowFactory = ({
       )}
     >
       <td width="1.875rem" height="1.875rem" align="center">
-        {showCheckbox && (showCkb || displayBlockCheckbox) ? (
-          <CheckboxComponentToRender
+        {showCheckbox && (
+          <span
             ref={ckbRef}
-            size={'small'}
-            value={selected}
-            onClick={_onChange}
-            iconColor={(multiSelect && selectionMode) || selected ? 'primary' : 'text'}
-            aria-label={`Select row ${index}`}
-          />
-        ) : (
+            className={showCkb || displayBlockCheckbox ? undefined : styles.revealOnFocus}
+          >
+            <CheckboxComponentToRender
+              checked={selected}
+              onChange={_onChange}
+              aria-label={`Select row ${index}`}
+            />
+          </span>
+        )}
+        {!(showCheckbox && (showCkb || displayBlockCheckbox)) && (
           <span>
             {typeof renderIndex === 'function' ? (
               renderIndex(index)

@@ -8,7 +8,7 @@ import { useForm } from '@tanstack/react-form';
 import { useSelector } from '@tanstack/react-store';
 import { setupBrowserTest } from 'admin-ui-test-utils';
 import { describe, expect, it, vi } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 
 import {
   AMAZON_USERGUIDE_INTELLIGENT_TIERING_LINK,
@@ -132,17 +132,30 @@ describe('AdvancedMailstoresConfig (browser)', () => {
       .toBeVisible();
   });
 
-  it('should toggle Primary radio off when clicked twice (volumeMain back to 0)', async () => {
+  it('should keep Primary selected when clicked twice', async () => {
     const onSelection = vi.fn();
-    await renderHarness({
-      onSelection,
-      initialAdvanced: { volumeMain: 1 },
-    }).render();
+    await renderHarness({ onSelection }).render();
 
     await page.getByText('Primary Volume', { exact: true }).click();
-    await vi.waitFor(() => {
-      expect(onSelection).toHaveBeenCalledWith({ volumeMain: 0 }, true);
-    });
+    await page.getByText('Primary Volume', { exact: true }).click();
+
+    await expect.element(page.getByRole('radio', { name: 'Primary Volume' })).toBeChecked();
+    const volumeTypeCalls = onSelection.mock.calls.filter(([data]) => 'volumeMain' in data);
+    expect(volumeTypeCalls).toEqual([[{ volumeMain: 1 }, true]]);
+  });
+
+  it('should offer the volume types as a radiogroup named by its heading', async () => {
+    const onSelection = vi.fn();
+    await renderHarness({ onSelection, initialAdvanced: { volumeMain: 1 } }).render();
+
+    const types = page.getByRole('radiogroup', { name: 'Volume Type' });
+    const primary = types.getByRole('radio', { name: 'Primary Volume' });
+    await expect.element(primary).toBeChecked();
+    primary.element().focus();
+    await userEvent.keyboard('{ArrowDown}');
+
+    await expect.element(types.getByRole('radio', { name: 'Secondary Volume' })).toBeChecked();
+    expect(onSelection).toHaveBeenLastCalledWith({ volumeMain: 2 }, true);
   });
 
   it('should toggle Secondary radio on and call onSelection with SECONDARY_TYPE_VALUE', async () => {

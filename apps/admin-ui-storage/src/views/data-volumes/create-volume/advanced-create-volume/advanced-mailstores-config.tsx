@@ -10,12 +10,13 @@ import {
   NumberInput,
   Padding,
   Radio,
+  RadioGroup,
   Row,
   Switch,
   TextInput,
   Tooltip,
 } from '@zextras/ui-components';
-import { type ChangeEvent, useEffect } from 'react';
+import { type ChangeEvent, useEffect, useId } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
 import type { AdvancedMailstoresConfigProps } from '../../../../../types';
@@ -63,6 +64,7 @@ export function AdvancedMailstoresConfig({
   const tieringSupported = useSelector(form.store, (s) => s.values.tieringSupported);
   const prefix = useSelector(form.store, (s) => s.values.prefix);
   const volumeMain = useSelector(form.store, (s) => s.values.volumeMain);
+  const volumeTypeTitleId = useId();
   const useInfrequentAccess = useSelector(form.store, (s) => s.values.useInfrequentAccess);
   const useIntelligentTiering = useSelector(form.store, (s) => s.values.useIntelligentTiering);
   const infrequentAccessThreshold = useSelector(
@@ -175,66 +177,41 @@ export function AdvancedMailstoresConfig({
       )}
       <ds-divider className={styles.sectionDivider}></ds-divider>
       <div className={styles.sectionHeader}>
-        <ds-text className={styles.sectionHeaderLabel} weight="bold" size="medium">
+        <ds-text
+          className={styles.sectionHeaderLabel}
+          weight="bold"
+          size="medium"
+          id={volumeTypeTitleId}
+        >
           {t('label.volume_type', 'Volume Type')}
         </ds-text>
       </div>
-      <Row padding={{ top: 'large' }} width="100%" mainAlignment="flex-start">
-        <Radio
-          label={t('storage.dataVolume.primaryVolume', 'Primary Volume')}
-          value={PRIMARY_TYPE_VALUE.toString()}
-          checked={volumeMain === PRIMARY_TYPE_VALUE}
-          onClick={(): void => {
-            form.setFieldValue(
-              'volumeMain',
-              volumeMain === PRIMARY_TYPE_VALUE ? 0 : PRIMARY_TYPE_VALUE,
-            );
-            onSelection(
-              { volumeMain: volumeMain === PRIMARY_TYPE_VALUE ? 0 : PRIMARY_TYPE_VALUE },
-              true,
-            );
+      <div className="w-full pt-lg">
+        <RadioGroup
+          aria-labelledby={volumeTypeTitleId}
+          value={volumeMain ? String(volumeMain) : undefined}
+          onChange={(selected): void => {
+            const nextVolumeMain = Number(selected);
+            form.setFieldValue('volumeMain', nextVolumeMain);
+            onSelection({ volumeMain: nextVolumeMain }, true);
           }}
-          iconColor="primary"
-        />
-      </Row>
-      <Row padding={{ top: 'large' }} width="100%" mainAlignment="flex-start">
-        <Radio
-          label={t('storage.dataVolume.secondaryVolume', 'Secondary Volume')}
-          value={SECONDARY_TYPE_VALUE}
-          checked={volumeMain === SECONDARY_TYPE_VALUE}
-          onClick={(): void => {
-            form.setFieldValue(
-              'volumeMain',
-              volumeMain === SECONDARY_TYPE_VALUE ? 0 : SECONDARY_TYPE_VALUE,
-            );
-            onSelection(
-              { volumeMain: volumeMain === SECONDARY_TYPE_VALUE ? 0 : SECONDARY_TYPE_VALUE },
-              true,
-            );
-          }}
-          iconColor="primary"
-        />
-      </Row>
-      {isLocalBlockDevice && (
-        <Row padding={{ top: 'large' }} width="100%" mainAlignment="flex-start">
+        >
           <Radio
-            label={t('storage.dataVolume.indexVolume', 'Index Volume')}
-            value={INDEX_TYPE_VALUE}
-            checked={volumeMain === INDEX_TYPE_VALUE}
-            onClick={(): void => {
-              form.setFieldValue(
-                'volumeMain',
-                volumeMain === INDEX_TYPE_VALUE ? 0 : INDEX_TYPE_VALUE,
-              );
-              onSelection(
-                { volumeMain: volumeMain === INDEX_TYPE_VALUE ? 0 : INDEX_TYPE_VALUE },
-                true,
-              );
-            }}
-            iconColor="primary"
+            label={t('storage.dataVolume.primaryVolume', 'Primary Volume')}
+            value={String(PRIMARY_TYPE_VALUE)}
           />
-        </Row>
-      )}
+          <Radio
+            label={t('storage.dataVolume.secondaryVolume', 'Secondary Volume')}
+            value={String(SECONDARY_TYPE_VALUE)}
+          />
+          {isLocalBlockDevice && (
+            <Radio
+              label={t('storage.dataVolume.indexVolume', 'Index Volume')}
+              value={String(INDEX_TYPE_VALUE)}
+            />
+          )}
+        </RadioGroup>
+      </div>
 
       <div className={styles.sectionHeader}>
         <ds-text className={styles.sectionHeaderLabel} weight="bold" size="small">

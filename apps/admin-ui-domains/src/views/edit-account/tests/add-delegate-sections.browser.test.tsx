@@ -6,7 +6,7 @@
 import { getQueryClient, setupBrowserTest } from 'admin-ui-test-utils';
 import { type ReactElement } from 'react';
 import { describe, expect, it } from 'vitest';
-import { type Locator, page } from 'vitest/browser';
+import { type Locator, page, userEvent } from 'vitest/browser';
 
 import {
 	MANAGE_NO_SEND,
@@ -84,6 +84,28 @@ describe('DelegateSetRightsSection (browser)', () => {
 		await expect.element(page.getByRole('radio', SEND_AS_RADIO)).toBeVisible();
 		await expect.element(page.getByRole('radio', SEND_ON_BEHALF_RADIO)).toBeVisible();
 		await expect.element(sharedFolders()).not.toBeInTheDocument();
+	});
+
+	it('groups the sending options in a radiogroup named by its heading', async () => {
+		setupSection(<DelegateSetRightsSection />);
+
+		await selectRights('Send Mails only (no rights to read folders)');
+
+		const group = page.getByRole('radiogroup', { name: 'Sending Options' });
+		await expect.element(group.getByRole('radio', SEND_AS_RADIO)).toBeVisible();
+		await expect.element(group.getByRole('radio', SEND_ON_BEHALF_RADIO)).toBeVisible();
+	});
+
+	it('stores the sending option the user picks, by mouse or keyboard', async () => {
+		setupSection(<DelegateSetRightsSection />);
+
+		await selectRights('Send Mails only (no rights to read folders)');
+
+		await page.getByRole('radio', SEND_ON_BEHALF_RADIO).click();
+		await expect.element(page.getByRole('radio', SEND_ON_BEHALF_RADIO)).toBeChecked();
+		await userEvent.keyboard('{ArrowUp}');
+		await expect.element(page.getByRole('radio', SEND_AS_RADIO)).toBeChecked();
+		await expect.element(page.getByRole('radio', SEND_ON_BEHALF_RADIO)).not.toBeChecked();
 	});
 
 	it('describes what recipients see for each sending option', async () => {

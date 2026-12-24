@@ -1,0 +1,69 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Zextras <https://www.zextras.com>
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+import i18next from 'i18next';
+import { type ReactElement } from 'react';
+import { I18nextProvider } from 'react-i18next';
+import { describe, expect, it, vi } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
+import { render } from 'vitest-browser-react';
+
+import { Table, type THeader, type TRow } from '../Table';
+
+// Without an instance the interpolated default ("Select row {{index}}") leaks through verbatim.
+const testI18n = i18next.createInstance();
+await testI18n.init({
+  lng: 'en',
+  fallbackLng: 'en',
+  interpolation: { escapeValue: false },
+  resources: { en: { translation: {} } },
+});
+
+async function renderWithI18n(ui: ReactElement): Promise<void> {
+  await render(<I18nextProvider i18n={testI18n}>{ui}</I18nextProvider>);
+}
+
+const rows: Array<TRow> = [
+  { id: 'r1', columns: ['Alice'] },
+  { id: 'r2', columns: ['Bob'] },
+];
+
+const headers: Array<THeader> = [{ id: 'name', label: 'Name' }];
+
+describe('Table selection checkboxes', () => {
+  it('should reach the select-all checkbox with Tab before any hover', async () => {
+    await renderWithI18n(
+      <>
+        <button type="button">Before</button>
+        <Table rows={rows} headers={headers} onSelectionChange={vi.fn()} />
+      </>,
+    );
+
+    await page.getByRole('button', { name: 'Before' }).element().focus();
+    await userEvent.tab();
+
+    const selectAll = page.getByRole('checkbox', { name: 'Select all rows' });
+    await expect.element(selectAll).toHaveFocus();
+    await expect.element(selectAll).toBeVisible();
+  });
+
+  it('should select a row with Space from the keyboard', async () => {
+    const onSelectionChange = vi.fn();
+    await renderWithI18n(
+      <>
+        <button type="button">Before</button>
+        <Table rows={rows} onSelectionChange={onSelectionChange} />
+      </>,
+    );
+
+    await page.getByRole('button', { name: 'Before' }).element().focus();
+    await userEvent.tab();
+    await userEvent.tab();
+    await expect.element(page.getByRole('checkbox', { name: 'Select row 1' })).toHaveFocus();
+    await userEvent.keyboard(' ');
+
+    expect(onSelectionChange).toHaveBeenLastCalledWith(['r1']);
+  });
+});

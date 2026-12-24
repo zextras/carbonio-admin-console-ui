@@ -5,7 +5,7 @@
  */
 import { useSelector } from '@tanstack/react-store';
 import { Radio, RadioGroup, Select } from '@zextras/ui-components';
-import { FC } from 'react';
+import { FC, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { SEND_MAILS_ONLY, SEND_READ_MAILS, SEND_READ_MANAGE_MAILS } from '../../../constants';
@@ -18,7 +18,7 @@ import { SharedFolders } from './shared-folders';
 
 export const DelegateSetRightsSection: FC = () => {
   const [t] = useTranslation();
-  const sendingOption = '';
+  const sendingOptionsTitleId = useId();
   const DELEGETES_RIGHTS_TYPE = delegateRightsType(t);
   const { form, deligateDetail, setDeligateDetail } = useAccountForm();
   const values = useSelector(form.store, (s) => s.values as Record<string, any>);
@@ -62,34 +62,23 @@ export const DelegateSetRightsSection: FC = () => {
         deligateDetail?.delegeteRights === SEND_READ_MANAGE_MAILS) && (
         <>
           <div className={`${styles.row} pt-lg`}>
-            <ds-text size="small" color="gray0" weight="bold" as="h3">
+            <ds-text size="small" color="gray0" weight="bold" as="h3" id={sendingOptionsTitleId}>
               {t('account_details.sending_options', `Sending Options`)}
             </ds-text>
           </div>
           <div className={`${styles.row} pt-lg pl-lg`}>
-            <RadioGroup value={sendingOption || deligateDetail?.right?.[0]?._content}>
-                <Radio
-                  label={sendingOptionLabel(t, 'sendAs', addresses)}
-                  value="sendAs"
-                  onClick={(): void => {
-                    setDeligateDetail((prev: any) => ({
-                      ...prev,
-                      right: [{ _content: 'sendAs' }],
-                    }));
-                  }}
-                  iconColor="primary"
-                />
-                <Radio
-                  label={sendingOptionLabel(t, 'sendOnBehalfOf', addresses)}
-                  value="sendOnBehalfOf"
-                  onClick={(): void => {
-                    setDeligateDetail((prev: any) => ({
-                      ...prev,
-                      right: [{ _content: 'sendOnBehalfOf' }],
-                    }));
-                  }}
-                  iconColor="primary"
-                />
+            <RadioGroup
+              aria-labelledby={sendingOptionsTitleId}
+              value={deligateDetail?.right?.[0]?._content}
+              onChange={(right) => {
+                setDeligateDetail((prev: any) => ({ ...prev, right: [{ _content: right }] }));
+              }}
+            >
+              <Radio label={sendingOptionLabel(t, 'sendAs', addresses)} value="sendAs" />
+              <Radio
+                label={sendingOptionLabel(t, 'sendOnBehalfOf', addresses)}
+                value="sendOnBehalfOf"
+              />
             </RadioGroup>
           </div>
         </>

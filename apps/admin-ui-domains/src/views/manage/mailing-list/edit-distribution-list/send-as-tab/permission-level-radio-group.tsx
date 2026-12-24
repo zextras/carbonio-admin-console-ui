@@ -5,7 +5,6 @@
  */
 
 import { Radio, RadioGroup } from '@zextras/ui-components';
-import { type FC } from 'react';
 import { useTranslation } from 'react-i18next';
 
 export type PermissionLevelValue = 'sendAs' | 'sendOnBehalfOf';
@@ -13,57 +12,35 @@ export type PermissionLevelValue = 'sendAs' | 'sendOnBehalfOf';
 type PermissionLevelRadioGroupProps = {
 	value: PermissionLevelValue;
 	onChange: (value: PermissionLevelValue) => void;
+	/** Id of the visible heading naming the group. */
+	labelledBy: string;
 };
 
-export const PermissionLevelRadioGroup: FC<PermissionLevelRadioGroupProps> = ({
+export const PermissionLevelRadioGroup = ({
 	value,
-	onChange
-}) => {
+	onChange,
+	labelledBy,
+}: PermissionLevelRadioGroupProps) => {
 	const [t] = useTranslation();
 
 	return (
-		<RadioGroup
-			value={value}
-			onChange={(changed: string | undefined): void => {
-				if (changed) onChange(changed as PermissionLevelValue);
-			}}
-		>
+		<RadioGroup aria-labelledby={labelledBy} value={value} onChange={onChange}>
 			<Radio
-				key="sendAs"
 				label={t('domain.distributionList.sendAs.sendAs', 'Send As')}
-				value="sendAs"
-				iconColor="primary"
-			/>
-			<ds-text
-				as="p"
-				key="sendAs-description"
-				size="small"
-				color="gray0"
-				style={{ marginBottom: '1rem', marginLeft: '1.8rem' }}
-			>
-				{t(
+				description={t(
 					'domain.distributionList.sendAs.permissionLevelSendMsg',
-					'Allows a user to send emails that appear to come directly from a distribution list, with no indication of who actually sent it'
+					'Allows a user to send emails that appear to come directly from a distribution list, with no indication of who actually sent it',
 				)}
-			</ds-text>
-			<Radio
-				key="sendOnBehalfOf"
-				label={t('domain.distributionList.sendAs.sendOnBehalfOf', 'Send on behalf of')}
-				value="sendOnBehalfOf"
-				iconColor="primary"
+				value="sendAs"
 			/>
-			<ds-text
-				as="p"
-				key="sendOnBehalfOf-description"
-				size="small"
-				color="gray0"
-				style={{ marginBottom: '1rem', marginLeft: '1.8rem' }}
-			>
-				{t(
+			<Radio
+				label={t('domain.distributionList.sendAs.sendOnBehalfOf', 'Send on behalf of')}
+				description={t(
 					'domain.distributionList.sendAs.permissionLevelSendOnBehalfOfMsg',
-					'Allows a user to send an email where the recipient sees e.g. "name.surname@mail.com on behalf of a distribution list"'
+					'Allows a user to send an email where the recipient sees e.g. "name.surname@mail.com on behalf of a distribution list"',
 				)}
-			</ds-text>
+				value="sendOnBehalfOf"
+			/>
 		</RadioGroup>
 	);
 };

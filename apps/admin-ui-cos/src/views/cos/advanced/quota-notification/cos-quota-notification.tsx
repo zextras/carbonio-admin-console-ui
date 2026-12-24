@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { Radio, Select } from '@zextras/ui-components';
+import { Radio, RadioGroup, Select } from '@zextras/ui-components';
 import type {
   QuotaNotificationConfig,
   QuotaNotificationField,
@@ -127,68 +127,67 @@ export const CosQuotaNotification = ({
         />
       </div>
 
-      <div className={styles.options} role="radiogroup" aria-labelledby={titleId}>
-        <div className={styles.option}>
-          <Radio
-            name="quota-notification-option"
-            label={t('cos.quota_notification.option_default', 'Use the Carbonio default text')}
-            checked={!isCustom}
-            disabled={readonlyCOS}
-            padding={{ bottom: 'none' }}
-            aria-describedby={defaultCardId}
-            onClick={() => state.setOption('inherit')}
-          />
-          <ReferenceCard
-            id={defaultCardId}
-            subject={config.content.inherited.subject}
-            message={config.content.inherited.body}
-            isOpen={state.isCardOpen('inherit')}
-            onToggle={() => state.toggleCard('inherit')}
-          />
-        </div>
-
-        <div className={styles.option}>
-          <Radio
-            name="quota-notification-option"
-            label={t('cos.quota_notification.option_custom', 'Use a custom message for this COS')}
-            checked={isCustom}
-            disabled={readonlyCOS}
-            padding={{ bottom: 'none' }}
-            aria-describedby={customCardId}
-            onClick={() => state.setOption('custom')}
-          />
-          {(isCustom || hasCustomText) && (
-            <CustomCard
-              id={customCardId}
-              title={t('cos.quota_notification.custom_card_title', 'Custom message for this COS')}
-              helper={t(
-                'cos.quota_notification.custom_card_help',
-                'This message is sent to each user in this COS when their used quota passes the threshold. The sender address follows the domain of the recipient. Placeholders like {{example}} in the message are replaced with each user’s real values when the email is sent.',
-                { example: getQuotaNotificationPlaceholderToken('totalQuota') },
-              )}
-              isEditable={isCustom}
-              isOpen={state.isCardOpen('custom')}
-              onToggle={() => state.toggleCard('custom')}
-              subject={state.subject}
-              message={state.body}
-              errors={state.errors}
-              hasNoRoom={hasNoRoom}
-              disabled={readonlyCOS}
-              subjectRef={subjectRef}
-              messageRef={messageRef}
-              onSubjectChange={(value) => state.setSubject(value)}
-              onMessageChange={(value) => {
-                setHasNoRoom(false);
-                state.setBody(value);
-              }}
-              onMessageFocus={() => {
-                focusedMessage.current = messageRef.current;
-              }}
-              onInsert={handleInsert}
+      <RadioGroup
+        aria-labelledby={titleId}
+        value={isCustom ? 'custom' : 'inherit'}
+        onChange={(option) => state.setOption(option)}
+        disabled={readonlyCOS}
+      >
+        <div className={styles.options}>
+          <div className={styles.option}>
+            <Radio
+              value="inherit"
+              label={t('cos.quota_notification.option_default', 'Use the Carbonio default text')}
+              aria-describedby={defaultCardId}
             />
-          )}
+            <ReferenceCard
+              id={defaultCardId}
+              subject={config.content.inherited.subject}
+              message={config.content.inherited.body}
+              isOpen={state.isCardOpen('inherit')}
+              onToggle={() => state.toggleCard('inherit')}
+            />
+          </div>
+
+          <div className={styles.option}>
+            <Radio
+              value="custom"
+              label={t('cos.quota_notification.option_custom', 'Use a custom message for this COS')}
+              aria-describedby={customCardId}
+            />
+            {(isCustom || hasCustomText) && (
+              <CustomCard
+                id={customCardId}
+                title={t('cos.quota_notification.custom_card_title', 'Custom message for this COS')}
+                helper={t(
+                  'cos.quota_notification.custom_card_help',
+                  'This message is sent to each user in this COS when their used quota passes the threshold. The sender address follows the domain of the recipient. Placeholders like {{example}} in the message are replaced with each user’s real values when the email is sent.',
+                  { example: getQuotaNotificationPlaceholderToken('totalQuota') },
+                )}
+                isEditable={isCustom}
+                isOpen={state.isCardOpen('custom')}
+                onToggle={() => state.toggleCard('custom')}
+                subject={state.subject}
+                message={state.body}
+                errors={state.errors}
+                hasNoRoom={hasNoRoom}
+                disabled={readonlyCOS}
+                subjectRef={subjectRef}
+                messageRef={messageRef}
+                onSubjectChange={(value) => state.setSubject(value)}
+                onMessageChange={(value) => {
+                  setHasNoRoom(false);
+                  state.setBody(value);
+                }}
+                onMessageFocus={() => {
+                  focusedMessage.current = messageRef.current;
+                }}
+                onInsert={handleInsert}
+              />
+            )}
+          </div>
         </div>
-      </div>
+      </RadioGroup>
       <ds-divider></ds-divider>
     </section>
   );

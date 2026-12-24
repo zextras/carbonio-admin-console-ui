@@ -227,6 +227,32 @@ describe('HSMpolicySettings (browser)', () => {
 	});
 
 	describe('Item type checkbox interactions', () => {
+		it('groups the item type checkboxes under the Items heading and checks them all from All', async () => {
+			await setupBrowserTest(<TestHarness />);
+			const items = page.getByRole('group', { name: 'Items' });
+			await items.getByRole('checkbox', { name: 'All' }).click();
+
+			await expect.element(items.getByRole('checkbox', { name: 'All' })).toBeChecked();
+			await expect.element(items.getByRole('checkbox', { name: 'Message' })).toBeChecked();
+			await expect.element(items.getByRole('checkbox', { name: 'Document' })).toBeChecked();
+			await expect.element(items.getByRole('checkbox', { name: 'Event' })).toBeChecked();
+			await expect.element(items.getByRole('checkbox', { name: 'Contact' })).toBeChecked();
+		});
+
+		it('unchecks All when one item type is unchecked', async () => {
+			await setupBrowserTest(<TestHarness />);
+			const items = page.getByRole('group', { name: 'Items' });
+			await items.getByRole('checkbox', { name: 'All' }).click();
+			await items.getByRole('checkbox', { name: 'Event' }).click();
+
+			await expect.element(items.getByRole('checkbox', { name: 'Event' })).not.toBeChecked();
+			await expect.element(items.getByRole('checkbox', { name: 'All' })).not.toBeChecked();
+			await vi.waitFor(() => {
+				expect(getFormState().isEventEnabled).toBe(false);
+				expect(getFormState().isAllEnabled).toBe(false);
+			});
+		});
+
 		it('enables all types when the All checkbox is clicked', async () => {
 			await setupBrowserTest(<TestHarness />);
 			await page.getByText('All', { exact: true }).click();

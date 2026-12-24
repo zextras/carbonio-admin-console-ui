@@ -20,7 +20,7 @@ import {
   TextInput,
   useSnackbar,
 } from '@zextras/ui-components';
-import { useContext, useState } from 'react';
+import { useContext, useId, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 
@@ -32,6 +32,7 @@ type SelectOption = { label: string; value: string };
 export function HSMpolicySettings() {
   const { server } = useParams();
   const [t] = useTranslation();
+  const itemsTitleId = useId();
   const context = useContext(HSMContext);
   const { form, allVolumes } = context;
   const [isMessageEnable, setIsMessageEnable] = useState<boolean>(
@@ -328,91 +329,83 @@ export function HSMpolicySettings() {
       </ListRow>
       <ListRow>
         <Padding bottom="large">
-          <ds-text as="h3" size="medium" weight="bold" color="gray0">
+          <ds-text as="h3" size="medium" weight="bold" color="gray0" id={itemsTitleId}>
             {<Trans i18nKey="hsm.items" defaults="Items" />}
           </ds-text>
         </Padding>
       </ListRow>
       <ListRow>
-        <Container mainAlignment="flex-start" crossAlignment="flex-start">
-          <Checkbox
-            iconColor="primary"
-            size="small"
-            label={t('hsm.all', 'All')}
-            value={all}
-            onClick={(): void => {
-              onClickAll(!all);
-            }}
-          />
-        </Container>
-        <Container mainAlignment="flex-start" crossAlignment="flex-start">
-          <Checkbox
-            iconColor="primary"
-            size="small"
-            label={t('hsm.message', 'Message')}
-            value={isMessageEnable}
-            onClick={(): void => {
-              const newValue = !isMessageEnable;
-              setIsMessageEnable(newValue);
-              form.setFieldValue('isMessageEnabled', newValue);
-              form.setFieldValue(
-                'isAllEnabled',
-                newValue && isContactEnable && isEventEnable && isDocument,
-              );
-            }}
-          />
-        </Container>
-        <Container mainAlignment="flex-start" crossAlignment="flex-start">
-          <Checkbox
-            iconColor="primary"
-            size="small"
-            label={t('hsm.document', 'Document')}
-            value={isDocument}
-            onClick={(): void => {
-              const newValue = !isDocument;
-              setIsDocument(newValue);
-              form.setFieldValue('isDocumentEnabled', newValue);
-              form.setFieldValue(
-                'isAllEnabled',
-                isMessageEnable && isContactEnable && isEventEnable && newValue,
-              );
-            }}
-          />
-        </Container>
-        <Container mainAlignment="flex-start" crossAlignment="flex-start">
-          <Checkbox
-            iconColor="primary"
-            size="small"
-            label={t('hsm.event', 'Event')}
-            value={isEventEnable}
-            onClick={(): void => {
-              const newValue = !isEventEnable;
-              setIsEventEnable(newValue);
-              form.setFieldValue('isEventEnabled', newValue);
-              form.setFieldValue(
-                'isAllEnabled',
-                isMessageEnable && isContactEnable && newValue && isDocument,
-              );
-            }}
-          />
-        </Container>
-        <Container mainAlignment="flex-start" crossAlignment="flex-start">
-          <Checkbox
-            iconColor="primary"
-            size="small"
-            label={t('hsm.contact', 'Contact')}
-            value={isContactEnable}
-            onClick={(): void => {
-              const newValue = !isContactEnable;
-              setIsContactEnable(newValue);
-              form.setFieldValue('isContactEnabled', newValue);
-              form.setFieldValue(
-                'isAllEnabled',
-                isMessageEnable && newValue && isEventEnable && isDocument,
-              );
-            }}
-          />
-        </Container>
+        <fieldset className="contents" aria-labelledby={itemsTitleId}>
+          <Container mainAlignment="flex-start" crossAlignment="flex-start">
+            <Checkbox
+              label={t('hsm.all', 'All')}
+              checked={all}
+              onChange={(event): void => {
+                onClickAll(event.target.checked);
+              }}
+            />
+          </Container>
+          <Container mainAlignment="flex-start" crossAlignment="flex-start">
+            <Checkbox
+              label={t('hsm.message', 'Message')}
+              checked={isMessageEnable}
+              onChange={(event): void => {
+                const newValue = event.target.checked;
+                setIsMessageEnable(newValue);
+                form.setFieldValue('isMessageEnabled', newValue);
+                form.setFieldValue(
+                  'isAllEnabled',
+                  newValue && isContactEnable && isEventEnable && isDocument,
+                );
+              }}
+            />
+          </Container>
+          <Container mainAlignment="flex-start" crossAlignment="flex-start">
+            <Checkbox
+              label={t('hsm.document', 'Document')}
+              checked={isDocument}
+              onChange={(event): void => {
+                const newValue = event.target.checked;
+                setIsDocument(newValue);
+                form.setFieldValue('isDocumentEnabled', newValue);
+                form.setFieldValue(
+                  'isAllEnabled',
+                  isMessageEnable && isContactEnable && isEventEnable && newValue,
+                );
+              }}
+            />
+          </Container>
+          <Container mainAlignment="flex-start" crossAlignment="flex-start">
+            <Checkbox
+              label={t('hsm.event', 'Event')}
+              checked={isEventEnable}
+              onChange={(event): void => {
+                const newValue = event.target.checked;
+                setIsEventEnable(newValue);
+                form.setFieldValue('isEventEnabled', newValue);
+                form.setFieldValue(
+                  'isAllEnabled',
+                  isMessageEnable && isContactEnable && newValue && isDocument,
+                );
+              }}
+            />
+          </Container>
+          <Container mainAlignment="flex-start" crossAlignment="flex-start">
+            <Checkbox
+              label={t('hsm.contact', 'Contact')}
+              checked={isContactEnable}
+              onChange={(event): void => {
+                const newValue = event.target.checked;
+                setIsContactEnable(newValue);
+                form.setFieldValue('isContactEnabled', newValue);
+                form.setFieldValue(
+                  'isAllEnabled',
+                  isMessageEnable && newValue && isEventEnable && isDocument,
+                );
+              }}
+            />
+          </Container>
+        </fieldset>
       </ListRow>
       <ListRow>
         <Padding bottom="large" top="large">

@@ -80,6 +80,46 @@ describe('EditAccountDelegatesSection (browser)', () => {
 		await expect.element(page.getByText('Send on Behalf of')).toBeVisible();
 	});
 
+	it('groups the read and send rights checkboxes under their headings', async () => {
+		setupTest();
+
+		const readGroup = page.getByRole('group', { name: 'Read options' });
+		await expect.element(readGroup.getByRole('checkbox', { name: 'Read / Write' })).toBeVisible();
+		await expect.element(readGroup.getByRole('checkbox', { name: 'Read Only' })).toBeVisible();
+		const sendGroup = page.getByRole('group', { name: 'Send options' });
+		await expect.element(sendGroup.getByRole('checkbox', { name: 'Send' })).toBeVisible();
+		await expect
+			.element(sendGroup.getByRole('checkbox', { name: 'Send on Behalf of' }))
+			.toBeVisible();
+	});
+
+	it('keeps read/write and read-only mutually exclusive', async () => {
+		setupTest();
+
+		const readGroup = page.getByRole('group', { name: 'Read options' });
+		const readWrite = readGroup.getByRole('checkbox', { name: 'Read / Write' });
+		const readOnly = readGroup.getByRole('checkbox', { name: 'Read Only' });
+		await readWrite.click();
+		await expect.element(readWrite).toBeChecked();
+		await readOnly.click();
+		await expect.element(readOnly).toBeChecked();
+		await expect.element(readWrite).not.toBeChecked();
+		await readOnly.click();
+		await expect.element(readOnly).not.toBeChecked();
+	});
+
+	it('keeps send and send on behalf of mutually exclusive', async () => {
+		setupTest();
+
+		const sendGroup = page.getByRole('group', { name: 'Send options' });
+		const send = sendGroup.getByRole('checkbox', { name: 'Send' });
+		const sendOnBehalf = sendGroup.getByRole('checkbox', { name: 'Send on Behalf of' });
+		await send.click();
+		await sendOnBehalf.click();
+		await expect.element(sendOnBehalf).toBeChecked();
+		await expect.element(send).not.toBeChecked();
+	});
+
 	it('sorts delegates into the correct rights tables', async () => {
 		setupTest();
 

@@ -12,7 +12,7 @@ import {
   setupBrowserTest,
 } from 'admin-ui-test-utils';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 
 import { MTAAdvanced } from './mta-advanced';
 
@@ -112,13 +112,37 @@ describe('MTAAdvanced', () => {
 
     await expect.element(customSizeRadio).toBeChecked();
 
-    await expect.element(page.getByRole('textbox', { name: /^Max size for mail messages \(MB\)/ })).toBeVisible();
+    await expect
+      .element(page.getByRole('textbox', { name: /^Max size for mail messages \(MB\)/ }))
+      .toBeVisible();
 
     await noLimitRadio.click();
 
     await customSizeRadio.click();
 
-    await expect.element(page.getByRole('textbox', { name: /^Max size for mail messages \(MB\)/ })).toBeVisible();
+    await expect
+      .element(page.getByRole('textbox', { name: /^Max size for mail messages \(MB\)/ }))
+      .toBeVisible();
+  });
+
+  it('should group the message size options under the section heading and follow the arrow keys', async () => {
+    await setupBrowserTest(<MTAAdvanced />, { grantRights: 'config' });
+
+    const sizeOptions = page.getByRole('radiogroup', { name: 'Mail messages size' });
+    const customSizeRadio = sizeOptions.getByRole('radio', {
+      name: 'Custom max size mail messages (MB)',
+    });
+    await expect.element(customSizeRadio).toBeChecked();
+
+    customSizeRadio.element().focus();
+    await userEvent.keyboard('{ArrowUp}');
+
+    await expect
+      .element(sizeOptions.getByRole('radio', { name: 'No size limit for mail messages' }))
+      .toBeChecked();
+    await expect
+      .element(page.getByRole('textbox', { name: /^Max size for mail messages \(MB\)/ }))
+      .not.toBeInTheDocument();
   });
 
   it('should show error message for invalid message size input', async () => {

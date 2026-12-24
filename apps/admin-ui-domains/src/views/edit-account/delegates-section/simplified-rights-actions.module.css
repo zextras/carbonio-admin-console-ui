@@ -16,3 +16,23 @@
   border: 0;
   padding: var(--padding-size-large) 0 0;
 }
+
+/* One column of rights (read or send) named by its heading. */
+.rightsGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  width: 50%;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.rightsLegend {
+  padding: var(--padding-size-large) 0;
+}
+
+.right {
+  width: 50%;
+}

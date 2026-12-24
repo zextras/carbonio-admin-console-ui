@@ -513,6 +513,38 @@ describe('EditDistributionList (browser)', () => {
       await expect.element(page.getByText('sender@example.com')).not.toBeInTheDocument();
     });
 
+    it('offers the permission levels as a radiogroup with a description for each level', async () => {
+      await setupEditView();
+      await waitForLoad();
+      await page.getByText('SEND AS', { exact: true }).click();
+
+      const levels = page.getByRole('radiogroup', { name: 'Permission level' });
+      await expect
+        .element(levels.getByRole('radio', { name: 'Send As' }))
+        .toHaveAccessibleDescription(
+          'Allows a user to send emails that appear to come directly from a distribution list, with no indication of who actually sent it',
+        );
+      await levels.getByText('Send on behalf of', { exact: true }).click();
+      await expect.element(levels.getByRole('radio', { name: 'Send on behalf of' })).toBeChecked();
+      await expect.element(levels.getByRole('radio', { name: 'Send As' })).not.toBeChecked();
+    });
+
+    it('names the permission levels of the edit modal', async () => {
+      await setupEditView();
+      await waitForLoad();
+      await page.getByText('SEND AS', { exact: true }).click();
+      await expect.element(page.getByText('sender@example.com')).toBeInTheDocument();
+      await page.getByRole('button', { name: 'Edit', exact: true }).click();
+
+      await expect
+        .element(
+          page
+            .getByRole('radiogroup', { name: 'Edit permission level' })
+            .getByRole('radio', { name: 'Send As' }),
+        )
+        .toBeInTheDocument();
+    });
+
     it('edits the permission level of an authorized sender', async () => {
       type DistributionListActionRequest = {
         Body?: { DistributionListActionRequest?: { action?: Record<string, unknown> } };

@@ -6,7 +6,7 @@
 
 import { setupBrowserTest } from 'admin-ui-test-utils';
 import { describe, expect, it, vi } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 
 import { VerifyChangesModal } from '../verify-changes-modal';
 
@@ -131,5 +131,27 @@ describe('VerifyChangesModal (browser)', () => {
 		await applyButton.click();
 
 		expect(applyHandler).toHaveBeenCalledTimes(1);
+	});
+
+	it('should toggle the confirmation checkbox with Space', async () => {
+		await setupBrowserTest(
+			<VerifyChangesModal
+				open
+				changedFields={createChangedFields()}
+				closeHandler={vi.fn()}
+				applyHandler={vi.fn()}
+			/>,
+		);
+
+		const confirm = page.getByRole('checkbox', { name: 'I am sure I want to apply these changes' });
+		const applyButton = page.getByRole('button', { name: /apply changes/i });
+		confirm.element().focus();
+		await userEvent.keyboard(' ');
+
+		await expect.element(confirm).toBeChecked();
+		await expect.element(applyButton).not.toHaveAttribute('disabled');
+		await userEvent.keyboard(' ');
+		await expect.element(confirm).not.toBeChecked();
+		await expect.element(applyButton).toHaveAttribute('disabled');
 	});
 });

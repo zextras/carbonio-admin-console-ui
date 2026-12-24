@@ -4,172 +4,111 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import React, { InputHTMLAttributes, useId, useState } from 'react';
+import clsx from 'clsx';
+import { useContext, useId } from 'react';
 
-import { useCombinedRefs } from '../../hooks/useCombinedRefs';
-import { resolveThemeColor } from '../../theme/theme-utils';
-import { AnyColor } from '../../types/utils';
-import { Container, ContainerProps } from '../layout/Container';
 import styles from './Radio.module.css';
+import { RadioGroupContext, type RadioGroupContextValue } from './radio-group-context';
+import rowStyles from './selection-row.module.css';
+import { hasContent, SelectionRowText } from './selection-row-text';
 
-const RADIO_SIZE: Record<'small' | 'medium', { icon: string; label: string }> = {
-  medium: {
-    icon: '1.5rem',
-    label: 'var(--font-size-medium)',
-  },
-  small: {
-    icon: '1rem',
-    label: 'var(--font-size-small)',
-  },
+type RadioProps = Omit<React.ComponentPropsWithRef<'input'>, 'type' | 'id' | 'value'> & {
+  /** Native value; inside a RadioGroup it is compared with the group value. */
+  value: string;
+  /** Visible title, rendered as the clickable <label>. Without it, pass `aria-label`. */
+  label?: React.ReactNode;
+  /** Non-interactive secondary text under the title, linked via aria-describedby. */
+  description?: React.ReactNode;
 };
 
-type RadioInputHTMLAttributes = InputHTMLAttributes<HTMLInputElement> & { type: 'radio' };
+type GroupBoundProps = Pick<
+  React.ComponentPropsWithRef<'input'>,
+  'name' | 'checked' | 'disabled' | 'onChange'
+>;
 
-type RadioComponentProps<T extends RadioInputHTMLAttributes['value']> = {
-  /** status of the Radio */
-  defaultChecked?: boolean;
-  /** Radio checked */
-  checked?: boolean;
-  /** Radio text */
-  label?: string | React.ReactElement;
-  /** whether to disable the radio or not */
-  disabled?: boolean;
-  /** click callback */
-  onClick?: (e: React.MouseEvent<HTMLInputElement> | KeyboardEvent) => void;
-  /** change callback */
-  onChange?: (checked: boolean) => void;
-  /** radio padding */
-  padding?: ContainerProps['padding'];
-  /** available sizes */
-  size?: keyof typeof RADIO_SIZE;
-  /** icon color */
-  iconColor?: AnyColor;
-  /** Ref for the input element */
-  inputRef?: React.Ref<HTMLInputElement>;
-  /** Value of the radio input */
-  value?: T;
-};
-
-type RadioProps<T extends RadioInputHTMLAttributes['value'] = string> = RadioComponentProps<T> &
-  Omit<RadioInputHTMLAttributes, 'type' | 'checked' | 'id' | keyof RadioComponentProps<T>>;
-
-type RadioType = <T extends RadioInputHTMLAttributes['value'] = string>(
-  p: RadioProps<T> & React.RefAttributes<HTMLDivElement>,
-) => React.ReactElement<RadioProps> | null;
-
-const RadioComponent = (
-  {
-    defaultChecked,
-    checked,
-    label,
-    onClick,
-    onChange,
-    disabled = false,
-    padding = { bottom: 'small' },
-    size = 'medium',
-    iconColor = 'gray0',
-    inputRef = null,
-    ...rest
-  }: RadioProps,
-  ref: React.Ref<HTMLDivElement>,
-) => {
-  const containerRef = useCombinedRefs<HTMLDivElement>(ref);
-  const radioInputRef = useCombinedRefs<HTMLInputElement>(inputRef);
-  const [internalChecked, setInternalChecked] = useState(defaultChecked ?? false);
-  const isChecked = checked ?? internalChecked;
-  const generatedId = useId();
-  const id = `Radio-${generatedId}`;
-
-  const uncontrolledMode = checked === undefined;
-
-  const onClickHandler: React.MouseEventHandler<HTMLInputElement> = (e) => {
-    if (!disabled) {
-      if (uncontrolledMode && !e.defaultPrevented) {
-        const nextChecked = !isChecked;
-        setInternalChecked(nextChecked);
-        onChange?.(nextChecked);
-      }
-      onClick?.(e);
-    }
+function bindToGroup(
+  group: RadioGroupContextValue | null,
+  value: string,
+  own: GroupBoundProps,
+): GroupBoundProps {
+  if (group === null) {
+    return own;
+  }
+  return {
+    name: group.name,
+    checked: group.value === value,
+    disabled: own.disabled === true || group.disabled,
+    onChange: (event) => {
+      own.onChange?.(event);
+      group.onChange(value);
+    },
   };
+}
 
-  const onChangeHandler: React.ChangeEventHandler<HTMLInputElement> = () => {
-    // do nothing
-    // TODO: CDS-174: update state here and not in the click. In controlled mode, do not update the internal state,
-    // 	just call the external onChange
-  };
-
-  const radioSize = RADIO_SIZE[size].icon;
-
-  const inputStyle = {
-    '--radio-size': radioSize,
-    '--radio-outer-diameter': `calc(${radioSize} * (20 / 24))`,
-    '--radio-inner-diameter': `calc(${radioSize} * (10 / 24))`,
-    '--radio-border-width': `calc(${radioSize} * (2 / 24))`,
-    '--radio-padding': `calc(${radioSize} * (3 / 24))`,
-    '--radio-color': resolveThemeColor(iconColor, 'regular'),
-    '--radio-color-hover': resolveThemeColor(iconColor, 'hover'),
-    '--radio-color-focus': resolveThemeColor(iconColor, 'focus'),
-    '--radio-color-active': resolveThemeColor(iconColor, 'active'),
-    '--radio-color-disabled': resolveThemeColor(iconColor, 'disabled'),
-    '--radio-bg-color': resolveThemeColor('gray6', 'regular'),
-  } as React.CSSProperties;
-
-  const labelWithClick =
-    (typeof label === 'string' && (
-      <label
-        className={`${styles.label} ${disabled ? styles.labelDisabled : ''}`}
-        htmlFor={id}
-        style={{ '--label-font-size': RADIO_SIZE[size].label } as React.CSSProperties}
-      >
-        {label}
-      </label>
-    )) ||
-    (React.isValidElement<{ onClick?: React.MouseEventHandler }>(label) &&
-      React.cloneElement(label, {
-        onClick: (event: React.MouseEvent) => {
-          label.props?.onClick?.(event);
-          if (!event.defaultPrevented && radioInputRef.current) {
-            radioInputRef.current.click();
-          }
-        },
-      })) ||
-    label;
-
-  const containerClassName = `${styles.radioContainer} ${
-    disabled ? styles.radioContainerDisabled : ''
-  }`;
+/**
+ * Accessible radio built on a native `<input type="radio">`.
+ * Inside a RadioGroup it takes `name`, `checked` and `disabled` from the group, so the browser
+ * handles Arrow keys and Tab for the whole group.
+ * `className` and `style` are applied to the row; `ref` and every other prop go to the input.
+ */
+const Radio = ({
+  label,
+  description,
+  value,
+  name,
+  checked,
+  disabled,
+  onChange,
+  className,
+  style,
+  'aria-describedby': callerDescribedBy,
+  ...rest
+}: RadioProps) => {
+  const group = useContext(RadioGroupContext);
+  const inputId = useId();
+  const descriptionId = useId();
+  const hasLabel = hasContent(label);
+  const hasDescription = hasContent(description);
+  const describedBy = clsx(callerDescribedBy, hasDescription && descriptionId);
+  const bound = bindToGroup(group, value, { name, checked, disabled, onChange });
 
   return (
-    <Container
-      ref={containerRef}
-      className={containerClassName}
-      width="100%"
-      height="auto"
-      mainAlignment="flex-start"
-      crossAlignment="flex-start"
-      orientation="horizontal"
-      padding={padding}
-      gap={'0.5rem'}
+    <div
+      className={clsx(rowStyles.root, styles.root, className)}
+      style={style}
+      data-disabled={bound.disabled === true ? true : undefined}
     >
-      <input
-        type="radio"
-        {...rest}
-        id={id}
-        ref={radioInputRef}
-        checked={isChecked}
-        onClick={onClickHandler}
-        onChange={onChangeHandler}
-        disabled={disabled}
-        className={styles.radioInput}
-        style={inputStyle}
-      />
-      {labelWithClick}
-    </Container>
+      <span className={rowStyles.control}>
+        <input
+          {...rest}
+          {...bound}
+          id={inputId}
+          type="radio"
+          value={value}
+          className={clsx(rowStyles.input, styles.input)}
+          aria-describedby={describedBy || undefined}
+        />
+        <svg
+          className={clsx(rowStyles.icon, styles.icon)}
+          viewBox="0 0 20 20"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <circle className={styles.ring} cx="10" cy="10" r="7.5" />
+          <circle className={styles.dot} cx="10" cy="10" r="4.17" />
+        </svg>
+      </span>
+      {(hasLabel || hasDescription) && (
+        <SelectionRowText
+          inputId={inputId}
+          descriptionId={descriptionId}
+          label={label}
+          description={description}
+        />
+      )}
+    </div>
   );
 };
 
-const Radio = RadioComponent as RadioType;
-
-export { Radio, RadioComponent };
+export { Radio };
 export type { RadioProps };

@@ -198,6 +198,21 @@ describe('ActiveDeviceDetail (browser)', () => {
     await expect.element(page.getByText(/I am aware of what I’m doing/)).toBeVisible();
   });
 
+  it('toggles the wipe acknowledgement checkbox from its label', async () => {
+    setupZextrasInterceptor();
+    await renderDetail();
+    await expect.element(page.getByText('DEV-001')).toBeVisible();
+
+    await userEvent.click(page.getByRole('button', { name: 'Wipe Device' }));
+
+    const aware = page.getByRole('checkbox', { name: /^I am aware of what I’m doing/ });
+    await expect.element(aware).not.toBeChecked();
+    await page.getByText(/I am aware of what I’m doing/).click();
+    await expect.element(aware).toBeChecked();
+    await page.getByText(/I am aware of what I’m doing/).click();
+    await expect.element(aware).not.toBeChecked();
+  });
+
   it('opens the reset confirmation modal', async () => {
     setupZextrasInterceptor();
     await renderDetail();
