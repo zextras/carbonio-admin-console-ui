@@ -63,7 +63,7 @@ async function withMailsApi(
 async function saveAccountConfigurationChanges(adminPage: Page): Promise<void> {
   const modal = domainsUserNameModal(adminPage);
   await clickAndAwaitNotification(adminPage, modal.saveButton, notifications.changesSavedSucessfully);
-  await modal.closeModalButton.click();
+  await modal.backButton.click();
 }
 
 test.describe('Admin. Domains - User Account Settings tests.', () => {
@@ -140,7 +140,7 @@ test.describe('Admin. Domains - User Account Settings tests.', () => {
     await profile.city.fill(profileData.city);
     await profile.address.fill(profileData.address);
     await clickAndAwaitNotification(adminPage, modal.saveButton, notifications.changesSavedSucessfully);
-    await modal.closeModalButton.click();
+    await modal.backButton.click();
 
     await adminPage.reload();
     await menu.accountsItem.click();
@@ -243,7 +243,7 @@ test.describe('Admin. Domains - User Account Settings tests.', () => {
     await general.languageGermanOption.click();
     await clickAndAwaitNotification(adminPage, modal.saveButton, notifications.changesSavedSucessfully);
     // The editor has its own address: closed, the reload lands on the list instead of reopening it.
-    await modal.closeModalButton.click();
+    await modal.backButton.click();
 
     await adminPage.reload();
     await menu.accountsItem.click();

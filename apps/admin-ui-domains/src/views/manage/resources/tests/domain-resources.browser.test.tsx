@@ -505,7 +505,7 @@ describe('DomainResources (browser)', () => {
 
       await page.getByText('Conference Room A').click();
       await expectResourceEditorOpen();
-      await page.getByRole('button', { name: 'Close' }).click();
+      await page.getByRole('button', { name: 'BACK', exact: true }).click();
 
       await expect.element(resourcesTable()).toBeVisible();
       await expect.element(page.getByLabelText(SEARCH_LABEL)).toHaveValue('room');

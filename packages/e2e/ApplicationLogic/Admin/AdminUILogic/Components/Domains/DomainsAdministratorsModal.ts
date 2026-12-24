@@ -14,7 +14,7 @@ export function domainsAdministratorsModal(page: Page, account: string) {
   const administrationTab = tab('ADMINISTRATION');
   const delegatesTab = tab('DELEGATES');
 
-  const closeButton = mainContainer.getByRole('button', {name: 'Close', exact: true});
+  const backButton = mainContainer.getByRole('button', {name: 'BACK', exact: true});
 
   return {
     mainContainer,
@@ -25,6 +25,6 @@ export function domainsAdministratorsModal(page: Page, account: string) {
     securityTab,
     administrationTab,
     delegatesTab,
-    closeButton,
+    backButton,
   };
 }

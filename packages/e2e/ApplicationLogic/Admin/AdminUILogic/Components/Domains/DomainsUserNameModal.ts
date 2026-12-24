@@ -23,7 +23,7 @@ export function domainsUserNameModal(page: Page) {
   const loginAsUserButton = editor.getByRole('button', {name: 'LOGIN AS USER', exact: true});
 
   const saveButton = editor.getByRole('button', {name: 'Save', exact: true});
-  const closeModalButton = editor.getByRole('button', {name: 'Close', exact: true});
+  const backButton = editor.getByRole('button', {name: 'BACK', exact: true});
 
   return {
     generalTab,
@@ -35,6 +35,6 @@ export function domainsUserNameModal(page: Page) {
     deleteButton,
     loginAsUserButton,
     saveButton,
-    closeModalButton,
+    backButton,
   };
 }

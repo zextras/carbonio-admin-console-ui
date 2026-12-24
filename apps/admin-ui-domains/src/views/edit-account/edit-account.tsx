@@ -180,7 +180,15 @@ export const EditAccount = ({
       {(!hasName || isSaving || isSectionLoading) && <ds-spinner></ds-spinner>}
       <section className={styles.root} aria-label={account.name}>
         <div className={styles.header}>
-          <div className={styles.headerSpacer}></div>
+          <div className={styles.backWrapper}>
+            <Button
+              aria-label={t('label.back', 'BACK')}
+              icon="ArrowBackOutline"
+              type="ghost"
+              color="text"
+              onClick={handleClose}
+            />
+          </div>
           <div className={styles.title}>
             <ds-text size="medium" overflow="ellipsis" weight="bold" as="h1">
               {`${account?.name}`}
@@ -200,16 +208,6 @@ export const EditAccount = ({
               onDelete={onDeleteAccount}
             />
           )}
-          <div className={styles.closeWrapper}>
-            <Button
-              size="medium"
-              type="ghost"
-              color={'text'}
-              icon="CloseOutline"
-              aria-label={t('label.close', 'Close')}
-              onClick={handleClose}
-            />
-          </div>
         </div>
         <div className={styles.divider}>
           <ds-divider color="gray3"></ds-divider>

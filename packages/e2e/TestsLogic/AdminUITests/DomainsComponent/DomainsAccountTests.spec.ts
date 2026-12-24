@@ -194,7 +194,7 @@ test.describe('Admin. Domains tests. Account editor', () => {
     await adminPage.reload();
     await expect(editor.mainContainer, 'The editor should reopen from its address').toBeVisible();
 
-    await editor.closeButton.click();
+    await editor.backButton.click();
     await expect(list.searchInput, 'Closing should show the list again').toBeVisible();
     await expect(adminPage, 'Closing should return to the list address').toHaveURL(/\/accounts$/);
     await expect(editor.mainContainer, 'The editor should be closed').toBeHidden();

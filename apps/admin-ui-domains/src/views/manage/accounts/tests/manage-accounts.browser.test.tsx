@@ -804,7 +804,7 @@ describe('ManageAccounts (browser)', () => {
 
                 await page.getByText('user1@example.com').click();
                 await expect.element(editorHeading()).toBeVisible();
-                await page.getByRole('button', { name: 'Close' }).click();
+                await page.getByRole('button', { name: 'BACK', exact: true }).click();
 
                 await expect.element(accountsTable()).toBeVisible();
                 await expect.element(searchInput()).toHaveValue('user1');
@@ -843,10 +843,10 @@ describe('ManageAccounts (browser)', () => {
                     await expect.element(page.getByRole('button', { name: 'Save' })).toBeVisible();
                 }
 
-                it('closes straight to the list after discarding them from Close', async () => {
+                it('closes straight to the list after discarding them from BACK', async () => {
                     await openEditorWithUnsavedChanges();
 
-                    await page.getByRole('button', { name: 'Close' }).click();
+                    await page.getByRole('button', { name: 'BACK', exact: true }).click();
                     await page.getByRole('button', { name: 'Discard' }).click();
 
                     await expect.element(accountsTable()).toBeVisible();

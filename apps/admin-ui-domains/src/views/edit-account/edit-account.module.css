@@ -34,6 +34,7 @@
   max-width: 100%;
   height: 56px;
   flex-shrink: 0;
+  padding: 0 var(--padding-size-large);
 }
 
 .divider {
@@ -41,8 +42,10 @@
   flex-shrink: 0;
 }
 
-.headerSpacer {
-  padding: 0 var(--padding-size-small);
+.backWrapper {
+  display: flex;
+  align-items: center;
+  margin-inline-end: 2rem;
 }
 
 .title {
@@ -52,16 +55,6 @@
   justify-content: flex-start;
   flex: 1 1 0;
   min-width: 0;
-}
-
-.closeWrapper {
-  box-sizing: border-box;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  max-width: 100%;
-  padding: 0 var(--padding-size-large) 0 0;
 }
 
 .tabBarSection {

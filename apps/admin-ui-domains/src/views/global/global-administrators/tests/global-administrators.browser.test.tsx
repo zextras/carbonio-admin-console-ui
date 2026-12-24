@@ -256,7 +256,7 @@ describe('GlobalAdministrators (browser)', () => {
 			await expect
 				.element(page.getByRole('heading', { name: 'admin1@example.com' }))
 				.toBeVisible();
-			await page.getByRole('button', { name: 'Close' }).click();
+			await page.getByRole('button', { name: 'BACK', exact: true }).click();
 
 			await expect.element(adminsTable()).toBeVisible();
 			await expect.poll(currentPath).toBe(LIST_PATH);

@@ -69,7 +69,7 @@ describe('AccountEditPage', () => {
     );
 
     await expect.element(page.getByRole('heading', { name: ACCOUNT_NAME })).toBeVisible();
-    await expect.element(page.getByRole('button', { name: 'Close' })).toBeVisible();
+    await expect.element(page.getByRole('button', { name: 'BACK', exact: true })).toBeVisible();
   });
 
   it('exposes the editor as a region named after the account, holding its tabs', async () => {
@@ -88,7 +88,47 @@ describe('AccountEditPage', () => {
     const editor = page.getByRole('region', { name: ACCOUNT_NAME, exact: true });
     await expect.element(editor).toBeVisible();
     await expect.element(editor.getByRole('tablist')).toBeVisible();
-    await expect.element(editor.getByRole('button', { name: 'Close' })).toBeVisible();
+    await expect.element(editor.getByRole('button', { name: 'BACK', exact: true })).toBeVisible();
+  });
+
+  describe('the BACK button', () => {
+    async function renderEditor(onClose = vi.fn()): Promise<void> {
+      interceptExistingAccount();
+      await setupBrowserTest(
+        <AccountEditPage
+          accountId={ACCOUNT_ID}
+          onClose={onClose}
+          onSaved={vi.fn()}
+          onDeleted={vi.fn()}
+        />,
+        { withDomainIdRoute: true, initialRouterEntry: '/domain-1' },
+      );
+      await expect.element(page.getByRole('heading', { name: ACCOUNT_NAME })).toBeVisible();
+    }
+
+    it('sits before the account name, 2rem from it, in place of a Close button', async () => {
+      await renderEditor();
+
+      const back = page.getByRole('button', { name: 'BACK', exact: true });
+      await expect.element(back).toBeVisible();
+      const backBox = back.element().getBoundingClientRect();
+      const titleBox = page
+        .getByRole('heading', { name: ACCOUNT_NAME })
+        .element()
+        .getBoundingClientRect();
+
+      expect(titleBox.left - backBox.right).toBe(32);
+      expect(page.getByRole('button', { name: 'Close' }).elements()).toHaveLength(0);
+    });
+
+    it('goes back to the list when clicked', async () => {
+      const onClose = vi.fn();
+      await renderEditor(onClose);
+
+      await page.getByRole('button', { name: 'BACK', exact: true }).click();
+
+      await expect.poll(() => onClose.mock.calls.length).toBe(1);
+    });
   });
 
   it('tells the user and closes when the account does not exist', async () => {
@@ -155,14 +195,14 @@ describe('AccountEditPage', () => {
       );
     }
 
-    it('keeps the title and the Close button inside the content area', async () => {
+    it('keeps the title and the BACK button inside the content area', async () => {
       const area = (await renderInContentArea()).getBoundingClientRect();
 
       const title = page.getByRole('heading', { name: ACCOUNT_NAME }).element();
-      const close = page.getByRole('button', { name: 'Close' }).element();
+      const back = page.getByRole('button', { name: 'BACK', exact: true }).element();
 
       expect(isWithin(title.getBoundingClientRect(), area)).toBe(true);
-      expect(isWithin(close.getBoundingClientRect(), area)).toBe(true);
+      expect(isWithin(back.getBoundingClientRect(), area)).toBe(true);
     });
 
     function scrollContainerOf(element: HTMLElement | null): HTMLElement | null {
