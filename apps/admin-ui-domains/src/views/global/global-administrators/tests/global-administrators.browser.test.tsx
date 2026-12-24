@@ -4,9 +4,15 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { createBrowserSoapAPIInterceptor, setupBrowserTest } from 'admin-ui-test-utils';
-import { beforeEach, describe, expect, it } from 'vitest';
-import { page } from 'vitest/browser';
+import {
+	createBrowserSoapAPIInterceptor,
+	resetMockWorker,
+	setupBrowserTest,
+	worker,
+} from 'admin-ui-test-utils';
+import { http, HttpResponse } from 'msw';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
 
 import { GlobalAdministrators } from '../global-administrators';
 
@@ -49,7 +55,49 @@ function setupSearchDirectoryInterceptor(
 	});
 }
 
+type SearchDirectoryParams = {
+	query?: string | { _content?: string };
+	offset?: number;
+	limit?: number;
+	types?: string;
+};
+
+function queryContent(params: SearchDirectoryParams): string {
+	const { query } = params;
+	if (typeof query === 'string') {
+		return query;
+	}
+	return query?._content ?? '';
+}
+
+function interceptDynamicSearchDirectory(
+	handler: (params: SearchDirectoryParams) => {
+		account: Array<AccountEntry>;
+		searchTotal: number;
+		more: boolean;
+	},
+): Array<SearchDirectoryParams> {
+	const calls: Array<SearchDirectoryParams> = [];
+	worker.use(
+		http.post('/service/admin/soap/SearchDirectoryRequest', async ({ request }) => {
+			const body = await request.clone().json();
+			const params =
+				(body as { Body?: { SearchDirectoryRequest?: SearchDirectoryParams } }).Body
+					?.SearchDirectoryRequest ?? {};
+			calls.push(params);
+			return HttpResponse.json({
+				Body: { SearchDirectoryResponse: handler(params) },
+			});
+		}),
+	);
+	return calls;
+}
+
 describe('GlobalAdministrators (browser)', () => {
+	afterEach(() => {
+		resetMockWorker();
+	});
+
 	beforeEach(() => {
 		// Intercept the catalog service check to prevent MSW warnings
 		createBrowserSoapAPIInterceptor('GetInfo', {
@@ -66,21 +114,21 @@ describe('GlobalAdministrators (browser)', () => {
 			await expect.element(page.getByText('Administrators')).toBeVisible();
 		});
 
-		it('should render the Administration Rights subtitle', async () => {
+		it('should render the total administrators count', async () => {
 			setupSearchDirectoryInterceptor();
 
 			setupBrowserTest(<GlobalAdministrators />);
 
-			await expect.element(page.getByText('Administration Rights')).toBeVisible();
+			await expect.element(page.getByText('3 administrators')).toBeVisible();
 		});
 
-		it('should name the table after the Administration Rights subtitle', async () => {
+		it('should name the table after Administrators', async () => {
 			setupSearchDirectoryInterceptor();
 
 			setupBrowserTest(<GlobalAdministrators />);
 
 			await expect
-				.element(page.getByRole('table', { name: 'Administration Rights', exact: true }))
+				.element(page.getByRole('table', { name: 'Administrators', exact: true }))
 				.toBeVisible();
 		});
 
@@ -206,6 +254,97 @@ describe('GlobalAdministrators (browser)', () => {
 			await expect
 				.element(page.getByRole('heading', { name: 'admin@example.com' }))
 				.toBeVisible();
+		});
+
+		it('should open the edit-account view from the direct edit row action', async () => {
+			setupSearchDirectoryInterceptor();
+			createBrowserSoapAPIInterceptor('GetAccount', {
+				account: [ADMIN_ACCOUNTS[0]],
+			});
+
+			await setupBrowserTest(<GlobalAdministrators />);
+
+			await expect.element(page.getByText('admin@example.com')).toBeVisible();
+			await page.getByRole('button', { name: /Edit account for admin@example.com/ }).click();
+
+			await expect
+				.element(page.getByRole('heading', { name: 'admin@example.com' }))
+				.toBeVisible();
+		});
+	});
+
+	describe('Search, filter, pagination, and errors', () => {
+		it('should filter by type when Admin is selected', async () => {
+			const calls = interceptDynamicSearchDirectory(() => ({
+				account: [ADMIN_ACCOUNTS[0]],
+				searchTotal: 1,
+				more: false,
+			}));
+
+			await setupBrowserTest(<GlobalAdministrators />);
+			await expect.element(page.getByText('admin@example.com')).toBeVisible();
+
+			await page.getByRole('button', { name: /filters/i }).click();
+			const filtersDialog = page.getByRole('dialog', { name: 'Filters' });
+			await filtersDialog.getByText('Admin', { exact: true }).click();
+			await filtersDialog.getByRole('button', { name: /^APPLY$/i }).click();
+
+			await expect
+				.poll(() =>
+					calls.some(
+						(call) =>
+							queryContent(call).includes('zimbraIsAdminAccount=TRUE') &&
+							!queryContent(call).includes('zimbraIsDelegatedAdminAccount=TRUE'),
+					),
+				)
+				.toBe(true);
+		});
+
+		it('should allow typing in the search input', async () => {
+			setupSearchDirectoryInterceptor();
+
+			await setupBrowserTest(<GlobalAdministrators />);
+
+			const searchInput = page.getByLabelText(`I'm looking for this account…`);
+			await userEvent.type(searchInput, 'admin');
+			await expect.element(searchInput).toHaveValue('admin');
+		});
+
+		it('should request the next page when total exceeds ten', async () => {
+			const manyAdmins = Array.from({ length: 15 }, (_, index) =>
+				buildAdminAccount(`admin${index}@example.com`, `acc-${index}`, true),
+			);
+			const calls = interceptDynamicSearchDirectory((params) => {
+				const offset = params.offset ?? 0;
+				return {
+					account: manyAdmins.slice(offset, offset + 10),
+					searchTotal: manyAdmins.length,
+					more: offset + 10 < manyAdmins.length,
+				};
+			});
+
+			await setupBrowserTest(<GlobalAdministrators />);
+
+			await expect.element(page.getByText('admin0@example.com')).toBeVisible();
+			await expect.element(page.getByText('1–10 of 15')).toBeVisible();
+			await page.getByRole('button', { name: 'Next page' }).click();
+
+			await expect.poll(() => calls.some((call) => call.offset === 10)).toBe(true);
+		});
+
+		it('should show an error state when the search fails', async () => {
+			worker.use(
+				http.post('/service/admin/soap/SearchDirectoryRequest', () =>
+					HttpResponse.json(
+						{ Body: { Fault: { Reason: { Text: 'Search failed' } } } },
+						{ status: 500 },
+					),
+				),
+			);
+
+			await setupBrowserTest(<GlobalAdministrators />);
+
+			await expect.element(page.getByText('Something went wrong')).toBeVisible();
 		});
 	});
 
