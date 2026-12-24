@@ -8,6 +8,7 @@ import { type QueryClient } from '@tanstack/react-query';
 import { domainByIdKey, useContextBridge } from '@zextras/ui-shared';
 import {
     advancedSupportedApiForBrowser,
+    createBrowserAPIInterceptor,
     createBrowserSoapAPIInterceptor,
     getQueryClient,
     resetMockWorker,
@@ -853,7 +854,7 @@ describe('ManageAccounts (browser)', () => {
                     expect(routeLeavingPrompt().elements()).toHaveLength(0);
                 });
 
-                it('closes to the list without asking after saving a move to another domain', async () => {
+                async function moveToOtherDomainAndSave(): Promise<void> {
                     setupEditAccountInterceptors();
                     // One persistent answer for the list and the domain suggestions alike.
                     worker.use(
@@ -873,15 +874,14 @@ describe('ManageAccounts (browser)', () => {
                             }),
                         ),
                     );
-                    const renameInterceptor = createBrowserSoapAPIInterceptor('RenameAccount', {
+                    createBrowserSoapAPIInterceptor('RenameAccount', {
                         account: [{ id: 'acc-1', name: `user1@${DOMAIN_B_NAME}` }],
                     });
-                    createBrowserSoapAPIInterceptor('ModifyAccount', { account: [{ id: 'acc-1' }] });
                     await setupBrowserTest(<ManageAccounts />, DOMAIN_ID, DOMAIN_NAME, '/accounts');
                     await page.getByText('user1@example.com').click();
                     await expect.element(editorHeading()).toBeVisible();
 
-                    // Saving requires a surname, which the mocked account lacks.
+                    // Saved after the rename, by ModifyAccount: the mocked account has no surname.
                     await userEvent.fill(page.getByRole('textbox', { name: /^Surname/ }), 'One');
                     const domainField = page
                         .getByRole('combobox', { name: /type here a domain|domain name/i })
@@ -890,11 +890,41 @@ describe('ManageAccounts (browser)', () => {
                     await domainField.click();
                     await page.getByRole('option', { name: DOMAIN_B_NAME }).click();
                     await page.getByRole('button', { name: 'Save' }).click();
-                    await renameInterceptor;
+                }
+
+                it('closes to the list without asking after saving a move to another domain', async () => {
+                    createBrowserSoapAPIInterceptor('ModifyAccount', { account: [{ id: 'acc-1' }] });
+
+                    await moveToOtherDomainAndSave();
 
                     await expect.element(accountsTable()).toBeVisible();
                     await expect.poll(currentPath).toBe(`/${DOMAIN_ID}/accounts`);
                     expect(routeLeavingPrompt().elements()).toHaveLength(0);
+                });
+
+                it('stays open with the unsaved changes when the save fails after the move', async () => {
+                    const modifyInterceptor = await createBrowserAPIInterceptor(
+                        'post',
+                        '/service/admin/soap/ModifyAccountRequest',
+                        () =>
+                            HttpResponse.json({
+                                Body: {
+                                    Fault: {
+                                        Code: { Value: 'soap:Receiver' },
+                                        Reason: { Text: 'system failure' },
+                                        Detail: { Error: { Code: 'service.FAILURE' } },
+                                    },
+                                },
+                            }),
+                    );
+
+                    await moveToOtherDomainAndSave();
+                    await expect.poll(() => modifyInterceptor.getLastRequest()).toBeTruthy();
+
+                    await expect.element(page.getByText('system failure')).toBeVisible();
+                    await expect.element(editorHeading()).toBeVisible();
+                    await expect.element(page.getByRole('button', { name: 'Save' })).toBeVisible();
+                    expect(currentPath()).toBe(EDIT_PATH);
                 });
 
                 it('asks before browser Back throws them away', async () => {

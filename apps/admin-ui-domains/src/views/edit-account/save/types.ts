@@ -36,7 +36,6 @@ export type SaveContext = {
 
   flushAccountCache: () => Promise<void>;
   onSaved: () => void;
-  onDomainRenamed: () => void;
   isAdvanced: boolean;
   focusQuotaNotificationField: (field: QuotaNotificationField) => void;
 };

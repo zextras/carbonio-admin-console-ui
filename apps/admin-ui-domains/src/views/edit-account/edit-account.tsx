@@ -71,7 +71,7 @@ export const EditAccount = ({
   const accountForm = useAccountFormProvider({
     account,
     onSaved,
-    onDomainRenamed: (): void => closeDiscardingChanges(),
+    onDomainRenamed: (): void => closeEditor(),
     kind,
   });
   const { t } = useTranslation();
@@ -93,6 +93,7 @@ export const EditAccount = ({
   const [isOpenDeleteDialog, setIsOpenDeleteDialog] = useState<boolean>(false);
   const [isOpenDeleteHintModel, setIsOpenDeleteHintModel] = useState(false);
   const [isOpenResourceDeleteDialog, setIsOpenResourceDeleteDialog] = useState(false);
+  const [isClosing, setIsClosing] = useState(false);
 
   const adminRightsAddPending = useIsMutating({
     mutationKey: ['distribution-list-member-add', ADMIN_RIGHTS_MUTATION_SCOPE],
@@ -159,10 +160,10 @@ export const EditAccount = ({
     }
   };
 
-  // The route-leaving guard blocks on the dirty state of the last render: commit the reset first,
-  // so the guard lets the editor's own close through.
-  function closeDiscardingChanges(): void {
-    flushSync(resetToSaved);
+  // The route-leaving guard blocks on the state of the last render: commit that the editor is
+  // closing first, so the guard lets the editor's own close through.
+  function closeEditor(): void {
+    flushSync(() => setIsClosing(true));
     onClose();
   }
 
@@ -239,12 +240,13 @@ export const EditAccount = ({
           {change === ADMINISTRATION && <EditAccountAdministrationSection />}
         </div>
       </section>
-      <RouteLeavingGuard when={isDirty} onSave={onSave} />
+      <RouteLeavingGuard when={isDirty && !isClosing} onSave={onSave} />
       <UnsavedChangesModal
         open={showModal}
         onDiscard={(): void => {
           setShowModal(false);
-          closeDiscardingChanges();
+          resetToSaved();
+          closeEditor();
         }}
         onSave={(): void => {
           setShowModal(false);

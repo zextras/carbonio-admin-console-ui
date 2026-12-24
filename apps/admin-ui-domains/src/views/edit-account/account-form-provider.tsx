@@ -26,6 +26,7 @@ import {
   CHANGE_DISPLAY_NAME_BOOLEAN,
   CHANGE_NAME_BOOLEAN,
   DEFAULT_COS_BOOLEAN,
+  DOMAIN_NAME,
   IS_DEFAULT_USER_NAME,
   TOTAL_COMPUTED_QUOTA_LIMIT,
   TOTAL_QUOTA_SOURCE,
@@ -347,7 +348,6 @@ export function useAccountFormProvider({
           return Promise.resolve();
         },
         onSaved,
-        onDomainRenamed,
         isAdvanced,
         focusQuotaNotificationField: (field): void => {
           quotaNotificationRef.current?.focusField(field);
@@ -384,6 +384,7 @@ export function useAccountFormProvider({
 
         // before the steps below take their keys out: what else, besides the notification, changed
         const hadOtherChanges = modifiedKeys.length > 0;
+        const isDomainRename = modifiedKeys.includes(DOMAIN_NAME);
 
         if (!isResource && !values.sn?.trim()) {
           errorSnackbar(t('label.surname_required', 'Surname is required'));
@@ -411,6 +412,7 @@ export function useAccountFormProvider({
             saveCtx,
             finalize,
           );
+          const isSaved = remainingResult !== 'failed' && notificationOutcome !== 'forbidden';
           if (remainingResult === 'success' && notificationOutcome === 'forbidden') {
             // instead of the success snackbar: the form must not say everything was saved
             errorSnackbar(getQuotaNotificationForbiddenLabel(t, hadOtherChanges));
@@ -421,6 +423,11 @@ export function useAccountFormProvider({
                 'Changes have been saved successfully',
               ),
             );
+          }
+          // The account left this domain: close only once everything is saved, so a failed step
+          // keeps the editor open with what is left to save.
+          if (isDomainRename && isSaved) {
+            onDomainRenamed();
           }
         } catch {
           // Step helpers already surfaced the error snackbar.

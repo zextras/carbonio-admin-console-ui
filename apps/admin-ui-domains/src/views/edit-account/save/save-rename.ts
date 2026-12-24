@@ -30,9 +30,6 @@ export async function saveRename(
   } finally {
     ctx.onSaved();
     remove(modifiedKeys, (ele) => ele === UID);
-    if (modifiedKeys.includes(DOMAIN_NAME)) {
-      remove(modifiedKeys, (ele) => ele === DOMAIN_NAME);
-      ctx.onDomainRenamed();
-    }
+    remove(modifiedKeys, (ele) => ele === DOMAIN_NAME);
   }
 }
