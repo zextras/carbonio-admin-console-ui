@@ -17,12 +17,12 @@ export const AdministratorsEmptyState = () => {
 				<img src={logo} alt="logo" />
 			</div>
 			<div className="flex flex-col items-center pt-xl text-center">
-				<ds-text as="p" weight="light" color="#828282" size="large" overflow="break-word">
+				<ds-text as="p" weight="light" color="secondary" size="large" overflow="break-word">
 					{t('label.this_list_is_empty', 'This list is empty.')}
 				</ds-text>
 			</div>
 			<div className="flex w-[53%] flex-col items-center pt-sm text-center">
-				<ds-text as="p" weight="light" color="#828282" size="large" overflow="break-word">
+				<ds-text as="p" weight="light" color="secondary" size="large" overflow="break-word">
 					<Trans
 						i18nKey="label.create_account_list_msg"
 						defaults="You can create a new Account by clicking on <bold>Create</bold> button (upper left corner) or on the Add (<bold>+</bold>) button up here"

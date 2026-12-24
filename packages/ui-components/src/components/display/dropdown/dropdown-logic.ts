@@ -17,12 +17,20 @@ export type DropdownItem = {
   type?: 'divider';
   id: string;
   label?: string;
+  /** A second, quieter line under the label; announced as the item's description. */
+  description?: string;
   icon?: IconName;
   onClick?: ItemClickHandler;
   selected?: boolean;
   disabled?: boolean;
   tooltipLabel?: string;
 };
+
+/**
+ * How a selected item is marked: `highlight` (bold label on a tinted background) or
+ * `checkmark` (a trailing checkmark, label and background unchanged).
+ */
+export type SelectionIndicator = 'highlight' | 'checkmark';
 
 /** Item background custom properties consumed by dropdown.module.css. */
 export type DropdownItemStyleVars = CSSProperties & {

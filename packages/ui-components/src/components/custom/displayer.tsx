@@ -61,7 +61,7 @@ const Displayer: FC<DisplayerProps> = ({ buttons, pinIcon }) => {
       orientation="horizontal"
       mainAlignment="space-between"
       width="100%"
-      background="white"
+      background="gray6"
       padding={{ all: 'large' }}
       style={{ position: pinIcon ? 'sticky' : 'relative', top: '0', zIndex: '1' }}
     >

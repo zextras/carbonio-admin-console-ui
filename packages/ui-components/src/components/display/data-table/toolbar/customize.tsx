@@ -33,21 +33,89 @@ import { useTableConfig } from '../table-config-context';
 import { type DataTableDensity, useTableUi } from '../table-ui-store';
 import { getCustomizePanelPosition, useAnchoredPanelPosition } from './panel-position';
 
+/** How wide the view lets the table grow: within its layout's cap, or the full available width. */
+export type DataTableWidth = 'standard' | 'full';
+
 export type DataTableCustomizeProps = {
   /**
    * Optional notification for density changes; the UI store always receives
    * the write (the Root shell density class is store-driven).
    */
   onDensityChange?: (density: DataTableDensity) => void;
+  /** Current width choice; only read when `onWidthChange` is set. Defaults to `standard`. */
+  width?: DataTableWidth;
+  /**
+   * Opts the panel into a Width choice. The view owns the layout the table sits in, so it
+   * stores the choice and applies it; without this handler the panel offers no width choice.
+   */
+  onWidthChange?: (width: DataTableWidth) => void;
   customizeLabel?: string;
   dialogLabel?: string;
   densityLabel?: string;
   comfortableLabel?: string;
   compactLabel?: string;
+  widthLabel?: string;
+  standardWidthLabel?: string;
+  fullWidthLabel?: string;
   columnsSectionLabel?: string;
   columnsHint?: string;
   requiredColumnLabel?: string;
   resetLabel?: string;
+};
+
+/** The panel's Width section, present only when the view handles width changes. */
+type CustomizeWidthChoice = {
+  width: DataTableWidth;
+  onWidthChange: (width: DataTableWidth) => void;
+  widthLabel: string;
+  standardWidthLabel: string;
+  fullWidthLabel: string;
+};
+
+type SegmentedChoiceOption<TValue extends string> = { value: TValue; label: string };
+
+type SegmentedChoiceProps<TValue extends string> = {
+  label: string;
+  options: ReadonlyArray<SegmentedChoiceOption<TValue>>;
+  value: TValue;
+  onChange: (value: TValue) => void;
+};
+
+/** A labelled radio group drawn as a segmented control (the Density and Width choices). */
+const SegmentedChoice = <TValue extends string>({
+  label,
+  options,
+  value,
+  onChange,
+}: SegmentedChoiceProps<TValue>) => {
+  const inputName = useId();
+  return (
+    <>
+      <div className={styles.customizeSectionLabel}>{label}</div>
+      <div className={styles.densityGroup} role="radiogroup" aria-label={label}>
+        {options.map((option) => (
+          <label
+            key={option.value}
+            className={clsx(
+              styles.densityOption,
+              value === option.value && styles.densityOptionActive,
+            )}
+          >
+            <input
+              type="radio"
+              name={inputName}
+              className={styles.densityOptionInput}
+              checked={value === option.value}
+              onChange={() => {
+                onChange(option.value);
+              }}
+            />
+            {option.label}
+          </label>
+        ))}
+      </div>
+    </>
+  );
 };
 
 /** State slices the customize panel writes and renders from. */
@@ -60,6 +128,7 @@ type CustomizePanelProps = {
   style?: CSSProperties;
   density: DataTableDensity;
   onDensityChange: (density: DataTableDensity) => void;
+  widthChoice?: CustomizeWidthChoice;
   columnItems: Array<CustomizeColumnItem>;
   columnOrder: ColumnOrderState;
   onColumnOrderChange: (order: ColumnOrderState) => void;
@@ -85,6 +154,7 @@ const CustomizePanel = ({
   style,
   density,
   onDensityChange,
+  widthChoice,
   columnItems,
   columnOrder,
   onColumnOrderChange,
@@ -105,7 +175,6 @@ const CustomizePanel = ({
   const { t } = useTranslation();
   const [dragId, setDragId] = useState<string | null>(null);
   const [dropId, setDropId] = useState<string | null>(null);
-  const densityInputName = useId();
   const orderedItems = orderCustomizeItems(columnItems, columnOrder);
 
   return (
@@ -117,43 +186,26 @@ const CustomizePanel = ({
       className={styles.customizePanel}
       style={style}
     >
-      <div className={styles.customizeSectionLabel}>{densityLabel}</div>
-      <div className={styles.densityGroup} role="radiogroup" aria-label={densityLabel}>
-        <label
-          className={clsx(
-            styles.densityOption,
-            density === 'comfortable' && styles.densityOptionActive,
-          )}
-        >
-          <input
-            type="radio"
-            name={densityInputName}
-            className={styles.densityOptionInput}
-            checked={density === 'comfortable'}
-            onChange={() => {
-              onDensityChange('comfortable');
-            }}
-          />
-          {comfortableLabel}
-        </label>
-        <label
-          className={clsx(
-            styles.densityOption,
-            density === 'compact' && styles.densityOptionActive,
-          )}
-        >
-          <input
-            type="radio"
-            name={densityInputName}
-            className={styles.densityOptionInput}
-            checked={density === 'compact'}
-            onChange={() => {
-              onDensityChange('compact');
-            }}
-          />
-          {compactLabel}
-        </label>
-      </div>
+      <SegmentedChoice
+        label={densityLabel}
+        options={[
+          { value: 'comfortable', label: comfortableLabel },
+          { value: 'compact', label: compactLabel },
+        ]}
+        value={density}
+        onChange={onDensityChange}
+      />
+      {widthChoice && (
+        <SegmentedChoice
+          label={widthChoice.widthLabel}
+          options={[
+            { value: 'standard', label: widthChoice.standardWidthLabel },
+            { value: 'full', label: widthChoice.fullWidthLabel },
+          ]}
+          value={widthChoice.width}
+          onChange={widthChoice.onWidthChange}
+        />
+      )}
 
       <div className={styles.customizeColumnsHeader}>
         <div className={styles.customizeSectionLabel}>{columnsSectionLabel}</div>
@@ -327,11 +379,16 @@ const CustomizePanel = ({
  */
 export const DataTableCustomize = <TData extends RowData = RowData>({
   onDensityChange,
+  width = 'standard',
+  onWidthChange,
   customizeLabel,
   dialogLabel,
   densityLabel,
   comfortableLabel,
   compactLabel,
+  widthLabel,
+  standardWidthLabel,
+  fullWidthLabel,
   columnsSectionLabel,
   columnsHint,
   requiredColumnLabel,
@@ -363,6 +420,9 @@ export const DataTableCustomize = <TData extends RowData = RowData>({
     densityLabel: densityLabel ?? t('data_table.density', 'Density'),
     comfortableLabel: comfortableLabel ?? t('data_table.comfortable', 'Comfortable'),
     compactLabel: compactLabel ?? t('data_table.compact', 'Compact'),
+    widthLabel: widthLabel ?? t('data_table.width', 'Width'),
+    standardWidthLabel: standardWidthLabel ?? t('data_table.width_standard', 'Standard'),
+    fullWidthLabel: fullWidthLabel ?? t('data_table.width_full', 'Full width'),
     columnsSectionLabel: columnsSectionLabel ?? t('data_table.columns', 'Columns'),
     columnsHint:
       columnsHint ?? t('data_table.columns_hint', 'Drag to reorder · toggle to show/hide'),
@@ -438,6 +498,15 @@ export const DataTableCustomize = <TData extends RowData = RowData>({
                 }}
                 density={density}
                 onDensityChange={handleDensityChange}
+                widthChoice={
+                  onWidthChange && {
+                    width,
+                    onWidthChange,
+                    widthLabel: labels.widthLabel,
+                    standardWidthLabel: labels.standardWidthLabel,
+                    fullWidthLabel: labels.fullWidthLabel,
+                  }
+                }
                 columnItems={columnItems}
                 columnOrder={columnOrder}
                 onColumnOrderChange={(next) => {

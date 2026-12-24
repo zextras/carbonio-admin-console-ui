@@ -24,7 +24,7 @@
   align-items: center;
   justify-content: flex-end;
   width: 100%;
-  background: var(--color-white);
+  background: var(--color-gray6-regular);
   padding-right: var(--padding-size-extrasmall);
 }
 

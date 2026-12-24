@@ -1,0 +1,148 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Zextras <https://www.zextras.com>
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+/* Layout of the Details and Create steps of the Create Resource wizard. */
+
+/* Column filling its parent, as the former layout Container did. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+}
+
+.scrollArea {
+  composes: stack;
+  align-items: flex-start;
+  height: calc(100vh - 300px);
+  border-radius: var(--border-radius);
+  padding: 16px;
+  background: var(--color-gray6-regular);
+  overflow: auto;
+}
+
+.scrollArea::-webkit-scrollbar {
+  width: 0.5rem;
+}
+
+.scrollArea::-webkit-scrollbar-track {
+  background-color: transparent;
+}
+
+.scrollArea::-webkit-scrollbar-thumb {
+  background-color: var(--color-gray3-regular);
+  border-radius: 0.25rem;
+}
+
+/* Wrapping row sized by its content. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.sectionTitle {
+  composes: row;
+}
+
+.descriptionTitle {
+  composes: row;
+  padding-top: var(--padding-size-large);
+}
+
+.divider {
+  composes: row;
+  width: 100%;
+  padding-top: var(--padding-size-medium);
+}
+
+/* One full-width line of the form. */
+.line {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+}
+
+/* The fields of a line, spread across it. */
+.fields {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding-top: var(--padding-size-large);
+}
+
+.fieldsStart {
+  composes: fields;
+  justify-content: flex-start;
+}
+
+.fieldsCentered {
+  composes: fields;
+  align-items: center;
+}
+
+.fieldsBottom {
+  composes: fields;
+  align-items: flex-end;
+}
+
+/* A column of a fields line; the columns share the line equally. */
+.field {
+  composes: stack;
+  justify-content: center;
+}
+
+.fieldSpaced {
+  composes: field;
+  padding-right: var(--padding-size-large);
+}
+
+.half {
+  composes: row;
+  width: 45%;
+}
+
+.halfStart {
+  composes: half;
+  align-items: flex-start;
+  justify-content: flex-start;
+  height: 100%;
+}
+
+.at {
+  composes: row;
+  width: 10%;
+}
+
+.atInput {
+  composes: at;
+  padding: 12px;
+}
+
+.atValue {
+  composes: at;
+  padding: 0.5rem 0.75rem;
+}
+
+.notes {
+  composes: row;
+  padding: var(--padding-size-small) var(--padding-size-medium);
+}

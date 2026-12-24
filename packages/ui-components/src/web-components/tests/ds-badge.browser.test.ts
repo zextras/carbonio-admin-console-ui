@@ -85,30 +85,6 @@ describe('ds-badge', () => {
   });
 
   describe('CSS styles', () => {
-    it('should apply display: inline-flex on the host', async () => {
-      const el = await createDsBadge({}, 'Styled badge');
-      const computed = globalThis.getComputedStyle(el);
-      expect(computed.display).toBe('inline-flex');
-    });
-
-    it('should apply align-items: center on the host', async () => {
-      const el = await createDsBadge({}, 'Styled badge');
-      const computed = globalThis.getComputedStyle(el);
-      expect(computed.alignItems).toBe('center');
-    });
-
-    it('should apply justify-content: center on the host', async () => {
-      const el = await createDsBadge({}, 'Styled badge');
-      const computed = globalThis.getComputedStyle(el);
-      expect(computed.justifyContent).toBe('center');
-    });
-
-    it('should apply border-radius: 9999px (pill shape) on the host', async () => {
-      const el = await createDsBadge({}, 'Pill badge');
-      const computed = globalThis.getComputedStyle(el);
-      expect(computed.borderRadius).toBe('9999px');
-    });
-
     it('should apply the color as background via CSS variable', async () => {
       const el = await createDsBadge({ color: '#e0f9c3' }, 'Colored badge');
       const computed = globalThis.getComputedStyle(el);

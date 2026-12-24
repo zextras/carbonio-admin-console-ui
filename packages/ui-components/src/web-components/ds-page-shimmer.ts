@@ -34,14 +34,18 @@ export class DsPageShimmer extends LitElement {
       width: 100%;
       height: 0.5rem;
       border-radius: 0.25rem;
-      background: var(--color-gray3-regular, #e0e0e0);
+      background: var(--color-gray3-regular);
       overflow: hidden;
     }
 
     .progress-bar-fill {
       height: 100%;
       border-radius: 0.25rem;
-      background: linear-gradient(90deg, #d1d5db, #9ca3af);
+      background: linear-gradient(
+        90deg,
+        var(--color-gray2-regular),
+        var(--color-secondary-regular)
+      );
       transition: width 200ms ease-out;
     }
 
@@ -50,7 +54,12 @@ export class DsPageShimmer extends LitElement {
     }
 
     .row {
-      background: linear-gradient(90deg, #e8eaed 25%, #f3f4f6 50%, #e8eaed 75%);
+      background: linear-gradient(
+        90deg,
+        var(--color-gray3-regular) 25%,
+        var(--color-gray5-regular) 50%,
+        var(--color-gray3-regular) 75%
+      );
       background-size: 200% 100%;
       animation: shimmer 1.5s ease-in-out infinite;
       border-radius: 0.25rem;

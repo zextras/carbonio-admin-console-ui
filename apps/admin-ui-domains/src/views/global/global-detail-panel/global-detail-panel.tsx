@@ -300,7 +300,7 @@ export const GlobalDetailPanel = () => {
 
   if (isPending) {
     return (
-      <Container background="white" mainAlignment="flex-start">
+      <Container background="gray6" mainAlignment="flex-start">
         <Container mainAlignment="center" height="calc(100vh - 12.5rem)">
           <ds-spinner></ds-spinner>
         </Container>

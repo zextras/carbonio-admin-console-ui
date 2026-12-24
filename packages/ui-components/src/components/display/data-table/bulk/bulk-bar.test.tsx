@@ -5,10 +5,11 @@
  */
 
 import type { RowSelectionState } from '@tanstack/react-table';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { useLayoutEffect } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { SnackbarManager } from '../../../utilities/snackbar-manager';
 import { useDataTable } from '../create-data-table';
 import { DataTableLiveRegion } from '../live-region';
 import type { DataTableBulkAction } from '../models/types';
@@ -125,14 +126,21 @@ function renderHarness(
     store = instance;
   };
   render(
-    <BulkBarHarness
-      onTable={onTable}
-      onStore={onStore}
-      withPeekBody={options.withPeekBody}
-      barProps={barProps}
-    />,
+    <SnackbarManager>
+      <BulkBarHarness
+        onTable={onTable}
+        onStore={onStore}
+        withPeekBody={options.withPeekBody}
+        barProps={barProps}
+      />
+    </SnackbarManager>,
   );
   return { getTable: () => table, getStore: () => store };
+}
+
+/** The app's snackbar area: the standard snackbars appear here. */
+function notifications(): HTMLElement {
+  return screen.getByRole('region', { name: 'Notifications' });
 }
 
 async function selectRows(getTable: () => TestTable | undefined, count: number): Promise<void> {
@@ -227,7 +235,7 @@ describe('DataTableBulkBar', () => {
     expect(screen.getByRole('dialog', { name: 'Are you sure?' })).toBeTruthy();
   });
 
-  it('shows an undo toast for undoable results and clears the banner', async () => {
+  it('offers the undo in a standard snackbar and clears the banner', async () => {
     const onUndo = vi.fn();
     const onBulkAction = vi.fn().mockResolvedValue({
       undo: { message: 'Archived 2 items', onUndo },
@@ -235,13 +243,14 @@ describe('DataTableBulkBar', () => {
     const { getTable } = renderHarness({ onBulkAction });
     await selectRows(getTable, 2);
     fireEvent.click(screen.getByRole('button', { name: 'Archive' }));
-    const toast = await screen.findByRole('status');
-    expect(toast.textContent).toContain('Archived 2 items');
-    // The banner is a sibling of the toast, so it clears while the toast lives on.
-    expect(screen.queryByRole('toolbar')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
-    expect(onUndo).toHaveBeenCalledTimes(1);
+    expect(await within(notifications()).findByText('Archived 2 items')).toBeTruthy();
+    // No table-owned toast: the standard snackbar is the only one.
     expect(screen.queryByRole('status')).toBeNull();
+    // The banner lives apart from the snackbar, so it clears while the snackbar stays.
+    expect(screen.queryByRole('toolbar')).toBeNull();
+    fireEvent.click(within(notifications()).getByRole('button', { name: 'Undo' }));
+    expect(onUndo).toHaveBeenCalledTimes(1);
+    expect(within(notifications()).queryByText('Archived 2 items')).toBeNull();
     expect(screen.getByText('Undone')).toBeTruthy();
   });
 
@@ -254,20 +263,42 @@ describe('DataTableBulkBar', () => {
       vi.useRealTimers();
     });
 
-    it('expires the undo toast after the countdown', async () => {
+    it('offers the undo in a warning snackbar that stays until closed when asked to', async () => {
+      const onUndo = vi.fn();
       const onBulkAction = vi.fn().mockResolvedValue({
-        undo: { message: 'Archived 2 items', onUndo: vi.fn() },
+        undo: { message: '1 succeeded, 1 failed', onUndo, severity: 'warning' },
+      });
+      const { getTable } = renderHarness({ onBulkAction });
+      await selectRows(getTable, 2);
+      fireEvent.click(screen.getByRole('button', { name: 'Archive' }));
+      await act(async () => {});
+      act(() => {
+        vi.advanceTimersByTime(10_000);
+      });
+      expect(within(notifications()).getByText('1 succeeded, 1 failed')).toBeTruthy();
+      expect(within(notifications()).getByRole('button', { name: 'Close' })).toBeTruthy();
+      fireEvent.click(within(notifications()).getByRole('button', { name: 'Undo' }));
+      expect(onUndo).toHaveBeenCalledTimes(1);
+      expect(within(notifications()).queryByText('1 succeeded, 1 failed')).toBeNull();
+    });
+
+    it('hides the undo snackbar after 5 seconds and stops the Cmd+Z undo', async () => {
+      const onUndo = vi.fn();
+      const onBulkAction = vi.fn().mockResolvedValue({
+        undo: { message: 'Archived 2 items', onUndo },
       });
       const { getTable } = renderHarness({ onBulkAction });
       await selectRows(getTable, 2);
       fireEvent.click(screen.getByRole('button', { name: 'Archive' }));
       // Flush the onBulkAction microtask (fake timers only freeze timers).
       await act(async () => {});
-      expect(screen.getByRole('status')).toBeTruthy();
+      expect(within(notifications()).getByText('Archived 2 items')).toBeTruthy();
       act(() => {
         vi.advanceTimersByTime(5000);
       });
-      expect(screen.queryByRole('status')).toBeNull();
+      expect(within(notifications()).queryByText('Archived 2 items')).toBeNull();
+      fireEvent.keyDown(document, { key: 'z', metaKey: true });
+      expect(onUndo).not.toHaveBeenCalled();
     });
   });
 
@@ -423,8 +454,8 @@ describe('DataTableBulkBar', () => {
     await selectRows(getTable, 2);
     fireEvent.click(screen.getByRole('button', { name: 'Archive' }));
     await act(async () => {});
-    expect(await screen.findByRole('status')).toBeTruthy();
-    // Re-select and open the danger confirm dialog above the live toast.
+    expect(await within(notifications()).findByText('Archived 2 items')).toBeTruthy();
+    // Re-select and open the danger confirm dialog above the live snackbar.
     await selectRows(getTable, 1);
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
     expect(screen.getByRole('dialog', { name: 'Are you sure?' })).toBeTruthy();
@@ -435,6 +466,23 @@ describe('DataTableBulkBar', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
     fireEvent.keyDown(document, { key: 'z', metaKey: true });
     expect(onUndo).toHaveBeenCalledTimes(1);
-    expect(screen.queryByRole('status')).toBeNull();
+    expect(within(notifications()).queryByText('Archived 2 items')).toBeNull();
+  });
+
+  it('undoes via Cmd+Z, except while typing in an input', async () => {
+    const onUndo = vi.fn();
+    const onBulkAction = vi.fn().mockResolvedValue({
+      undo: { message: 'Archived 2 items', onUndo },
+    });
+    const { getTable } = renderHarness({ onBulkAction });
+    await selectRows(getTable, 2);
+    fireEvent.click(screen.getByRole('button', { name: 'Archive' }));
+    expect(await within(notifications()).findByText('Archived 2 items')).toBeTruthy();
+    render(<input aria-label="Notes" />);
+    fireEvent.keyDown(screen.getByRole('textbox', { name: 'Notes' }), { key: 'z', ctrlKey: true });
+    expect(onUndo).not.toHaveBeenCalled();
+    fireEvent.keyDown(document, { key: 'z', ctrlKey: true });
+    expect(onUndo).toHaveBeenCalledTimes(1);
+    expect(within(notifications()).queryByText('Archived 2 items')).toBeNull();
   });
 });

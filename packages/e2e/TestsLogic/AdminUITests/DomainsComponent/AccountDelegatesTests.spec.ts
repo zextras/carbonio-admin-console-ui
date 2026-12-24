@@ -36,7 +36,7 @@ function batchSent(page: Page) {
   return page.waitForResponse((response) => response.url().endsWith('/BatchRequest'));
 }
 
-test.describe('Admin. Account delegates tests. @AdminTests', { lock: 'delegate-users' }, () => {
+test.describe('Admin. Account delegates tests.', { lock: 'delegate-users' }, () => {
   // A failed run can leave grants behind: every test starts without delegates.
   test.beforeEach(async ({ adminPage }) => {
     await delegatesApi(adminPage).clearDelegates(target, [delegate, otherDelegate]);

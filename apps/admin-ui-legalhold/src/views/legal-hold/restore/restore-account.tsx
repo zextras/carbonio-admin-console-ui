@@ -170,7 +170,8 @@ export const RestoreAccountView = ({ legalHoldAccount, onBack }: RestoreAccountV
         width: 'auto',
         maxHeight: '100%',
         overflow: 'hidden',
-        boxShadow: '-0.375rem 0.25rem 0.313rem 0 rgba(0, 0, 0, 0.1)',
+        boxShadow:
+          '-0.375rem 0.25rem 0.313rem 0 color-mix(in srgb, var(--color-black) 10%, transparent)',
       }}
     >
       <Container mainAlignment="flex-start">

@@ -24,7 +24,7 @@ const test = base.extend({
   },
 });
 
-test.describe('Admin. Domains Details tests. @AdminTests', () => {
+test.describe('Admin. Domains Details tests.', () => {
   let text: string;
   let virtualHostName: string;
   const GBNumber = '10';
@@ -50,7 +50,7 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
       await settingsTabApi(userPage).settingsTabApi(accounts.user.login, 'disabled');
     });
 
-    test('ATC02-02-01. Details: Enable a domain dark mode. Dark mode should be visible. @AdminTests', async ({
+    test('ATC02-02-01. Details: Enable a domain dark mode. Dark mode should be visible.', async ({
       adminPage,
       userPage,
     }) => {
@@ -59,7 +59,7 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
       await reloadAndExpectEndUserDarkTheme(userPage, KnownIssueTimeout);
     });
 
-    test('ATC02-02-02. Details: Disable a domain dark mode. Dark mode should not be visible. @AdminTests', async ({
+    test('ATC02-02-02. Details: Disable a domain dark mode. Dark mode should not be visible.', async ({
       adminPage,
       userPage,
       server,
@@ -71,7 +71,7 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
       await reloadAndExpectEndUserLightTheme(userPage);
     });
 
-    test('ATC02-02-03. Details: Add browser tab title for end-user. New title should be visible on web browser tab. @AdminTests', async ({
+    test('ATC02-02-03. Details: Add browser tab title for end-user. New title should be visible on web browser tab.', async ({
       adminPage,
       userPage,
     }) => {
@@ -82,7 +82,7 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
       await expect(userPage).toHaveTitle(text);
     });
 
-    test('ATC02-02-04. Details: Add copyright information text for end-user. New text should be visible at the bottom of login form. @AdminTests', async ({
+    test('ATC02-02-04. Details: Add copyright information text for end-user. New text should be visible at the bottom of login form.', async ({
       adminPage,
       userPage,
       openEndUserLogin,
@@ -96,7 +96,7 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
       ).toBeVisible();
     });
 
-    test('ATC02-02-05. Details: Add light mode logo for end-user Login Page. New logo should be visible. @AdminTests', async ({
+    test('ATC02-02-05. Details: Add light mode logo for end-user Login Page. New logo should be visible.', async ({
       adminPage,
       userPage,
       openEndUserLogin,
@@ -111,7 +111,7 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
       ).toBeVisible();
     });
 
-    test('ATC02-02-06. Details: Add light mode logo for end-user WebApp. New logo should be visible. @AdminTests', async ({
+    test('ATC02-02-06. Details: Add light mode logo for end-user WebApp. New logo should be visible.', async ({
       adminPage,
       userPage,
       server,
@@ -124,7 +124,7 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
       ).toBeVisible();
     });
 
-    test('ATC02-02-08. Details: Add dark mode logo for end-user WebApp. New logo should be visible. @AdminTests', async ({
+    test('ATC02-02-08. Details: Add dark mode logo for end-user WebApp. New logo should be visible.', async ({
       adminPage,
       userPage,
       server,
@@ -141,7 +141,7 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
       ).toBeVisible();
     });
 
-    test('ATC02-02-09. Details: Add light mode background for end-user Login Page. New background should be visible. @AdminTests', async ({
+    test('ATC02-02-09. Details: Add light mode background for end-user Login Page. New background should be visible.', async ({
       adminPage,
       userPage,
       openEndUserLogin,
@@ -169,7 +169,7 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
       await deleteAdminApi(adminPage, server).deleteDomainQuota(server.domain);
     });
 
-    test('ATC02-02-10. Details: Set Max mailbox quota for the Mails in GB. @AdminTests', async ({adminPage}) => {
+    test('ATC02-02-10. Details: Set Max mailbox quota for the Mails in GB.', async ({adminPage}) => {
       test.fail(true, 'No Mailbox Quota in Details list in Domain side menu');
       const menu = domainsSideMenu(adminPage);
       // The Details entries come with one render: once General Settings shows, Mailbox Quota would show too.
@@ -249,7 +249,7 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
     await expect(domainsDetailsSaml(adminPage).samlTable, 'SAML table should be visible').toBeVisible();
   });
 
-  test('ATC02-02-21. Verify "Virtual Hosts" and "Certificate" header titles should be visible @AdminTests @shallow', async ({
+  test('ATC02-02-21. Verify "Virtual Hosts" and "Certificate" header titles should be visible @shallow', async ({
     adminPage,
   }) => {
     await domainsSideMenu(adminPage).virtualHostsAndCertificateItem.click();
@@ -258,7 +258,7 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
     await expect(vhosts.certificate, 'Certificate header title should be visible').toBeVisible();
   });
 
-  test('ATC02-02-22. Verify Virtual Hosts input should be visible @AdminTests @shallow', async ({adminPage}) => {
+  test('ATC02-02-22. Verify Virtual Hosts input should be visible @shallow', async ({adminPage}) => {
     await domainsSideMenu(adminPage).virtualHostsAndCertificateItem.click();
     await expect(
       domainsVirtualHostsAndCertificates(adminPage).virtualHostNameInput,
@@ -266,7 +266,7 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
     ).toBeVisible();
   });
 
-  test('ATC02-02-23. Verify Certificate action buttons should be visible @AdminTests @shallow', async ({adminPage}) => {
+  test('ATC02-02-23. Verify Certificate action buttons should be visible @shallow', async ({adminPage}) => {
     await domainsSideMenu(adminPage).virtualHostsAndCertificateItem.click();
     const vhosts = domainsVirtualHostsAndCertificates(adminPage);
     await expect(vhosts.addVirtualHostButton, 'ADD button should be visible').toBeVisible();
@@ -276,12 +276,12 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
     await expect(vhosts.removeCertificateButton, 'REMOVE button should be visible').toBeVisible();
   });
 
-  test('ATC02-02-24. Verify Certificate read-only labels should be visible @AdminTests @shallow', async ({adminPage}) => {
+  test('ATC02-02-24. Verify Certificate read-only labels should be visible @shallow', async ({adminPage}) => {
     await domainsSideMenu(adminPage).virtualHostsAndCertificateItem.click();
     await domainsVirtualHostsAndCertificates(adminPage).checkCertificateLabelsVisible();
   });
 
-  test('ATC02-02-25. Verify Virtual Hosts table header title should be visible @AdminTests @shallow', async ({adminPage}) => {
+  test('ATC02-02-25. Verify Virtual Hosts table header title should be visible @shallow', async ({adminPage}) => {
     await domainsSideMenu(adminPage).virtualHostsAndCertificateItem.click();
     await expect(
       domainsVirtualHostsAndCertificates(adminPage).virtualHostNameHeader,
@@ -289,7 +289,7 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
     ).toBeVisible();
   });
 
-  test('ATC02-02-26. Add a Virtual Host. New Virtual Host should be visible in the list @AdminTests', async ({
+  test('ATC02-02-26. Add a Virtual Host. New Virtual Host should be visible in the list', async ({
     adminPage,
   }) => {
     await domainsSideMenu(adminPage).virtualHostsAndCertificateItem.click();
@@ -302,7 +302,7 @@ test.describe('Admin. Domains Details tests. @AdminTests', () => {
     ).toBeVisible();
   });
 
-  test('ATC02-02-27. Add a Virtual Host. Virtual Host Name input should be cleared after adding @AdminTests', async ({
+  test('ATC02-02-27. Add a Virtual Host. Virtual Host Name input should be cleared after adding', async ({
     adminPage,
   }) => {
     await domainsSideMenu(adminPage).virtualHostsAndCertificateItem.click();

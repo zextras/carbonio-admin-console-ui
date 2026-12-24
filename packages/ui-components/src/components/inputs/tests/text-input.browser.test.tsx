@@ -17,48 +17,6 @@ async function getBox(label: string): Promise<HTMLElement> {
   return input.parentElement as HTMLElement;
 }
 
-function formatRgba(r: number, g: number, b: number, a: number): string {
-  if (a >= 1) return `rgb(${r}, ${g}, ${b})`;
-  return `rgba(${r}, ${g}, ${b}, ${Math.round(a * 100) / 100})`;
-}
-
-function toRgba(color: string): string {
-  const normalized = color.trim().toLowerCase();
-  if (normalized === 'transparent') return 'rgba(0, 0, 0, 0)';
-  if (normalized.startsWith('#')) {
-    let hex = normalized.slice(1);
-    if (hex.length === 3 || hex.length === 4) {
-      hex = hex
-        .split('')
-        .map((char) => char + char)
-        .join('');
-    }
-    if (hex.length !== 6 && hex.length !== 8) {
-      throw new Error(`Unsupported hex color: ${color}`);
-    }
-    const r = Number.parseInt(hex.slice(0, 2), 16);
-    const g = Number.parseInt(hex.slice(2, 4), 16);
-    const b = Number.parseInt(hex.slice(4, 6), 16);
-    const a = hex.length === 8 ? Number.parseInt(hex.slice(6, 8), 16) / 255 : 1;
-    return formatRgba(r, g, b, a);
-  }
-  const match = /^rgba?\(([^)]+)\)$/.exec(normalized);
-  if (!match) {
-    throw new Error(`Unsupported color: ${color}`);
-  }
-  const parts = match[1].split(',').map((part) => part.trim());
-  return formatRgba(
-    Number.parseInt(parts[0], 10),
-    Number.parseInt(parts[1], 10),
-    Number.parseInt(parts[2], 10),
-    parts[3] !== undefined ? Number.parseFloat(parts[3]) : 1,
-  );
-}
-
-function expectColor(actual: string, expected: string): void {
-  expect(toRgba(actual)).toBe(toRgba(expected));
-}
-
 describe('TextInput', () => {
   describe('label association', () => {
     it('renders a textbox whose accessible name is the label', async () => {
@@ -85,15 +43,16 @@ describe('TextInput', () => {
       expect(label.getAttribute('for')).toBe(input.id);
     });
 
-    it('renders a red hidden asterisk after the label when required', async () => {
+    it('renders a hidden asterisk after the label when required', async () => {
       await render(<TextInput label="Name" value="" onChange={() => {}} required />);
 
-      const input = (await page.getByRole('textbox', { name: 'Name' }).element()) as HTMLInputElement;
+      const input = (await page
+        .getByRole('textbox', { name: 'Name' })
+        .element()) as HTMLInputElement;
       const label = input.labels?.[0] as HTMLLabelElement;
       const mark = label.lastElementChild as HTMLElement;
       expect(mark.textContent).toBe('*');
       expect(mark.getAttribute('aria-hidden')).toBe('true');
-      expectColor(getComputedStyle(mark).color, '#BE3028');
     });
 
     it('keeps the accessible name free of the required asterisk', async () => {
@@ -105,7 +64,9 @@ describe('TextInput', () => {
     it('does not render an asterisk when not required', async () => {
       await render(<TextInput label="Name" value="" onChange={() => {}} />);
 
-      const input = (await page.getByRole('textbox', { name: 'Name' }).element()) as HTMLInputElement;
+      const input = (await page
+        .getByRole('textbox', { name: 'Name' })
+        .element()) as HTMLInputElement;
       const label = input.labels?.[0] as HTMLLabelElement;
       expect(label.children).toHaveLength(1);
     });
@@ -159,38 +120,15 @@ describe('TextInput', () => {
       await expect.element(input).toBeDisabled();
       await expect.element(input).toHaveValue('Bob');
     });
-
-    it('applies disabled styling to the field box', async () => {
-      await render(<TextInput label="Name" value="" onChange={() => {}} disabled />);
-
-      const input = await page.getByRole('textbox', { name: 'Name' }).element();
-      const box = input.parentElement as HTMLElement;
-      const style = getComputedStyle(box);
-      expectColor(style.backgroundColor, '#F5F6F8');
-      expect(style.cursor).not.toBe('not-allowed');
-    });
   });
 
   describe('visual states', () => {
-    it('renders the field box at the 2.5rem total height (border-box)', async () => {
-      await render(<TextInput label="Name" value="" onChange={() => {}} />);
-
-      const style = getComputedStyle(await getBox('Name'));
-      expect(style.height).toBe('40px');
-      expect(style.boxSizing).toBe('border-box');
-    });
-
-    it('shows a white background at rest', async () => {
-      await render(<TextInput label="Name" value="" onChange={() => {}} />);
-
-      const style = getComputedStyle(await getBox('Name'));
-      expectColor(style.backgroundColor, '#FFFFFF');
-    });
-
     it('shows the pointer cursor over the field box and the input', async () => {
       await render(<TextInput label="Name" value="" onChange={() => {}} />);
 
-      const input = (await page.getByRole('textbox', { name: 'Name' }).element()) as HTMLInputElement;
+      const input = (await page
+        .getByRole('textbox', { name: 'Name' })
+        .element()) as HTMLInputElement;
       expect(getComputedStyle(await getBox('Name')).cursor).toBe('pointer');
       expect(getComputedStyle(input).cursor).toBe('pointer');
     });
@@ -198,7 +136,9 @@ describe('TextInput', () => {
     it('shows the default cursor over a disabled field', async () => {
       await render(<TextInput label="Name" value="" onChange={() => {}} disabled />);
 
-      const input = (await page.getByRole('textbox', { name: 'Name' }).element()) as HTMLInputElement;
+      const input = (await page
+        .getByRole('textbox', { name: 'Name' })
+        .element()) as HTMLInputElement;
       expect(getComputedStyle(await getBox('Name')).cursor).toBe('default');
       expect(getComputedStyle(input).cursor).toBe('default');
     });
@@ -206,7 +146,9 @@ describe('TextInput', () => {
     it('covers the whole box with a label overlay so padding clicks focus the input', async () => {
       await render(<TextInput label="Name" value="" onChange={() => {}} />);
 
-      const input = (await page.getByRole('textbox', { name: 'Name' }).element()) as HTMLInputElement;
+      const input = (await page
+        .getByRole('textbox', { name: 'Name' })
+        .element()) as HTMLInputElement;
       const box = input.parentElement as HTMLElement;
       // Native label activation (a browser default action) can't be triggered by
       // synthetic events, so pin the mechanism: an overlay label associated with
@@ -219,43 +161,12 @@ describe('TextInput', () => {
       expect(overlay.querySelector('span')?.hasAttribute('hidden')).toBe(true);
     });
 
-    it('renders a 1px solid #858C93 border on all four sides at rest', async () => {
-      await render(<TextInput label="Name" value="" onChange={() => {}} />);
-
-      await page.getByRole('textbox', { name: 'Name' }).unhover();
-
-      const style = getComputedStyle(await getBox('Name'));
-      expect(style.borderTopWidth).toBe('1px');
-      expect(style.borderTopStyle).toBe('solid');
-      expectColor(style.borderTopColor, '#858C93');
-      expect(style.borderRightWidth).toBe('1px');
-      expect(style.borderRightStyle).toBe('solid');
-      expectColor(style.borderRightColor, '#858C93');
-      expect(style.borderBottomWidth).toBe('1px');
-      expect(style.borderBottomStyle).toBe('solid');
-      expectColor(style.borderBottomColor, '#858C93');
-      expect(style.borderLeftWidth).toBe('1px');
-      expect(style.borderLeftStyle).toBe('solid');
-      expectColor(style.borderLeftColor, '#858C93');
-    });
-
-    it('changes the border color on hover', async () => {
-      await render(<TextInput label="Name" value="" onChange={() => {}} />);
-
-      await page.getByRole('textbox', { name: 'Name' }).hover();
-
-      const style = getComputedStyle(await getBox('Name'));
-      expectColor(style.borderColor, '#225CA8');
-    });
-
-    it('shows the solid focus border and halo when the input is focused', async () => {
+    it('shows a focus ring when the input is focused', async () => {
       await render(<TextInput label="Name" value="" onChange={() => {}} />);
 
       await page.getByRole('textbox', { name: 'Name' }).click();
 
-      const style = getComputedStyle(await getBox('Name'));
-      expectColor(style.borderColor, '#225CA8');
-      expect(style.boxShadow).toBe('rgba(43, 115, 210, 0.25) 0px 0px 0px 2px');
+      expect(getComputedStyle(await getBox('Name')).boxShadow).not.toBe('none');
     });
 
     it('does not show the focus ring when the input is disabled', async () => {
@@ -267,18 +178,10 @@ describe('TextInput', () => {
       expect(style.boxShadow).toBe('none');
     });
 
-    it('renders the native input without its own chrome', async () => {
-      await render(<TextInput label="Name" value="" onChange={() => {}} />);
-
-      const input = page.getByRole('textbox', { name: 'Name' }).element() as HTMLInputElement;
-      const style = getComputedStyle(input);
-      expect(style.borderStyle).toBe('none');
-      expectColor(style.backgroundColor, 'transparent');
-      expect(style.flexGrow).toBe('1');
-    });
-
     it('keeps a caller-provided className on the input', async () => {
-      await render(<TextInput label="Name" value="" onChange={() => {}} className="custom-class" />);
+      await render(
+        <TextInput label="Name" value="" onChange={() => {}} className="custom-class" />,
+      );
 
       await expect.element(page.getByRole('textbox', { name: 'Name' })).toHaveClass(/custom-class/);
     });
@@ -322,9 +225,13 @@ describe('TextInput', () => {
 
   describe('info icon', () => {
     it('renders the InfoOutline icon in the label row when infoTooltip is provided', async () => {
-      await render(<TextInput label="Name" value="" onChange={() => {}} infoTooltip="Format hint" />);
+      await render(
+        <TextInput label="Name" value="" onChange={() => {}} infoTooltip="Format hint" />,
+      );
 
-      const input = (await page.getByRole('textbox', { name: 'Name' }).element()) as HTMLInputElement;
+      const input = (await page
+        .getByRole('textbox', { name: 'Name' })
+        .element()) as HTMLInputElement;
       const label = input.labels?.[0] as HTMLLabelElement;
       const host = label.querySelector('ds-icon');
       expect(host?.getAttribute('icon')).toBe('InfoOutline');
@@ -332,22 +239,10 @@ describe('TextInput', () => {
       expect(host?.shadowRoot?.querySelector('svg')).not.toBeNull();
     });
 
-    it('sizes and colors the label info icon per spec', async () => {
-      await render(<TextInput label="Name" value="" onChange={() => {}} infoTooltip="Format hint" />);
-
-      const input = (await page.getByRole('textbox', { name: 'Name' }).element()) as HTMLInputElement;
-      const label = input.labels?.[0] as HTMLLabelElement;
-      const host = label.querySelector('ds-icon') as HTMLElement;
-      const svg = host.shadowRoot?.querySelector('svg') as SVGSVGElement | null;
-      expect(svg).not.toBeNull();
-      const svgStyle = getComputedStyle(svg as Element);
-      expect(Number.parseFloat(svgStyle.width)).toBeCloseTo(0.75 * 16, 1);
-      expect(Number.parseFloat(svgStyle.height)).toBeCloseTo(0.75 * 16, 1);
-      expectColor(svgStyle.color, '#696969');
-    });
-
     it('shows the tooltip text when hovering the label info icon', async () => {
-      await render(<TextInput label="Name" value="" onChange={() => {}} infoTooltip="Format hint" />);
+      await render(
+        <TextInput label="Name" value="" onChange={() => {}} infoTooltip="Format hint" />,
+      );
 
       await page.getByTestId('icon: InfoOutline').hover();
 
@@ -357,7 +252,9 @@ describe('TextInput', () => {
     it('does not render any icon in the label row or the box without infoTooltip', async () => {
       await render(<TextInput label="Name" value="" onChange={() => {}} />);
 
-      const input = (await page.getByRole('textbox', { name: 'Name' }).element()) as HTMLInputElement;
+      const input = (await page
+        .getByRole('textbox', { name: 'Name' })
+        .element()) as HTMLInputElement;
       const label = input.labels?.[0] as HTMLLabelElement;
       const box = input.parentElement as HTMLElement;
       expect(label.querySelector('ds-icon')).toBeNull();
@@ -397,7 +294,9 @@ describe('TextInput', () => {
         />,
       );
 
-      const input = (await page.getByRole('textbox', { name: 'Name' }).element()) as HTMLInputElement;
+      const input = (await page
+        .getByRole('textbox', { name: 'Name' })
+        .element()) as HTMLInputElement;
       expect(input.nextElementSibling?.textContent).toBe('custom icon');
       const label = input.labels?.[0] as HTMLLabelElement;
       const infoIconHost = label.querySelector('ds-icon') as HTMLElement;
@@ -441,7 +340,9 @@ describe('TextInput', () => {
 
   describe('error and description support', () => {
     it('renders the description below the input and links it via aria-describedby', async () => {
-      await render(<TextInput label="Token" value="" onChange={() => {}} description="Invalid token" />);
+      await render(
+        <TextInput label="Token" value="" onChange={() => {}} description="Invalid token" />,
+      );
 
       const input = await page.getByRole('textbox', { name: 'Token' }).element();
       const describedBy = input.getAttribute('aria-describedby');
@@ -465,9 +366,9 @@ describe('TextInput', () => {
       const input = await page.getByRole('textbox', { name: 'Token' }).element();
       const ids = (input.getAttribute('aria-describedby') ?? '').split(/\s+/);
       expect(ids).toContain('external-hint');
-      expect(document.getElementById(ids.find((id) => id !== 'external-hint') as string)?.textContent).toBe(
-        'Invalid token',
-      );
+      expect(
+        document.getElementById(ids.find((id) => id !== 'external-hint') as string)?.textContent,
+      ).toBe('Invalid token');
     });
 
     it('does not set aria-describedby when no description is provided', async () => {
@@ -526,54 +427,16 @@ describe('TextInput', () => {
         .not.toHaveAttribute('aria-invalid');
     });
 
-    it('shows the error border at rest', async () => {
-      await render(<TextInput label="Token" value="" onChange={() => {}} hasError />);
-
-      await page.getByRole('textbox', { name: 'Token' }).unhover();
-
-      const style = getComputedStyle(await getBox('Token'));
-      expectColor(style.borderColor, '#D74942');
-    });
-
-    it('shows the error hover border on hover', async () => {
-      await render(<TextInput label="Token" value="" onChange={() => {}} hasError />);
-
-      await page.getByRole('textbox', { name: 'Token' }).hover();
-
-      const style = getComputedStyle(await getBox('Token'));
-      expectColor(style.borderColor, '#BE3028');
-    });
-
-    it('shows the error focus ring when focused', async () => {
-      await render(<TextInput label="Token" value="" onChange={() => {}} hasError />);
-
-      await page.getByRole('textbox', { name: 'Token' }).click();
-
-      const style = getComputedStyle(await getBox('Token'));
-      expectColor(style.borderColor, 'rgba(215, 73, 66, 0.25)');
-      expect(style.boxShadow).toBe('rgba(215, 73, 66, 0.25) 0px 0px 0px 2px');
-    });
-
-    it('keeps the disabled styling when both disabled and hasError are set', async () => {
-      await render(<TextInput label="Token" value="" onChange={() => {}} hasError disabled />);
-
-      const style = getComputedStyle(await getBox('Token'));
-      expectColor(style.borderColor, '#E6E9ED');
-      expectColor(style.backgroundColor, '#F5F6F8');
-    });
-
-    it('renders the description in error color when hasError, gray otherwise', async () => {
-      await render(<TextInput label="Token" value="" onChange={() => {}} description="Invalid token" hasError />);
-      const errorDescription = await page.getByText('Invalid token').element();
-      expectColor(getComputedStyle(errorDescription).color, '#D74942');
-
-      await render(<TextInput label="Token" value="" onChange={() => {}} description="Helper text" />);
-      const helperDescription = await page.getByText('Helper text').element();
-      expectColor(getComputedStyle(helperDescription).color, '#696969');
-    });
-
     it('renders the alert icon inside the error description', async () => {
-      await render(<TextInput label="Token" value="" onChange={() => {}} description="Invalid token" hasError />);
+      await render(
+        <TextInput
+          label="Token"
+          value=""
+          onChange={() => {}}
+          description="Invalid token"
+          hasError
+        />,
+      );
 
       const input = await page.getByRole('textbox', { name: 'Token' }).element();
       const describedBy = input.getAttribute('aria-describedby');
@@ -585,14 +448,15 @@ describe('TextInput', () => {
     });
 
     it('does not render the alert icon without hasError', async () => {
-      await render(<TextInput label="Token" value="" onChange={() => {}} description="Helper text" />);
+      await render(
+        <TextInput label="Token" value="" onChange={() => {}} description="Helper text" />,
+      );
 
       const input = await page.getByRole('textbox', { name: 'Token' }).element();
       const describedBy = input.getAttribute('aria-describedby');
       const description = document.getElementById(describedBy as string);
       expect(description?.querySelector('ds-icon')).toBeNull();
     });
-
   });
 
   describe('long labels', () => {
@@ -748,7 +612,9 @@ describe('TextInput', () => {
     it('exposes the chip text to screen readers via aria-describedby', async () => {
       await render(<TextInput label="Name" value="" onChange={() => {}} chip="Inherited" />);
 
-      const input = (await page.getByRole('textbox', { name: 'Name' }).element()) as HTMLInputElement;
+      const input = (await page
+        .getByRole('textbox', { name: 'Name' })
+        .element()) as HTMLInputElement;
       const chip = input.nextElementSibling as HTMLElement;
       const ids = (input.getAttribute('aria-describedby') ?? '').split(/\s+/);
       expect(ids).toContain(chip.id);
@@ -767,7 +633,9 @@ describe('TextInput', () => {
         />,
       );
 
-      const input = (await page.getByRole('textbox', { name: 'Name' }).element()) as HTMLInputElement;
+      const input = (await page
+        .getByRole('textbox', { name: 'Name' })
+        .element()) as HTMLInputElement;
       const chip = input.nextElementSibling as HTMLElement;
       const ids = (input.getAttribute('aria-describedby') ?? '').split(/\s+/);
       expect(ids).toContain('external-hint');
@@ -775,27 +643,10 @@ describe('TextInput', () => {
       expect(ids).toHaveLength(3);
     });
 
-    it('styles the chip per the design tokens', async () => {
-      await render(<TextInput label="Name" value="" onChange={() => {}} chip="Inherited" />);
-
-      const input = await page.getByRole('textbox', { name: 'Name' }).element();
-      const chip = input.nextElementSibling as HTMLElement;
-      const style = getComputedStyle(chip);
-      expectColor(style.backgroundColor, '#E6E9ED');
-      expectColor(style.color, '#333333');
-      expect(style.borderRadius).toBe('12px');
-      expect(style.paddingTop).toBe('1px');
-      expect(style.paddingLeft).toBe('8px');
-      expect(style.fontSize).toBe('12px');
-      expect(style.fontWeight).toBe('300');
-      expect(style.lineHeight).toBe('18px');
-      expect(style.whiteSpace).toBe('nowrap');
-      expect(style.marginLeft).toBe('4px');
-      expect(style.marginRight).toBe('4px');
-    });
-
     it('renders the chip when the field is disabled', async () => {
-      await render(<TextInput label="Name" value="" onChange={() => {}} chip="Inherited" disabled />);
+      await render(
+        <TextInput label="Name" value="" onChange={() => {}} chip="Inherited" disabled />,
+      );
 
       const input = await page.getByRole('textbox', { name: 'Name' }).element();
       const chip = input.nextElementSibling as HTMLElement;

@@ -1,0 +1,67 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Zextras <https://www.zextras.com>
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+.section {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 0 var(--padding-size-extralarge) var(--padding-size-large) var(--padding-size-large);
+}
+
+/* Full-width wrapping row. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+}
+
+.dividerMedium {
+  composes: row;
+  padding-top: var(--padding-size-medium);
+}
+
+.dividerLarge {
+  composes: row;
+  padding-top: var(--padding-size-large);
+}
+
+/* A titled group of fields. */
+.group {
+  composes: row;
+  justify-content: flex-start;
+  padding: var(--padding-size-large) 0 0 var(--padding-size-small);
+}
+
+.heading {
+  composes: row;
+  justify-content: space-between;
+  padding-top: var(--padding-size-large);
+}
+
+.field {
+  composes: row;
+  justify-content: space-between;
+  padding: var(--padding-size-large) 0 0 var(--padding-size-large);
+}
+
+.fieldControl {
+  composes: row;
+  justify-content: space-between;
+}
+
+.indented {
+  composes: row;
+  padding: var(--padding-size-large) 0 0 var(--padding-size-large);
+}

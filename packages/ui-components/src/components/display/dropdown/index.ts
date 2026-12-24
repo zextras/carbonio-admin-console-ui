@@ -5,4 +5,4 @@
  */
 
 export { Dropdown, type DropdownProps } from './dropdown';
-export type { DropdownItem } from './dropdown-logic';
+export type { DropdownItem, SelectionIndicator } from './dropdown-logic';

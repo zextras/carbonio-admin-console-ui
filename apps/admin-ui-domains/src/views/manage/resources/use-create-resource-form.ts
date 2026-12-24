@@ -5,7 +5,7 @@
  */
 import { useForm } from '@tanstack/react-form';
 
-import { RESOURCE_TYPE, SCHEDULE_POLICY_TYPE, STATUS, TRUE_FALSE } from './resource-edit-detail-view';
+import { RESOURCE_TYPE, SCHEDULE_POLICY_TYPE, STATUS, TRUE_FALSE } from './resource-constants';
 import { type CreateResourceFormValues,createResourceSchema } from './schema';
 
 export const CREATE_RESOURCE_DEFAULT_VALUES: CreateResourceFormValues = {

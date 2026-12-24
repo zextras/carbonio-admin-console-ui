@@ -17,14 +17,14 @@ const test = base.extend({
   },
 });
 
-test.describe('Admin. Server Details tests. @AdminTests @shallow', () => {
-  test('ATC03-01-01. Select Server. Server details should be visible. @smoke @AdminTests', async ({adminPage}) => {
+test.describe('Admin. Server Details tests. @shallow', () => {
+  test('ATC03-01-01. Select Server. Server details should be visible. @smoke', async ({adminPage}) => {
     const menu = storageSideMenu(adminPage);
     await expect(menu.dataVolumesItem, 'Data Volumes chapter should be visible').toBeVisible();
     await expect(menu.hsmSettingsItem, 'HSM Settings chapter should be visible').toBeVisible();
   });
 
-  test('ATC03-01-02. Open Data Volumes chapter. All volume tables should be visible. @smoke @AdminTests', async ({adminPage}) => {
+  test('ATC03-01-02. Open Data Volumes chapter. All volume tables should be visible. @smoke', async ({adminPage}) => {
     await storageSideMenu(adminPage).dataVolumesItem.click();
     const volumes = dataVolumes(adminPage);
     await expect(volumes.primaryVolumesTable, 'Primary volumes table should be visible').toBeVisible();

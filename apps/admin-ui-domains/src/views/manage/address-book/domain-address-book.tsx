@@ -88,7 +88,7 @@ const AddressBookAccountRow = ({
         flexShrink: 0,
       }}
     >
-      <ds-text as="span" size="small" weight="bold" color="primary">
+      <ds-text as="span" size="small" weight="bold" color="primary-text">
         {getAccountAvatarLabel(entry.account)}
       </ds-text>
     </Container>

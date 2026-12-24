@@ -88,21 +88,19 @@ const Snackbar = ({
         }
       }}
     >
-      <div
-        className={clsx(styles.content, !hasButtons && styles.contentWithoutAction)}
-      >
+      <div className={clsx(styles.content, !hasButtons && styles.contentWithoutAction)}>
         <ds-icon
           className={styles.icon}
           size="large"
           icon={icons[severity]}
-          color="gray6"
+          color="on-status"
           aria-hidden="true"
         ></ds-icon>
         <div className={styles.body}>
           <ds-text
             className={styles.label}
             as="span"
-            color="gray6"
+            color="on-status"
             size="medium"
             overflow={'break-word'}
           >
@@ -114,12 +112,12 @@ const Snackbar = ({
                 <Button
                   label={actionLabel}
                   type="ghost"
-                  color="gray6"
+                  color="on-status"
                   onClick={onActionClick ?? onClose}
                 />
               )}
               {closeLabel !== undefined && (
-                <Button label={closeLabel} type="ghost" color="gray6" onClick={onClose} />
+                <Button label={closeLabel} type="ghost" color="on-status" onClick={onClose} />
               )}
             </div>
           )}

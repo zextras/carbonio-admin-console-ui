@@ -35,7 +35,7 @@ export const OperationsListPanel = () => {
 			crossAlignment="flex-start"
 			mainAlignment="flex-start"
 			background="gray5"
-			style={{ overflow: 'auto', borderTop: '0.0625rem solid #FFFFFF' }}
+			style={{ overflow: 'auto', borderTop: '0.0625rem solid var(--color-gray6-regular)' }}
 		>
 			<ListItems
 				label={t('label.operations', 'Operations')}

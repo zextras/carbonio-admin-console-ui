@@ -1,3 +1,15 @@
+## [0.45.0](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.44.0...v0.45.0) (2026-12-23)
+
+### Features
+
+* enable new features in resources datatable ([#1477](https://github.com/zextras/carbonio-admin-console-ui/issues/1477)) ([465bc05](https://github.com/zextras/carbonio-admin-console-ui/commit/465bc051a009deaf7297e463b68feff508472178))
+
+## [0.44.0](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.43.0...v0.44.0) (2026-12-23)
+
+### Features
+
+* enable dark mode for admin panel ([#1476](https://github.com/zextras/carbonio-admin-console-ui/issues/1476)) ([a0823b3](https://github.com/zextras/carbonio-admin-console-ui/commit/a0823b3fb67023bbaad3ba939d2ea042373043a2))
+
 ## [0.43.0](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.42.2...v0.43.0) (2026-12-22)
 
 ### Features

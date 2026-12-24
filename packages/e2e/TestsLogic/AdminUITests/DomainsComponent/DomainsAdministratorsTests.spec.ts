@@ -15,7 +15,7 @@ const test = base.extend({
   },
 });
 
-test.describe('Admin. Domains tests. @AdminTests @shallow', () => {
+test.describe('Admin. Domains tests. @shallow', () => {
   test('ATC02-05-01. Open Domains Tab. All lists should be visible', async ({adminPage}) => {
     await expect(
       domainsAdministrationRights(adminPage).administrationTable,

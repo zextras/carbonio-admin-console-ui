@@ -11,13 +11,13 @@ import {sideMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic
 import {test} from '../../fixtures';
 import {KnownIssueLateTimeout} from '../knownIssues';
 
-test.describe('Admin. Domains tests. @AdminTests', () => {
+test.describe('Admin. Domains tests.', () => {
   test.afterEach(async ({adminPage, server, accounts}) => {
     const api = accountApi(adminPage, server.domain);
     await api.resetAccountQuota(await api.getAccountId(accounts.user.login));
   });
 
-  test('ATC02-01-01. Set a quota for the account. The user settings should display how much percent of the available space is filled. @AdminTests', async ({
+  test('ATC02-01-01. Set a quota for the account. The user settings should display how much percent of the available space is filled.', async ({
     adminPage,
     userPage,
     server,
@@ -66,7 +66,7 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
       await wizard.surnameInput.fill(surname);
     });
 
-    test('ATC02-01-02. Display Name is auto-filled from Name and Surname in Create Account wizard @AdminTests @shallow', async ({
+    test('ATC02-01-02. Display Name is auto-filled from Name and Surname in Create Account wizard @shallow', async ({
       adminPage,
     }) => {
       await expect(
@@ -81,7 +81,7 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
         await deleteAdminApi(adminPage, server).deleteAccount([id]);
       });
 
-      test('ATC02-01-03. Auto-filled Display Name is saved on account creation @AdminTests', async ({
+      test('ATC02-01-03. Auto-filled Display Name is saved on account creation', async ({
         adminPage,
         server,
       }) => {
@@ -107,7 +107,7 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
         ).toHaveText(`${name} ${surname}`);
       });
 
-      test('ATC02-01-04. Display Name typed by hand is saved on account creation @AdminTests', async ({
+      test('ATC02-01-04. Display Name typed by hand is saved on account creation', async ({
         adminPage,
         server,
       }) => {

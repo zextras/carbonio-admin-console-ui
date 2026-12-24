@@ -13,7 +13,7 @@ const test = base.extend({
   },
 });
 
-test.describe('Admin. Class of Service tests. @AdminTests', () => {
+test.describe('Admin. Class of Service tests.', () => {
   // Each test deletes the COSes it creates. afterAll deletes the test COSes an interrupted run left, so it
   // must run once, after all the tests, and never while COSComponent creates its own (both files hold the
   // custom-cos lock). Only test COSes are deleted: the other ones belong to the server.
@@ -36,7 +36,7 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await cosApi(adminPage, server.domain).deleteLeftoverTestCos();
   });
 
-  test('ATC05-01-01. Verify COS List is visible after clicking on COS List tab @AdminTests @shallow', async ({adminPage}) => {
+  test('ATC05-01-01. Verify COS List is visible after clicking on COS List tab @shallow', async ({adminPage}) => {
     await openAdminTab(adminPage, 'classOfService');
     const list = cosList(adminPage);
     await expect(list.cosListTable, 'COS List table should be visible').toBeVisible();
@@ -45,7 +45,7 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await expect(list.columnHeader('Description'), 'Description column should be visible').toBeVisible();
   });
 
-  test('ATC05-01-02. Verify Search in COS List is working  @AdminTests', async ({adminPage, server}, testInfo) => {
+  test('ATC05-01-02. Verify Search in COS List is working', async ({adminPage, server}, testInfo) => {
     const cosName = uniquePrefix(testInfo) + ' Autotest COS';
     const cosDescription = uniquePrefix(testInfo) + ' Autotest Description';
     const cosNotes = uniquePrefix(testInfo) + ' Autotest Notes';

@@ -107,7 +107,7 @@ export const MTAListPanel = () => {
       crossAlignment="flex-start"
       mainAlignment="flex-start"
       background="gray5"
-      style={{ overflow: 'auto', borderTop: '1px solid #FFFFFF' }}
+      style={{ overflow: 'auto', borderTop: '1px solid var(--color-gray6-regular)' }}
     >
       <ListPanelItem
         title={t('mta.mail_transfer_agent_mta', 'Mail Transfer Agent (MTA)')}

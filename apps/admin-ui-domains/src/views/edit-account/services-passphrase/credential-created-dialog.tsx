@@ -14,7 +14,7 @@ function createCopyPasswordIcon(password?: string): React.ComponentType {
       <ds-icon
         icon="CopyOutline"
         size="large"
-        color="Gray0"
+        color="gray0"
         onClick={(e: React.MouseEvent): void => {
           e.preventDefault();
           e.stopPropagation();

@@ -143,6 +143,7 @@ export {
   type DataTableBulkActionEvent,
   DataTableBulkBar,
   type DataTableBulkBarProps,
+  type DataTableBulkUndo,
 } from './components/display/data-table/bulk/bulk-bar';
 export {
   DataTableBulkJob,
@@ -156,10 +157,6 @@ export {
   DataTableSelectAllMatching,
   type DataTableSelectAllMatchingProps,
 } from './components/display/data-table/bulk/select-all-matching';
-export {
-  DataTableUndoToast,
-  type DataTableUndoToastProps,
-} from './components/display/data-table/bulk/undo-toast';
 export { DataTableQuotaBar } from './components/display/data-table/cell-ui/quota-bar';
 export {
   DataTableStatusBadge,
@@ -200,6 +197,7 @@ export type {
 export {
   DataTableCustomize,
   type DataTableCustomizeProps,
+  type DataTableWidth,
 } from './components/display/data-table/toolbar/customize';
 export { DataTableFilterChips } from './components/display/data-table/toolbar/filter-chips';
 export {

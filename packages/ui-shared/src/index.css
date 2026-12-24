@@ -32,16 +32,9 @@ body {
 	border: none;
 }
 
-@media (prefers-color-scheme: dark) {
-	html {
-		background: #00506d;
-	}
-}
-
-@media (prefers-color-scheme: light) {
-	html {
-		background: #e5e5e5;
-	}
+/* follows color-scheme, so the stored override applies too (not only the OS preference) */
+html {
+	background: light-dark(#e5e5e5, #00506d);
 }
 
 @media screen and (max-width: 767px) and (orientation: portrait) {

@@ -75,7 +75,7 @@ export const COSPassword = ({ form, readonlyCOS }: COSPasswordProps) => {
             <Padding horizontal="small">
               <ds-icon
                 icon="InfoOutline"
-                color="primary"
+                color="primary-text"
                 style={{ width: '1.25rem', height: '1.25rem' }}
               ></ds-icon>
             </Padding>

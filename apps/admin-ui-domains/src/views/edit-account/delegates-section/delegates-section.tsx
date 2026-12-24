@@ -65,7 +65,7 @@ export const EditAccountDelegatesSection = () => {
             className={styles.switchViewButton}
             onClick={(): void => setIsSimplified(!isSimplified)}
           >
-            <ds-text as="span" color="primary" size="small" weight="bold">
+            <ds-text as="span" color="primary-text" size="small" weight="bold">
               {isSimplified
                 ? t('account_details.switch_advanced', 'Switch to Advanced View')
                 : t('account_details.switch_simplified', 'Switch to Simplified View')}

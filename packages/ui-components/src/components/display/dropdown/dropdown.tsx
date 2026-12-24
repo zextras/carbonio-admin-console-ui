@@ -39,6 +39,7 @@ import {
   resolveInitialFocusRank,
   resolveMenuKeyAction,
   resolveTabStopIndex,
+  type SelectionIndicator,
 } from './dropdown-logic';
 
 /** Props the dropdown reads from, and injects into, its trigger element. */
@@ -61,6 +62,8 @@ export type DropdownProps = Omit<HTMLAttributes<HTMLDivElement>, 'contextMenu'> 
   children: React.ReactElement<DropdownTriggerProps>;
   placement?: Placement;
   itemTextSize?: ItemTextSize;
+  /** How selected items are marked. */
+  selectionIndicator?: SelectionIndicator;
   /**
    * Keep focus where it is when the menu opens. For combobox-style triggers, where the user
    * keeps typing in an input while the options are shown.
@@ -94,6 +97,7 @@ export const Dropdown = ({
   open: openProp,
   children,
   itemTextSize = 'medium',
+  selectionIndicator = 'highlight',
   disableAutoFocus = false,
   disableRestoreFocus = false,
   disableTriggerAria = false,
@@ -380,6 +384,7 @@ export const Dropdown = ({
               tabStopIndex={tabStopIndex}
               multiple={multiple}
               itemTextSize={itemTextSize}
+              selectionIndicator={selectionIndicator}
               createClickHandler={createItemClickHandler}
               onItemFocus={setActiveItemIndex}
             />

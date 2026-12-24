@@ -80,7 +80,7 @@ export const CopyToClipboardButton = ({
           onClick={handleClick}
           aria-label={ariaLabelText}
         >
-          <ds-icon icon="Copy" size="medium" color="primary" />
+          <ds-icon icon="Copy" size="medium" color="primary-text" />
         </button>
       </Tooltip>
       <output popover="manual" ref={pillRef} className={styles.copyPill} aria-live="polite">

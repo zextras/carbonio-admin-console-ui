@@ -501,7 +501,7 @@ export function EditS3ConnectorDetailPanel({
           mainAlignment="flex-start"
           crossAlignment="center"
           orientation="horizontal"
-          background="white"
+          background="gray6"
           width="fill"
           height="4.15rem"
         >
@@ -525,7 +525,7 @@ export function EditS3ConnectorDetailPanel({
           padding={{ all: 'small' }}
           mainAlignment="flex-start"
           crossAlignment="flex-start"
-          background="white"
+          background="gray6"
           width="fill"
         >
           <TabBar
@@ -543,7 +543,7 @@ export function EditS3ConnectorDetailPanel({
           padding={{ left: 'large', right: 'large' }}
           mainAlignment="flex-start"
           crossAlignment="flex-start"
-          background="white"
+          background="gray6"
           style={{ overflow: 'auto' }}
         >
           {selectedTab === GENERAL_TAB && (
@@ -893,7 +893,7 @@ export function EditS3ConnectorDetailPanel({
         <ds-divider></ds-divider>
         <Row
           width="100%"
-          background="white"
+          background="gray6"
           padding={{ all: 'large' }}
           mainAlignment="space-between"
           crossAlignment="center"

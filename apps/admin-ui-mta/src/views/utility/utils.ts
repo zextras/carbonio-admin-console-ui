@@ -5,7 +5,7 @@
  */
 
 export const isValidProxy = (value: string): boolean => {
-  const pattern = '(proxy|pcre|regexp|inline):(ldap:)?[/\\w.-]+';
+  const pattern = String.raw`(proxy|pcre|regexp|inline):(ldap:)?[/\w.-]+`;
   const validProxyRegex = new RegExp(`^${pattern}(( ,|, | , |,)${pattern})*$`);
   return validProxyRegex.test(value);
 };
