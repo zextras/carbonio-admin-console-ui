@@ -125,4 +125,119 @@ describe('Table selection checkboxes', () => {
       await expect.element(page.getByRole('checkbox', { name: 'Select row' })).toBeInTheDocument();
     });
   });
+
+  describe('keyboard activation', () => {
+    const clickableRows: Array<TRow> = [
+      { id: 'r1', columns: ['jane@example.com'], clickable: true },
+    ];
+
+    function trackDefaultPrevented(): { spy: ReturnType<typeof vi.fn>; stop: () => void } {
+      const spy = vi.fn();
+      const listener = (event: KeyboardEvent): void => spy(event.defaultPrevented);
+      globalThis.addEventListener('keydown', listener);
+      return { spy, stop: () => globalThis.removeEventListener('keydown', listener) };
+    }
+
+    it('clickable rows are in the tab order', async () => {
+      await renderWithI18n(
+        <>
+          <button type="button">Before</button>
+          <Table rows={clickableRows} showCheckbox={false} onSelectionChange={vi.fn()} />
+        </>,
+      );
+
+      page.getByRole('button', { name: 'Before' }).element().focus();
+      await userEvent.tab();
+
+      await expect.element(page.getByRole('row', { name: /jane@example\.com/ })).toHaveFocus();
+    });
+
+    it('Enter activates the focused row', async () => {
+      const onSelectionChange = vi.fn();
+      await renderWithI18n(
+        <Table rows={clickableRows} showCheckbox={false} onSelectionChange={onSelectionChange} />,
+      );
+
+      page
+        .getByRole('row', { name: /jane@example\.com/ })
+        .element()
+        .focus();
+      await userEvent.keyboard('{Enter}');
+
+      expect(onSelectionChange).toHaveBeenCalledExactlyOnceWith(['r1']);
+    });
+
+    it('Space activates the focused row without scrolling the page', async () => {
+      const onSelectionChange = vi.fn();
+      const tracker = trackDefaultPrevented();
+      await renderWithI18n(
+        <Table rows={clickableRows} showCheckbox={false} onSelectionChange={onSelectionChange} />,
+      );
+
+      page
+        .getByRole('row', { name: /jane@example\.com/ })
+        .element()
+        .focus();
+      await userEvent.keyboard(' ');
+      tracker.stop();
+
+      expect(onSelectionChange).toHaveBeenCalledExactlyOnceWith(['r1']);
+      expect(tracker.spy).toHaveBeenLastCalledWith(true);
+    });
+
+    it('Space on the row checkbox toggles only the checkbox', async () => {
+      const onSelectionChange = vi.fn();
+      const onClick = vi.fn();
+      await renderWithI18n(
+        <Table
+          rows={[{ id: 'r1', columns: ['jane@example.com'], clickable: true, onClick }]}
+          onSelectionChange={onSelectionChange}
+        />,
+      );
+
+      page.getByRole('checkbox', { name: 'jane@example.com' }).element().focus();
+      await userEvent.keyboard(' ');
+
+      expect(onSelectionChange).toHaveBeenCalledExactlyOnceWith(['r1']);
+      expect(onClick).not.toHaveBeenCalled();
+    });
+
+    it('non-clickable rows are not focusable', async () => {
+      await renderWithI18n(
+        <Table
+          rows={[{ id: 'r1', columns: ['jane@example.com'], clickable: false }]}
+          onSelectionChange={vi.fn()}
+        />,
+      );
+
+      await expect
+        .element(page.getByRole('row', { name: /jane@example\.com/ }))
+        .not.toHaveAttribute('tabindex');
+    });
+
+    it('marks the selected clickable row as current', async () => {
+      await renderWithI18n(
+        <Table
+          rows={clickableRows}
+          showCheckbox={false}
+          selectedRows={['r1']}
+          onSelectionChange={vi.fn()}
+        />,
+      );
+
+      await expect
+        .element(page.getByRole('row', { name: /jane@example\.com/ }))
+        .toHaveAttribute('aria-current', 'true');
+    });
+
+    it('does not mark an unselected row as current', async () => {
+      await renderWithI18n(
+        <Table rows={clickableRows} showCheckbox={false} onSelectionChange={vi.fn()} />,
+      );
+
+      await expect
+        .element(page.getByRole('row', { name: /jane@example\.com/ }))
+        .not.toHaveAttribute('aria-current');
+    });
+  });
 });

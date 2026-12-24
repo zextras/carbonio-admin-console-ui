@@ -39,6 +39,13 @@ const SelectableRow = ({ onChange }: SelectableRowProps) => {
   );
 };
 
+type InteractiveRowProps = {
+  readonly row: ClickableRow;
+  readonly selected?: boolean;
+  readonly showCheckbox?: boolean;
+  readonly onChange?: (id: string) => void;
+};
+
 async function renderRow(row: ClickableRow): Promise<void> {
   await render(
     <table>
@@ -114,6 +121,137 @@ describe('ClickableRowFactory', () => {
       await renderRow({ id: 'r1', columns: [] });
 
       await expect.element(page.getByRole('checkbox', { name: 'Select row' })).toBeInTheDocument();
+    });
+  });
+
+  describe('keyboard activation', () => {
+    async function renderInteractiveRow({
+      row,
+      selected = false,
+      showCheckbox = false,
+      onChange = vi.fn(),
+    }: InteractiveRowProps): Promise<void> {
+      await render(
+        <>
+          <button type="button">Before</button>
+          <table>
+            <tbody>
+              <ClickableRowFactory
+                index={1}
+                row={row}
+                selected={selected}
+                selectionMode={false}
+                multiSelect
+                showCheckbox={showCheckbox}
+                onChange={onChange}
+              />
+            </tbody>
+          </table>
+        </>,
+      );
+    }
+
+    function trackDefaultPrevented(): { spy: ReturnType<typeof vi.fn>; stop: () => void } {
+      const spy = vi.fn();
+      const listener = (event: KeyboardEvent): void => spy(event.defaultPrevented);
+      globalThis.addEventListener('keydown', listener);
+      return { spy, stop: () => globalThis.removeEventListener('keydown', listener) };
+    }
+
+    it('clickable rows are in the tab order', async () => {
+      await renderInteractiveRow({
+        row: { id: 'r1', columns: ['jane@example.com'], clickable: true },
+      });
+
+      page.getByRole('button', { name: 'Before' }).element().focus();
+      await userEvent.tab();
+
+      await expect.element(page.getByRole('row', { name: /jane@example\.com/ })).toHaveFocus();
+    });
+
+    it('Enter activates the focused row', async () => {
+      const onChange = vi.fn();
+      const onClick = vi.fn();
+      await renderInteractiveRow({
+        row: { id: 'r1', columns: ['jane@example.com'], clickable: true, onClick },
+        onChange,
+      });
+
+      page
+        .getByRole('row', { name: /jane@example\.com/ })
+        .element()
+        .focus();
+      await userEvent.keyboard('{Enter}');
+
+      expect(onChange).toHaveBeenCalledExactlyOnceWith('r1');
+      expect(onClick).toHaveBeenCalledOnce();
+    });
+
+    it('Space activates the focused row without scrolling the page', async () => {
+      const onChange = vi.fn();
+      const tracker = trackDefaultPrevented();
+      await renderInteractiveRow({
+        row: { id: 'r1', columns: ['jane@example.com'], clickable: true },
+        onChange,
+      });
+
+      page
+        .getByRole('row', { name: /jane@example\.com/ })
+        .element()
+        .focus();
+      await userEvent.keyboard(' ');
+      tracker.stop();
+
+      expect(onChange).toHaveBeenCalledExactlyOnceWith('r1');
+      expect(tracker.spy).toHaveBeenLastCalledWith(true);
+    });
+
+    it('Space on the row checkbox toggles only the checkbox', async () => {
+      const onChange = vi.fn();
+      const onClick = vi.fn();
+      await renderInteractiveRow({
+        row: { id: 'r1', columns: ['jane@example.com'], clickable: true, onClick },
+        showCheckbox: true,
+        onChange,
+      });
+
+      page.getByRole('checkbox', { name: 'jane@example.com' }).element().focus();
+      await userEvent.keyboard(' ');
+
+      expect(onChange).toHaveBeenCalledExactlyOnceWith('r1');
+      expect(onClick).not.toHaveBeenCalled();
+    });
+
+    it('non-clickable rows are not focusable', async () => {
+      await renderInteractiveRow({
+        row: { id: 'r1', columns: ['jane@example.com'], clickable: false },
+        showCheckbox: true,
+      });
+
+      await expect
+        .element(page.getByRole('row', { name: /jane@example\.com/ }))
+        .not.toHaveAttribute('tabindex');
+    });
+
+    it('marks the selected clickable row as current', async () => {
+      await renderInteractiveRow({
+        row: { id: 'r1', columns: ['jane@example.com'], clickable: true },
+        selected: true,
+      });
+
+      await expect
+        .element(page.getByRole('row', { name: /jane@example\.com/ }))
+        .toHaveAttribute('aria-current', 'true');
+    });
+
+    it('does not mark an unselected row as current', async () => {
+      await renderInteractiveRow({
+        row: { id: 'r1', columns: ['jane@example.com'], clickable: true },
+      });
+
+      await expect
+        .element(page.getByRole('row', { name: /jane@example\.com/ }))
+        .not.toHaveAttribute('aria-current');
     });
   });
 });

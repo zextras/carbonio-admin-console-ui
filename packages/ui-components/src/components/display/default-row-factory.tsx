@@ -9,6 +9,7 @@ import { useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { rowCheckboxName } from '../custom/row-checkbox-name';
+import { clickableRowProps } from '../custom/row-keyboard';
 import { Checkbox } from '../inputs/Checkbox';
 import { TRow } from './Table';
 import styles from './Table.module.css';
@@ -75,6 +76,7 @@ export const DefaultRowFactory = ({
     <tr
       ref={trRef}
       onClick={onClick}
+      {...clickableRowProps(isClickable, selected, onClick)}
       className={clsx(
         styles.bodyRow,
         selected && styles.selected,

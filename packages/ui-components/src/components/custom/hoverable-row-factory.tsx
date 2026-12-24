@@ -18,6 +18,7 @@ import { useTranslation } from 'react-i18next';
 import { Checkbox, type CheckboxProps } from '../inputs/Checkbox';
 import styles from './hoverable-row-factory.module.css';
 import { rowCheckboxName } from './row-checkbox-name';
+import { clickableRowProps } from './row-keyboard';
 
 export type TRow = {
   id: string;
@@ -162,6 +163,7 @@ const HoverableRowFactory = ({
     <tr
       ref={trRef}
       onClick={onClick}
+      {...clickableRowProps(Boolean(clickableRow), selected, onClick)}
       onMouseEnter={hoverHandlersEnabled ? displayCheckbox : undefined}
       onMouseLeave={hoverHandlersEnabled ? hideCheckbox : undefined}
       onFocus={hoverHandlersEnabled ? () => setHovered(true) : undefined}

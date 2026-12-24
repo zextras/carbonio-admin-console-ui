@@ -19,6 +19,7 @@ import { useTranslation } from 'react-i18next';
 import { Checkbox, type CheckboxProps } from '../inputs/Checkbox';
 import styles from './clickable-row-factory.module.css';
 import { rowCheckboxName } from './row-checkbox-name';
+import { clickableRowProps } from './row-keyboard';
 
 export type ClickableRow = {
   id: string;
@@ -162,6 +163,7 @@ export const ClickableRowFactory = ({
   return (
     <tr
       onClick={onClick}
+      {...clickableRowProps(Boolean(clickableRow), selected, onClick)}
       onMouseEnter={revealOnHover ? displayCheckbox : undefined}
       onMouseLeave={revealOnHover ? hideCheckbox : undefined}
       onFocus={revealOnHover ? () => setShowCkb(true) : undefined}

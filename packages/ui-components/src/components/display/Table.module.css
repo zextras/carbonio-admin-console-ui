@@ -91,6 +91,12 @@
   background-color: var(--color-highlight-regular) !important;
 }
 
+/* Keyboard focus on a clickable row (it is in the tab order). */
+.bodyRow.clickable:focus-visible {
+  outline: 2px solid var(--color-primary-regular);
+  outline-offset: -2px;
+}
+
 .bodyRow.clickable {
   cursor: pointer;
 }
