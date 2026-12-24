@@ -3,6 +3,7 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import { expectNoA11yViolations } from 'admin-ui-test-utils';
 import React, { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
@@ -322,6 +323,34 @@ describe('Checkbox', () => {
       expect(root).not.toBe(input);
       expect(root?.style.marginTop).toBe('4px');
       expect(input.classList.contains('custom')).toBe(false);
+    });
+  });
+
+  describe('accessibility', () => {
+    it('has no axe violations', async () => {
+      const { container } = await render(
+        <>
+          <Checkbox label="Keep a copy" />
+          <Checkbox label="Notify" description="Send an email when done" />
+          <Checkbox label="Archive" defaultChecked />
+          <Checkbox aria-label="Select all rows" />
+        </>,
+      );
+
+      await expectNoA11yViolations(container);
+    });
+
+    it('has no axe violations when disabled', async () => {
+      const { container } = await render(
+        <>
+          <Checkbox label="Keep a copy" disabled />
+          <Checkbox label="Archive" description="Old items" defaultChecked disabled />
+        </>,
+      );
+
+      // A disabled control's description is part of an inactive component, exempt from contrast
+      // by WCAG 1.4.3; axe can't infer that from aria-describedby.
+      await expectNoA11yViolations(container, { rules: { 'color-contrast': { enabled: false } } });
     });
   });
 });

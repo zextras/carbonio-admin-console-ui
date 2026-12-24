@@ -3,6 +3,7 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import { expectNoA11yViolations } from 'admin-ui-test-utils';
 import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
@@ -220,6 +221,33 @@ describe('Radio', () => {
       await page.getByText('Blue').click();
       await expect.element(page.getByRole('radio', { name: 'Blue' })).toBeChecked();
       await expect.element(page.getByRole('radio', { name: 'Red' })).not.toBeChecked();
+    });
+  });
+
+  describe('accessibility', () => {
+    it('has no axe violations', async () => {
+      const { container } = await render(
+        <>
+          <Radio name="channel" value="mail" label="Email" defaultChecked />
+          <Radio name="channel" value="sms" label="SMS" description="Carrier charges may apply" />
+          <Radio name="channel" value="none" aria-label="None" />
+        </>,
+      );
+
+      await expectNoA11yViolations(container);
+    });
+
+    it('has no axe violations when disabled', async () => {
+      const { container } = await render(
+        <>
+          <Radio name="channel" value="mail" label="Email" defaultChecked disabled />
+          <Radio name="channel" value="sms" label="SMS" description="Unavailable" disabled />
+        </>,
+      );
+
+      // A disabled control's description is part of an inactive component, exempt from contrast
+      // by WCAG 1.4.3; axe can't infer that from aria-describedby.
+      await expectNoA11yViolations(container, { rules: { 'color-contrast': { enabled: false } } });
     });
   });
 });

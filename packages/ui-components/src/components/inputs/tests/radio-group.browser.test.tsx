@@ -3,6 +3,7 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import { expectNoA11yViolations } from 'admin-ui-test-utils';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
@@ -259,6 +260,30 @@ describe('RadioGroup', () => {
 
       await page.getByText('Workspace').click();
       expect(onChange).toHaveBeenCalledExactlyOnceWith('workspace');
+    });
+  });
+
+  describe('accessibility', () => {
+    it('has no axe violations', async () => {
+      const { container } = await render(
+        <>
+          <EditionGroup />
+          <RadioGroup aria-label="Frequency" value={undefined} onChange={vi.fn()}>
+            <Radio value="daily" label="Daily" />
+            <Radio value="weekly" label="Weekly" />
+          </RadioGroup>
+        </>,
+      );
+
+      await expectNoA11yViolations(container);
+    });
+
+    it('has no axe violations when disabled', async () => {
+      const { container } = await render(<EditionGroup disabled />);
+
+      // A disabled control's description is part of an inactive component, exempt from contrast
+      // by WCAG 1.4.3; axe can't infer that from aria-describedby.
+      await expectNoA11yViolations(container, { rules: { 'color-contrast': { enabled: false } } });
     });
   });
 });
