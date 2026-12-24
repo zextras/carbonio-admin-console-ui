@@ -263,6 +263,39 @@ describe('RadioGroup', () => {
     });
   });
 
+  describe('accessible name typing', () => {
+    it('accepts a legend, an aria-label or an aria-labelledby as the name', async () => {
+      await render(
+        <>
+          <span id="ext-name">External name</span>
+          <RadioGroup legend="Visible name" value={undefined} onChange={vi.fn()}>
+            <Radio value="a" label="A" />
+          </RadioGroup>
+          <RadioGroup aria-label="Hidden name" value={undefined} onChange={vi.fn()}>
+            <Radio value="b" label="B" />
+          </RadioGroup>
+          <RadioGroup aria-labelledby="ext-name" value={undefined} onChange={vi.fn()}>
+            <Radio value="c" label="C" />
+          </RadioGroup>
+        </>,
+      );
+
+      await expect.element(page.getByRole('radiogroup', { name: 'Visible name' })).toBeVisible();
+      await expect.element(page.getByRole('radiogroup', { name: 'Hidden name' })).toBeVisible();
+      await expect.element(page.getByRole('radiogroup', { name: 'External name' })).toBeVisible();
+    });
+
+    it('rejects a radio group without a name at compile time', () => {
+      // @ts-expect-error -- a radio group needs legend, aria-label or aria-labelledby
+      const nameless = <RadioGroup value="a" onChange={vi.fn()} />;
+      // @ts-expect-error -- an undefined legend does not name the radio group
+      const undefinedLegend = <RadioGroup legend={undefined} value="a" onChange={vi.fn()} />;
+
+      expect(nameless.props).not.toHaveProperty('legend');
+      expect(undefinedLegend.props.legend).toBeUndefined();
+    });
+  });
+
   describe('accessibility', () => {
     it('has no axe violations', async () => {
       const { container } = await render(

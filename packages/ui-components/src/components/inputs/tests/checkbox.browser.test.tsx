@@ -326,6 +326,33 @@ describe('Checkbox', () => {
     });
   });
 
+  describe('accessible name typing', () => {
+    it('accepts a label, an aria-label or an aria-labelledby as the name', async () => {
+      await render(
+        <>
+          <span id="ext-name">External name</span>
+          <Checkbox label="Visible name" />
+          <Checkbox aria-label="Hidden name" />
+          <Checkbox aria-labelledby="ext-name" />
+        </>,
+      );
+
+      await expect.element(page.getByRole('checkbox', { name: 'Visible name' })).toBeVisible();
+      await expect.element(page.getByRole('checkbox', { name: 'Hidden name' })).toBeVisible();
+      await expect.element(page.getByRole('checkbox', { name: 'External name' })).toBeVisible();
+    });
+
+    it('rejects a checkbox without a name at compile time', () => {
+      // @ts-expect-error -- a checkbox needs label, aria-label or aria-labelledby
+      const nameless = <Checkbox checked onChange={vi.fn()} />;
+      // @ts-expect-error -- an undefined label does not name the checkbox
+      const undefinedLabel = <Checkbox label={undefined} />;
+
+      expect(nameless.props).not.toHaveProperty('label');
+      expect(undefinedLabel.props.label).toBeUndefined();
+    });
+  });
+
   describe('accessibility', () => {
     it('has no axe violations', async () => {
       const { container } = await render(

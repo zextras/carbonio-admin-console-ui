@@ -7,19 +7,25 @@
 import clsx from 'clsx';
 import { useContext, useId } from 'react';
 
+import type { ControlName } from './accessible-name';
 import styles from './Radio.module.css';
 import { RadioGroupContext, type RadioGroupContextValue } from './radio-group-context';
 import rowStyles from './selection-row.module.css';
 import { hasContent, SelectionRowText } from './selection-row-text';
 
-type RadioProps = Omit<React.ComponentPropsWithRef<'input'>, 'type' | 'id' | 'value'> & {
+/**
+ * Native input props plus a required accessible name: `label` (visible title, rendered as the
+ * clickable <label>), `aria-label` or `aria-labelledby`.
+ */
+type RadioProps = Omit<
+  React.ComponentPropsWithRef<'input'>,
+  'type' | 'id' | 'value' | 'aria-label' | 'aria-labelledby'
+> & {
   /** Native value; inside a RadioGroup it is compared with the group value. */
   value: string;
-  /** Visible title, rendered as the clickable <label>. Without it, pass `aria-label`. */
-  label?: React.ReactNode;
   /** Non-interactive secondary text under the title, linked via aria-describedby. */
   description?: React.ReactNode;
-};
+} & ControlName;
 
 type GroupBoundProps = Pick<
   React.ComponentPropsWithRef<'input'>,

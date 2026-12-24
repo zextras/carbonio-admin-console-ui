@@ -224,6 +224,33 @@ describe('Radio', () => {
     });
   });
 
+  describe('accessible name typing', () => {
+    it('accepts a label, an aria-label or an aria-labelledby as the name', async () => {
+      await render(
+        <>
+          <span id="ext-name">External name</span>
+          <Radio name="n" value="a" label="Visible name" />
+          <Radio name="n" value="b" aria-label="Hidden name" />
+          <Radio name="n" value="c" aria-labelledby="ext-name" />
+        </>,
+      );
+
+      await expect.element(page.getByRole('radio', { name: 'Visible name' })).toBeVisible();
+      await expect.element(page.getByRole('radio', { name: 'Hidden name' })).toBeVisible();
+      await expect.element(page.getByRole('radio', { name: 'External name' })).toBeVisible();
+    });
+
+    it('rejects a radio without a name at compile time', () => {
+      // @ts-expect-error -- a radio needs label, aria-label or aria-labelledby
+      const nameless = <Radio value="a" />;
+      // @ts-expect-error -- an undefined label does not name the radio
+      const undefinedLabel = <Radio value="a" label={undefined} />;
+
+      expect(nameless.props).not.toHaveProperty('label');
+      expect(undefinedLabel.props.label).toBeUndefined();
+    });
+  });
+
   describe('accessibility', () => {
     it('has no axe violations', async () => {
       const { container } = await render(

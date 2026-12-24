@@ -7,19 +7,22 @@
 import clsx from 'clsx';
 import { useId } from 'react';
 
+import type { GroupName } from './accessible-name';
 import { RadioGroupContext } from './radio-group-context';
 import styles from './RadioGroup.module.css';
 
+/**
+ * Fieldset props plus a required accessible name: `legend` (visible group title, rendered as
+ * <legend>), `aria-label` or `aria-labelledby`.
+ */
 type RadioGroupProps<T extends string = string> = Omit<
   React.ComponentPropsWithRef<'fieldset'>,
-  'onChange' | 'role'
+  'onChange' | 'role' | 'aria-label' | 'aria-labelledby'
 > & {
   /** Selected value; the group is always controlled. `undefined` selects nothing. */
   value: T | undefined;
   /** Fired with the value of the radio the user selects. */
   onChange: (value: T) => void;
-  /** Visible group title, rendered as <legend>. Without it, pass `aria-label` or `aria-labelledby`. */
-  legend?: React.ReactNode;
   /** Shared native `name` of the radios; generated when omitted. */
   name?: string;
   /**
@@ -28,7 +31,7 @@ type RadioGroupProps<T extends string = string> = Omit<
    * (which ARIA propagates to every descendant) is set on the group.
    */
   disabled?: boolean;
-};
+} & GroupName;
 
 /**
  * Native `<fieldset role="radiogroup">` whose Radio children share one `name`,

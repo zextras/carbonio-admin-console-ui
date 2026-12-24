@@ -48,7 +48,7 @@
 |------|--------|--------|--------|-------|
 | 0 | — | done | 53dc7174e | tracker added to repo |
 | 1 | 8 | done | see `git log` | axe helper `expectNoA11yViolations(context, options?)` in test-utils; 6 axe tests in the checkbox/radio/radio-group suites (74/74 pass). The helper's own test was dropped at the reviewer's request; a throwaway probe confirmed it fails on a nameless checkbox (`label (Form elements must have labels): input`). In the disabled tests, `color-contrast` is off: axe flags the description span of disabled controls, which WCAG 1.4.3 exempts as part of an inactive component. Lockfile: only the `axe-core` importer entry was added (root `turbo: "latest"` would otherwise bump turbo). New test-utils exports need `pnpm exec tsc -p tsconfig.json` in `packages/test-utils` before ui-components type-checks locally (stale `dist-types`, pre-existing project-reference cycle) |
-| 2 | 6 | todo | | accessible-name types |
+| 2 | 6 | done | see `git log` | `inputs/accessible-name.ts`: `ControlName` / `GroupName` require a visible `label`/`legend` (not `undefined`/`null`/boolean), an `aria-label` or an `aria-labelledby`, built with one distributive type so Sonar sees no duplicated literals. Applied to `CheckboxProps`, `RadioProps`, `RadioGroupProps`. Root `pnpm type-check` 16/16: no existing call site was unnamed. A throwaway probe in the mta app confirmed apps reject `<Checkbox checked onChange={…} />`. 6 compile-time cases (`@ts-expect-error`) and 3 runtime naming tests; 80/80 pass |
 | 3 | 4 | todo | | indeterminate |
 | 4 | 1, 3 | todo | | row checkbox names |
 | 5 | 7 | todo | | focusable clickable rows |

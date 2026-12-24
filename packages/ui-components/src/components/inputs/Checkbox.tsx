@@ -7,16 +7,22 @@
 import clsx from 'clsx';
 import { useId } from 'react';
 
+import type { ControlName } from './accessible-name';
 import styles from './Checkbox.module.css';
 import rowStyles from './selection-row.module.css';
 import { hasContent, SelectionRowText } from './selection-row-text';
 
-export type CheckboxProps = Omit<React.ComponentPropsWithRef<'input'>, 'type' | 'id'> & {
-  /** Visible title, rendered as the clickable <label>. Without it, pass `aria-label`. */
-  label?: React.ReactNode;
+/**
+ * Native input props plus a required accessible name: `label` (visible title, rendered as the
+ * clickable <label>), `aria-label` or `aria-labelledby`.
+ */
+export type CheckboxProps = Omit<
+  React.ComponentPropsWithRef<'input'>,
+  'type' | 'id' | 'aria-label' | 'aria-labelledby'
+> & {
   /** Non-interactive secondary text under the title, linked via aria-describedby. */
   description?: React.ReactNode;
-};
+} & ControlName;
 
 /**
  * Accessible checkbox built on a native `<input type="checkbox">`.
