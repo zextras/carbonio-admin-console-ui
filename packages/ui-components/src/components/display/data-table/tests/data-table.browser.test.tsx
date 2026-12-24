@@ -13,6 +13,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
+import { DARK, useDarkScheme } from '../../../../theme/tests/dark-scheme';
+import { SnackbarManager } from '../../../utilities/snackbar-manager';
 import { type DataTableBulkActionEvent, DataTableBulkBar } from '../bulk/bulk-bar';
 import { DataTableBulkJob } from '../bulk/bulk-job';
 import { DataTableRoot } from '../data-table-root';
@@ -53,7 +55,12 @@ await testI18n.init({
 });
 
 async function renderTable(ui: ReactElement): Promise<void> {
-  await render(<I18nextProvider i18n={testI18n}>{ui}</I18nextProvider>);
+  // The bulk bar offers undo in the app's snackbar, which the snackbar manager provides.
+  await render(
+    <I18nextProvider i18n={testI18n}>
+      <SnackbarManager>{ui}</SnackbarManager>
+    </I18nextProvider>,
+  );
 }
 
 /**
@@ -958,6 +965,17 @@ describe('DataTable (browser)', () => {
     await expect.element(page.getByText('1 item enabled')).toBeVisible();
   });
 
+  it('keeps the search box name stable while the clear button is shown', async () => {
+    await renderTable(<BulkVariantATable onBulkAction={vi.fn()} />);
+
+    await userEvent.fill(page.getByRole('searchbox', { name: 'Search accounts' }), 'ada');
+
+    await expect.element(page.getByRole('button', { name: 'Clear search' })).toBeVisible();
+    await expect
+      .element(page.getByRole('searchbox', { name: 'Search accounts' }))
+      .toHaveValue('ada');
+  });
+
   it('keeps the toolbar for bulk variant B and confirms danger actions', async () => {
     const onBulkAction = vi.fn();
 
@@ -1033,5 +1051,24 @@ describe('DataTable (browser)', () => {
 
     expect(Math.abs(header.getBoundingClientRect().top - headerTop)).toBeLessThan(1);
     expect(rowTop - firstCell.getBoundingClientRect().top).toBeGreaterThan(100);
+  });
+});
+
+describe('DataTable colours in dark mode', () => {
+  useDarkScheme();
+
+  it('draws the selection count with on-accent', async () => {
+    await renderTable(<ClientDataTable />);
+    await userEvent.click(page.getByRole('checkbox', { name: 'Select row' }).first());
+    const count = page.getByRole('toolbar', { name: /1 selected/ }).getByText('1', { exact: true });
+    await expect.element(count).toBeVisible();
+    expect(getComputedStyle(count.element()).color).toBe(DARK.onAccent);
+  });
+
+  it('draws the current page button with on-accent', async () => {
+    await renderTable(<ClientDataTable paginationThreshold={10} />);
+    const current = page.getByRole('button', { name: 'Page 1' });
+    await expect.element(current).toHaveAttribute('aria-current', 'page');
+    expect(getComputedStyle(current.element()).color).toBe(DARK.onAccent);
   });
 });

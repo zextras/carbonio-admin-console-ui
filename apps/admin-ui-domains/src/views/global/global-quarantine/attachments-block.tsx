@@ -375,11 +375,11 @@ export const AttachmentsBlock: FC<{
                 style={{ cursor: 'pointer' }}
               >
                 <Padding right="small">
-                  <ds-text as="span" color="primary">
+                  <ds-text as="span" color="primary-text">
                     {`${attachmentsCount} ${t('label.attachment_other', 'Attachments')}`}
                   </ds-text>
                 </Padding>
-                <ds-icon icon="ArrowIosUpward" color="primary"></ds-icon>
+                <ds-icon icon="ArrowIosUpward" color="primary-text"></ds-icon>
               </Row>
             ) : (
               <Row
@@ -388,14 +388,14 @@ export const AttachmentsBlock: FC<{
                 style={{ cursor: 'pointer' }}
               >
                 <Padding right="small">
-                  <ds-text as="span" color="primary">
+                  <ds-text as="span" color="primary-text">
                     {`${t('label.show_all', 'Show all')} ${attachmentsCount} ${t(
                       'label.attachment_other',
                       'attachments',
                     )}`}
                   </ds-text>
                 </Padding>
-                <ds-icon icon="ArrowIosDownward" color="primary"></ds-icon>
+                <ds-icon icon="ArrowIosDownward" color="primary-text"></ds-icon>
               </Row>
             ))}{' '}
         </Padding>

@@ -1,4 +1,4 @@
-import type {APIResponse, Page} from '@playwright/test';
+import {type APIResponse, type Page, expect} from '@playwright/test';
 import projectsData from '../../../TestData/PlaywrightProjectsData.json';
 
 export const SOAP_URL = '/service/admin/soap/';
@@ -10,6 +10,7 @@ export const SOAP_REQUESTS = {
   ModifyDomainRequest: 'ModifyDomainRequest',
   ModifyAccountRequest: 'ModifyAccountRequest',
   GetDomainRequest: 'GetDomainRequest',
+  CreateDomainRequest: 'CreateDomainRequest',
   DeleteDomainRequest: 'DeleteDomainRequest',
   DeleteAccountRequest: 'DeleteAccountRequest',
   GetAccountRequest: 'GetAccountRequest',
@@ -101,10 +102,45 @@ export function baseAdminApi(page: Page, domain: string) {
     return body.limit;
   }
 
+  // The first server running the MTA service: the servers the console's Mail Transfer Agent server list
+  // offers (useMtaServers, GetAllServersRequest with service mta).
+  async function getMtaServerName(): Promise<string> {
+    const response = await page.request.post(`${SOAP_URL}GetAllServersRequest`, {
+      data: {
+        Body: {GetAllServersRequest: {_jsns: 'urn:zimbraAdmin', service: 'mta'}},
+        Header: {
+          context: {_jsns: 'urn:zimbra', account: {by: 'name', _content: getAdminAccount()}, authToken: [{}]},
+        },
+      },
+    });
+    expect(response.ok(), 'GetAllServersRequest should succeed').toBe(true);
+    const body = await getResponseBody(response);
+    const servers: Array<{name: string}> = body.Body.GetAllServersResponse.server ?? [];
+    expect(servers.length, 'The server should have an MTA server').toBeGreaterThan(0);
+    return servers[0].name;
+  }
+
+  // Creates an empty domain. The test that creates it deletes it (deleteAdminApi.deleteTestDomain); name it
+  // `<uniquePrefix>…test-domain.com`, so the setup deletes it too if a run stops first.
+  async function createDomain(name: string): Promise<void> {
+    const response = await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.CreateDomainRequest}`, {
+      data: {
+        Body: {CreateDomainRequest: {_jsns: 'urn:zimbraAdmin', name}},
+        Header: {
+          context: {_jsns: 'urn:zimbra', account: {by: 'name', _content: getAdminAccount()}, authToken: [{}]},
+        },
+      },
+    });
+    const body = await getResponseBody(response);
+    expect(body.Body?.Fault, `CreateDomainRequest for ${name} should not return a SOAP Fault`).toBeUndefined();
+  }
+
   return {
+    createDomain,
     getConfigValue,
     getDomainId,
     getDomainQuotaLimit,
+    getMtaServerName,
     getServerName,
   };
 }

@@ -64,21 +64,25 @@ export const DataTableSearch = ({
     onSearchChange(next);
   }
 
+  // The clear button sits outside the <label>: inside it, its name would join the input's
+  // accessible name ("Search Clear search") whenever the field holds text.
   return (
-    <label className={styles.searchField}>
-      <span className={styles.visuallyHidden}>{resolvedLabel}</span>
-      <span className={styles.searchIcon} aria-hidden="true">
-        <ds-icon icon="Search" size="small"></ds-icon>
-      </span>
-      <input
-        type="search"
-        className={styles.searchInput}
-        value={localValue}
-        placeholder={resolvedPlaceholder}
-        onChange={(event) => {
-          emit(event.target.value);
-        }}
-      />
+    <div className={styles.searchField}>
+      <label className={styles.searchLabel}>
+        <span className={styles.visuallyHidden}>{resolvedLabel}</span>
+        <span className={styles.searchIcon} aria-hidden="true">
+          <ds-icon icon="Search" size="small"></ds-icon>
+        </span>
+        <input
+          type="search"
+          className={styles.searchInput}
+          value={localValue}
+          placeholder={resolvedPlaceholder}
+          onChange={(event) => {
+            emit(event.target.value);
+          }}
+        />
+      </label>
       {localValue.length > 0 && (
         <button
           type="button"
@@ -91,6 +95,6 @@ export const DataTableSearch = ({
           <ds-icon icon="CloseOutline" size="small" aria-hidden="true" />
         </button>
       )}
-    </label>
+    </div>
   );
 };

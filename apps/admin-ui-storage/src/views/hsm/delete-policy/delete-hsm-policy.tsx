@@ -26,7 +26,7 @@ function CopyPolicyIcon() {
   return (
     <Button
       type="ghost"
-      color={'grey'}
+      color="gray0"
       icon="CopyOutline"
       size="large"
       aria-label={t('label.copy', 'Copy')}

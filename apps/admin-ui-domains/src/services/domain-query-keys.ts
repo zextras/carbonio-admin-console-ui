@@ -70,8 +70,9 @@ export const domainQueryKeys = {
     [...domainQueryKeys.all, 'credential-list', accountName] as const,
   accountGrants: (accountId: string) =>
     [...domainQueryKeys.all, 'account-grants', accountId] as const,
+  initializedDomainsBase: () => [...domainQueryKeys.all, 'initialized-domains'] as const,
   initializedDomains: (search: string) =>
-    [...domainQueryKeys.all, 'initialized-domains', search] as const,
+    [...domainQueryKeys.initializedDomainsBase(), search] as const,
   activeSyncDevices: (domainName: string) =>
     [...domainQueryKeys.all, 'active-sync-devices', domainName] as const,
   activeSyncDeviceStats: (accountEmail: string, deviceId: string) =>

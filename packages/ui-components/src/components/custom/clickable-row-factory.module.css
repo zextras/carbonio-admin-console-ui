@@ -37,5 +37,5 @@
 .tableRowCell {
   height: 2.5rem;
   cursor: pointer;
-  color: #414141;
+  color: var(--color-gray0-regular);
 }

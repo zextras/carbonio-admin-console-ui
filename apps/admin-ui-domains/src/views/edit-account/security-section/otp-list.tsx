@@ -169,34 +169,24 @@ export const OtpList = ({ onGenerate }: OtpListProps) => {
       { id: selectedOtpIdForRestore },
       {
         onSuccess: (res) => {
-          const isRestoreSuccess =
-            res.ok === true || res.ok === 'true' || res.ok === 'ok';
+          const isRestoreSuccess = res.ok === true || res.ok === 'true' || res.ok === 'ok';
           if (isRestoreSuccess) {
             createSnackbar({
               severity: 'success',
-              label: t(
-                'label.otp_restored_successfully',
-                'OTP has been restored successfully',
-              ),
+              label: t('label.otp_restored_successfully', 'OTP has been restored successfully'),
             });
             closeRestoreOtpModal();
             return;
           }
           createSnackbar({
             severity: 'error',
-            label: t(
-              'label.something_wrong_wrror_msg',
-              'Something went wrong. Please try again.',
-            ),
+            label: t('label.something_wrong_wrror_msg', 'Something went wrong. Please try again.'),
           });
         },
         onError: (): void => {
           createSnackbar({
             severity: 'error',
-            label: t(
-              'label.something_wrong_wrror_msg',
-              'Something went wrong. Please try again.',
-            ),
+            label: t('label.something_wrong_wrror_msg', 'Something went wrong. Please try again.'),
           });
         },
       },
@@ -306,7 +296,7 @@ export const OtpList = ({ onGenerate }: OtpListProps) => {
                   <ds-text
                     as="p"
                     weight="light"
-                    color="#828282"
+                    color="secondary"
                     size="large"
                     overflow="break-word"
                   >
@@ -323,7 +313,7 @@ export const OtpList = ({ onGenerate }: OtpListProps) => {
                   <ds-text
                     as="p"
                     weight="light"
-                    color="#828282"
+                    color="secondary"
                     size="large"
                     overflow="break-word"
                   >

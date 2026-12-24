@@ -1,7 +1,7 @@
 import {type Page, expect} from '@playwright/test';
 import {escapeRegExp} from '../../../adminActions';
 
-type NotificationLevel = 'Information' | 'Warning' | 'Error';
+export type NotificationLevel = 'Information' | 'Warning' | 'Error';
 
 // The list shows 10 rows per page (carbonio-admin-console-ui
 // packages/ui-components/src/components/custom/notification-view.tsx, DEFAULT_PAGE_SIZE).
@@ -26,13 +26,14 @@ export function notifications(page: Page) {
     await filterTab(labels[level]).click();
   }
 
-  async function expectFilteredBy(level: NotificationLevel) {
+  // The list holds `count` notifications of this level: the tab shows the count, and the first page shows
+  // that many rows (at most a page), all of this level.
+  async function expectFilteredBy(level: NotificationLevel, count: number) {
     const label = labels[level];
-    const tab = filterTab(label, true);
-    await expect(tab, `The ${label} filter should be selected`).toBeVisible();
+    const tab = page.getByRole('tab', {name: `${label} (${count})`, exact: true, selected: true});
+    await expect(tab, `The ${label} filter should be selected and count ${count}`).toBeVisible();
     await expect(filterTab('ALL', false), 'The ALL filter should no longer be selected').toBeVisible();
 
-    const count = Number(/\((\d+)\)/.exec((await tab.textContent()) ?? '')?.[1]);
     await expect(notificationRows, `The list should show the ${label} notifications`).toHaveCount(Math.min(count, PAGE_SIZE));
     await expect(
       notificationRows.filter({hasNot: page.getByText(level, {exact: true})}),

@@ -31,6 +31,33 @@ export function accountApi(page: Page, domain: string) {
     };
   }
 
+  // Sends an admin SOAP request and fails on an HTTP error or a SOAP Fault; returns the response body.
+  async function soapRequest(name: string, request: Record<string, unknown>) {
+    const response = await page.request.post(`${SOAP_URL}${name}`, {
+      data: {Body: {[name]: {_jsns: 'urn:zimbraAdmin', ...request}}, Header: {context: getSoapContext()}},
+    });
+    const body = await getResponseBody(response);
+    expect(body.Body?.Fault, `${name} should not return a SOAP Fault`).toBeUndefined();
+    expect(response.ok(), `${name} should succeed`).toBe(true);
+    return body.Body;
+  }
+
+  // Removes the account from every admin group it is a direct member of. The delegated administration
+  // rights that the account's Administration tab adds are memberships of these groups (admin console
+  // apps/admin-ui-domains/src/views/edit-account/administration-section/admin-rights-section.tsx).
+  // Groups the account belongs to only through another group ("via") go with that group.
+  async function removeFromAdminGroups(account: string): Promise<void> {
+    type Membership = {id: string; via?: string; a?: Array<{n: string; _content?: string}>};
+    const body = await soapRequest('GetAccountMembershipRequest', {account: {by: 'name', _content: account}});
+    const groups: Array<Membership> = body.GetAccountMembershipResponse.dl ?? [];
+    const adminGroups = groups.filter(
+      (group) => !group.via && group.a?.some((attr) => attr.n === 'zimbraIsAdminGroup' && attr._content === 'TRUE'),
+    );
+    for (const group of adminGroups) {
+      await soapRequest('RemoveDistributionListMemberRequest', {id: group.id, dlm: [{_content: account}]});
+    }
+  }
+
   async function resetAccountQuota(id: string, accountQuota = ACCOUNT_QUOTA.Unlimited) {
     await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.ModifyAccountRequest}`, {
       data: {
@@ -57,7 +84,7 @@ export function accountApi(page: Page, domain: string) {
     });
   }
 
-  async function createAccount(name: string, password: string): Promise<{id: string; name: string}> {
+  async function createAccount(name: string, password: string, displayName?: string): Promise<{id: string; name: string}> {
     const response = await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.CreateAccountRequest}`, {
       data: {
         Body: {
@@ -65,6 +92,7 @@ export function accountApi(page: Page, domain: string) {
             _jsns: 'urn:zimbraAdmin',
             name: {_content: name},
             password: {_content: password},
+            ...(displayName ? {a: [{n: 'displayName', _content: displayName}]} : {}),
           },
         },
         Header: {
@@ -79,6 +107,22 @@ export function accountApi(page: Page, domain: string) {
     expect(account?.id, 'В ответе нет id аккаунта').toBeTruthy();
     expect(account?.name, 'В ответе нет name аккаунта').toBeTruthy();
     return {id: account.id, name: account.name};
+  }
+
+  async function accountExists(name: string): Promise<boolean> {
+    const response = await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.GetAccountRequest}`, {
+      data: {
+        Body: {GetAccountRequest: {_jsns: 'urn:zimbraAdmin', account: {by: 'name', _content: name}}},
+        Header: {context: getSoapContext()},
+      },
+    });
+    const body = await getResponseBody(response);
+    if (body.Body?.Fault?.Detail?.Error?.Code === 'account.NO_SUCH_ACCOUNT') {
+      return false;
+    }
+    expect(body.Body?.Fault, 'GetAccountRequest should not return a SOAP Fault').toBeUndefined();
+    expect(response.ok(), 'GetAccountRequest should succeed').toBe(true);
+    return true;
   }
 
   async function getAccountIdByGetAccount(accountNameOrEmail: string): Promise<string> {
@@ -124,6 +168,43 @@ export function accountApi(page: Page, domain: string) {
     }
     const body = await getResponseBody(response);
     return body.Body.GetCalendarResourceResponse.calresource[0].id;
+  }
+
+  // Creates a Location resource, active, as the Create Resource wizard does; returns its id.
+  // type is a zimbraCalResType; the Create Resource wizard defaults to a Location.
+  async function createCalendarResource(
+    email: string,
+    displayName: string,
+    type: 'Location' | 'Equipment' = 'Location',
+  ): Promise<string> {
+    const body = await soapRequest('CreateCalendarResourceRequest', {
+      name: email,
+      a: [
+        {n: 'displayName', _content: displayName},
+        {n: 'zimbraCalResType', _content: type},
+      ],
+    });
+    const id: string | undefined = body.CreateCalendarResourceResponse?.calresource?.[0]?.id;
+    expect(id, `CreateCalendarResourceResponse should hold the id of ${email}`).toBeTruthy();
+    return id ?? '';
+  }
+
+  async function getCalendarResourceStatus(email: string): Promise<string> {
+    const body = await soapRequest('GetCalendarResourceRequest', {calresource: {by: 'name', _content: email}});
+    const statusAttr = normalizeAccountAttrs(body.GetCalendarResourceResponse?.calresource?.[0]?.a).find(
+      (attr) => attr.n === 'zimbraAccountStatus',
+    );
+    return statusAttr ? getAttrValue(statusAttr) : '';
+  }
+
+  // Sets a calendar resource's zimbraAccountStatus (active, closed, locked, maintenance…).
+  async function setCalendarResourceStatus(email: string, status: string): Promise<void> {
+    const id = await getCalendarResourceId(email);
+    expect(id, `${email} should exist`).toBeTruthy();
+    await soapRequest('ModifyCalendarResourceRequest', {
+      id,
+      a: [{n: 'zimbraAccountStatus', _content: status}],
+    });
   }
 
   async function getDistributionListId(email: string): Promise<string | undefined> {
@@ -369,33 +450,21 @@ export function accountApi(page: Page, domain: string) {
     });
   }
 
+  // account is a full address; it may be in any domain.
   async function disableAccountConfigurationToggle(account: string, toggleName: string) {
-    const id = await getAccountId(account);
-    await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.ModifyAccountRequest}`, {
-      data: {
-        Body: {
-          ModifyAccountRequest: {
-            _jsns: 'urn:zimbraAdmin',
-            id: `${id}`,
-            a: [{n: `${toggleName}`, _content: 'FALSE'}],
-          },
-        },
-        Header: {
-          context: {
-            _jsns: 'urn:zimbra',
-            account: {by: 'name', _content: admin},
-            userAgent: {name: 'CarbonioWebClient - Firefox 147.0 (Windows)', version: ''},
-          },
-        },
-      },
-    });
+    const id = await getAccountIdByGetAccount(account);
+    await soapRequest('ModifyAccountRequest', {id, a: [{n: toggleName, _content: 'FALSE'}]});
   }
 
   return {
     resetAccountQuota,
     createAccount,
+    accountExists,
     getAccountIdByGetAccount,
     getCalendarResourceId,
+    createCalendarResource,
+    getCalendarResourceStatus,
+    setCalendarResourceStatus,
     getDistributionListId,
     getAccountStatus,
     getAccountDisplayName,
@@ -405,6 +474,7 @@ export function accountApi(page: Page, domain: string) {
     getAccountIds,
     restoreAccountConfiguration,
     disableAccountConfigurationToggle,
+    removeFromAdminGroups,
     limitedQuota: ACCOUNT_QUOTA.Limited,
   };
 }

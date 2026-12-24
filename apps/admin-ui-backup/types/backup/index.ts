@@ -173,6 +173,8 @@ export type GetServerResponse = {
     backup_initialized?: boolean;
     available_space_for_metadata?: number;
     available_space_for_blobs?: number;
+    total_space_for_metadata?: number;
+    total_space_for_blobs?: number;
   };
 };
 

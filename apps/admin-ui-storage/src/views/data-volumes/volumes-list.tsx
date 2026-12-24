@@ -219,7 +219,7 @@ function VolumeListTable({
             alignItems: 'center',
           }}
         >
-          <ds-icon icon="ArrowForwardOutline" size="18px" color="primary" />
+          <ds-icon icon="ArrowForwardOutline" size="18px" color="primary-text" />
         </button>
       </Row>,
     ];
@@ -749,7 +749,7 @@ export function VolumesDetailPanel() {
         crossAlignment="flex-start"
         mainAlignment="flex-start"
         style={{ overflowY: 'auto', position: 'relative' }}
-        background="white"
+        background="gray6"
       >
         {open && (
           <DeleteVolumeModel

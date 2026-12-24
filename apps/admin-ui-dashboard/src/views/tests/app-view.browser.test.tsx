@@ -224,10 +224,10 @@ describe('AppView', () => {
     it('navigates to the domain accounts route when the Accounts quick access is opened', async () => {
       await setupAppViewTest(undefined, <LocationDisplay />);
 
-      // Wait for the domain info to load (Quick Access shows the domain name).
-      await expect.element(page.getByText(/Quick Access to example\.com/i)).toBeVisible();
-
-      await page.getByText('Open').first().click();
+      // Open is enabled once the own domain and its search have loaded.
+      const open = page.getByRole('button', { name: 'Open' }).first();
+      await expect.element(open).toBeEnabled();
+      await open.click();
 
       await expect
         .element(page.getByRole('status', { name: 'location' }))
@@ -237,10 +237,9 @@ describe('AppView', () => {
     it('navigates to the distribution list route when the Distribution List quick access is opened', async () => {
       await setupAppViewTest(undefined, <LocationDisplay />);
 
-      await expect.element(page.getByText(/Quick Access to example\.com/i)).toBeVisible();
-      await expect.element(page.getByText('Open').nth(1)).toBeVisible();
-
-      await page.getByText('Open').nth(1).click();
+      const open = page.getByRole('button', { name: 'Open' }).nth(1);
+      await expect.element(open).toBeEnabled();
+      await open.click();
 
       await expect
         .element(page.getByRole('status', { name: 'location' }))
@@ -251,9 +250,9 @@ describe('AppView', () => {
       await setupAppViewTest(undefined, <LocationDisplay />, {
         visibleDomains: [{ id: 'domain-2', name: 'other.com' }],
       });
-      await expect.element(page.getByText(/Quick Access to example\.com/i)).toBeVisible();
-
-      await page.getByText('Open').first().click();
+      const open = page.getByRole('button', { name: 'Open' }).first();
+      await expect.element(open).toBeEnabled();
+      await open.click();
 
       await expect
         .element(page.getByRole('status', { name: 'location' }))
@@ -263,17 +262,15 @@ describe('AppView', () => {
     it('redirects to the domain list when the own domain cannot be read', async () => {
       await setupAppViewTest(undefined, <LocationDisplay />, { getDomainDenied: true });
 
-      // GetDomain is retried with backoff before settling as an error; clicks are ignored
-      // until then, so keep clicking until the navigation happens.
+      // GetDomain is retried with backoff before settling as an error; Open stays disabled until then.
+      const open = page.getByRole('button', { name: 'Open' }).first();
+      await expect.element(open).toBeDisabled();
+      await expect.element(open, { timeout: 9000 }).toBeEnabled();
+      await open.click();
+
       await expect
-        .poll(
-          async () => {
-            await page.getByText('Open').first().click();
-            return page.getByRole('status', { name: 'location' }).element().textContent;
-          },
-          { timeout: 9000, interval: 500 },
-        )
-        .toContain(`/manage/${DOMAINS_ROUTE_ID}/global/domains`);
+        .element(page.getByRole('status', { name: 'location' }))
+        .toHaveTextContent(`/manage/${DOMAINS_ROUTE_ID}/global/domains`);
     });
   });
 });

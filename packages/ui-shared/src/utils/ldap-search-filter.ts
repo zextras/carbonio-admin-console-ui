@@ -19,6 +19,23 @@ export const DOMAIN_SEARCH_ATTRIBUTES: Array<string> = ['zimbraDomainName'];
 
 export const COS_SEARCH_ATTRIBUTES: Array<string> = ['cn'];
 
+const LDAP_FILTER_ESCAPES: Record<string, string> = {
+	'\\': String.raw`\5c`,
+	'*': String.raw`\2a`,
+	'(': String.raw`\28`,
+	')': String.raw`\29`,
+	'\0': String.raw`\00`,
+};
+
+/**
+ * Escape a value for use inside an LDAP filter assertion (RFC 4515), so text
+ * typed by the user is matched literally instead of being parsed as filter
+ * syntax.
+ */
+export function escapeLdapFilterValue(value: string): string {
+	return value.replaceAll(/[\\*()\0]/g, (char) => LDAP_FILTER_ESCAPES[char]);
+}
+
 /**
  * Join LDAP filter fragments. A single fragment is returned as-is; two or more
  * are OR-wrapped: `(|frag1frag2…)`.
@@ -51,19 +68,10 @@ export function buildSearchFilterQuery(
 	typeFilter = '',
 	searchAttributes: Array<string> = MAILBOX_SEARCH_ATTRIBUTES,
 ): string {
-	let filterQuery = '';
-	if (typeFilter) {
-		filterQuery += typeFilter;
-	}
-	if (statusFilter) {
-		filterQuery += statusFilter;
-	}
-	if (searchStr) {
-		const clauses = searchAttributes.map((attr) => `(${attr}=*${searchStr}*)`).join('');
-		filterQuery += `(|${clauses})`;
-	}
-	if ((typeFilter && statusFilter) || (statusFilter && searchStr) || (typeFilter && searchStr)) {
-		return `(&${filterQuery})`;
-	}
-	return filterQuery;
+	const value = escapeLdapFilterValue(searchStr);
+	const clauses = searchAttributes.map((attr) => `(${attr}=*${value}*)`).join('');
+	const searchFragment = searchStr ? `(|${clauses})` : '';
+	const fragments = [typeFilter, statusFilter, searchFragment].filter(Boolean);
+	const filterQuery = fragments.join('');
+	return fragments.length > 1 ? `(&${filterQuery})` : filterQuery;
 }

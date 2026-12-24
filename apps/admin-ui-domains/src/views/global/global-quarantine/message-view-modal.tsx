@@ -129,15 +129,15 @@ export const MessageViewModal = ({ message, accountId, onClose }: MessageViewMod
       </Modal>
       <ModalOverlay open label={messageTitle} maxWidth="58.75rem">
         {(deleteMutation.isPending || deliverMutation.isPending) && <ds-spinner></ds-spinner>}
-        <Container background="white" mainAlignment="flex-start">
+        <Container background="gray6" mainAlignment="flex-start">
           <Row
             mainAlignment="flex-start"
             crossAlignment="center"
             orientation="horizontal"
-            background="white"
+            background="gray6"
             width="fill"
             height="48px"
-            style={{ borderBottom: '1px solid #E6E9ED' }}
+            style={{ borderBottom: '1px solid var(--color-gray3-regular)' }}
           >
             <Row padding={{ horizontal: 'small' }}></Row>
             <Row takeAvailableSpace mainAlignment="flex-start">
@@ -217,7 +217,7 @@ export const MessageViewModal = ({ message, accountId, onClose }: MessageViewMod
             </Padding>
           </Row>
           <Container
-            background="white"
+            background="gray6"
             mainAlignment="flex-start"
             style={{
               overflow: 'auto',

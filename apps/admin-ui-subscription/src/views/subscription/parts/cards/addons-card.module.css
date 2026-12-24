@@ -11,7 +11,7 @@
   margin-bottom: 0.5rem;
   padding: 1.25rem;
   border-left: 0.25rem solid var(--color-primary-regular);
-  box-shadow: 1px 1px 8px 0 rgba(0, 0, 0, 0.1);
+  box-shadow: 1px 1px 8px 0 color-mix(in srgb, var(--color-black) 10%, transparent);
   border-radius: 0.25rem;
   gap: 1.5rem;
 }
@@ -23,7 +23,7 @@
   margin-bottom: 0.5rem;
   padding: 1.25rem;
   border-left: 0.25rem solid var(--color-gray0-disabled);
-  box-shadow: 1px 1px 8px 0 rgba(0, 0, 0, 0.1);
+  box-shadow: 1px 1px 8px 0 color-mix(in srgb, var(--color-black) 10%, transparent);
   border-radius: 0.25rem;
   gap: 1.5rem;
 }
@@ -56,7 +56,7 @@
 }
 
 .addonCta {
-  color: var(--color-primary-regular);
+  color: var(--color-primary-text-regular);
   font-weight: bold;
   font-size: 0.875rem;
   text-transform: uppercase;

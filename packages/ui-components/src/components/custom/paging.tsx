@@ -46,7 +46,7 @@ const Paging: FC<PagingProps> = ({
       setInternalPage(FIRST_PAGE);
     }
   }
-  const currentPage = totalPages === 0 ? FIRST_PAGE : (currentPageProp ?? internalPage);
+  const currentPage = totalPages === 0 ? FIRST_PAGE : currentPageProp ?? internalPage;
 
   const onFirstPageBoundary = currentPage <= 1;
   const onLastPageBoundary = currentPage >= totalPages;
@@ -127,7 +127,7 @@ const Paging: FC<PagingProps> = ({
           aria-label={t('label.previous_page', 'Previous page')}
         />
       </Row>
-      <ds-text as="span" size="medium" weight="bold" color="#828282">
+      <ds-text as="span" size="medium" weight="bold" color="secondary">
         <span
           style={{
             color: 'gray0',
@@ -136,7 +136,7 @@ const Paging: FC<PagingProps> = ({
             padding: '0.25rem 0 0 0',
             textAlign: 'center',
             display: 'inline-block',
-            background: '#F5F6F8',
+            background: 'var(--color-gray5-regular)',
           }}
         >
           {currentPage}

@@ -1,4 +1,4 @@
-import {expect, type Page} from '@playwright/test';
+import {type Browser, expect, type Page} from '@playwright/test';
 import {clickAndAwaitNotification, openAdminTab} from '../../../ApplicationLogic/Admin/adminActions';
 import {accountApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/AccountAPI';
 import {domainsAccountsList} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsAccountsList';
@@ -9,14 +9,15 @@ import {userNameGeneralTab} from '../../../ApplicationLogic/Admin/AdminUILogic/C
 import {userNamePreferencesTab} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/UserNamePreferencesTab';
 import {userNameProfileTab} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/UserNameProfileTab';
 import {notifications} from '../../../ApplicationLogic/Application/appData/appConstants';
-import {mailsApi} from '../../../ApplicationLogic/Application/ApplicationAPILogic/Mails/MailsAPI';
+import {mailsApi, SENT_FOLDER_ID} from '../../../ApplicationLogic/Application/ApplicationAPILogic/Mails/MailsAPI';
 import {headerMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/HeaderMenu';
 import {mailsList} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Mails/MailsList';
 import {newMail} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Mails/NewMail';
 import {sideSecondaryMailMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Mails/SideSecondaryMailMenu';
 import {sideMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/SideMenu';
-import {test as base, type Accounts, type Server} from '../../fixtures';
-import {signInAs} from '../../sessions';
+import {test as base, type Account, type Accounts, type Server} from '../../fixtures';
+import {signInAs, userStorageState, userTokens} from '../../sessions';
+import {EndUserAppLoadTimeout, MailDeliveryTimeout} from '../../timeouts';
 import {ensureMailTabReady} from '../../uiHelpers/mailTabHelpers';
 import {uniquePrefix} from '../../uniquePrefix';
 import {AccountConfigHidesChatAndFiles} from '../knownIssues';
@@ -39,7 +40,24 @@ const SENT_FOLDER_URL = /\/folder\/5(?:[/?#]|$)/;
 
 async function loginToUserApp(userPage: Page, server: Server, accounts: Accounts): Promise<void> {
   await signInAs(userPage, server, accounts.user);
-  await expect(headerMenu(userPage).mainContainer).toBeVisible({timeout: 60000});
+  await expect(headerMenu(userPage).mainContainer, 'The end-user app should be loaded').toBeVisible({
+    timeout: EndUserAppLoadTimeout,
+  });
+}
+
+// Runs mail API calls for the account over a session of its own: userPage is signed out until the test logs in.
+async function withMailsApi(
+  browser: Browser,
+  server: Server,
+  account: Account,
+  action: (api: ReturnType<typeof mailsApi>) => Promise<void>,
+) {
+  const page = await browser.newPage({storageState: userStorageState(server, await userTokens(server, account))});
+  try {
+    await action(mailsApi(page));
+  } finally {
+    await page.context().close();
+  }
 }
 
 async function saveAccountConfigurationChanges(adminPage: Page): Promise<void> {
@@ -48,7 +66,7 @@ async function saveAccountConfigurationChanges(adminPage: Page): Promise<void> {
   await modal.closeModalButton.click();
 }
 
-test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () => {
+test.describe('Admin. Domains - User Account Settings tests.', () => {
   let mailSubject: string;
   let mailBody: string;
 
@@ -71,9 +89,12 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
   });
 
   // The worker's accounts are also those of the other files that run on this worker: leave accounts.user as
-  // beforeEach expects to find it.
-  test.afterEach(async ({adminPage, server, accounts}) => {
+  // beforeEach expects to find it, and remove the mail a test sent, from the sender's and the recipient's mailbox.
+  test.afterEach(async ({adminPage, browser, server, accounts}) => {
     await accountApi(adminPage, server.domain).restoreAccountConfiguration(accounts.user.login);
+    for (const account of [accounts.user, accounts.second]) {
+      await withMailsApi(browser, server, account, (api) => api.deleteMessages(`subject:"${mailSubject}"`));
+    }
   });
 
   test('ATC02-07-04. [Configuration Tab] Verify "Enable Chat" feature can be reenabled for user', async ({
@@ -83,7 +104,6 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     accounts,
   }) => {
     test.fail(true, AccountConfigHidesChatAndFiles);
-    test.setTimeout(400_000);
     await accountApi(adminPage, server.domain).disableAccountConfigurationToggle(
       accounts.user.login,
       'carbonioFeatureWscEnabled',
@@ -104,7 +124,6 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
   });
 
   test('ATC02-07-05. [Profile Tab] Fill user profile data and verify it is saved', async ({adminPage, accounts}) => {
-    test.setTimeout(400_000);
     const menu = domainsSideMenu(adminPage);
     const accountsList = domainsAccountsList(adminPage);
     const modal = domainsUserNameModal(adminPage);
@@ -142,8 +161,10 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     secondUserPage,
     server,
     accounts,
+    browser,
   }) => {
-    test.setTimeout(400_000);
+    // The Sent folder of the worker's own account starts empty, so at the end its empty state shows the list loaded.
+    await withMailsApi(browser, server, accounts.user, (api) => api.emptyFolder(SENT_FOLDER_ID));
     await domainsSideMenu(adminPage).accountsItem.click();
     await domainsAccountsList(adminPage).chooseAccountName(accounts.user.login);
     await domainsUserNameModal(adminPage).userPreferencesTab.click();
@@ -162,7 +183,7 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     await expect
       .poll(() => mailsApi(secondUserPage).countMessages(`in:inbox subject:"${mailSubject}"`), {
         message: 'The recipient should receive the mail',
-        timeout: 60_000,
+        timeout: MailDeliveryTimeout,
       })
       .toBe(1);
     expect(
@@ -172,10 +193,9 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
 
     await sideSecondaryMailMenu(userPage).sentFolder.click();
     await expect(userPage, 'The Sent folder should be open').toHaveURL(SENT_FOLDER_URL);
-    await expect(
-      mailsList(userPage).letterWithSubject(mailSubject),
-      'Mail should not be listed in the Sent folder',
-    ).not.toBeVisible();
+    const list = mailsList(userPage);
+    await expect(list.emptySentFolder, 'The Sent folder should be shown empty').toBeVisible();
+    await expect(list.letterWithSubject(mailSubject), 'Mail should not be listed in the Sent folder').toBeHidden();
   });
 
   test('ATC02-07-07. [User Preferences Tab] Verify "Save to Sent" feature can be reenabled for user', async ({
@@ -184,7 +204,6 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
     server,
     accounts,
   }) => {
-    test.setTimeout(400_000);
     await accountApi(adminPage, server.domain).disableAccountConfigurationToggle(
       accounts.user.login,
       'zimbraPrefSaveToSent',
@@ -212,7 +231,6 @@ test.describe('Admin. Domains - User Account Settings tests. @AdminTests', () =>
   });
 
   test('ATC02-07-14. [General Tab] Verify saving language change for a user', async ({adminPage, accounts}) => {
-    test.setTimeout(400_000);
     const menu = domainsSideMenu(adminPage);
     const accountsList = domainsAccountsList(adminPage);
     const modal = domainsUserNameModal(adminPage);

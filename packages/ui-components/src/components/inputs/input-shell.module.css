@@ -53,8 +53,8 @@
   flex-shrink: 0;
   align-self: stretch;
   border-radius: 0.25rem;
-  border: 1px solid #858c93;
-  background: #fff;
+  border: 1px solid var(--color-secondary-regular);
+  background: var(--color-gray6-regular);
   cursor: pointer;
 }
 
@@ -125,7 +125,7 @@
 
 .box:not([data-disabled]):focus-within {
   border-color: var(--color-primary-hover);
-  box-shadow: 0 0 0 2px rgba(43, 115, 210, 0.25);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary-regular) 25%, transparent);
 }
 
 .box:not([data-disabled])[data-error] {
@@ -137,8 +137,8 @@
 }
 
 .box:not([data-disabled])[data-error]:focus-within {
-  border-color: rgba(215, 73, 66, 0.25);
-  box-shadow: 0 0 0 2px rgba(215, 73, 66, 0.25);
+  border-color: color-mix(in srgb, var(--color-error-regular) 25%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-error-regular) 25%, transparent);
 }
 
 .description {

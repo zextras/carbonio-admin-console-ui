@@ -34,7 +34,7 @@ export function domainsDistributionList(page: Page) {
   const memberUrlInput = modal.getByRole('textbox', {name: "Distribution List's URL", exact: true});
 
   const button = (name: string) => modal.getByRole('button', {name, exact: true});
-  const addDistributionListButton = page.getByRole('button', {name: 'Create mailing list', exact: true});
+  const addDistributionListButton = page.getByRole('button', {name: 'Create distribution list', exact: true});
   const closeButton = button('Close');
   const cancelButton = button('Cancel');
   const nextButton = button('NEXT');

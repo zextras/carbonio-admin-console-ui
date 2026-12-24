@@ -13,8 +13,7 @@ export function sideMenu(page: Page) {
   const moduleIcon = (icon: string) => mainContainer.getByTestId(`icon: ${icon}`).first();
 
   async function openMenuTab(tab: Locator) {
-    // performance issue - starting page is loaded longer than previously
-    await tab.click({timeout: 20000});
+    await tab.click();
   }
 
   return {

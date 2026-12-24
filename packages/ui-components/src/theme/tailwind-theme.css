@@ -111,8 +111,12 @@
   --color-transparent-disabled: var(--color-transparent-disabled);
 
   --color-black: var(--color-black);
-  --color-white: var(--color-white);
+  --color-white: var(--color-gray6-regular);
   --color-current: var(--color-currentColor);
+
+  --color-on-accent: var(--color-on-accent-regular);
+  --color-on-status: var(--color-on-status-regular);
+  --color-primary-text: var(--color-primary-text-regular);
 
   --color-success-banner: var(--color-success-banner);
   --color-warning-banner: var(--color-warning-banner);

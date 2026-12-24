@@ -19,6 +19,11 @@ type CreateSnackbarFnArgs = {
 		label: string;
 		onClick: () => void;
 	};
+	/**
+	 * Called once when the snackbar goes away: it hides on its own, is dismissed, its action is
+	 * clicked, it is closed through the returned function, or another snackbar replaces it.
+	 */
+	onClose?: () => void;
 };
 
 type CloseSnackbarFn = () => void;

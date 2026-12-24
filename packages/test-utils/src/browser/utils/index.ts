@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+export * from './color-scheme';
 export * from './lit';
 export * from './query-client-registry';
 export * from './utils';

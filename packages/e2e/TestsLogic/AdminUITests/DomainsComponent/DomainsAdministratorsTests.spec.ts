@@ -15,7 +15,7 @@ const test = base.extend({
   },
 });
 
-test.describe('Admin. Domains tests. @AdminTests @shallow', () => {
+test.describe('Admin. Domains tests. @shallow', () => {
   test('ATC02-05-01. Open Domains Tab. All lists should be visible', async ({adminPage}) => {
     await expect(
       domainsAdministrationRights(adminPage).administrationTable,
@@ -48,6 +48,6 @@ test.describe('Admin. Domains tests. @AdminTests @shallow', () => {
     const modal = domainsAdministratorsModal(adminPage, admin.login);
     await expect(modal.mainContainer, 'Administrator details modal should be visible').toBeVisible();
     await modal.closeButton.click();
-    await expect(modal.mainContainer, 'Administrator details modal should not be visible').not.toBeVisible();
+    await expect(modal.mainContainer, 'Administrator details modal should not be visible').toBeHidden();
   });
 });

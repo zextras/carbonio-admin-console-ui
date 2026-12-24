@@ -13,6 +13,7 @@ import { InheritedPrefSelect } from '../../utility/inherited-pref-select';
 import { deligateSendSettings } from '../../utility/utils';
 import { useAccountForm, useSetAccountValues } from '../account-form-context';
 import { AdvancedDelegatesTable } from './advanced-delegates-table';
+import styles from './delegates-section.module.css';
 import { SimplifiedRightsPanel } from './simplified-rights-panel';
 import { buildDelegateRows } from './utils';
 
@@ -59,30 +60,17 @@ export const EditAccountDelegatesSection = () => {
         padding={{ top: 'large', bottom: 'large' }}
       >
         <Row width="100%">
-          {!isSimplified && (
-            <ds-text
-              as="span"
-              color="primary"
-              size="small"
-              weight="bold"
-              onClick={(): void => setIsSimplified(true)}
-              style={{ cursor: 'pointer' }}
-            >
-              {t('account_details.switch_advanced', 'Switch to Advanced View')}
+          <button
+            type="button"
+            className={styles.switchViewButton}
+            onClick={(): void => setIsSimplified(!isSimplified)}
+          >
+            <ds-text as="span" color="primary-text" size="small" weight="bold">
+              {isSimplified
+                ? t('account_details.switch_advanced', 'Switch to Advanced View')
+                : t('account_details.switch_simplified', 'Switch to Simplified View')}
             </ds-text>
-          )}
-          {isSimplified && (
-            <ds-text
-              as="span"
-              color="primary"
-              size="small"
-              weight="bold"
-              onClick={(): void => setIsSimplified(false)}
-              style={{ cursor: 'pointer' }}
-            >
-              {t('account_details.switch_simplified', 'Switch to Simplified View')}
-            </ds-text>
-          )}
+          </button>
         </Row>
       </Container>
       <Row

@@ -133,20 +133,22 @@ const PaginationControls = ({
     <div className={styles.footer}>
       <label className={styles.rowsPerPage}>
         {rowsPerPageLabel}
-        <select
-          className={styles.pageSizeSelect}
-          aria-label={rowsPerPageLabel}
-          value={pagination.pageSize}
-          onChange={(e) => {
-            table.setPagination({ pageIndex: 0, pageSize: Number(e.target.value) });
-          }}
-        >
-          {pageSizeOptions.map((size) => (
-            <option key={size} value={size}>
-              {size}
-            </option>
-          ))}
-        </select>
+        <span className={styles.pageSizeSelectWrap}>
+          <select
+            className={styles.pageSizeSelect}
+            aria-label={rowsPerPageLabel}
+            value={pagination.pageSize}
+            onChange={(e) => {
+              table.setPagination({ pageIndex: 0, pageSize: Number(e.target.value) });
+            }}
+          >
+            {pageSizeOptions.map((size) => (
+              <option key={size} value={size}>
+                {size}
+              </option>
+            ))}
+          </select>
+        </span>
       </label>
       <span className={styles.footerMeta}>
         {stale ? defaultResultsLabel(rowCount) : defaultRangeLabel(from, to, rowCount)}
@@ -218,7 +220,9 @@ const PaginationControls = ({
         <label className={styles.goTo}>
           {goToPageLabel}
           <input
-            className={goToError ? `${styles.goToInput} ${styles.goToInputInvalid}` : styles.goToInput}
+            className={
+              goToError ? `${styles.goToInput} ${styles.goToInputInvalid}` : styles.goToInput
+            }
             value={goTo}
             aria-label={`${goToPageLabel}, 1 to ${pageCount}`}
             aria-invalid={goToError}

@@ -80,7 +80,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--color-primary-regular);
+  color: var(--color-primary-text-regular);
   font: inherit;
   text-decoration: underline;
   cursor: pointer;
@@ -136,7 +136,7 @@
   border: 1px solid var(--color-primary-regular);
   border-radius: 2px;
   background: var(--color-gray6-regular);
-  color: var(--color-primary-regular);
+  color: var(--color-primary-text-regular);
   font: inherit;
   cursor: pointer;
 }

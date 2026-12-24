@@ -28,7 +28,6 @@ export const AccountFormTestProvider = ({
     defaultValues: values,
     onSubmit: async () => {},
   });
-  const [folderList, setFolderList] = useState<Array<any>>([]);
   const [deligateDetail, setDeligateDetail] = useState<Record<string, any>>({});
   const quotaNotificationState = useQuotaNotificationState({
     target: 'accounts',
@@ -39,6 +38,7 @@ export const AccountFormTestProvider = ({
   const contextValue: AccountFormContextValue = {
     form,
     account: { id: values?.zimbraId ?? 'mock-zimbra-id', name: values?.name ?? '' },
+    kind: 'account',
     resetToSaved: () => {
       form.reset(values, { keepDefaultValues: true });
     },
@@ -52,8 +52,6 @@ export const AccountFormTestProvider = ({
     otpList: [],
     credentialList: [],
     identitiesList: [],
-    folderList,
-    setFolderList,
     deligateDetail,
     setDeligateDetail,
     sessions: [],

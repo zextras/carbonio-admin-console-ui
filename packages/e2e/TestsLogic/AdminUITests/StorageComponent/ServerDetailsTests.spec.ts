@@ -17,14 +17,14 @@ const test = base.extend({
   },
 });
 
-test.describe('Admin. Server Details tests. @AdminTests @shallow', () => {
-  test('ATC03-01-01. Select Server. Server details should be visible. @smoke @AdminTests', async ({adminPage}) => {
+test.describe('Admin. Server Details tests. @shallow', () => {
+  test('ATC03-01-01. Select Server. Server details should be visible. @smoke', async ({adminPage}) => {
     const menu = storageSideMenu(adminPage);
     await expect(menu.dataVolumesItem, 'Data Volumes chapter should be visible').toBeVisible();
     await expect(menu.hsmSettingsItem, 'HSM Settings chapter should be visible').toBeVisible();
   });
 
-  test('ATC03-01-02. Open Data Volumes chapter. All volume tables should be visible. @smoke @AdminTests', async ({adminPage}) => {
+  test('ATC03-01-02. Open Data Volumes chapter. All volume tables should be visible. @smoke', async ({adminPage}) => {
     await storageSideMenu(adminPage).dataVolumesItem.click();
     const volumes = dataVolumes(adminPage);
     await expect(volumes.primaryVolumesTable, 'Primary volumes table should be visible').toBeVisible();
@@ -59,7 +59,7 @@ test.describe('Admin. Server Details tests. @AdminTests @shallow', () => {
     await dataVolumes(adminPage).newVolumeButton.click();
     const modal = storageVolumeModal(adminPage);
     await modal.cancelButton.click();
-    await expect(modal.mainContainer, 'Modal window should not be visible').not.toBeVisible();
+    await expect(modal.mainContainer, 'Modal window should not be visible').toBeHidden();
   });
 
   test('ATC03-01-08. Verify Storage Volume modal should close via Close button', async ({adminPage}) => {
@@ -67,7 +67,7 @@ test.describe('Admin. Server Details tests. @AdminTests @shallow', () => {
     await dataVolumes(adminPage).newVolumeButton.click();
     const modal = storageVolumeModal(adminPage);
     await modal.closeButton.click();
-    await expect(modal.mainContainer, 'Modal window should not be visible').not.toBeVisible();
+    await expect(modal.mainContainer, 'Modal window should not be visible').toBeHidden();
   });
 
   test('ATC03-01-09. Verify HSM Settings header should be visible', async ({adminPage}) => {
@@ -110,7 +110,11 @@ test.describe('Admin. Server Details tests. @AdminTests @shallow', () => {
   test('ATC03-01-15. Verify Storage Type dropdown on Definition tab in modal should be visible', async ({adminPage}) => {
     await storageSideMenu(adminPage).dataVolumesItem.click();
     await dataVolumes(adminPage).newVolumeButton.click();
-    await expect(storageVolumeModal(adminPage).definitionStorageTypeDropdown, 'Storage Type dropdown should be visible').toBeVisible();
+    // A new volume starts on the first storage type (volumeAllocationList in apps/admin-ui-storage).
+    await expect(
+      storageVolumeModal(adminPage).definitionStorageTypeDropdown,
+      'Storage Type should start on Local Block Device',
+    ).toHaveText('Local Block Device');
   });
 
   test('ATC03-01-16. Click Storage Type dropdown on Definition tab in modal. Dropdown options list should be visible', async ({adminPage}) => {

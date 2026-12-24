@@ -3,7 +3,12 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { type AppRoute, CARBONIO_LOGO_URL, useLoginConfigStore } from '@zextras/ui-shared';
+import {
+  type AppRoute,
+  CARBONIO_LOGO_URL,
+  useColorScheme,
+  useLoginConfigStore,
+} from '@zextras/ui-shared';
 import React from 'react';
 
 import Logo from '../svg/carbonio-admin-panel.svg';
@@ -25,7 +30,13 @@ const ShellHeader = ({ activeRoute, children }: ShellHeaderProps) => {
   const { carbonioAdminUiAppLogo, carbonioAdminUiDarkAppLogo, carbonioLogoURL } =
     useLoginConfigStore();
 
-  const logoSrc = carbonioAdminUiAppLogo || carbonioAdminUiDarkAppLogo;
+  const { resolved } = useColorScheme();
+
+  // Prefer the logo made for the rendered scheme; fall back to the other one.
+  const logoSrc =
+    resolved === 'dark'
+      ? carbonioAdminUiDarkAppLogo || carbonioAdminUiAppLogo
+      : carbonioAdminUiAppLogo || carbonioAdminUiDarkAppLogo;
   const logoUrl = carbonioLogoURL || CARBONIO_LOGO_URL;
 
   return (

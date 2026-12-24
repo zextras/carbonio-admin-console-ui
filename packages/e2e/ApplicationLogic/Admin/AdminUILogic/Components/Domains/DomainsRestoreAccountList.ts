@@ -1,4 +1,5 @@
 import {type Page} from '@playwright/test';
+import {KnownIssueLateTimeout} from '../../../../../TestsLogic/AdminUITests/knownIssues';
 
 // Names from restore-delete-account-*.tsx. ATC02-04-05 is test.fail: it stops on the "Filter Account List"
 // input, which stays disabled.
@@ -16,8 +17,8 @@ export function domainsRestoreAccountList(page: Page) {
 
   async function selectDeletedAccount(name: string) {
     // Known failure (ATC02-04-05): the list of deleted accounts never loads and the input stays disabled. The
-    // list arrives with a later request, so wait 5 s for it instead of the 20 s of an action.
-    await filterAccountList.click({timeout: 5_000});
+    // list arrives with a later request.
+    await filterAccountList.click({timeout: KnownIssueLateTimeout});
     await filterAccountList.fill(name);
     await accountRow(name).click();
   }

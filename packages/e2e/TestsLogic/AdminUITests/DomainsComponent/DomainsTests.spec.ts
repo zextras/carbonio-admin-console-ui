@@ -25,10 +25,10 @@ import {sideSecondaryMailMenu} from '../../../ApplicationLogic/Application/Appli
 import {settingsStorage} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Settings/SettingsStorage';
 import {sideSecondarySettingsMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Settings/SideSecondarySettingsMenu';
 import {sideMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/SideMenu';
-import {reloadIfHidden, repeatIfHidden} from '../../../ApplicationLogic/Application/ApplicationUILogic/Pages/BaseApplicationPage';
 import {test as base} from '../../fixtures';
 import {specialUsers} from '../../specialUsers';
 import {accountsForWorker} from '../../testAccounts';
+import {EndUserAppLoadTimeout, MailDeliveryTimeout} from '../../timeouts';
 import {ensureMailTabReady} from '../../uiHelpers/mailTabHelpers';
 import {uniquePrefix} from '../../uniquePrefix';
 
@@ -49,7 +49,7 @@ const test = base.extend({
   },
 });
 
-test.describe('Admin. Domains tests. @AdminTests', () => {
+test.describe('Admin. Domains tests.', () => {
   let mailSubject: string;
   let mailBody: string;
   let testUser: string;
@@ -73,25 +73,65 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
     }
   });
 
-  test('ATC02-04-01. Open Domains Tab. All lists should be visible. @smoke @AdminTests @shallow', async ({adminPage}) => {
+  test('ATC02-04-01. Open Domains Tab. All lists should be visible. @smoke @shallow', async ({adminPage}) => {
     const menu = domainsSideMenu(adminPage);
     await expect(menu.globalHeader, 'Global list header should be visible').toBeVisible();
     await expect(menu.detailsHeader, 'Details list header should be visible').toBeVisible();
     await expect(menu.manageHeader, 'Manage list header should be visible').toBeVisible();
   });
 
-  test('ATC02-04-02. Click on Show Domains Button. Domains list dropdown should be visible @AdminTests @shallow', async ({
+  // The list shows the domains only while the search finds at most 20 (ATC02-04-15 covers more), and a server may
+  // have more: the text filters the list to the test domain. Typing opens the list and Escape closes it keeping the
+  // text, so the click is what opens it again.
+  test('ATC02-04-02. Click on Show Domains Button. Domains list dropdown should be visible @shallow', async ({
     adminPage,
     server,
   }) => {
     const menu = domainsSideMenu(adminPage);
+    await menu.typeTheExactDomainNameInput.fill(server.domain);
+    await menu.typeTheExactDomainNameInput.press('Escape');
+    await expect(menu.domainsDropdown, 'Domains list dropdown should be closed').toBeHidden();
     await menu.showDomainsButton.click();
     await expect(menu.domainOption(server.domain), 'Domains list dropdown should be visible').toBeVisible();
   });
 
+  test.describe('More than 20 domains', () => {
+    let manyDomains: Array<string> = [];
+
+    test.afterEach(async ({adminPage, server}) => {
+      const api = deleteAdminApi(adminPage, server);
+      for (const name of manyDomains) {
+        await api.deleteTestDomain(name);
+      }
+      manyDomains = [];
+    });
+
+    // Over 20 found domains the list shows a hint in their place (MAX_DOMAIN_DISPLAY in admin console
+    // apps/admin-ui-domains/src/views/sidebar/components/domain-search-dropdown.tsx). The test creates 21 domains
+    // of its own, so the hint shows however many the server already has.
+    test('ATC02-04-15. Click on Show Domains Button with more than 20 domains. The list should ask to type a filter', async ({
+      adminPage,
+      server,
+    }, testInfo) => {
+      const prefix = uniquePrefix(testInfo);
+      manyDomains = Array.from({length: 21}, (_, index) => `${prefix}n${index}test-domain.com`);
+      const api = baseAdminApi(adminPage, server.domain);
+      for (const name of manyDomains) {
+        await api.createDomain(name);
+      }
+      // The side menu searched the domains when the tab opened, before these existed.
+      await adminPage.reload();
+
+      const menu = domainsSideMenu(adminPage);
+      await menu.showDomainsButton.click();
+      await expect(menu.manyDomainsHint, 'The list should ask to type a filter').toBeVisible();
+      await expect(menu.domainOption(manyDomains[0]), 'The list should not show the domains').toBeHidden();
+    });
+  });
+
   // Picking a domain opens its Accounts list (carbonio-admin-console-ui f98586127, "navigate to accounts view on
   // domain select").
-  test('ATC02-04-03. Select first domain from dropdown. Domain accounts list should be visible @smoke @AdminTests @shallow', async ({
+  test('ATC02-04-03. Select first domain from dropdown. Domain accounts list should be visible @smoke @shallow', async ({
     adminPage,
     server,
   }) => {
@@ -99,48 +139,53 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
     await expect(domainsAccountsList(adminPage).title, 'The domain accounts list should be visible').toBeVisible();
   });
 
-  test('ATC02-04-04. Click on Domains tab. Domain list should be visible @smoke @AdminTests @shallow', async ({adminPage}) => {
+  test('ATC02-04-04. Click on Domains tab. Domain list should be visible @smoke @shallow', async ({adminPage}) => {
     await domainsSideMenu(adminPage).domainsItem.click();
     await expect(domainsList(adminPage).domainsListTable, 'Domains list should be visible').toBeVisible();
   });
 
-  test('ATC02-04-05. Delete and restore user account in domain', async ({adminPage, server}) => {
-    test.fail(true, 'No Restore option in sidemenu');
-    const menu = domainsSideMenu(adminPage);
-    await menu.selectDomain(server.domain);
-    await menu.accountsItem.click();
-    const accountsList = domainsAccountsList(adminPage);
-    // A run where the restore fails leaves the account deleted: then fail in 5 s, before deleting anything.
-    await accountsList.searchInput.fill(testUser);
-    await expect(accountsList.accountRow(testUser), `Account ${testUser} should exist`).toBeVisible({
-      timeout: 5_000,
+  test.describe('Deleted account', () => {
+    // The test deletes test162, and only the restore under test brings it back: recreate it, as the setup
+    // does, when it is missing (the known issue stops the test before the restore).
+    test.afterEach(async ({adminPage, server}) => {
+      const api = accountApi(adminPage, server.domain);
+      if (!(await api.accountExists(testUser))) {
+        await api.createAccount(testUser, specialUsers.password, `Test ${testUser.split('@')[0].replace(/^test/, '')}`);
+      }
     });
-    await accountsList.chooseAccountName(testUser);
-    await domainsUserNameModal(adminPage).deleteButton.click();
-    await clickAndAwaitNotification(
-      adminPage,
-      domainsDeleteAccountModal(adminPage, testUser).deleteButton,
-      notifications.accountRemoved,
-    );
-    await menu.restoreAccountItem.click();
-    const restoreList = domainsRestoreAccountList(adminPage);
-    await restoreList.selectDeletedAccount(testUser);
-    await restoreList.nextButton.click();
-    await restoreList.selectEmailAddressAndDomain(testUser.split('@')[0], server.domain);
-    await restoreList.nextButton.click();
-    await clickAndAwaitNotification(
-      adminPage,
-      restoreList.restoreAccountButton,
-      notifications.accountRestoreQueued,
-    );
-    await menu.accountsItem.click();
-    await accountsList.searchInput.click();
-    await accountsList.searchInput.fill(testUser);
-    await expect(accountsList.accountRow(testUser)).toBeVisible();
+
+    test('ATC02-04-05. Delete and restore user account in domain', async ({adminPage, server}) => {
+      test.fail(true, 'The list of deleted accounts in Restore Account never loads, so its filter stays disabled');
+      const menu = domainsSideMenu(adminPage);
+      await menu.selectDomain(server.domain);
+      await menu.accountsItem.click();
+      const accountsList = domainsAccountsList(adminPage);
+      await accountsList.chooseAccountName(testUser);
+      await domainsUserNameModal(adminPage).deleteButton.click();
+      await clickAndAwaitNotification(
+        adminPage,
+        domainsDeleteAccountModal(adminPage, testUser).deleteButton,
+        notifications.accountRemoved,
+      );
+      await menu.restoreAccountItem.click();
+      const restoreList = domainsRestoreAccountList(adminPage);
+      await restoreList.selectDeletedAccount(testUser);
+      await restoreList.nextButton.click();
+      await restoreList.selectEmailAddressAndDomain(testUser.split('@')[0], server.domain);
+      await restoreList.nextButton.click();
+      await clickAndAwaitNotification(
+        adminPage,
+        restoreList.restoreAccountButton,
+        notifications.accountRestoreQueued,
+      );
+      await menu.accountsItem.click();
+      await accountsList.searchInput.click();
+      await accountsList.searchInput.fill(testUser);
+      await expect(accountsList.accountRow(testUser)).toBeVisible();
+    });
   });
 
   test('ATC02-04-06. Create LDAP domain and open account on this domain', async ({adminPage}) => {
-    test.setTimeout(400_000);
     await createDomain(adminPage, testDomainName);
     const menu = domainsSideMenu(adminPage);
     await expect(menu.typeTheExactDomainNameInput).toHaveValue(testDomainName);
@@ -152,7 +197,7 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
     ]);
     await mailPage.waitForLoadState('domcontentloaded');
     await expect(sideSecondaryMailMenu(mailPage).inboxFolder, 'Mail page should be opened').toBeVisible({
-      timeout: 60000,
+      timeout: EndUserAppLoadTimeout,
     });
     await mailPage.close();
   });
@@ -164,11 +209,10 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
       await mailsApi(secondUserPage).deleteMailsViaApi(delegatedUser);
     });
 
-    test.afterEach(async ({adminPage, userPage, secondUserPage, server}) => {
+    test.afterEach(async ({adminPage, userPage, secondUserPage}) => {
       await mailsApi(userPage).deleteMailsViaApi(delegatingUser);
       await mailsApi(secondUserPage).deleteMailsViaApi(delegatedUser);
-      const delegatedId = await accountApi(adminPage, server.domain).getAccountId(delegatedUser);
-      await delegatesApi(adminPage).clearDelegateRights(delegatingUser, delegatedUser, delegatedId);
+      await delegatesApi(adminPage).clearDelegateRights(delegatingUser, delegatedUser);
     });
 
     // The sent mail is looked for in Sent, so Save to sent must be on in the default COS.
@@ -176,7 +220,6 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
       'ATC02-04-07. Delegate mailbox access and verify mail sending',
       {lock: 'default-cos-save-to-sent'},
       async ({adminPage, userPage, secondUserPage, server}) => {
-        test.setTimeout(400_000);
         const cos = cosApi(adminPage, server.domain);
         await cos.enableCosToggle('default', cos.saveToSentToggle);
         await delegatesApi(adminPage).setDelegateReadAndSendAs(delegatingUser, delegatedUser);
@@ -201,16 +244,21 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
         await senderMailMenu.sentFolder.click();
         await expect(mailsList(userPage).letterWithSubject(mailSubject), 'Sent mail should be visible').toBeVisible();
 
+        // The mail was sent to the delegating account itself: wait for it in its Inbox over SOAP before the
+        // delegate opens that folder.
+        await expect
+          .poll(() => mailsApi(userPage).countMessages(`in:inbox subject:"${mailSubject}"`), {
+            message: 'The mail should arrive in the Inbox of the delegating account',
+            timeout: MailDeliveryTimeout,
+          })
+          .toBe(1);
         await secondUserPage.goto('/');
         await ensureMailTabReady(secondUserPage);
         const delegateMailMenu = sideSecondaryMailMenu(secondUserPage);
         await expect(delegateMailMenu.userNameDelegatedSection(delegatingUser)).toBeVisible();
-        await delegateMailMenu.delegatedExpandFolderButton.click();
-        await delegateMailMenu.delegatedInboxFolder.click();
+        await delegateMailMenu.delegatedExpandFolderButton(delegatingUser).click();
+        await delegateMailMenu.delegatedInboxFolder(delegatingUser).click();
         const delegatedMail = mailsList(secondUserPage).letterWithSubject(mailSubject);
-        await repeatIfHidden(delegatedMail, async () => {
-          await delegateMailMenu.delegatedInboxFolder.click();
-        });
         await delegatedMail.click();
         await expect(mailDetails(secondUserPage).mainContainer, 'Delegated mail should be opened').toBeVisible();
       },
@@ -255,7 +303,6 @@ test.describe('Admin. Domains tests. @AdminTests', () => {
       await nav.openMenuTab(nav.settingsTab);
       await sideSecondarySettingsMenu(userPage).storageTab.click();
       const usage = settingsStorage(userPage).usage('1 GB');
-      await reloadIfHidden(userPage, usage);
       await expect(usage).toBeVisible();
     });
   });

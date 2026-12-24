@@ -64,6 +64,7 @@ export function useCreateAccountForm(props: CreateAccountProps): {
   setActiveStep: (step: string) => void;
   isSubmitting: boolean;
   submitAttempted: boolean;
+  isDomainLoaded: boolean;
   handleCreateClick: () => void;
   handleNextClick: () => void;
   handleCreateAnotherAccount: () => void;
@@ -137,6 +138,10 @@ export function useCreateAccountForm(props: CreateAccountProps): {
   };
 
   const handleCreateClick = (): void => {
+    // The account name is built from the selected domain; without it the request targets "@undefined".
+    if (!domainName) {
+      return;
+    }
     setSubmitAttempted(true);
     void form.handleSubmit();
   };
@@ -171,6 +176,7 @@ export function useCreateAccountForm(props: CreateAccountProps): {
     setActiveStep,
     isSubmitting: createAccountMutation.isPending,
     submitAttempted,
+    isDomainLoaded: Boolean(domainName),
     handleCreateClick,
     handleNextClick,
     handleCreateAnotherAccount,

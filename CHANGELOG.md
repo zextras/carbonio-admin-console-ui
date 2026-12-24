@@ -1,3 +1,28 @@
+## [0.45.0](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.44.0...v0.45.0) (2026-12-23)
+
+### Features
+
+* enable new features in resources datatable ([#1477](https://github.com/zextras/carbonio-admin-console-ui/issues/1477)) ([465bc05](https://github.com/zextras/carbonio-admin-console-ui/commit/465bc051a009deaf7297e463b68feff508472178))
+
+## [0.44.0](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.43.0...v0.44.0) (2026-12-23)
+
+### Features
+
+* enable dark mode for admin panel ([#1476](https://github.com/zextras/carbonio-admin-console-ui/issues/1476)) ([a0823b3](https://github.com/zextras/carbonio-admin-console-ui/commit/a0823b3fb67023bbaad3ba939d2ea042373043a2))
+
+## [0.43.0](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.42.2...v0.43.0) (2026-12-22)
+
+### Features
+
+* **scripts/seed:** add seeder wrapper delegating to carbonio-admin-seeder ([#1479](https://github.com/zextras/carbonio-admin-console-ui/issues/1479)) ([c211496](https://github.com/zextras/carbonio-admin-console-ui/commit/c2114964538cb18b2a93b0a1006c9864189d0066))
+
+## [0.42.2](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.42.1...v0.42.2) (2026-12-21)
+
+### Bug Fixes
+
+* **edit-account:** fix account delegates section ([#1470](https://github.com/zextras/carbonio-admin-console-ui/issues/1470)) ([7a6de7e](https://github.com/zextras/carbonio-admin-console-ui/commit/7a6de7e2e1e68afcb09bf985a063ef71f65b3cf9))
+* fixed backup available space ([#1475](https://github.com/zextras/carbonio-admin-console-ui/issues/1475)) ([251af83](https://github.com/zextras/carbonio-admin-console-ui/commit/251af8335150c2c2cc748c04fbd40da2e26b23df))
+
 ## [0.42.1](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.42.0...v0.42.1) (2026-12-18)
 
 ### Bug Fixes

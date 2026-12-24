@@ -103,7 +103,7 @@ export const OperationStateDetailPanel = ({
         crossAlignment="flex-start"
         mainAlignment="flex-start"
         style={{ overflowY: 'auto', position: 'relative' }}
-        background="white"
+        background="gray6"
       >
         <DeleteOperationsModal
           open={open}

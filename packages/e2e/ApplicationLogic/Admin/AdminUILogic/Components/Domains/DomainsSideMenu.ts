@@ -1,4 +1,4 @@
-import {type Locator, type Page, expect} from '@playwright/test';
+import {type Locator, type Page} from '@playwright/test';
 
 export function domainsSideMenu(page: Page) {
   const dropdownContainer = page.getByRole('listbox');
@@ -36,6 +36,12 @@ export function domainsSideMenu(page: Page) {
   const restoreAccountItem = entry(manageGroup, 'Restore Account');
 
   const domainOption = (domain: string) => dropdownContainer.getByRole('option', {name: domain, exact: true});
+  // Shown, disabled, instead of the domains when the search finds more than 20 (MAX_DOMAIN_DISPLAY in
+  // carbonio-admin-console-ui apps/admin-ui-domains/src/views/sidebar/components/domain-search-dropdown.tsx).
+  const manyDomainsHint = dropdownContainer.getByRole('option', {
+    name: 'So many domains! Which one would you like to see? Start typing to filter.',
+    exact: true,
+  });
 
   const typeTheExactDomainNameInput = page.getByRole('combobox', {name: /^(Type the exact domain name|Start typing the domain|I want to see this domain)$/});
 
@@ -44,13 +50,10 @@ export function domainsSideMenu(page: Page) {
   const createButton = page.getByRole('banner').getByRole('button', {name: 'Create', exact: true});
   const createNewDomainButton = page.getByRole('menuitem', {name: 'Create New Domain', exact: true});
 
-  // Right after the Domains page opens, the field can re-render while it loads and lose what was
-  // typed, so no suggestion ever shows. Type and pick again until the pick succeeds.
+  // The field keeps what is typed until the selected domain changes (domain-sidebar.tsx keys it by the domain).
   async function selectDomain(domain: string) {
-    await expect(async () => {
-      await typeTheExactDomainNameInput.fill(domain);
-      await domainOption(domain).click({timeout: 5_000});
-    }, `Domain ${domain} should be selected`).toPass({timeout: 30_000});
+    await typeTheExactDomainNameInput.fill(domain);
+    await domainOption(domain).click();
   }
 
   return {
@@ -77,7 +80,9 @@ export function domainsSideMenu(page: Page) {
     distributionListsItem,
     resourcesItem,
     restoreAccountItem,
+    domainsDropdown: dropdownContainer,
     domainOption,
+    manyDomainsHint,
     typeTheExactDomainNameInput,
     showDomainsButton,
     createNewDomainButton,

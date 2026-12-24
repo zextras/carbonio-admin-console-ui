@@ -68,10 +68,13 @@ export const Dashboard = () => {
       (item: Record<string, string>) => item?.n && item?.n === LIST_SERVER,
     );
 
+  // A failed GetDomain (no rights on the own domain) settles as an error, not pending.
+  // The Quick Access buttons wait for it and for the domain search before deciding where to go.
+  const isOwnDomainLoading =
+    isDomainInformationPending || (Boolean(ownDomainName) && isOwnDomainSearchPending);
+
   function openOperationView(operation: string) {
-    // A failed GetDomain (no rights on the own domain) settles as an error, not pending.
-    // Wait for it and for the domain search before deciding where to go.
-    if (isDomainInformationPending || (ownDomainName && isOwnDomainSearchPending)) {
+    if (isOwnDomainLoading) {
       return;
     }
     const ownDomainId: string | undefined = domainInformation?.id;
@@ -108,6 +111,7 @@ export const Dashboard = () => {
               <QuickAccess
                 openOperationView={openOperationView}
                 domainName={domainInformation?.name}
+                isOpenDisabled={isOwnDomainLoading}
               />
             </div>
           </div>

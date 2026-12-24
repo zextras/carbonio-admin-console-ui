@@ -20,7 +20,7 @@ import { renameCalendarResource } from './rename-cal-resource-service';
 import { setPasswordRequest } from './set-password';
 
 const RESOURCE_ATTRS =
-  'displayName,zimbraId,zimbraMailHost,uid,description,zimbraIsAdminGroup,zimbraMailStatus,zimbraIsDelegatedAdminAccount,zimbraIsAdminAccount,zimbraIsSystemResource,zimbraIsSystemAccount,zimbraIsExternalVirtualAccount,zimbraLastLogonTimestamp,zimbraAccountStatus';
+  'displayName,zimbraId,zimbraMailHost,uid,description,zimbraIsAdminGroup,zimbraMailStatus,zimbraIsDelegatedAdminAccount,zimbraIsAdminAccount,zimbraIsSystemResource,zimbraIsSystemAccount,zimbraIsExternalVirtualAccount,zimbraLastLogonTimestamp,zimbraAccountStatus,zimbraCalResType';
 
 export type ResourceListParams = {
   domainName: string | undefined;
@@ -76,6 +76,13 @@ export type CreateResourceInput = {
   resourceName: string;
 };
 
+const SYSTEM_RESOURCE_EXCLUSION = '(!(zimbraIsSystemAccount=TRUE))';
+
+/** AND-combine a SearchDirectory query with the system-resource exclusion. */
+export function withSystemResourceExclusion(query: string): string {
+  return query ? `(&${query}${SYSTEM_RESOURCE_EXCLUSION})` : SYSTEM_RESOURCE_EXCLUSION;
+}
+
 export function useCalResourceList(params: ResourceListParams) {
   return useQuery({
     queryKey: domainQueryKeys.calResourceList(
@@ -91,7 +98,7 @@ export function useCalResourceList(params: ResourceListParams) {
         attr: RESOURCE_ATTRS,
         type: 'resources',
         domainName: params.domainName!,
-        query: `${params.query}(&(!(zimbraIsSystemAccount=TRUE)))`,
+        query: withSystemResourceExclusion(params.query),
         offset: params.offset,
         limit: params.limit,
         sortBy: params.sortBy,
@@ -125,15 +132,13 @@ export function useSaveCalResource(resourceId: string) {
 
   return useMutation({
     mutationFn: async (input: SaveResourceInput) => {
-      const requests: Array<Promise<unknown>> = [];
-      if (input.password) {
-        requests.push(setPasswordRequest(input.resourceId, input.password));
-      }
-      if (input.currentMail !== input.newMail) {
-        requests.push(renameCalendarResource(input.resourceId, input.newMail));
-      }
-      requests.push(modifyCalendarResource(input.resourceId, input.attributes));
-      await Promise.all(requests);
+      await Promise.all([
+        ...(input.password ? [setPasswordRequest(input.resourceId, input.password)] : []),
+        ...(input.currentMail === input.newMail
+          ? []
+          : [renameCalendarResource(input.resourceId, input.newMail)]),
+        modifyCalendarResource(input.resourceId, input.attributes),
+      ]);
     },
     onSuccess: () => {
       createSnackbar({

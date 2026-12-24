@@ -239,7 +239,7 @@ export function EditHsmPolicyDetailSection() {
       mainAlignment="flex-start"
       crossAlignment="flex-start"
       height="calc(100vh - 18.75rem)"
-      background="white"
+      background="gray6"
       style={{ overflow: 'auto', padding: '1rem' }}
     >
       <ListRow>
@@ -420,7 +420,7 @@ export function EditHsmPolicyDetailSection() {
           <Container
             width="3rem"
             height="fit"
-            style={{ border: '0.063rem solid #d74942', margin: '0.25rem 0 0 0' }}
+            style={{ border: '0.063rem solid var(--color-error-regular)', margin: '0.25rem 0 0 0' }}
           >
             <Button
               type="ghost"

@@ -6,7 +6,7 @@
   "type": "module",
   "packageManager": "pnpm@12.6.0",
   "engines": {
-    "node": ">=26.0.0"
+    "node": "26.15.0"
   },
   "workspaces": [
     "apps/*",
@@ -43,6 +43,7 @@
     "type-lint": "turbo run type-lint",
     "sonar": "sonar-scanner",
     "sonarlint": "tsx scripts/sonarlint.ts",
+    "seed": "pnpm exec tsx scripts/seed.ts",
     "reset": "pnpm exec tsx scripts/reset.ts"
   },
   "dependencies": {
@@ -81,6 +82,7 @@
     "eslint-plugin-simple-import-sort": "^14.0.0",
     "eslint-plugin-sonarjs": "^4.2.2",
     "eslint-plugin-testing-library": "^7.16.2",
+    "eslint-plugin-unicorn": "^65.0.1",
     "eslint-plugin-unused-imports": "^4.4.1",
     "knip": "^6.51.1",
     "lit": "^3.3.2",

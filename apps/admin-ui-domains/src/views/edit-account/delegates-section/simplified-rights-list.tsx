@@ -15,6 +15,7 @@ import { RightsTable } from './rights-table';
 import {
   buildDelegateRows,
   buildSimplifiedRevokeBatch,
+  delegateErrorSnackbar,
   type DelegateRightsType,
   selectDelegatesForRemoval,
 } from './utils';
@@ -84,16 +85,20 @@ export const SimplifiedRightsList = ({
           otherAccount: accountDetail?.zimbraMailDeliveryAddress,
         },
         {
+          onSuccess: (): void => {
+            createSnackbar({
+              severity: 'success',
+              label: t('account_details.delegate_deleted_successfully', 'Delegate deleted successfully'),
+            });
+          },
+          onError: (error): void => {
+            createSnackbar(delegateErrorSnackbar(t, error));
+          },
           onSettled: (): void => {
             refetchGrants();
           },
         },
       );
-
-      createSnackbar({
-        severity: 'success',
-        label: t('account_details.delegate_deleted_successfully', 'Delegate deleted successfully'),
-      });
     }
   };
 

@@ -33,11 +33,7 @@ export function features(page: Page) {
 
   async function expectSwitch(attribute: FeatureAttribute, on: boolean) {
     const message = `"${FEATURE_SWITCHES[attribute]}" should be ${on ? 'on' : 'off'} (${attribute})`;
-    if (on) {
-      await expect.soft(featureSwitch(attribute), message).toBeChecked();
-    } else {
-      await expect.soft(featureSwitch(attribute), message).not.toBeChecked();
-    }
+    await expect.soft(featureSwitch(attribute), message).toBeChecked({checked: on});
   }
 
   // For a mail-edition COS: the switches show the COS attributes, and the Files switch is not offered.

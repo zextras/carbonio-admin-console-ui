@@ -22,5 +22,5 @@ export const CustomChip = (props: Readonly<CustomChipProps>) => {
       onClick: (): void => copyClipboard(label),
     },
   ];
-  return <Chip {...props} actions={actions} color="black"></Chip>;
+  return <Chip {...props} actions={actions}></Chip>;
 };

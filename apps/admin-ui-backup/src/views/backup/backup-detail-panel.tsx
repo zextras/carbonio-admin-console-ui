@@ -24,9 +24,9 @@ const GlobalConfigGate = () => {
     return (
       <Row background="info" width="100%" padding="small" mainAlignment="space-between">
         <Row mainAlignment="flex-start">
-          <ds-icon icon="CloseCircleOutline" size="large" color="white"></ds-icon>
+          <ds-icon icon="CloseCircleOutline" size="large" color="on-status"></ds-icon>
           <Padding left="large">
-            <ds-text as="h2" color="white">
+            <ds-text as="h2" color="on-status">
               {t(
                 'label.you_have_no_sufficient_administrationr_rights_to_see_this_section',
                 'You have no sufficient administration rights to see this section',

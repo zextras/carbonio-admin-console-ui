@@ -742,6 +742,63 @@ describe('Dropdown', () => {
     expect(page.getByRole('menuitem', { name: 'Cherry', exact: true }).elements()).toHaveLength(1);
   });
 
+  it('shows an item description as its accessible description, not as part of its name', async () => {
+    const items: Array<DropdownItem> = [
+      {
+        id: 'system',
+        label: 'System',
+        description: 'Follows your device setting',
+        selected: false,
+        onClick: vi.fn(),
+      },
+    ];
+    render(
+      <Dropdown items={items}>
+        <button type="button">Open menu</button>
+      </Dropdown>,
+    );
+
+    await openDropdown();
+
+    const item = page.getByRole('menuitemradio', { name: 'System', exact: true });
+    await expect.element(item).toHaveAccessibleDescription('Follows your device setting');
+    await expect.element(item.getByText('Follows your device setting')).toBeVisible();
+  });
+
+  it('marks only the selected item with a checkmark when selectionIndicator is checkmark', async () => {
+    const items = buildItems();
+    items[0].selected = true;
+    items[1].selected = false;
+    render(
+      <Dropdown items={items} selectionIndicator="checkmark">
+        <button type="button">Open menu</button>
+      </Dropdown>,
+    );
+
+    await openDropdown();
+
+    const apple = page.getByRole('menuitemradio', { name: 'Apple', exact: true });
+    const banana = page.getByRole('menuitemradio', { name: 'Banana', exact: true });
+    await expect.element(apple.getByTestId('icon: CheckmarkOutline')).toBeVisible();
+    expect(banana.getByTestId('icon: CheckmarkOutline').elements()).toHaveLength(0);
+  });
+
+  it('shows no checkmark by default', async () => {
+    const items = buildItems();
+    items[0].selected = true;
+    render(
+      <Dropdown items={items}>
+        <button type="button">Open menu</button>
+      </Dropdown>,
+    );
+
+    await openDropdown();
+
+    const apple = page.getByRole('menuitemradio', { name: 'Apple', exact: true });
+    await expect.element(apple).toBeVisible();
+    expect(apple.getByTestId('icon: CheckmarkOutline').elements()).toHaveLength(0);
+  });
+
   it('exposes selectable items as menuitemcheckbox in multiple mode', async () => {
     const items = buildItems();
     items[1].selected = true;

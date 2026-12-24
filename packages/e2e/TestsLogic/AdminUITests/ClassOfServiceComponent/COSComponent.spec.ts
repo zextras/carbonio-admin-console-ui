@@ -23,22 +23,35 @@ const test = base.extend({
   },
 });
 
-test.describe('Admin. Class of Service tests. @AdminTests', () => {
-  // The tests share the default COS toggles, and afterAll deletes every custom COS. COSListTests
-  // deletes them too, so both files hold the custom-cos lock.
+test.describe('Admin. Class of Service tests.', () => {
+  // The tests share the default COS toggles. Each test deletes the COSes it creates, and beforeAll and
+  // afterAll delete the test COSes an interrupted run left. COSListTests deletes them too, so both files
+  // hold the custom-cos lock. Only test COSes are deleted: the other ones belong to the server.
   test.describe.configure({mode: 'default', lock: 'custom-cos'});
 
   const defaultCos = 'default';
+  let createdCos: Array<string>;
 
   test.beforeAll(async ({adminPage, server}) => {
-    await cosApi(adminPage, server.domain).deleteAllCustomCos();
+    await cosApi(adminPage, server.domain).deleteLeftoverTestCos();
+  });
+
+  test.beforeEach(() => {
+    createdCos = [];
+  });
+
+  test.afterEach(async ({adminPage, server}) => {
+    const api = cosApi(adminPage, server.domain);
+    for (const name of createdCos) {
+      await api.deleteCos(name);
+    }
   });
 
   test.afterAll(async ({adminPage, server}) => {
-    await cosApi(adminPage, server.domain).deleteAllCustomCos();
+    await cosApi(adminPage, server.domain).deleteLeftoverTestCos();
   });
 
-  test('ATC05-02-01. Verify General Information for default COS @AdminTests @shallow', async ({adminPage}) => {
+  test('ATC05-02-01. Verify General Information for default COS @shallow', async ({adminPage}) => {
     await openAdminTab(adminPage, 'classOfService');
     await classOfServiceSideMenu(adminPage).selectCos(defaultCos);
     const info = generalInformation(adminPage);
@@ -46,7 +59,7 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await expect(info.nameValue, 'Default COS name should be shown').toHaveText(defaultCos);
   });
 
-  test('ATC05-02-02. Verify General Information for defaultExternal COS @AdminTests @shallow', async ({adminPage}) => {
+  test('ATC05-02-02. Verify General Information for defaultExternal COS @shallow', async ({adminPage}) => {
     await openAdminTab(adminPage, 'classOfService');
     await classOfServiceSideMenu(adminPage).selectCos('defaultExternal');
     const info = generalInformation(adminPage);
@@ -54,7 +67,7 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await expect(info.name, 'DefaultExternal COS name should be visible').toHaveValue('defaultExternal');
   });
 
-  test('ATC05-02-03. Create new COS @AdminTests', async ({adminPage}, testInfo) => {
+  test('ATC05-02-03. Create new COS', async ({adminPage}, testInfo) => {
     // The create wizard accepts only lowercase letters and hyphens in the name
     // (admin console apps/admin-ui-cos/src/views/cos/create-new-cos/schema.ts), so the digits of the
     // unique prefix are spelled as letters (0 -> a, 1 -> b, ...).
@@ -62,6 +75,7 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
       'autotest-cos-' + uniquePrefix(testInfo).replace(/\d/g, (digit) => String.fromCharCode(97 + Number(digit)));
     const cosDescription = uniquePrefix(testInfo) + ' Autotest Description';
     const cosNotes = uniquePrefix(testInfo) + ' Autotest Notes';
+    createdCos.push(cosName);
 
     await openAdminTab(adminPage, 'classOfService');
     const header = adminHeaderMenu(adminPage);
@@ -77,11 +91,13 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await expect(info.notes).toHaveText(cosNotes);
   });
 
-  test('ATC05-02-04. Update COS @AdminTests', async ({adminPage, server}, testInfo) => {
+  test('ATC05-02-04. Update COS', async ({adminPage, server}, testInfo) => {
     const cosName = uniquePrefix(testInfo) + ' Autotest COS';
     const cosDescription = uniquePrefix(testInfo) + ' Autotest Description';
     const cosNotes = uniquePrefix(testInfo) + ' Autotest Notes';
 
+    // The test renames the COS: whichever name it ends with is deleted.
+    createdCos.push(cosName, `${cosName} new`);
     await cosApi(adminPage, server.domain).createCos(cosName, cosDescription, cosNotes);
 
     await openAdminTab(adminPage, 'classOfService');
@@ -94,16 +110,20 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
 
     await info.editCos(`${cosName} new`, `${cosDescription} new`, `${cosNotes} new`);
 
-    await expect(info.name).toHaveValue(`${cosName} new`);
-    await expect(info.description).toHaveValue(`${cosDescription} new`);
-    await expect(info.notes).toHaveText(`${cosNotes} new`);
+    // What the server stored, not what the edited form still shows.
+    expect(
+      await cosApi(adminPage, server.domain).getCosAttributes(`${cosName} new`, ['cn', 'description', 'zimbraNotes']),
+      'The COS should be saved with the new name, description and notes',
+    ).toEqual({cn: `${cosName} new`, description: `${cosDescription} new`, zimbraNotes: `${cosNotes} new`});
   });
 
-  test('ATC05-02-05. Delete COS @AdminTests', async ({adminPage, server}, testInfo) => {
+  test('ATC05-02-05. Delete COS', async ({adminPage, server}, testInfo) => {
     const cosName = uniquePrefix(testInfo) + ' Autotest COS';
     const cosDescription = uniquePrefix(testInfo) + ' Autotest Description';
     const cosNotes = uniquePrefix(testInfo) + ' Autotest Notes';
 
+    // Deleted by the test itself, and by afterEach if the test fails before.
+    createdCos.push(cosName);
     await cosApi(adminPage, server.domain).createCos(cosName, cosDescription, cosNotes);
 
     await openAdminTab(adminPage, 'classOfService');
@@ -124,15 +144,16 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await expect(list.cosListTable, 'COS List page should be opened').toBeVisible();
     // A listed COS that is kept proves the list has loaded, so the deleted one's absence means something.
     await expect(list.columnCell('defaultExternal'), 'The COS list should show the built-in COS').toBeVisible();
-    await expect(list.columnCell(cosName), 'The deleted COS should not be listed').not.toBeVisible();
+    await expect(list.columnCell(cosName), 'The deleted COS should not be listed').toBeHidden();
   });
 
-  test('ATC05-02-06. Change COS default toggle states @AdminTests @shallow', async ({adminPage, server}, testInfo) => {
+  test('ATC05-02-06. Change COS default toggle states @shallow', async ({adminPage, server}, testInfo) => {
     const cosName = uniquePrefix(testInfo) + ' Autotest COS';
     const cosDescription = uniquePrefix(testInfo) + ' Autotest Description';
     const cosNotes = uniquePrefix(testInfo) + ' Autotest Notes';
 
     const api = cosApi(adminPage, server.domain);
+    createdCos.push(cosName);
     await api.createCos(cosName, cosDescription, cosNotes);
     // The server decides the defaults of a new COS (it creates one with Tasks off), so the switches
     // are checked against what it stored.
@@ -151,12 +172,13 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await featuresScreen.checkToggleStates(cosAttrs);
   });
 
-  test('ATC05-02-07. Change COS toggle states @AdminTests', async ({adminPage, server}, testInfo) => {
+  test('ATC05-02-07. Change COS toggle states', async ({adminPage, server}, testInfo) => {
     const cosName = uniquePrefix(testInfo) + ' Autotest COS';
     const cosDescription = uniquePrefix(testInfo) + ' Autotest Description';
     const cosNotes = uniquePrefix(testInfo) + ' Autotest Notes';
 
     const api = cosApi(adminPage, server.domain);
+    createdCos.push(cosName);
     await api.createCos(cosName, cosDescription, cosNotes);
     const initialCosAttrs = await api.getCosAttributes(cosName.toLocaleLowerCase(), featureSwitchAttributes);
 
@@ -181,7 +203,7 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await featuresScreen.checkToggleStatesAfterChange(initialCosAttrs);
   });
 
-  test('ATC05-02-08. Server Pools. Verify header titles should be visible @AdminTests @shallow', async ({adminPage}) => {
+  test('ATC05-02-08. Server Pools. Verify header titles should be visible @shallow', async ({adminPage}) => {
     await openAdminTab(adminPage, 'classOfService');
     const menu = classOfServiceSideMenu(adminPage);
     await menu.selectCos(defaultCos);
@@ -192,22 +214,29 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await expect(pools.generalOptionsTitle, 'General Options header title should be visible').toBeVisible();
   });
 
-  test('ATC05-02-09. Server Pools. Verify Limit server pool toggle should be visible @AdminTests @shallow', async ({adminPage, server}) => {
+  test('ATC05-02-09. Server Pools. Verify Limit server pool toggle should be visible @shallow', async ({adminPage, server}, testInfo) => {
     // The switch is on unless the COS lists pool servers and all of them are disabled
     // (admin console apps/admin-ui-cos/src/views/cos/cos-server-pools/cos-server-pools.tsx, allDisabled).
-    // The default COS lists none, so the switch is on.
-    const pools = await cosApi(adminPage, server.domain).getCosAttributes(defaultCos, ['zimbraMailHostPool']);
-    expect(pools, 'The default COS should not list pool servers').toEqual({});
+    // A COS of its own, with its pool emptied: the server fills a new COS's pool with the mailbox servers, and
+    // the default COS may list some too (a seeded server puts every mailbox server in it).
+    const cosName = (uniquePrefix(testInfo) + ' Autotest COS').toLowerCase();
+    const api = cosApi(adminPage, server.domain);
+    createdCos.push(cosName);
+    await api.createCos(cosName, uniquePrefix(testInfo) + ' Autotest Description', uniquePrefix(testInfo) + ' Autotest Notes');
+    await api.clearMailHostPool(cosName);
+    const pools = await api.getCosAttributes(cosName, ['zimbraMailHostPool']);
+    expect(pools, 'The COS should not list pool servers').toEqual({});
 
     await openAdminTab(adminPage, 'classOfService');
+    await expect(cosList(adminPage).cosListTable, 'COS List page should be opened').toBeVisible();
     const menu = classOfServiceSideMenu(adminPage);
-    await menu.selectCos(defaultCos);
+    await menu.selectCos(cosName);
     await menu.serverPools.click();
 
     await expect(serverPools(adminPage).limitServerPoolSwitch, 'Limit server pool toggle should be on').toBeChecked();
   });
 
-  test('ATC05-02-10. Server Pools. Verify search server input should be visible @AdminTests @shallow', async ({adminPage}) => {
+  test('ATC05-02-10. Server Pools. Verify search server input should be visible @shallow', async ({adminPage}) => {
     await openAdminTab(adminPage, 'classOfService');
     const menu = classOfServiceSideMenu(adminPage);
     await menu.selectCos(defaultCos);
@@ -216,7 +245,7 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await expect(serverPools(adminPage).searchServerInput, 'Search server input should be visible').toBeVisible();
   });
 
-  test('ATC05-02-11. Server Pools. Verify Enable and Disable buttons should be visible @AdminTests @shallow', async ({adminPage}) => {
+  test('ATC05-02-11. Server Pools. Verify Enable and Disable buttons should be visible @shallow', async ({adminPage}) => {
     await openAdminTab(adminPage, 'classOfService');
     const menu = classOfServiceSideMenu(adminPage);
     await menu.selectCos(defaultCos);
@@ -227,7 +256,7 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await expect(pools.disableButton, 'Disable button should be visible').toBeVisible();
   });
 
-  test('ATC05-02-12. Server Pools. Verify Server Pools table should be visible @AdminTests @shallow', async ({adminPage}) => {
+  test('ATC05-02-12. Server Pools. Verify Server Pools table should be visible @shallow', async ({adminPage}) => {
     await openAdminTab(adminPage, 'classOfService');
     const menu = classOfServiceSideMenu(adminPage);
     await menu.selectCos(defaultCos);
@@ -236,7 +265,7 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await expect(serverPools(adminPage).serverPoolsTable, 'Server Pools table should be visible').toBeVisible();
   });
 
-  test('ATC05-02-13. Advanced. Verify header titles should be visible @AdminTests @shallow', async ({adminPage}) => {
+  test('ATC05-02-13. Advanced. Verify header titles should be visible @shallow', async ({adminPage}) => {
     await openAdminTab(adminPage, 'classOfService');
     const menu = classOfServiceSideMenu(adminPage);
     await menu.selectCos(defaultCos);
@@ -245,7 +274,7 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await expect(advancedCos(adminPage).title, 'Advanced header title should be visible').toBeVisible();
   });
 
-  test('ATC05-02-14. Advanced. Verify default toggle states @AdminTests @shallow', async ({adminPage}) => {
+  test('ATC05-02-14. Advanced. Verify default toggle states @shallow', async ({adminPage}) => {
     await openAdminTab(adminPage, 'classOfService');
     const menu = classOfServiceSideMenu(adminPage);
     await menu.selectCos(defaultCos);
@@ -254,7 +283,7 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await advancedCos(adminPage).checkDefaultToggleStates();
   });
 
-  test('ATC05-02-15. Advanced. Verify inputs are not empty by default @AdminTests @shallow', async ({adminPage}) => {
+  test('ATC05-02-15. Advanced. Verify inputs are not empty by default @shallow', async ({adminPage}) => {
     await openAdminTab(adminPage, 'classOfService');
     const menu = classOfServiceSideMenu(adminPage);
     await menu.selectCos(defaultCos);
@@ -263,7 +292,7 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await advancedCos(adminPage).checkInputsNotEmpty();
   });
 
-  test('ATC05-02-16. Advanced. Verify Failed Login Policy inputs are disabled by default @AdminTests @shallow', async ({adminPage}) => {
+  test('ATC05-02-16. Advanced. Verify Failed Login Policy inputs are disabled by default @shallow', async ({adminPage}) => {
     await openAdminTab(adminPage, 'classOfService');
     const menu = classOfServiceSideMenu(adminPage);
     await menu.selectCos(defaultCos);
@@ -272,16 +301,16 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await advancedCos(adminPage).checkInputsDisabled();
   });
 
-  test('ATC05-02-17. Advanced. Verify Failed Login Policy dropdowns should be visible @AdminTests @shallow', async ({adminPage}) => {
+  test('ATC05-02-17. Advanced. Verify Failed Login Policy dropdowns should be visible @shallow', async ({adminPage}) => {
     await openAdminTab(adminPage, 'classOfService');
     const menu = classOfServiceSideMenu(adminPage);
     await menu.selectCos(defaultCos);
     await menu.advanced.click();
 
-    await advancedCos(adminPage).checkDropdownsVisible();
+    await advancedCos(adminPage).checkDefaultDropdownValues();
   });
 
-  test('ATC05-02-18. Preferences. Verify section titles should be visible @AdminTests @shallow', async ({adminPage}) => {
+  test('ATC05-02-18. Preferences. Verify section titles should be visible @shallow', async ({adminPage}) => {
     await openAdminTab(adminPage, 'classOfService');
     const menu = classOfServiceSideMenu(adminPage);
     await menu.selectCos(defaultCos);
@@ -291,7 +320,7 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await prefs.checkSectionTitlesVisibility();
   });
 
-  test('ATC05-02-19. Preferences. Verify default toggle states @AdminTests @shallow', async ({adminPage}) => {
+  test('ATC05-02-19. Preferences. Verify default toggle states @shallow', async ({adminPage}) => {
     await openAdminTab(adminPage, 'classOfService');
     const menu = classOfServiceSideMenu(adminPage);
     await menu.selectCos(defaultCos);
@@ -299,7 +328,7 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await preferencesCos(adminPage).checkDefaultToggleStates();
   });
 
-  test('ATC05-02-20. Preferences. Verify default dropdown values @AdminTests @shallow', async ({adminPage, server}) => {
+  test('ATC05-02-20. Preferences. Verify default dropdown values @shallow', async ({adminPage, server}) => {
     const cosAttrs = await cosApi(adminPage, server.domain).getCosAttributes(defaultCos, [
       'zimbraPrefMailPollingInterval',
       'zimbraPrefTimeZoneId',
@@ -311,7 +340,7 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await preferencesCos(adminPage).checkDefaultDropdownValues(cosAttrs);
   });
 
-  test('ATC05-02-21. Preferences. Verify default input values @AdminTests @shallow', async ({adminPage}) => {
+  test('ATC05-02-21. Preferences. Verify default input values @shallow', async ({adminPage}) => {
     await openAdminTab(adminPage, 'classOfService');
     const menu = classOfServiceSideMenu(adminPage);
     await menu.selectCos(defaultCos);
@@ -319,7 +348,7 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await preferencesCos(adminPage).checkDefaultInputValues();
   });
 
-  test('ATC05-02-22. Preferences. Save and Cancel buttons should appear after changing a setting @AdminTests @shallow', async ({adminPage}) => {
+  test('ATC05-02-22. Preferences. Save and Cancel buttons should appear after changing a setting @shallow', async ({adminPage}) => {
     await openAdminTab(adminPage, 'classOfService');
     const menu = classOfServiceSideMenu(adminPage);
     await menu.selectCos(defaultCos);
@@ -330,7 +359,7 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await expect(prefs.cancelButton, 'Cancel button should be visible after changes').toBeVisible();
   });
 
-  test('ATC05-02-23. Preferences. Verify dropdown lists should be opened @AdminTests @shallow', async ({adminPage}) => {
+  test('ATC05-02-23. Preferences. Verify dropdown lists should be opened @shallow', async ({adminPage}) => {
     await openAdminTab(adminPage, 'classOfService');
     const menu = classOfServiceSideMenu(adminPage);
     await menu.selectCos(defaultCos);
@@ -338,27 +367,36 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await preferencesCos(adminPage).checkDropdownListsOpen();
   });
 
-  test(
-    'ATC05-02-24. Preferences. Toggle state should be changed after click @AdminTests',
-    {lock: 'default-cos-save-to-sent'},
-    async ({adminPage, server}) => {
+  // ATC02-04-07 in DomainsTests needs Save to sent on in the default COS, so the switch is turned back on
+  // after the test, in a hook so that a failed test restores it too.
+  test.describe('Save to sent of the default COS', {lock: 'default-cos-save-to-sent'}, () => {
+    test.afterEach(async ({adminPage, server}) => {
       const api = cosApi(adminPage, server.domain);
-      try {
-        await openAdminTab(adminPage, 'classOfService');
-        const menu = classOfServiceSideMenu(adminPage);
-        await menu.selectCos(defaultCos);
-        await menu.preferences.click();
-        const prefs = preferencesCos(adminPage);
-        await prefs.saveToSentSwitch.click();
-        await clickAndAwaitNotification(adminPage, prefs.saveButton, notifications.changesSavedSucessfully);
-        await expect(prefs.saveToSentSwitch, 'Toggle should be off').not.toBeChecked();
-      } finally {
-        await api.enableCosToggle(defaultCos, api.saveToSentToggle);
-      }
-    },
-  );
+      await api.enableCosToggle(defaultCos, api.saveToSentToggle);
+    });
 
-  test('ATC05-02-25. Preferences. Cancel should revert toggle state @AdminTests @shallow', async ({adminPage}) => {
+    test('ATC05-02-24. Preferences. Toggle state should be changed after click', async ({
+      adminPage,
+      server,
+    }) => {
+      const api = cosApi(adminPage, server.domain);
+      await openAdminTab(adminPage, 'classOfService');
+      const menu = classOfServiceSideMenu(adminPage);
+      await menu.selectCos(defaultCos);
+      await menu.preferences.click();
+      const prefs = preferencesCos(adminPage);
+      await prefs.saveToSentSwitch.click();
+      await clickAndAwaitNotification(adminPage, prefs.saveButton, notifications.changesSavedSucessfully);
+      await expect(prefs.saveToSentSwitch, 'Toggle should be off').not.toBeChecked();
+      // The form shows the click whether or not it was stored: read the default COS over SOAP.
+      expect(
+        await api.getCosAttributes(defaultCos, [api.saveToSentToggle]),
+        'Save to sent should be saved off in the default COS',
+      ).toEqual({[api.saveToSentToggle]: 'FALSE'});
+    });
+  });
+
+  test('ATC05-02-25. Preferences. Cancel should revert toggle state @shallow', async ({adminPage}) => {
     await openAdminTab(adminPage, 'classOfService');
     const menu = classOfServiceSideMenu(adminPage);
     await menu.selectCos(defaultCos);
@@ -371,7 +409,7 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await expect(prefs.cancelButton, 'Cancel should be hidden').toBeHidden();
   });
 
-  test('ATC05-02-26. Preferences. Save and Cancel buttons should be hidden after toggle is returned to initial state @AdminTests @shallow', async ({adminPage}) => {
+  test('ATC05-02-26. Preferences. Save and Cancel buttons should be hidden after toggle is returned to initial state @shallow', async ({adminPage}) => {
     await openAdminTab(adminPage, 'classOfService');
     const menu = classOfServiceSideMenu(adminPage);
     await menu.selectCos(defaultCos);
@@ -384,7 +422,7 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await expect(prefs.cancelButton, 'Cancel should be hidden').toBeHidden();
   });
 
-  test('ATC05-02-27. Preferences. Cancel should revert dropdown value @AdminTests @shallow', async ({adminPage}) => {
+  test('ATC05-02-27. Preferences. Cancel should revert dropdown value @shallow', async ({adminPage}) => {
     await openAdminTab(adminPage, 'classOfService');
     const menu = classOfServiceSideMenu(adminPage);
     await menu.selectCos(defaultCos);
@@ -396,7 +434,7 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await expect(prefs.displayByDropdown, 'Value should be reverted').toHaveText('Conversation');
   });
 
-  test('ATC05-02-28. Preferences. Letters should not be entered into Maximum attachment size input @AdminTests @shallow', async ({adminPage}) => {
+  test('ATC05-02-28. Preferences. Letters should not be entered into Maximum attachment size input @shallow', async ({adminPage}) => {
     await openAdminTab(adminPage, 'classOfService');
     const menu = classOfServiceSideMenu(adminPage);
     await menu.selectCos(defaultCos);
@@ -406,7 +444,7 @@ test.describe('Admin. Class of Service tests. @AdminTests', () => {
     await expect(prefs.maxAttachmentSizeInput, 'Letters should not be entered').toHaveValue('2147483648');
   });
 
-  test('ATC05-02-29. Preferences. Unsaved toggle change should not be kept after leaving the tab @AdminTests @shallow', async ({adminPage}) => {
+  test('ATC05-02-29. Preferences. Unsaved toggle change should not be kept after leaving the tab @shallow', async ({adminPage}) => {
     await openAdminTab(adminPage, 'classOfService');
     const menu = classOfServiceSideMenu(adminPage);
     await menu.selectCos(defaultCos);

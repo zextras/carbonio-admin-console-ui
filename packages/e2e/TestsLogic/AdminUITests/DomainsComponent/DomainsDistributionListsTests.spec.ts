@@ -10,6 +10,7 @@ import { domainsSideMenu } from '../../../ApplicationLogic/Admin/AdminUILogic/Co
 import { notifications } from '../../../ApplicationLogic/Application/appData/appConstants';
 import { test as base } from '../../fixtures';
 import { specialUsers } from '../../specialUsers';
+import { uniquePrefix } from '../../uniquePrefix';
 
 const test = base.extend({
   adminPage: async ({ adminPage, server }, use) => {
@@ -22,12 +23,12 @@ const test = base.extend({
   },
 });
 
-test.describe('Admin. Domains. Distribution Lists tests. @AdminTests', () => {
+test.describe('Admin. Domains. Distribution Lists tests.', () => {
   let listName: string;
   let listEmail: string;
 
-  test.beforeEach(({ server }) => {
-    listName = 'dl' + Date.now().toString().slice(-6);
+  test.beforeEach(({ server }, testInfo) => {
+    listName = 'dl' + uniquePrefix(testInfo);
     listEmail = `${listName}@${server.domain}`;
   });
 
@@ -36,7 +37,7 @@ test.describe('Admin. Domains. Distribution Lists tests. @AdminTests', () => {
     await deleteAdminApi(adminPage, server).deleteDistributionList(id);
   });
 
-  test('ATC02-10-01. New Distribution List. Title and steps should be visible @AdminTests @shallow', async ({
+  test('ATC02-10-01. New Distribution List. Title and steps should be visible @shallow', async ({
     adminPage,
   }) => {
     const dl = domainsDistributionList(adminPage);
@@ -49,7 +50,7 @@ test.describe('Admin. Domains. Distribution Lists tests. @AdminTests', () => {
     await expect.soft(dl.createTab, 'Create step should be visible').toBeVisible();
   });
 
-  test('ATC02-10-02. New Distribution List. Cancel, Next and Close buttons should be visible @AdminTests @shallow', async ({
+  test('ATC02-10-02. New Distribution List. Cancel, Next and Close buttons should be visible @shallow', async ({
     adminPage,
   }) => {
     const dl = domainsDistributionList(adminPage);
@@ -58,7 +59,7 @@ test.describe('Admin. Domains. Distribution Lists tests. @AdminTests', () => {
     await expect.soft(dl.closeButton, 'Close button should be visible').toBeVisible();
   });
 
-  test('ATC02-10-03. Distribution Lists step. Inputs should be visible @AdminTests @shallow', async ({
+  test('ATC02-10-03. Distribution Lists step. Inputs should be visible @shallow', async ({
     adminPage,
     server,
   }) => {
@@ -67,7 +68,7 @@ test.describe('Admin. Domains. Distribution Lists tests. @AdminTests', () => {
     await expect(dl.selectedDomain, 'Selected domain should be shown').toHaveText(server.domain);
   });
 
-  test('ATC02-10-04. Distribution Lists step. Dynamic Mode toggle should be disabled by default @AdminTests @shallow', async ({
+  test('ATC02-10-04. Distribution Lists step. Dynamic Mode toggle should be disabled by default @shallow', async ({
     adminPage,
   }) => {
     await expect(
@@ -76,7 +77,7 @@ test.describe('Admin. Domains. Distribution Lists tests. @AdminTests', () => {
     ).not.toBeChecked();
   });
 
-  test('ATC02-10-05. Members step. Input and table should be visible @AdminTests @shallow', async ({
+  test('ATC02-10-05. Members step. Input and table should be visible @shallow', async ({
     adminPage,
   }) => {
     const dl = domainsDistributionList(adminPage);
@@ -85,7 +86,7 @@ test.describe('Admin. Domains. Distribution Lists tests. @AdminTests', () => {
     await expect.soft(dl.accountsTable, 'Accounts table should be visible').toBeVisible();
   });
 
-  test('ATC02-10-06. Members step. Buttons default state @AdminTests @shallow', async ({
+  test('ATC02-10-06. Members step. Buttons default state @shallow', async ({
     adminPage,
   }) => {
     const dl = domainsDistributionList(adminPage);
@@ -95,7 +96,7 @@ test.describe('Admin. Domains. Distribution Lists tests. @AdminTests', () => {
     await expect.soft(dl.backButton, 'Back button should be visible').toBeVisible();
   });
 
-  test('ATC02-10-07. Settings step. Toggles default state @AdminTests @shallow', async ({
+  test('ATC02-10-07. Settings step. Toggles default state @shallow', async ({
     adminPage,
   }) => {
     const dl = domainsDistributionList(adminPage);
@@ -104,7 +105,7 @@ test.describe('Admin. Domains. Distribution Lists tests. @AdminTests', () => {
     await dl.checkSettingsDefaultToggleStates();
   });
 
-  test('ATC02-10-08. Settings step. Inputs should be visible @AdminTests @shallow', async ({
+  test('ATC02-10-08. Settings step. Inputs should be visible @shallow', async ({
     adminPage,
   }) => {
     const dl = domainsDistributionList(adminPage);
@@ -114,7 +115,7 @@ test.describe('Admin. Domains. Distribution Lists tests. @AdminTests', () => {
     await expect.soft(dl.allowedSenderInput, 'Sender input should be visible').toBeVisible();
   });
 
-  test('ATC02-10-09. Settings step. Add and Delete buttons should be disabled by default @AdminTests @shallow', async ({
+  test('ATC02-10-09. Settings step. Add and Delete buttons should be disabled by default @shallow', async ({
     adminPage,
   }) => {
     const dl = domainsDistributionList(adminPage);
@@ -128,7 +129,7 @@ test.describe('Admin. Domains. Distribution Lists tests. @AdminTests', () => {
       .toBeDisabled();
   });
 
-  test('ATC02-10-10. Settings step. Who can send mails dropdown should be visible and open @AdminTests @shallow', async ({
+  test('ATC02-10-10. Settings step. Who can send mails dropdown should be visible and open @shallow', async ({
     adminPage,
   }) => {
     const dl = domainsDistributionList(adminPage);
@@ -139,7 +140,7 @@ test.describe('Admin. Domains. Distribution Lists tests. @AdminTests', () => {
     await expect(dl.dropdownList, 'Dropdown list should be visible').toBeVisible();
   });
 
-  test('ATC02-10-11. Create step. Summary and Create button should be visible @AdminTests @shallow', async ({
+  test('ATC02-10-11. Create step. Summary and Create button should be visible @shallow', async ({
     adminPage,
   }) => {
     const dl = domainsDistributionList(adminPage);
@@ -150,23 +151,23 @@ test.describe('Admin. Domains. Distribution Lists tests. @AdminTests', () => {
     await expect.soft(dl.createButton, 'Create button should be visible').toBeVisible();
   });
 
-  test('ATC02-10-12. New Distribution List. Close button closes the panel @AdminTests @shallow', async ({
+  test('ATC02-10-12. New Distribution List. Close button closes the panel @shallow', async ({
     adminPage,
   }) => {
     const dl = domainsDistributionList(adminPage);
     await dl.closeButton.click();
-    await expect(dl.modal, 'Modal should be closed').not.toBeVisible();
+    await expect(dl.modal, 'Modal should be closed').toBeHidden();
   });
 
-  test('ATC02-10-13. New Distribution List. Cancel button closes the panel @AdminTests @shallow', async ({
+  test('ATC02-10-13. New Distribution List. Cancel button closes the panel @shallow', async ({
     adminPage,
   }) => {
     const dl = domainsDistributionList(adminPage);
     await dl.cancelButton.click();
-    await expect(dl.modal, 'Modal should be closed').not.toBeVisible();
+    await expect(dl.modal, 'Modal should be closed').toBeHidden();
   });
 
-  test('ATC02-10-14. Distribution Lists step. Enable Dynamic Mode. Distribution List URL input should be visible @AdminTests @shallow', async ({
+  test('ATC02-10-14. Distribution Lists step. Enable Dynamic Mode. Distribution List URL input should be visible @shallow', async ({
     adminPage,
   }) => {
     const dl = domainsDistributionList(adminPage);
@@ -174,7 +175,7 @@ test.describe('Admin. Domains. Distribution Lists tests. @AdminTests', () => {
     await expect(dl.memberUrlInput, 'URL input should be visible').toBeVisible();
   });
 
-  test('ATC02-10-15. Create distribution list with a member. Distribution list should be visible in the list @AdminTests', async ({
+  test('ATC02-10-15. Create distribution list with a member. Distribution list should be visible in the list', async ({
     adminPage,
   }) => {
     const dl = domainsDistributionList(adminPage);

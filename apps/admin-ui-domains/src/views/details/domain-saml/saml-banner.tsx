@@ -24,12 +24,12 @@ export const SamlBanner = ({ entityId, serviceUrl, onDismiss }: SamlBannerProps)
       crossAlignment="center"
       width="97%"
       mainAlignment="flex-start"
-      background="#D3EBF8"
+      background="info-banner"
       padding={{ top: 'medium', bottom: 'medium' }}
       style={{
         borderRadius: '0.125rem 0.125rem 0 0',
         margin: '1rem',
-        borderBottom: '0.063rem solid #2196D3',
+        borderBottom: '0.063rem solid var(--color-info-regular)',
       }}
     >
       <Row width="5%" mainAlignment="flex-start">
@@ -37,7 +37,7 @@ export const SamlBanner = ({ entityId, serviceUrl, onDismiss }: SamlBannerProps)
           <ds-icon
             icon="CheckmarkCircle2Outline"
             style={{ width: '1.25rem', height: '1.25rem' }}
-            color="#2196D3"
+            color="info"
           ></ds-icon>
         </Padding>
       </Row>
@@ -54,9 +54,9 @@ export const SamlBanner = ({ entityId, serviceUrl, onDismiss }: SamlBannerProps)
           <Button
             type="outlined"
             label={t('label.entity_id', 'Entity ID')}
-            color="#2196D3"
+            color="info"
             size="medium"
-            backgroundColor="#D3EBF8"
+            backgroundColor="info-banner"
             icon="CopyOutline"
             iconPlacement="left"
             disabled={!entityId}
@@ -69,9 +69,9 @@ export const SamlBanner = ({ entityId, serviceUrl, onDismiss }: SamlBannerProps)
           <Button
             type="outlined"
             label={t('label.service_url', 'ServiceURL')}
-            color="#2196D3"
+            color="info"
             size="medium"
-            backgroundColor="#D3EBF8"
+            backgroundColor="info-banner"
             icon="CopyOutline"
             iconPlacement="left"
             disabled={!serviceUrl}

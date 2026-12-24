@@ -43,14 +43,14 @@ export class DsIcon extends LitElement {
     svg {
       display: block;
       fill: currentColor;
-      color: var(--icon-color, var(--color-text, #333333));
+      color: var(--icon-color, var(--color-text-regular));
       width: var(--icon-size, var(--icon-size-medium, 1rem));
       height: var(--icon-size, var(--icon-size-medium, 1rem));
       transition: color 0.2s ease;
     }
 
     :host([disabled]) svg {
-      color: var(--icon-color-disabled, var(--color-text-disabled, #cccccc));
+      color: var(--icon-color-disabled, var(--color-text-disabled));
     }
   `;
 

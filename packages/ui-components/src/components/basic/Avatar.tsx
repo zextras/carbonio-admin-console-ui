@@ -104,7 +104,7 @@ function getAvatarStyles(deps: {
 
   const capitalsStyle = {
     '--avatar-font': `var(--avatar-${deps.size}-font)`,
-    '--capitals-color': resolveThemeColor(deps.color ?? 'gray6', 'regular'),
+    '--capitals-color': resolveThemeColor(deps.color ?? 'on-accent', 'regular'),
   } as React.CSSProperties;
 
   return { containerStyle, capitalsStyle };
@@ -145,7 +145,7 @@ const Avatar = ({
       <ds-icon
         size={size === 'extralarge' ? 'large' : size}
         icon="Checkmark"
-        color="gray6"
+        color="on-accent"
         disabled={disabled}
       ></ds-icon>
     ) : null;

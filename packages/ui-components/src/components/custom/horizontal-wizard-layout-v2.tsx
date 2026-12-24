@@ -179,7 +179,7 @@ export const HorizontalWizardLayoutV2 = ({
         orientation="horizontal"
         width="100%"
         padding={{ horizontal: 'small' }}
-        background="#F5F6F8"
+        background="gray5"
       >
         {stepsToRender}
       </Row>

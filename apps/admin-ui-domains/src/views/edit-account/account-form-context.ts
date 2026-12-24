@@ -9,6 +9,7 @@ import { isEqual } from 'lodash-es';
 import { createContext, useContext } from 'react';
 
 import type { ComputedLimit } from '../../services/account-quota';
+import type { AccountKind } from './account-kind';
 import type { QuotaNotificationHandle } from './general-section/quota-notification/account-quota-notification';
 
 export type AccountFormValues = {
@@ -32,6 +33,7 @@ export type AccountQuotaNotificationContext = {
 export type AccountFormContextValue = {
   form: AnyFormApi;
   account: { id: string; name: string; [key: string]: any };
+  kind: AccountKind;
   resetToSaved: () => void;
   isSaving: boolean;
   savedValues: AccountFormValues;
@@ -43,8 +45,6 @@ export type AccountFormContextValue = {
   otpList: Array<any>;
   credentialList: Array<any>;
   identitiesList: Array<any>;
-  folderList: Array<any>;
-  setFolderList: React.Dispatch<React.SetStateAction<Array<any>>>;
   deligateDetail: Record<string, any>;
   setDeligateDetail: React.Dispatch<React.SetStateAction<Record<string, any>>>;
   sessions: Array<any>;

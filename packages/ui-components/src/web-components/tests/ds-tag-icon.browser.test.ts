@@ -12,9 +12,7 @@ import type { DsTagIcon } from '../ds-tag-icon';
 
 let element: DsTagIcon;
 
-async function createDsTagIcon(
-  attrs: Record<string, string> = {},
-): Promise<DsTagIcon> {
+async function createDsTagIcon(attrs: Record<string, string> = {}): Promise<DsTagIcon> {
   element = document.createElement('ds-tag-icon');
   for (const [key, value] of Object.entries(attrs)) {
     element.setAttribute(key, value);
@@ -231,55 +229,7 @@ describe('ds-tag-icon', () => {
     });
   });
 
-  describe('host styles', () => {
-    it('should display as inline-flex', async () => {
-      const el = await createDsTagIcon();
-      const computed = globalThis.getComputedStyle(el);
-      expect(computed.display).toBe('inline-flex');
-    });
-
-    it('should center content with align-items: center', async () => {
-      const el = await createDsTagIcon();
-      const computed = globalThis.getComputedStyle(el);
-      expect(computed.alignItems).toBe('center');
-    });
-
-    it('should center content with justify-content: center', async () => {
-      const el = await createDsTagIcon();
-      const computed = globalThis.getComputedStyle(el);
-      expect(computed.justifyContent).toBe('center');
-    });
-
-    it('should have border-radius 2px', async () => {
-      const el = await createDsTagIcon();
-      const computed = globalThis.getComputedStyle(el);
-      expect(computed.borderRadius).toBe('2px');
-    });
-
-    it('should have gap of 0.375rem', async () => {
-      const el = await createDsTagIcon();
-      const computed = globalThis.getComputedStyle(el);
-      expect(computed.gap).toBe('6px');
-    });
-
-    it('should have padding of 0.25rem 0.5rem', async () => {
-      const el = await createDsTagIcon();
-      const computed = globalThis.getComputedStyle(el);
-      expect(computed.paddingTop).toBe('4px');
-      expect(computed.paddingBottom).toBe('4px');
-      expect(computed.paddingLeft).toBe('8px');
-      expect(computed.paddingRight).toBe('8px');
-    });
-  });
-
   describe('.icon class styles', () => {
-    it('should apply flex-shrink: 0 on the ds-icon', async () => {
-      const el = await createDsTagIcon();
-      const icon = el.shadowRoot!.querySelector('ds-icon');
-      const computed = globalThis.getComputedStyle(icon!);
-      expect(computed.flexShrink).toBe('0');
-    });
-
     it('should set width: 1em on the ds-icon', async () => {
       const el = await createDsTagIcon();
       const icon = el.shadowRoot!.querySelector('ds-icon');

@@ -124,7 +124,7 @@ export const RestoreDeleteAccountConfigSection = () => {
               updateDetail({ copyAccount: ev.target.value });
             }}
           />
-          <ds-icon icon="AtOutline" size="large" color="primary"></ds-icon>
+          <ds-icon icon="AtOutline" size="large" color="primary-text"></ds-icon>
           <ComboboxInput
             label={t('label.domain', 'Domain')}
             items={domainItems}

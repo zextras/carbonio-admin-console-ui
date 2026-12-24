@@ -1,9 +1,10 @@
-import type {Page} from '@playwright/test';
-import {USER_SOAP_REQUESTS, USER_SOAP_URL} from '../BaseAPI';
+import {expect, type Page} from '@playwright/test';
+import {getResponseBody, USER_SOAP_REQUESTS, USER_SOAP_URL} from '../BaseAPI';
 
 export function settingsTabApi(page: Page) {
+  // Fails when the server does not save the settings, so a test never goes on with the old ones.
   async function settingsTabApi(currentLogin: string, darkMode = 'disabled'): Promise<void> {
-    await page.request.post(`${USER_SOAP_URL}${USER_SOAP_REQUESTS.BatchRequest}`, {
+    const response = await page.request.post(`${USER_SOAP_URL}${USER_SOAP_REQUESTS.BatchRequest}`, {
       data: {
         Body: {
           BatchRequest: {
@@ -51,6 +52,10 @@ export function settingsTabApi(page: Page) {
         },
       },
     });
+    const body = await getResponseBody(response);
+    expect(body.Body?.Fault, 'BatchRequest should not return a SOAP Fault').toBeUndefined();
+    expect(body.Body?.BatchResponse?.Fault, 'The settings should be saved without a SOAP Fault').toBeUndefined();
+    expect(response.ok(), 'BatchRequest should succeed').toBe(true);
   }
 
   return {

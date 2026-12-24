@@ -114,7 +114,7 @@ export function EditHsmPolicyVolumesSection({
               size="small"
               weight="light"
               key={item?.id}
-              color={item?.isCurrent ? 'gray0' : '#D74942'}
+              color={item?.isCurrent ? 'gray0' : 'error'}
             >
               {item?.isCurrent ? t('hsm.yes', 'Yes') : t('hsm.no', 'No')}
             </ds-text>,
@@ -127,7 +127,7 @@ export function EditHsmPolicyVolumesSection({
       mainAlignment="flex-start"
       crossAlignment="flex-start"
       height="calc(100vh - 18.75rem)"
-      background="white"
+      background="gray6"
       style={{ overflow: 'auto', padding: '1rem' }}
     >
       <ListRow>
@@ -230,9 +230,7 @@ export function EditHsmPolicyVolumesSection({
               multiSelect
               selectedRows={selectedDestinationVolume}
               onSelectionChange={(selected: Array<string | number>): void => {
-                const available = selectedSourceVolume.filter((item) =>
-                  selected?.includes(item),
-                );
+                const available = selectedSourceVolume.filter((item) => selected?.includes(item));
                 if (available.length > 0) {
                   createSnackbar({
                     severity: 'error',

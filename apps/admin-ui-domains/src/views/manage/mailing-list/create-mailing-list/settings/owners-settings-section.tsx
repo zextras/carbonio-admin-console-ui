@@ -60,7 +60,7 @@ export const OwnersSettingsSection: FC = () => {
         size="medium"
         weight="light"
         key={item?.id}
-        color="#828282"
+        color="secondary"
         onClick={(): void => {
           setSelectedDistributionListOwner([item]);
         }}
@@ -122,7 +122,7 @@ export const OwnersSettingsSection: FC = () => {
         </ds-text>
       </Row>
       <Row padding={{ top: 'small', bottom: 'medium' }}>
-        <ds-text as="p" size="small" weight="light" color="#828282" overflow="break-word">
+        <ds-text as="p" size="small" weight="light" color="secondary" overflow="break-word">
           {t(
             'label.owners_description_msg_1',
             'Owners can add and remove members, change displayname and description, change list visibility (ie. to hide in gal), change the ownership, modify the subscription/unsubscription behaviour.',

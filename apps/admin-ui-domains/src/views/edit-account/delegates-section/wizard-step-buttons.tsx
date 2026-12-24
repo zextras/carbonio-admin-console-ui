@@ -16,7 +16,7 @@ type WizardStepButtons = {
 	NextButton: (props: any) => React.JSX.Element;
 	/** BACK returns to the previous step while a step is loading. */
 	PrevButton: (props: any) => React.JSX.Element;
-	/** Final step's ADD submits the wizard. */
+	/** Final step's ADD submits the wizard; disabled while saving. */
 	AddButton: (props: any) => React.JSX.Element;
 };
 
@@ -29,6 +29,7 @@ function createWizardStepButtons(
 	t: TFunction,
 	onCancel: () => void,
 	onAdd: () => void,
+	isSaving: boolean,
 ): WizardStepButtons {
 	const CancelButton = (props: any): React.JSX.Element => (
 		<Button
@@ -71,6 +72,7 @@ function createWizardStepButtons(
 			label={t('account_details.ADD', 'ADD')}
 			icon="PersonOutline"
 			iconPlacement="right"
+			disabled={isSaving || props.disabled}
 			onClick={onAdd}
 		/>
 	);

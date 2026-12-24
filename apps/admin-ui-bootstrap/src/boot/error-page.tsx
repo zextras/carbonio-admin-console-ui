@@ -34,7 +34,7 @@ export const ErrorPage = (): React.JSX.Element => {
             <ds-text
               as="h1"
               weight="medium"
-              color="primary"
+              color="primary-text"
               style={{ '--ds-text-font-size': '64px' } as React.CSSProperties}
             >
               {t('error.something_went_wrong', 'Something went wrong')}

@@ -29,7 +29,7 @@ export const AlertBanner = ({ onClose }: AlertBannerProps) => {
         mainAlignment="space-between"
         style={{
           borderRadius: '2px 2px 0px 0px',
-          backgroundColor: '#BDE7FE',
+          backgroundColor: 'var(--color-info-banner)',
         }}
       >
         <Row>
