@@ -1,6 +1,6 @@
 # Admin console end-to-end tests
 
-Playwright tests of the admin console against a real Carbonio server. The suite has 26 spec files with 316 tests, and every test runs in three browser projects (Chromium, Firefox, WebKit). Nothing is mocked, so the tests need a real server: a k3d cluster or a QA server.
+Playwright tests of the admin console against a real Carbonio server. Nothing is mocked, so the tests need a real server: a k3d cluster or a QA server.
 
 ## Run
 
@@ -60,16 +60,16 @@ The tests may run on a server that holds other data, e.g. one filled by a seeder
 - **Files that run in order** in one worker, with `test.describe.configure({mode: 'default'})`: `COSComponent` and `COSListTests` (their `afterAll` deletes the test COSes an interrupted run left, so it must run once), `Privacy` and `MTAComponentFirst`.
 - **Locks**: tests with the same lock never run at the same time, even in different files, while all other tests keep running.
 
-| Lock | Tests | Shared state |
-|---|---|---|
-| `white-label` | the `White-label theme` groups in `DomainsGlobalTests` and `DomainsDetailsTests` | the global and domain theme |
-| `privacy-toggles` | `Privacy` | three server-wide privacy settings |
-| `spam-prefix` | `MTAComponentFirst` | the spam subject prefix |
-| `delegate-users` | `Mailbox Delegation tests` in `DomainsTests`, `AccountDelegatesTests`, ATC02-06-08 in `DomainsDelegatedAdminsTests` | accounts test198, test199 and test197 |
-| `domain-quota` | `Domain Storage Quota tests` in `DomainsTests`, ATC02-02-10 in `DomainsDetailsTests` | the quota of the test domain |
-| `custom-cos` | `COSComponent` and `COSListTests` | the test COSes, which both files delete |
-| `default-cos-save-to-sent` | ATC05-02-24 in `COSComponent` and ATC02-04-07 in `DomainsTests` | Save to sent in the default COS |
-| `domain-delegation` | ATC02-06-02 and ATC02-06-07 in `DomainsDelegatedAdminsTests` | none: two delegation initialisations at once get each other's reply from the server |
+| Lock                       | Tests                                                                                                               | Shared state                                                                        |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `white-label`              | the `White-label theme` groups in `DomainsGlobalTests` and `DomainsDetailsTests`                                    | the global and domain theme                                                         |
+| `privacy-toggles`          | `Privacy`                                                                                                           | three server-wide privacy settings                                                  |
+| `spam-prefix`              | `MTAComponentFirst`                                                                                                 | the spam subject prefix                                                             |
+| `delegate-users`           | `Mailbox Delegation tests` in `DomainsTests`, `AccountDelegatesTests`, ATC02-06-08 in `DomainsDelegatedAdminsTests` | accounts test198, test199 and test197                                               |
+| `domain-quota`             | `Domain Storage Quota tests` in `DomainsTests`, ATC02-02-10 in `DomainsDetailsTests`                                | the quota of the test domain                                                        |
+| `custom-cos`               | `COSComponent` and `COSListTests`                                                                                   | the test COSes, which both files delete                                             |
+| `default-cos-save-to-sent` | ATC05-02-24 in `COSComponent` and ATC02-04-07 in `DomainsTests`                                                     | Save to sent in the default COS                                                     |
+| `domain-delegation`        | ATC02-06-02 and ATC02-06-07 in `DomainsDelegatedAdminsTests`                                                        | none: two delegation initialisations at once get each other's reply from the server |
 
 A new test that changes something other tests read needs a lock named after that state, or a place in one of the groups above. A test that fails only in a full run, and passes alone, usually lacks one.
 
@@ -86,13 +86,13 @@ A test calls the functions of the screen it drives directly: there are no page o
 ```ts
 const test = base.extend({
   // Opens the Legal Hold tab before each test of this file.
-  adminPage: async ({adminPage}, use) => {
+  adminPage: async ({ adminPage }, use) => {
     await openAdminTab(adminPage, 'legalHold');
     await use(adminPage);
   },
 });
 
-test('ATC13-01-01. Check Legal Hold tab to be opened', async ({adminPage}) => {
+test('ATC13-01-01. Check Legal Hold tab to be opened', async ({ adminPage }) => {
   await expect(legalHold(adminPage).title, 'Title Legal Hold should be visible').toBeVisible();
 });
 ```
@@ -135,7 +135,7 @@ Every admin console screen and spec uses user-facing locators, enforced by `pnpm
 3. `getByText(text, {exact: true})` or `getByPlaceholder` for text without an interactive role.
 4. `getByTestId('icon: X')` only in end-user app screens, for icon-only buttons with no `aria-label`.
 5. Never `page.locator`, `nth`, `first`, `last`, or `>>`; narrow the scope or `.filter({has: …})` instead. If an admin console control cannot be targeted unambiguously without them, add accessible markup to the console rather than working around it in a test.
-6. Take every role and name from the accessibility tree (`ariaSnapshot()` or browser DevTools), not from what is drawn on screen or from the `t()` default in the source: required fields include the trailing ` *`, labels shown in capitals may be capitals only through CSS, and the console loads translations that differ from the source defaults (it says "Thread numbers for items", "GAL Folder Name", even "Definition Update Frenquency").
+6. Take every role and name from the accessibility tree (`ariaSnapshot()` or browser DevTools), not from what is drawn on screen or from the `t()` default in the source: required fields include the trailing `*`, labels shown in capitals may be capitals only through CSS, and the console loads translations that differ from the source defaults (it says "Thread numbers for items", "GAL Folder Name", even "Definition Update Frenquency").
 7. Delete any screen member that no spec uses.
 8. A string name or text is always `exact: true`. A name that changes with the screen's state is an anchored RegExp of its alternatives (`/^(RE-)?INIT DOMAIN$/`); data inside a RegExp goes through `escapeRegExp` (`adminActions.ts`).
 9. Never `.filter({visible: …})` (find by role, which skips hidden elements, or assert with `toMatchAriaSnapshot`), never `page.mouse` (use the element or the keyboard), never `getByRole('img' | 'strong' | 'generic' | 'presentation' | 'none')` (give the element a real role in the console).
