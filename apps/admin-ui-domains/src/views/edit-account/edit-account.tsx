@@ -183,6 +183,7 @@ export const EditAccount = ({
           <div className={styles.backWrapper}>
             <Button
               aria-label={t('label.back', 'BACK')}
+              size="large"
               icon="ArrowBackOutline"
               type="ghost"
               color="text"
@@ -208,9 +209,6 @@ export const EditAccount = ({
               onDelete={onDeleteAccount}
             />
           )}
-        </div>
-        <div className={styles.divider}>
-          <ds-divider color="gray3"></ds-divider>
         </div>
         <div className={styles.tabBarSection}>
           <TabBar
