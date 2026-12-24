@@ -9,6 +9,7 @@ import {domainsSideMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Comp
 import {domainsUserNameModal} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsUserNameModal';
 import {userNameGeneralTab} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/UserNameGeneralTab';
 import {createAccountWizardModal} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Modals/CreateAccountWizardModal';
+import {unsavedChangesModal} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Modals/UnsavedChangesModal';
 import {notifications} from '../../../ApplicationLogic/Application/appData/appConstants';
 import {sideSecondarySettingsMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Settings/SideSecondarySettingsMenu';
 import {sideMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/SideMenu';
@@ -18,12 +19,15 @@ import {KnownIssueLateTimeout} from '../knownIssues';
 
 type AccountToMove = {id: string; name: string; localPart: string; targetDomain: string};
 
+const SEEDED_DISPLAY_NAME = 'Seeded Account';
+
 const test = base.extend<{seededAccount: {id: string; name: string}; accountToMove: AccountToMove}>({
   // An account of its own, so the editor test reads nothing other tests change; deleted afterwards.
   seededAccount: async ({adminPage, server}, use, testInfo) => {
     const created = await accountApi(adminPage, server.domain).createAccount(
       `edit${uniquePrefix(testInfo)}@${server.domain}`,
       'Autotest-Pass-123!',
+      SEEDED_DISPLAY_NAME,
     );
     await use(created);
     await deleteAdminApi(adminPage, server).deleteAccount([created.id]);
@@ -229,5 +233,35 @@ test.describe('Admin. Domains tests. Account editor', () => {
     ).toBeHidden();
     await expect.poll(() => api.accountExists(movedName), 'The account should have moved to the other domain').toBe(true);
     await expect.poll(() => api.getAccountDisplayName(movedName), 'The display name should be saved too').toBe('Moved Account');
+  });
+
+  test('ATC02-01-07. Change the display name, then press the browser Back. The console should ask first, and leaving should return to the list without saving the change', async ({
+    adminPage,
+    server,
+    seededAccount,
+  }) => {
+    await openAdminTab(adminPage, 'domains');
+    const menu = domainsSideMenu(adminPage);
+    await menu.selectDomain(server.domain);
+    await menu.accountsItem.click();
+    const list = domainsAccountsList(adminPage);
+    const editor = domainsAdministratorsModal(adminPage, seededAccount.name);
+    const prompt = unsavedChangesModal(adminPage);
+    const editorUrl = new RegExp(`/accounts/edit/${escapeRegExp(seededAccount.id)}$`);
+
+    await list.chooseAccountName(seededAccount.name);
+    await userNameGeneralTab(adminPage).displayName.fill('Not Saved');
+    await adminPage.goBack();
+
+    await expect(prompt.dialog, 'Going back with an unsaved change should ask first').toBeVisible();
+    await expect(adminPage, 'The editor should keep its address while asking').toHaveURL(editorUrl);
+
+    await prompt.leaveAnywayButton.click();
+    await expect(list.searchInput, 'Leaving should show the list again').toBeVisible();
+    await expect(adminPage, 'Leaving should return to the list address').toHaveURL(/\/accounts$/);
+    await expect(editor.mainContainer, 'The editor should be closed').toBeHidden();
+    await expect
+      .poll(() => accountApi(adminPage, server.domain).getAccountDisplayName(seededAccount.name), 'The change should not be saved')
+      .toBe(SEEDED_DISPLAY_NAME);
   });
 });

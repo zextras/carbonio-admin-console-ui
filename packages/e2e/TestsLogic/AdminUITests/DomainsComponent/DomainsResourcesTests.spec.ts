@@ -1,7 +1,8 @@
 import { expect } from '@playwright/test';
-import { openAdminTab } from '../../../ApplicationLogic/Admin/adminActions';
+import { escapeRegExp, openAdminTab } from '../../../ApplicationLogic/Admin/adminActions';
 import { accountApi } from '../../../ApplicationLogic/Admin/AdminApiLogic/AccountAPI';
 import { deleteAdminApi } from '../../../ApplicationLogic/Admin/AdminApiLogic/DeleteAdminAPI';
+import { domainsAdministratorsModal } from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsAdministratorsModal';
 import { domainsResourcesList } from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsResourcesList';
 import { domainsSideMenu } from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsSideMenu';
 import { createResourceModal } from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Modals/CreateResourceModal';
@@ -361,5 +362,34 @@ test.describe('Admin. Domains. Resources list tests.', () => {
     await expect
       .poll(() => api.getCalendarResourceStatus(second.email), 'The second resource should be locked again')
       .toBe('locked');
+  });
+
+  test('ATC02-09-21. Open a resource from the list, reload, then go back. The editor should open at its own address and go back to the list @shallow', async ({
+    adminPage,
+    server,
+    resources,
+  }) => {
+    const list = domainsResourcesList(adminPage);
+    const { first } = resources;
+    const editor = domainsAdministratorsModal(adminPage, first.email);
+    const id = await accountApi(adminPage, server.domain).getCalendarResourceId(first.email);
+    await list.searchInput.fill(resources.prefix);
+    await expect(list.resourceRow(resources.prefix), 'Both seeded resources should be listed').toHaveCount(2);
+
+    await list.resourceRow(first.email).click();
+
+    await expect(editor.mainContainer, 'The editor should open in place of the list').toBeVisible();
+    await expect(adminPage, 'The address should name the edited resource').toHaveURL(
+      new RegExp(`/resources/edit/${escapeRegExp(String(id))}$`),
+    );
+    await expect(list.searchInput, 'The list should give way to the editor').toBeHidden();
+
+    await adminPage.reload();
+    await expect(editor.mainContainer, 'The editor should reopen from its address').toBeVisible();
+
+    await editor.backButton.click();
+    await expect(list.searchInput, 'Going back should show the list again').toBeVisible();
+    await expect(adminPage, 'Going back should return to the list address').toHaveURL(/\/resources$/);
+    await expect(editor.mainContainer, 'The editor should be closed').toBeHidden();
   });
 });
