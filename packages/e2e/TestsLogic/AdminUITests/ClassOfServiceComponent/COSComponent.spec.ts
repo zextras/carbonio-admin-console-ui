@@ -12,6 +12,7 @@ import {preferencesCos} from '../../../ApplicationLogic/Admin/AdminUILogic/Compo
 import {serverPools} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/ClassOfService/ServerPools';
 import {home} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Home/Home';
 import {deleteCosModal} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Modals/DeleteCosModal';
+import {unsavedChangesModal} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Modals/UnsavedChangesModal';
 import {notifications} from '../../../ApplicationLogic/Application/appData/appConstants';
 import {test as base} from '../../fixtures';
 import {uniquePrefix} from '../../uniquePrefix';
@@ -444,14 +445,17 @@ test.describe('Admin. Class of Service tests.', () => {
     await expect(prefs.maxAttachmentSizeInput, 'Letters should not be entered').toHaveValue('2147483648');
   });
 
-  test('ATC05-02-29. Preferences. Unsaved toggle change should not be kept after leaving the tab @shallow', async ({adminPage}) => {
+  test('ATC05-02-29. Preferences. Leave the tab with an unsaved toggle change. The console should ask first, and the change should not be kept @shallow', async ({adminPage}) => {
     await openAdminTab(adminPage, 'classOfService');
     const menu = classOfServiceSideMenu(adminPage);
     await menu.selectCos(defaultCos);
     await menu.preferences.click();
     const prefs = preferencesCos(adminPage);
+    const prompt = unsavedChangesModal(adminPage);
     await prefs.autoAddContactsSwitch.click();
     await menu.advanced.click();
+    await expect(prompt.dialog, 'Leaving with an unsaved change should ask first').toBeVisible();
+    await prompt.leaveAnywayButton.click();
     await expect(advancedCos(adminPage).title, 'Advanced should be opened').toBeVisible();
     await menu.preferences.click();
     await expect(prefs.autoAddContactsSwitch, 'Toggle should be on').toBeChecked();
