@@ -8,6 +8,7 @@ import { useSelector } from '@tanstack/react-store';
 import { Button, RouteLeavingGuard, TabBar } from '@zextras/ui-components';
 import { useIsAdvanced, useUserSettings } from '@zextras/ui-shared';
 import { useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 
@@ -70,7 +71,7 @@ export const EditAccount = ({
   const accountForm = useAccountFormProvider({
     account,
     onSaved,
-    onDomainRenamed: onClose,
+    onDomainRenamed: (): void => closeDiscardingChanges(),
     kind,
   });
   const { t } = useTranslation();
@@ -158,6 +159,13 @@ export const EditAccount = ({
     }
   };
 
+  // The route-leaving guard blocks on the dirty state of the last render: commit the reset first,
+  // so the guard lets the editor's own close through.
+  function closeDiscardingChanges(): void {
+    flushSync(resetToSaved);
+    onClose();
+  }
+
   const handleClose = (): void => {
     if (isDirty) {
       setShowModal(true);
@@ -236,8 +244,7 @@ export const EditAccount = ({
         open={showModal}
         onDiscard={(): void => {
           setShowModal(false);
-          resetToSaved();
-          onClose();
+          closeDiscardingChanges();
         }}
         onSave={(): void => {
           setShowModal(false);
