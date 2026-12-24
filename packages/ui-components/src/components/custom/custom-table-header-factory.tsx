@@ -179,6 +179,7 @@ export const CustomHeaderFactory: FC<any> = ({
               (showCkb || selectionMode || allSelected) && tableStyles.show,
             )}
             checked={allSelected}
+            indeterminate={selectionMode && !allSelected}
             onChange={onChange}
             aria-label={t('label.select_all_rows', 'Select all rows')}
           />

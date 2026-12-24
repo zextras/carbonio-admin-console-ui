@@ -11,7 +11,8 @@
   transition: fill 150ms ease, stroke 150ms ease;
 }
 
-.check {
+.check,
+.dash {
   fill: none;
   stroke: var(--color-gray6-regular);
   stroke-width: 1.67;
@@ -24,7 +25,8 @@
   stroke: var(--color-primary-regular);
 }
 
-.input:checked + .icon .box {
+.input:checked + .icon .box,
+.input:indeterminate + .icon .box {
   fill: var(--color-primary-regular);
   stroke: var(--color-primary-regular);
 }
@@ -33,11 +35,21 @@
   opacity: 1;
 }
 
+/* Mixed state: a dash replaces the check mark, as with a native indeterminate checkbox. */
+.input:indeterminate + .icon .dash {
+  opacity: 1;
+}
+
+.input:indeterminate + .icon .check {
+  opacity: 0;
+}
+
 .input:disabled + .icon .box {
   stroke: var(--color-gray0-disabled);
 }
 
-.input:checked:disabled + .icon .box {
+.input:checked:disabled + .icon .box,
+.input:indeterminate:disabled + .icon .box {
   fill: var(--color-primary-disabled);
   stroke: var(--color-primary-disabled);
 }
@@ -48,15 +60,18 @@
   }
 
   .box,
-  .input:checked + .icon .box {
+  .input:checked + .icon .box,
+  .input:indeterminate + .icon .box {
     stroke: CanvasText;
   }
 
-  .input:checked + .icon .box {
+  .input:checked + .icon .box,
+  .input:indeterminate + .icon .box {
     fill: Highlight;
   }
 
-  .check {
+  .check,
+  .dash {
     stroke: HighlightText;
   }
 
@@ -64,7 +79,8 @@
     stroke: GrayText;
   }
 
-  .input:checked:disabled + .icon .box {
+  .input:checked:disabled + .icon .box,
+  .input:indeterminate:disabled + .icon .box {
     fill: GrayText;
   }
 }

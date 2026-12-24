@@ -66,4 +66,24 @@ describe('Table selection checkboxes', () => {
 
     expect(onSelectionChange).toHaveBeenLastCalledWith(['r1']);
   });
+
+  it('should show select-all as partially checked while only some rows are selected', async () => {
+    const threeRows: Array<TRow> = [...rows, { id: 'r3', columns: ['Carol'] }];
+    await renderWithI18n(<Table rows={threeRows} headers={headers} onSelectionChange={vi.fn()} />);
+    const selectAll = page.getByRole('checkbox', { name: 'Select all rows' });
+
+    // The row checkbox is visually hidden until hover or focus, so it is selected from the keyboard.
+    page.getByRole('checkbox', { name: 'Select row 1' }).element().focus();
+    await userEvent.keyboard(' ');
+    await expect.element(selectAll).toBePartiallyChecked();
+    await expect.element(selectAll).not.toBeChecked();
+
+    await selectAll.click();
+    await expect.element(selectAll).toBeChecked();
+    await expect.element(selectAll).not.toBePartiallyChecked();
+
+    await selectAll.click();
+    await expect.element(selectAll).not.toBeChecked();
+    await expect.element(selectAll).not.toBePartiallyChecked();
+  });
 });

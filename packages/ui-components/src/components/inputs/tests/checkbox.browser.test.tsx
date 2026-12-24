@@ -326,6 +326,53 @@ describe('Checkbox', () => {
     });
   });
 
+  describe('indeterminate', () => {
+    it('exposes the mixed state when indeterminate', async () => {
+      await render(<Checkbox aria-label="All" indeterminate checked={false} onChange={vi.fn()} />);
+
+      const checkbox = page.getByRole('checkbox', { name: 'All' });
+      expect(checkbox.element()).toHaveProperty('indeterminate', true);
+      await expect.element(checkbox).toBePartiallyChecked();
+      await expect.element(checkbox).not.toHaveAttribute('aria-checked');
+    });
+
+    it('clears the mixed state when indeterminate turns false', async () => {
+      const { rerender } = await render(
+        <Checkbox aria-label="All" indeterminate checked={false} onChange={vi.fn()} />,
+      );
+
+      await rerender(
+        <Checkbox aria-label="All" indeterminate={false} checked={false} onChange={vi.fn()} />,
+      );
+
+      const checkbox = page.getByRole('checkbox', { name: 'All' });
+      expect(checkbox.element()).toHaveProperty('indeterminate', false);
+      await expect.element(checkbox).not.toBePartiallyChecked();
+    });
+
+    it('draws a dash instead of the check mark', async () => {
+      await render(<Checkbox aria-label="All" indeterminate checked={false} onChange={vi.fn()} />);
+
+      const icon = getIcon('All');
+      const dash = icon.querySelector('path:last-of-type');
+      const check = icon.querySelector('path:first-of-type');
+      expect(dash).not.toBe(check);
+      expect(getComputedStyle(dash as Element).opacity).toBe('1');
+      expect(getComputedStyle(check as Element).opacity).toBe('0');
+      expect(getComputedStyle(icon.querySelector('rect') as Element).fill).toBe(
+        resolveColorToken('--color-primary-regular'),
+      );
+    });
+
+    it('keeps forwarding the ref to the input', async () => {
+      const ref = React.createRef<HTMLInputElement>();
+      await render(<Checkbox aria-label="All" indeterminate ref={ref} />);
+
+      expect(ref.current).toBe(page.getByRole('checkbox', { name: 'All' }).element());
+      expect(ref.current?.indeterminate).toBe(true);
+    });
+  });
+
   describe('accessible name typing', () => {
     it('accepts a label, an aria-label or an aria-labelledby as the name', async () => {
       await render(

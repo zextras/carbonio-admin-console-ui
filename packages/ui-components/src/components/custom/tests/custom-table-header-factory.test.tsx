@@ -128,4 +128,26 @@ describe('CustomHeaderFactory', () => {
 
     expect(isSelectAllShown()).toBe(true);
   });
+
+  it('marks select-all as partially checked when only some rows are selected', () => {
+    renderHeader({ headers: [{ id: 'name', label: 'Name' }], selectionMode: true });
+
+    expect(screen.getByRole('checkbox', { name: 'Select all rows' })).toHaveProperty(
+      'indeterminate',
+      true,
+    );
+  });
+
+  it('does not mark select-all as partially checked when all rows are selected', () => {
+    renderHeader({
+      headers: [{ id: 'name', label: 'Name' }],
+      selectionMode: true,
+      allSelected: true,
+    });
+
+    expect(screen.getByRole('checkbox', { name: 'Select all rows' })).toHaveProperty(
+      'indeterminate',
+      false,
+    );
+  });
 });

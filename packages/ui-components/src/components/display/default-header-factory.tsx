@@ -105,6 +105,7 @@ export const DefaultHeaderFactory = ({
           <Checkbox
             className={clsx(styles.checkbox, selectionMode && styles.show)}
             checked={allSelected}
+            indeterminate={selectionMode && !allSelected}
             onChange={onChange}
             aria-label={t('label.select_all_rows', 'Select all rows')}
           />
