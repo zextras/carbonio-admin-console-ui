@@ -1,10 +1,13 @@
 import {expect} from '@playwright/test';
 import {adminNotifications, escapeRegExp, openAdminTab} from '../../../ApplicationLogic/Admin/adminActions';
 import {accountApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/AccountAPI';
+import {baseAdminApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/BaseAdminAPI';
 import {deleteAdminApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/DeleteAdminAPI';
 import {domainsAccountsList} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsAccountsList';
 import {domainsAdministratorsModal} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsAdministratorsModal';
 import {domainsSideMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsSideMenu';
+import {domainsUserNameModal} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsUserNameModal';
+import {userNameGeneralTab} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/UserNameGeneralTab';
 import {createAccountWizardModal} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Modals/CreateAccountWizardModal';
 import {notifications} from '../../../ApplicationLogic/Application/appData/appConstants';
 import {sideSecondarySettingsMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Settings/SideSecondarySettingsMenu';
@@ -13,8 +16,10 @@ import {test as base} from '../../fixtures';
 import {uniquePrefix} from '../../uniquePrefix';
 import {KnownIssueLateTimeout} from '../knownIssues';
 
-// An account of its own, so the editor test reads nothing other tests change; deleted afterwards.
-const test = base.extend<{seededAccount: {id: string; name: string}}>({
+type AccountToMove = {id: string; name: string; localPart: string; targetDomain: string};
+
+const test = base.extend<{seededAccount: {id: string; name: string}; accountToMove: AccountToMove}>({
+  // An account of its own, so the editor test reads nothing other tests change; deleted afterwards.
   seededAccount: async ({adminPage, server}, use, testInfo) => {
     const created = await accountApi(adminPage, server.domain).createAccount(
       `edit${uniquePrefix(testInfo)}@${server.domain}`,
@@ -22,6 +27,21 @@ const test = base.extend<{seededAccount: {id: string; name: string}}>({
     );
     await use(created);
     await deleteAdminApi(adminPage, server).deleteAccount([created.id]);
+  },
+  // An account and an empty domain to move it to; both deleted afterwards, wherever the account is.
+  accountToMove: async ({adminPage, server}, use, testInfo) => {
+    const prefix = uniquePrefix(testInfo);
+    const localPart = `move${prefix}`;
+    const targetDomain = `${prefix}test-domain.com`;
+    await baseAdminApi(adminPage, server.domain).createDomain(targetDomain);
+    const created = await accountApi(adminPage, server.domain).createAccount(
+      `${localPart}@${server.domain}`,
+      'Autotest-Pass-123!',
+    );
+    await use({...created, localPart, targetDomain});
+    const cleanup = deleteAdminApi(adminPage, server);
+    await cleanup.deleteAccount([created.id]);
+    await cleanup.deleteTestDomain(targetDomain);
   },
 });
 
@@ -178,5 +198,36 @@ test.describe('Admin. Domains tests. Account editor', () => {
     await expect(list.searchInput, 'Closing should show the list again').toBeVisible();
     await expect(adminPage, 'Closing should return to the list address').toHaveURL(/\/accounts$/);
     await expect(editor.mainContainer, 'The editor should be closed').toBeHidden();
+  });
+
+  test('ATC02-01-06. Move an account to another domain and change its display name, then save. The editor should close to the list once both are saved', async ({
+    adminPage,
+    server,
+    accountToMove,
+  }) => {
+    await openAdminTab(adminPage, 'domains');
+    const menu = domainsSideMenu(adminPage);
+    await menu.selectDomain(server.domain);
+    await menu.accountsItem.click();
+    const list = domainsAccountsList(adminPage);
+    const editor = domainsAdministratorsModal(adminPage, accountToMove.name);
+    const general = userNameGeneralTab(adminPage);
+    const movedName = `${accountToMove.localPart}@${accountToMove.targetDomain}`;
+    const api = accountApi(adminPage, server.domain);
+
+    await list.chooseAccountName(accountToMove.name);
+    await general.displayName.fill('Moved Account');
+    await general.chooseDomain(accountToMove.targetDomain);
+    await domainsUserNameModal(adminPage).saveButton.click();
+
+    await expect(list.searchInput, 'Saving the move should close the editor to the list').toBeVisible();
+    await expect(adminPage, 'Closing should return to the list address').toHaveURL(/\/accounts$/);
+    await expect(editor.mainContainer, 'The editor should be closed').toBeHidden();
+    await expect(
+      adminPage.getByRole('heading', {name: 'You have unsaved changes', exact: true}),
+      'Closing after the save should not ask about unsaved changes',
+    ).toBeHidden();
+    await expect.poll(() => api.accountExists(movedName), 'The account should have moved to the other domain').toBe(true);
+    await expect.poll(() => api.getAccountDisplayName(movedName), 'The display name should be saved too').toBe('Moved Account');
   });
 });

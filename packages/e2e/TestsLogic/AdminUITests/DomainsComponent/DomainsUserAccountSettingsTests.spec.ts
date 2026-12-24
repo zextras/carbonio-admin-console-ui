@@ -242,6 +242,8 @@ test.describe('Admin. Domains - User Account Settings tests.', () => {
     await general.languageDropdown.click();
     await general.languageGermanOption.click();
     await clickAndAwaitNotification(adminPage, modal.saveButton, notifications.changesSavedSucessfully);
+    // The editor has its own address: closed, the reload lands on the list instead of reopening it.
+    await modal.closeModalButton.click();
 
     await adminPage.reload();
     await menu.accountsItem.click();

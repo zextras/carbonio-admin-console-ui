@@ -1,6 +1,6 @@
 # Admin console end-to-end tests
 
-Playwright tests of the admin console against a real Carbonio server. The suite has 26 spec files with 314 tests, and every test runs in three browser projects (Chromium, Firefox, WebKit). Nothing is mocked, so the tests need a real server: a k3d cluster or a QA server.
+Playwright tests of the admin console against a real Carbonio server. The suite has 26 spec files with 316 tests, and every test runs in three browser projects (Chromium, Firefox, WebKit). Nothing is mocked, so the tests need a real server: a k3d cluster or a QA server.
 
 ## Run
 
