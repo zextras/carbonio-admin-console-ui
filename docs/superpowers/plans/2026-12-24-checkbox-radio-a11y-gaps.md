@@ -54,7 +54,7 @@
 | 5 | 7 | done | see `git log` | `custom/row-keyboard.ts`: `activateOnEnterOrSpace(handler)` (only for keys pressed on the row itself; Space is prevented) and `clickableRowProps(clickable, selected, onClick)` → `tabIndex={0}`, `onKeyDown`, `aria-current="true"` when selected, nothing for non-clickable rows. Spread into the `<tr>` of the 3 factories, using each factory's existing clickable computation. Inset 2px primary `:focus-visible` outline on clickable rows in the 3 CSS modules. Enter/Space run exactly what a click runs: in `Table` and `HoverableRowFactory`, `row.onClick` only fires in rows with a checkbox, for mouse and keyboard alike (the hoverable test expectation was corrected). Rows with only a `row.onClick` and no `clickable` flag stay unfocusable, as planned; none found in the apps. No test counted Tab stops. Suites: ui-components 1495, domains 2259, cos 536, mta 116, storage 562, backup 214, legalhold 88, dashboard 30, operations 69, all passing; root type-check 16/16 |
 | 6 | 5 | done | see `git log` (tests in `b9abc3db1`) | Simplified delegate rights are two `RadioGroup`s (Read options, Send options), each with "None" first and selected by default. Four booleans replaced by `readRight`/`sendRight`; `toSimplifiedRightsChecks` maps them, so the grant batch is unchanged. Both reset to None after a successful add; Add stays disabled while both are None. The options are now stacked, in the same two 50% columns. `Container`/`Row` in the component replaced by divs. The outer "Rights to add" group is kept; e2e looks the rights up as radios (type-checked only, not run: it needs a server). domains suite 2263, root type-check 16/16 |
 | 7 | 8 | done | see `git log` | axe checks in the 15 migrated-screen tests and the 3 table tests; no violation in our controls. `expectNoA11yViolations` now also accepts axe's `{ include, exclude }`, used to leave out two known elements. Three axe findings and one keyboard bug in other components are listed under "Out-of-scope findings". The 18 files pass; root type-check 16/16 |
-| 8 | 2, 8 | todo | | verification, keys, manual SR pass |
+| 8 | 2, 8 | done, manual screen-reader pass open | see `git log` | `pnpm type-lint` 15/15. Tests: ui-components 1501, test-utils 1, cos 538, domains 2270, mta 117, storage 567, backup 214, legalhold 88, all pass. Keys: only the 3 below are new, none is in the i18n repo yet. Accessibility tree read from Chromium in browser tests (no dev server): table, delegate rights and MTA message size have the expected names, roles and checked/mixed/current states; disabled was not covered there. Fixed: a row whose first cell is blank left its checkbox without a name, now "Select row" (checked with the new `getExposedNames()` in test-utils, because `getByRole` takes blank cell text as a name). Full e2e run: 313 pass, 1 skipped, 1 failed on a race in the `getColumnCellsTexts` test helper, fixed; that spec then passed 20 times in a row |
 
 ## Translation keys (to add to `carbonio-admin-manage-ui-i18n`)
 
@@ -62,7 +62,7 @@
 |-----|---------|---------------|
 | `label.select_all_rows` | Select all rows | rewrite (already on branch) |
 | `label.select_row` | Select row | Task 4 (replaces `Select row {{index}}`) |
-| `label.none` | None | Task 6 (check the i18n repo first; reuse an existing "None" key if there is one) |
+| `label.none` | None | Task 6 (checked: the only existing "None" is `mta.none`, specific to MTA) |
 
 ---
 
@@ -242,11 +242,11 @@
 
 ### Task 8: Verification and hand-off (gaps 2, 8)
 
-- [ ] **Step 1:** `pnpm type-lint` → 0 errors.
-- [ ] **Step 2:** Run the tests of `packages/ui-components`, `packages/test-utils`, `apps/admin-ui-cos`, `apps/admin-ui-domains`, `apps/admin-ui-mta`, `apps/admin-ui-storage`, `apps/admin-ui-backup`, `apps/admin-ui-legalhold` → all pass. Paste the summaries into the change log.
-- [ ] **Step 3:** Check that Translation keys lists every new `t()` key (`git diff main...HEAD | grep -oE "t\('[a-z_.]+'" | sort -u`, compared against the i18n repo).
-- [ ] **Step 4:** Accessibility-tree spot check with the chrome-devtools/playwright MCP on the dev server, for one table, the delegates rights and the MTA message size: names, roles, states (checked, mixed, disabled, current) as expected. Record the result.
-- [ ] **Step 5:** Fill in the manual screen-reader checklist below for the human pass (not automatable here), then commit the tracker.
+- [x] **Step 1:** `pnpm type-lint` → 0 errors.
+- [x] **Step 2:** Run the tests of `packages/ui-components`, `packages/test-utils`, `apps/admin-ui-cos`, `apps/admin-ui-domains`, `apps/admin-ui-mta`, `apps/admin-ui-storage`, `apps/admin-ui-backup`, `apps/admin-ui-legalhold` → all pass. Paste the summaries into the change log.
+- [x] **Step 3:** Check that Translation keys lists every new `t()` key (`git diff main...HEAD | grep -oE "t\('[a-z_.]+'" | sort -u`, compared against the i18n repo).
+- [x] **Step 4:** Accessibility-tree spot check with the chrome-devtools/playwright MCP on the dev server, for one table, the delegates rights and the MTA message size: names, roles, states (checked, mixed, disabled, current) as expected. Record the result.
+- [x] **Step 5:** Fill in the manual screen-reader checklist below for the human pass (not automatable here), then commit the tracker.
 
 ## Manual screen-reader checklist (for a human with NVDA+Firefox / VoiceOver+Safari)
 
@@ -254,6 +254,7 @@
 - [ ] RadioGroup: the group name is read on entry; arrows move the selection; Tab leaves the group.
 - [ ] Disabled radio group: the radios are announced as unavailable; other controls in the group still work.
 - [ ] Table: Tab reaches a clickable row; Enter opens it; the row checkbox is announced with the row's name; "Select all" is announced as "half checked"/"mixed" when some rows are selected.
+- [ ] Table: on Tab to a clickable row, enough of the row is read to know which one it is. Chromium exposes no name for a focusable `<tr>`; if too little is read, name the row after its first cell too.
 - [ ] Delegate rights: two groups, None selected by default.
 - [ ] Windows High Contrast: the controls and the focus ring stay visible.
 
