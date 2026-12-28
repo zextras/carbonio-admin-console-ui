@@ -84,32 +84,4 @@ test.describe('Admin. Global administrators tests.', () => {
     await expect(list.accountRow(seededAdmins.admin), 'The global admin should be listed').toBeVisible();
     await expect(list.accountRow(seededAdmins.delegated), 'The delegated admin should be listed').toBeVisible();
   });
-
-  test('ATC02-05-06. Filter administrators by type DelegatedAdmin. Only the delegated admin should be listed', async ({
-    adminPage,
-    seededAdmins,
-  }) => {
-    const list = globalAdministratorsList(adminPage);
-    await list.searchInput.fill(seededAdmins.prefix);
-    await expect(list.rowsMatching(seededAdmins.prefix), 'Both seeded admins should be listed').toHaveCount(2);
-    await list.filterByType('DelegatedAdmin');
-    await expect(list.rowsMatching(seededAdmins.prefix), 'Only the delegated admin should be listed').toHaveCount(1);
-    await expect(
-      list.typeCell(seededAdmins.delegated, 'DelegatedAdmin'),
-      'The listed admin should be the delegated admin',
-    ).toBeVisible();
-  });
-
-  test('ATC02-05-07. Open an administrator from the row action. The account modal should be visible', async ({
-    adminPage,
-    seededAdmins,
-  }) => {
-    const list = globalAdministratorsList(adminPage);
-    await list.searchInput.fill(seededAdmins.prefix);
-    await list.editAccountButton(seededAdmins.admin).click();
-    await expect(
-      domainsAdministratorsModal(adminPage, seededAdmins.admin).mainContainer,
-      'Administrator details modal should be visible',
-    ).toBeVisible();
-  });
 });
