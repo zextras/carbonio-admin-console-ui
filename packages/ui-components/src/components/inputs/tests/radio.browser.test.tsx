@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { expectNoA11yViolations } from 'admin-ui-test-utils';
+import { getA11yViolations } from 'admin-ui-test-utils';
 import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
@@ -261,7 +261,7 @@ describe('Radio', () => {
         </>,
       );
 
-      await expectNoA11yViolations(container);
+      expect(await getA11yViolations(container)).toEqual([]);
     });
 
     it('has no axe violations when disabled', async () => {
@@ -274,7 +274,9 @@ describe('Radio', () => {
 
       // A disabled control's description is part of an inactive component, exempt from contrast
       // by WCAG 1.4.3; axe can't infer that from aria-describedby.
-      await expectNoA11yViolations(container, { rules: { 'color-contrast': { enabled: false } } });
+      expect(
+        await getA11yViolations(container, { rules: { 'color-contrast': { enabled: false } } }),
+      ).toEqual([]);
     });
   });
 });

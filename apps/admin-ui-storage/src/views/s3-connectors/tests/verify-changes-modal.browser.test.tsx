@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { expectNoA11yViolations, setupBrowserTest } from 'admin-ui-test-utils';
+import { getA11yViolations, setupBrowserTest } from 'admin-ui-test-utils';
 import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
@@ -169,6 +169,6 @@ describe('VerifyChangesModal (browser)', () => {
 			.toBeVisible();
 
 		// `ds-icon` sets role="img" even on icons without a name.
-		await expectNoA11yViolations({ include: container, exclude: 'ds-icon' });
+		expect(await getA11yViolations({ include: container, exclude: 'ds-icon' })).toEqual([]);
 	});
 });

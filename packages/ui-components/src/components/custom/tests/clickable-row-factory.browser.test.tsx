@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { expectNoA11yViolations, getExposedNames } from 'admin-ui-test-utils';
+import { getA11yViolations, getExposedNames } from 'admin-ui-test-utils';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
@@ -117,7 +117,7 @@ describe('ClickableRowFactory', () => {
     );
     await expect.element(page.getByRole('checkbox', { name: 'jane@example.com' })).toBeChecked();
 
-    await expectNoA11yViolations(page.getByRole('table').element());
+    expect(await getA11yViolations(page.getByRole('table').element())).toEqual([]);
   });
 
   describe('row checkbox name', () => {

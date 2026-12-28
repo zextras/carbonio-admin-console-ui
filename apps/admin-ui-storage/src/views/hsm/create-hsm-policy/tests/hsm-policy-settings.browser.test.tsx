@@ -6,7 +6,7 @@
 
 import { useForm } from '@tanstack/react-form';
 import { useSelector } from '@tanstack/react-store';
-import { expectNoA11yViolations, setupBrowserTest } from 'admin-ui-test-utils';
+import { getA11yViolations, setupBrowserTest } from 'admin-ui-test-utils';
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
@@ -245,7 +245,7 @@ describe('HSMpolicySettings (browser)', () => {
 			const group = page.getByRole('group', { name: 'Items' });
 			await expect.element(group).toBeVisible();
 
-			await expectNoA11yViolations(group.element());
+			expect(await getA11yViolations(group.element())).toEqual([]);
 		});
 
 		it('unchecks All when one item type is unchecked', async () => {

@@ -6,7 +6,7 @@
 import {
   createBrowserAPIInterceptor,
   createBrowserSoapAPIInterceptor,
-  expectNoA11yViolations,
+  getA11yViolations,
   getQueryClient,
   setupBrowserTest,
 } from 'admin-ui-test-utils';
@@ -224,10 +224,10 @@ describe('AccountQuotaNotification (browser)', () => {
       await expect.element(group).toBeVisible();
 
       // The Show/Hide link of the card is below the contrast minimum, whatever the radios do.
-      await expectNoA11yViolations({
+      expect(await getA11yViolations({
         include: group.element(),
         exclude: group.getByRole('button', { name: 'Hide' }).element(),
-      });
+      })).toEqual([]);
     });
 
     it('keeps the section enabled when the unlimited quota is on', async () => {

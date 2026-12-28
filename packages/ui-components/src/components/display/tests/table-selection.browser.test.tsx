@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { expectNoA11yViolations, getExposedNames } from 'admin-ui-test-utils';
+import { getA11yViolations, getExposedNames } from 'admin-ui-test-utils';
 import i18next from 'i18next';
 import { type ReactElement } from 'react';
 import { I18nextProvider } from 'react-i18next';
@@ -100,7 +100,7 @@ describe('Table selection checkboxes', () => {
       .element(page.getByRole('checkbox', { name: 'Select all rows' }))
       .toBePartiallyChecked();
 
-    await expectNoA11yViolations(page.getByRole('table').element());
+    expect(await getA11yViolations(page.getByRole('table').element())).toEqual([]);
   });
 
   describe('row checkbox name', () => {

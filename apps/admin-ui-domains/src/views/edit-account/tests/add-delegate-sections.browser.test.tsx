@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { expectNoA11yViolations, getQueryClient, setupBrowserTest } from 'admin-ui-test-utils';
+import { getA11yViolations, getQueryClient, setupBrowserTest } from 'admin-ui-test-utils';
 import { type ReactElement } from 'react';
 import { describe, expect, it } from 'vitest';
 import { type Locator, page, userEvent } from 'vitest/browser';
@@ -104,7 +104,7 @@ describe('DelegateSetRightsSection (browser)', () => {
 		const group = page.getByRole('radiogroup', { name: 'Sending Options' });
 		await expect.element(group).toBeVisible();
 
-		await expectNoA11yViolations(group.element());
+		expect(await getA11yViolations(group.element())).toEqual([]);
 	});
 
 	it('stores the sending option the user picks, by mouse or keyboard', async () => {

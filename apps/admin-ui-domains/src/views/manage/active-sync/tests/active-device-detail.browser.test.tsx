@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { expectNoA11yViolations, getQueryClient, setupBrowserTest, worker } from 'admin-ui-test-utils';
+import { getA11yViolations, getQueryClient, setupBrowserTest, worker } from 'admin-ui-test-utils';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
@@ -222,7 +222,7 @@ describe('ActiveDeviceDetail (browser)', () => {
       .element(page.getByRole('checkbox', { name: /^I am aware of what I’m doing/ }))
       .toBeVisible();
 
-    await expectNoA11yViolations(page.getByRole('dialog').element());
+    expect(await getA11yViolations(page.getByRole('dialog').element())).toEqual([]);
   });
 
   it('opens the reset confirmation modal', async () => {

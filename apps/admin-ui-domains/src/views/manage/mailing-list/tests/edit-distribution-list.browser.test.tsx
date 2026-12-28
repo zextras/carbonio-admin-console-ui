@@ -7,7 +7,7 @@
 import { domainByIdKey } from '@zextras/ui-shared';
 import {
   createBrowserSoapAPIInterceptor,
-  expectNoA11yViolations,
+  getA11yViolations,
   getQueryClient,
   setupBrowserTest as _setupBrowserTest,
   worker,
@@ -552,13 +552,13 @@ describe('EditDistributionList (browser)', () => {
       await page.getByText('SEND AS', { exact: true }).click();
       const tabLevels = page.getByRole('radiogroup', { name: 'Permission level' });
       await expect.element(tabLevels).toBeVisible();
-      await expectNoA11yViolations(tabLevels.element());
+      expect(await getA11yViolations(tabLevels.element())).toEqual([]);
 
       await expect.element(page.getByText('sender@example.com')).toBeInTheDocument();
       await page.getByRole('button', { name: 'Edit', exact: true }).click();
       const modalLevels = page.getByRole('radiogroup', { name: 'Edit permission level' });
       await expect.element(modalLevels).toBeVisible();
-      await expectNoA11yViolations(modalLevels.element());
+      expect(await getA11yViolations(modalLevels.element())).toEqual([]);
     });
 
     it('edits the permission level of an authorized sender', async () => {

@@ -17,7 +17,7 @@ vi.mock('@zextras/ui-shared', async (importOriginal) => {
 
 import { searchDirectory } from '@zextras/ui-shared';
 import {
-	expectNoA11yViolations,
+	getA11yViolations,
 	setupBrowserTest,
 	worker,
 } from 'admin-ui-test-utils';
@@ -244,7 +244,7 @@ describe('AddAddressBookPanel (browser)', () => {
 		const group = page.getByRole('radiogroup', { name: 'Address books to expose' });
 		await expect.element(group).toBeVisible();
 
-		await expectNoA11yViolations(group.element());
+		expect(await getA11yViolations(group.element())).toEqual([]);
 	});
 
 	it('should show Account is required after clearing the account field', async () => {

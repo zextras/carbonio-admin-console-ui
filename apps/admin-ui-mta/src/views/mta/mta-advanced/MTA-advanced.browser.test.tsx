@@ -6,7 +6,7 @@
 
 import {
   createBrowserSoapAPIInterceptor,
-  expectNoA11yViolations,
+  getA11yViolations,
   getAllConfigRightsResponseMock,
   getGetInfoResponseMock,
   resetMockWorker,
@@ -152,7 +152,7 @@ describe('MTAAdvanced', () => {
     const group = page.getByRole('radiogroup', { name: 'Mail messages size' });
     await expect.element(group).toBeVisible();
 
-    await expectNoA11yViolations(group.element());
+    expect(await getA11yViolations(group.element())).toEqual([]);
   });
 
   it('should show error message for invalid message size input', async () => {

@@ -6,7 +6,7 @@
 
 import {
   createBrowserSoapAPIInterceptor,
-  expectNoA11yViolations,
+  getA11yViolations,
   setupBrowserTest,
   worker,
 } from 'admin-ui-test-utils';
@@ -197,7 +197,7 @@ describe('CreateNewCos wizard', () => {
       const group = page.getByRole('radiogroup', { name: 'Edition' });
       await expect.element(group).toBeVisible();
 
-      await expectNoA11yViolations(group.element());
+      expect(await getA11yViolations(group.element())).toEqual([]);
     });
 
     it('moves the edition selection with the arrow keys', async () => {

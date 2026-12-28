@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { expectNoA11yViolations, setupBrowserTest, worker } from 'admin-ui-test-utils';
+import { getA11yViolations, setupBrowserTest, worker } from 'admin-ui-test-utils';
 import { http, HttpResponse } from 'msw';
 import { type ReactElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -453,7 +453,7 @@ describe('AddressBookDetailPanel (browser)', () => {
     await expect
       .element(folderModes.getByRole('radio', { name: 'All address books' }))
       .toBeChecked();
-    await expectNoA11yViolations(folderModes.element());
+    expect(await getA11yViolations(folderModes.element())).toEqual([]);
     await userEvent.click(folderModes.getByRole('radio', { name: 'A specific address book' }));
     await expect
       .element(folderModes.getByRole('radio', { name: 'A specific address book' }))

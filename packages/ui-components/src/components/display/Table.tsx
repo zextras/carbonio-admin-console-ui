@@ -261,20 +261,19 @@ const Table = ({
           />
         </thead>
         <tbody>
-          {rows &&
-            rows.map((row, index) => (
-              <RowFactory
-                key={row.id}
-                index={row.index ?? index + 1}
-                row={row}
-                onChange={controlledMode ? controlledOnToggle : uncontrolledOnToggle}
-                selected={selected.includes(row.id)}
-                selectionMode={selected.length > 0}
-                multiSelect={multiSelect}
-                showCheckbox={showCheckbox}
-                headers={headers}
-              />
-            ))}
+          {rows.map((row, index) => (
+            <RowFactory
+              key={row.id}
+              index={row.index ?? index + 1}
+              row={row}
+              onChange={controlledMode ? controlledOnToggle : uncontrolledOnToggle}
+              selected={selected.includes(row.id)}
+              selectionMode={selected.length > 0}
+              multiSelect={multiSelect}
+              showCheckbox={showCheckbox}
+              headers={headers}
+            />
+          ))}
         </tbody>
       </table>
     </div>

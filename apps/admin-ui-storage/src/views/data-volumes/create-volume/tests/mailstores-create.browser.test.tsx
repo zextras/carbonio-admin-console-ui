@@ -5,7 +5,7 @@
  */
 
 import { useForm } from '@tanstack/react-form';
-import { advancedSupportedApiForBrowser, expectNoA11yViolations, setupBrowserTest } from 'admin-ui-test-utils';
+import { advancedSupportedApiForBrowser, getA11yViolations, setupBrowserTest } from 'admin-ui-test-utils';
 import React from 'react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
@@ -93,6 +93,6 @@ describe('MailstoresCreate (browser)', () => {
     const group = page.getByRole('radiogroup', { name: 'Volume Type' });
     await expect.element(group).toBeVisible();
 
-    await expectNoA11yViolations(group.element());
+    expect(await getA11yViolations(group.element())).toEqual([]);
   });
 });
