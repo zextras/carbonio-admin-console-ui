@@ -9,11 +9,12 @@ type NamedRow = {
   readonly columns: ReadonlyArray<unknown>;
 };
 
-type RowCheckboxName = { 'aria-label': string } | { 'aria-labelledby': string };
+type RowCheckboxName = { 'aria-label': string; 'aria-labelledby'?: string };
 
 /**
  * Accessible name of a row's selection checkbox: the row `label` when given, otherwise the
- * row's first cell (referenced by `firstCellId`), otherwise `fallback` for a row without cells.
+ * row's first cell (referenced by `firstCellId`). `fallback` names a row without cells, and one
+ * whose first cell is blank: browsers use `aria-label` when `aria-labelledby` gives no text.
  */
 export function rowCheckboxName(
   row: NamedRow,
@@ -23,5 +24,8 @@ export function rowCheckboxName(
   if (row.label) {
     return { 'aria-label': row.label };
   }
-  return row.columns.length > 0 ? { 'aria-labelledby': firstCellId } : { 'aria-label': fallback };
+  return {
+    'aria-label': fallback,
+    ...(row.columns.length > 0 ? { 'aria-labelledby': firstCellId } : {}),
+  };
 }

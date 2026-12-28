@@ -6,6 +6,7 @@
 
 export * from './a11y';
 export * from './color-scheme';
+export * from './exposed-names';
 export * from './lit';
 export * from './query-client-registry';
 export * from './utils';

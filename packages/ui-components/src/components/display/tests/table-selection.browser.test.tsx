@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { expectNoA11yViolations } from 'admin-ui-test-utils';
+import { expectNoA11yViolations, getExposedNames } from 'admin-ui-test-utils';
 import i18next from 'i18next';
 import { type ReactElement } from 'react';
 import { I18nextProvider } from 'react-i18next';
@@ -140,6 +140,27 @@ describe('Table selection checkboxes', () => {
       );
 
       await expect.element(page.getByRole('checkbox', { name: 'Select row' })).toBeInTheDocument();
+    });
+
+    it('falls back to a translated name when the first cell is blank', async () => {
+      await renderWithI18n(
+        <Table
+          rows={[
+            {
+              id: 'r1',
+              columns: [
+                <ds-text as="span" key="label">
+                  {' '}
+                </ds-text>,
+                'Enabled',
+              ],
+            },
+          ]}
+          onSelectionChange={vi.fn()}
+        />,
+      );
+
+      await expect.poll(() => getExposedNames('checkbox')).toContain('Select row');
     });
   });
 

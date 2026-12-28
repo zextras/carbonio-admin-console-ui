@@ -7,6 +7,7 @@
 import { domainByIdKey } from '@zextras/ui-shared';
 import {
   createBrowserAPIInterceptor,
+  getExposedNames,
   getQueryClient,
   setupBrowserTest,
 } from 'admin-ui-test-utils';
@@ -90,6 +91,12 @@ describe('OtpList (browser)', () => {
     await expect.element(page.getByText('Disabled', { exact: true }).first()).toBeVisible();
     await expect.element(page.getByText('Enabled', { exact: true }).first()).toBeVisible();
     await expect.element(page.getByText('3').first()).toBeVisible();
+  });
+
+  it('names the checkbox of an OTP without a label', async () => {
+    setupOtpListTest(wrapOtpList([{ ...OTP_ENTRIES[1], label: '' }]));
+
+    await expect.poll(() => getExposedNames('checkbox')).toContain('Select row');
   });
 
   it('shows the empty state when no OTP exists', async () => {

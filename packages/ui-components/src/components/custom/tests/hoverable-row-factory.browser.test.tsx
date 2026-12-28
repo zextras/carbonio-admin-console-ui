@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { expectNoA11yViolations } from 'admin-ui-test-utils';
+import { expectNoA11yViolations, getExposedNames } from 'admin-ui-test-utils';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
@@ -143,6 +143,12 @@ describe('HoverableRowFactory', () => {
       await renderRow({ id: 'r1', columns: [] });
 
       await expect.element(page.getByRole('checkbox', { name: 'Select row' })).toBeInTheDocument();
+    });
+
+    it('falls back to a translated name when the first cell is blank', async () => {
+      await renderRow({ id: 'r1', columns: [' ', 'Active'] });
+
+      await expect.poll(() => getExposedNames('checkbox')).toContain('Select row');
     });
   });
 
