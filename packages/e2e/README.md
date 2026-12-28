@@ -44,6 +44,7 @@ Many workers also need two mailbox limits lifted, which carbonio-k3d does; a k3d
 
 - The DoS filter allows 100 requests a second from one address, and every request comes from the proxy pod: the tests get HTTP 429. carbonio-k3d exempts the pod network (`zimbraHttpThrottleSafeIPs`).
 - The mailbox allows 10 concurrent requests per account and suspends the rest for a second. All workers use the `zextras` admin, and a suspended console request then fails the mailbox's CSRF check with "no valid authtoken present", so the console jumps to the login page and the test fails. carbonio-k3d turns the limit off (`servlet_max_concurrent_http_requests_per_account` = 0 in the mailbox localconfig).
+- While the global config is being saved, the mailbox can lose the admin port it inherits from it and refuse a valid admin request, also with "no valid authtoken present". Any test that saves the global config can fail another one this way. carbonio-k3d sets `zimbraAdminPort` and `zimbraMailPort` on the server entry, which avoids it.
 
 ### One run
 
