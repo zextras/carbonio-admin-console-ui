@@ -335,6 +335,19 @@ export type SimplifiedRightsChecks = {
 	readRightCheck: boolean;
 };
 
+/** The one read right and the one send right chosen in the simplified view. */
+export type ReadRight = 'none' | 'readWrite' | 'readOnly';
+export type SendRight = 'none' | 'sendAs' | 'sendOnBehalf';
+
+export function toSimplifiedRightsChecks(read: ReadRight, send: SendRight): SimplifiedRightsChecks {
+	return {
+		readRightCheck: read === 'readOnly',
+		readWriteRightCheck: read === 'readWrite',
+		sendRightCheck: send === 'sendAs',
+		sendBehalfRightCheck: send === 'sendOnBehalf',
+	};
+}
+
 /**
  * Grant batch for the simplified view: the send right (revoking the other send
  * right when the account has it, since a delegate has one of the two) and the
