@@ -5,7 +5,7 @@
  */
 
 import { useForm } from '@tanstack/react-form';
-import { advancedSupportedApiForBrowser, setupBrowserTest } from 'admin-ui-test-utils';
+import { advancedSupportedApiForBrowser, expectNoA11yViolations, setupBrowserTest } from 'admin-ui-test-utils';
 import React from 'react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
@@ -84,5 +84,15 @@ describe('MailstoresCreate (browser)', () => {
 
     await expect.element(types.getByRole('radio', { name: 'Secondary Volume' })).toBeChecked();
     await expect.element(types.getByRole('radio', { name: 'Primary Volume' })).not.toBeChecked();
+  });
+
+  it('has no axe violations in the volume types', async () => {
+    await advancedSupportedApiForBrowser.withAdvancedSupported();
+    await setupBrowserTest(renderMailstoresCreate());
+
+    const group = page.getByRole('radiogroup', { name: 'Volume Type' });
+    await expect.element(group).toBeVisible();
+
+    await expectNoA11yViolations(group.element());
   });
 });

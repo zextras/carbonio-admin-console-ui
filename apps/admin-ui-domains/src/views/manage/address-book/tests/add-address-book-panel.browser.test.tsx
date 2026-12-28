@@ -17,6 +17,7 @@ vi.mock('@zextras/ui-shared', async (importOriginal) => {
 
 import { searchDirectory } from '@zextras/ui-shared';
 import {
+	expectNoA11yViolations,
 	setupBrowserTest,
 	worker,
 } from 'admin-ui-test-utils';
@@ -232,6 +233,18 @@ describe('AddAddressBookPanel (browser)', () => {
 			.toHaveAccessibleDescription(
 				'The selected address books become searchable through the LDAP Address Book service.',
 			);
+	});
+
+	it('has no axe violations in the address book options', async () => {
+		setupAddressBookZextrasInterceptor();
+		await renderPanel(
+			<AddAddressBookPanel domainName={DOMAIN_NAME} existingEntries={[]} onClose={vi.fn()} />,
+		);
+
+		const group = page.getByRole('radiogroup', { name: 'Address books to expose' });
+		await expect.element(group).toBeVisible();
+
+		await expectNoA11yViolations(group.element());
 	});
 
 	it('should show Account is required after clearing the account field', async () => {

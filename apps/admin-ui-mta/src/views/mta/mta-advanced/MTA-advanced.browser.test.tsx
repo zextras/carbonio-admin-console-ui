@@ -6,6 +6,7 @@
 
 import {
   createBrowserSoapAPIInterceptor,
+  expectNoA11yViolations,
   getAllConfigRightsResponseMock,
   getGetInfoResponseMock,
   resetMockWorker,
@@ -143,6 +144,15 @@ describe('MTAAdvanced', () => {
     await expect
       .element(page.getByRole('textbox', { name: /^Max size for mail messages \(MB\)/ }))
       .not.toBeInTheDocument();
+  });
+
+  it('has no axe violations in the message size options', async () => {
+    await setupBrowserTest(<MTAAdvanced />, { grantRights: 'config' });
+
+    const group = page.getByRole('radiogroup', { name: 'Mail messages size' });
+    await expect.element(group).toBeVisible();
+
+    await expectNoA11yViolations(group.element());
   });
 
   it('should show error message for invalid message size input', async () => {

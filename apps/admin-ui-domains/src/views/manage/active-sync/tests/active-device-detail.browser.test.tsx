@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { getQueryClient, setupBrowserTest, worker } from 'admin-ui-test-utils';
+import { expectNoA11yViolations, getQueryClient, setupBrowserTest, worker } from 'admin-ui-test-utils';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
@@ -211,6 +211,18 @@ describe('ActiveDeviceDetail (browser)', () => {
     await expect.element(aware).toBeChecked();
     await page.getByText(/I am aware of what I’m doing/).click();
     await expect.element(aware).not.toBeChecked();
+  });
+
+  it('has no axe violations in the wipe confirmation modal', async () => {
+    setupZextrasInterceptor();
+    await renderDetail();
+    await expect.element(page.getByText('DEV-001')).toBeVisible();
+    await userEvent.click(page.getByRole('button', { name: 'Wipe Device' }));
+    await expect
+      .element(page.getByRole('checkbox', { name: /^I am aware of what I’m doing/ }))
+      .toBeVisible();
+
+    await expectNoA11yViolations(page.getByRole('dialog').element());
   });
 
   it('opens the reset confirmation modal', async () => {

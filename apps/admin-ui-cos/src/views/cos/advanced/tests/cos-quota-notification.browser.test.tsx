@@ -6,6 +6,7 @@
 import {
   createBrowserAPIInterceptor,
   createBrowserSoapAPIInterceptor,
+  expectNoA11yViolations,
   getQueryClient,
   grantUserCosRights,
   setupBrowserTest,
@@ -171,6 +172,20 @@ describe('CosQuotaNotification', () => {
       await expect
         .element(group.getByRole('radio', { name: 'Use a custom message for this COS' }))
         .not.toBeChecked();
+    });
+
+    it('has no axe violations in the notification options', async () => {
+      await setupNotificationTest();
+      await waitForSection();
+
+      const group = page.getByRole('radiogroup', { name: 'Quota Notification Email' });
+      await expect.element(group).toBeVisible();
+
+      // The Show/Hide link of the card is below the contrast minimum, whatever the radios do.
+      await expectNoA11yViolations({
+        include: group.element(),
+        exclude: group.getByRole('button', { name: 'Hide' }).element(),
+      });
     });
 
     it('shows the custom message of a customized COS', async () => {

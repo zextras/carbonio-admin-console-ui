@@ -7,6 +7,7 @@
 import { domainByIdKey } from '@zextras/ui-shared';
 import {
   createBrowserSoapAPIInterceptor,
+  expectNoA11yViolations,
   getQueryClient,
   setupBrowserTest as _setupBrowserTest,
   worker,
@@ -543,6 +544,21 @@ describe('EditDistributionList (browser)', () => {
             .getByRole('radio', { name: 'Send As' }),
         )
         .toBeInTheDocument();
+    });
+
+    it('has no axe violations in the permission levels, on the tab and in the edit modal', async () => {
+      await setupEditView();
+      await waitForLoad();
+      await page.getByText('SEND AS', { exact: true }).click();
+      const tabLevels = page.getByRole('radiogroup', { name: 'Permission level' });
+      await expect.element(tabLevels).toBeVisible();
+      await expectNoA11yViolations(tabLevels.element());
+
+      await expect.element(page.getByText('sender@example.com')).toBeInTheDocument();
+      await page.getByRole('button', { name: 'Edit', exact: true }).click();
+      const modalLevels = page.getByRole('radiogroup', { name: 'Edit permission level' });
+      await expect.element(modalLevels).toBeVisible();
+      await expectNoA11yViolations(modalLevels.element());
     });
 
     it('edits the permission level of an authorized sender', async () => {

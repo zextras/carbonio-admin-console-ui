@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { getQueryClient, setupBrowserTest } from 'admin-ui-test-utils';
+import { expectNoA11yViolations, getQueryClient, setupBrowserTest } from 'admin-ui-test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
@@ -94,6 +94,15 @@ describe('EditAccountDelegatesSection (browser)', () => {
     await expect
       .element(page.getByRole('button', { name: /add the account \/ group with selected rights/i }))
       .toBeDisabled();
+  });
+
+  it('has no axe violations in the rights to add', async () => {
+    setupTest();
+
+    const group = page.getByRole('group', { name: 'Rights to add' });
+    await expect.element(group).toBeVisible();
+
+    await expectNoA11yViolations(group.element());
   });
 
   it('choosing Read Only then Read / Write keeps one read right', async () => {

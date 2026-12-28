@@ -3,6 +3,7 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import { expectNoA11yViolations } from 'admin-ui-test-utils';
 import i18next from 'i18next';
 import { type ReactElement } from 'react';
 import { I18nextProvider } from 'react-i18next';
@@ -84,6 +85,22 @@ describe('Table selection checkboxes', () => {
     await selectAll.click();
     await expect.element(selectAll).not.toBeChecked();
     await expect.element(selectAll).not.toBePartiallyChecked();
+  });
+
+  it('has no axe violations with clickable, selected and unselected rows', async () => {
+    await renderWithI18n(
+      <Table
+        rows={rows.map((row) => ({ ...row, clickable: true }))}
+        headers={headers}
+        selectedRows={['r1']}
+        onSelectionChange={vi.fn()}
+      />,
+    );
+    await expect
+      .element(page.getByRole('checkbox', { name: 'Select all rows' }))
+      .toBePartiallyChecked();
+
+    await expectNoA11yViolations(page.getByRole('table').element());
   });
 
   describe('row checkbox name', () => {

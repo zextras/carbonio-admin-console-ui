@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { setupBrowserTest } from 'admin-ui-test-utils';
+import { expectNoA11yViolations, setupBrowserTest } from 'admin-ui-test-utils';
 import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
@@ -153,5 +153,22 @@ describe('VerifyChangesModal (browser)', () => {
 		await userEvent.keyboard(' ');
 		await expect.element(confirm).not.toBeChecked();
 		await expect.element(applyButton).toHaveAttribute('disabled');
+	});
+
+	it('has no axe violations', async () => {
+		const { container } = await setupBrowserTest(
+			<VerifyChangesModal
+				open
+				changedFields={createChangedFields()}
+				closeHandler={vi.fn()}
+				applyHandler={vi.fn()}
+			/>,
+		);
+		await expect
+			.element(page.getByRole('checkbox', { name: 'I am sure I want to apply these changes' }))
+			.toBeVisible();
+
+		// `ds-icon` sets role="img" even on icons without a name.
+		await expectNoA11yViolations({ include: container, exclude: 'ds-icon' });
 	});
 });

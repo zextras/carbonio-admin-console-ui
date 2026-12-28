@@ -6,7 +6,7 @@
 
 import { useForm } from '@tanstack/react-form';
 import { useSelector } from '@tanstack/react-store';
-import { setupBrowserTest } from 'admin-ui-test-utils';
+import { expectNoA11yViolations, setupBrowserTest } from 'admin-ui-test-utils';
 import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
@@ -156,6 +156,15 @@ describe('AdvancedMailstoresConfig (browser)', () => {
 
     await expect.element(types.getByRole('radio', { name: 'Secondary Volume' })).toBeChecked();
     expect(onSelection).toHaveBeenLastCalledWith({ volumeMain: 2 }, true);
+  });
+
+  it('has no axe violations in the volume types', async () => {
+    await renderHarness({ initialAdvanced: { volumeMain: 1 } }).render();
+
+    const group = page.getByRole('radiogroup', { name: 'Volume Type' });
+    await expect.element(group).toBeVisible();
+
+    await expectNoA11yViolations(group.element());
   });
 
   it('should toggle Secondary radio on and call onSelection with SECONDARY_TYPE_VALUE', async () => {

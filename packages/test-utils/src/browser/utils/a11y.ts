@@ -16,10 +16,11 @@ function describeViolation(violation: axe.Result): string {
 
 /**
  * Runs axe on `context` against WCAG 2.2 A/AA and fails listing each violated rule and its nodes.
+ * Pass `{ include, exclude }` to leave out an element with a known, documented violation.
  * `options` is merged into the run options, e.g. to turn a rule off for a documented reason.
  */
 export async function expectNoA11yViolations(
-  context: Element,
+  context: axe.ElementContext,
   options: axe.RunOptions = {},
 ): Promise<void> {
   const { violations } = await axe.run(context, {

@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { getQueryClient, setupBrowserTest } from 'admin-ui-test-utils';
+import { expectNoA11yViolations, getQueryClient, setupBrowserTest } from 'admin-ui-test-utils';
 import { type ReactElement } from 'react';
 import { describe, expect, it } from 'vitest';
 import { type Locator, page, userEvent } from 'vitest/browser';
@@ -94,6 +94,17 @@ describe('DelegateSetRightsSection (browser)', () => {
 		const group = page.getByRole('radiogroup', { name: 'Sending Options' });
 		await expect.element(group.getByRole('radio', SEND_AS_RADIO)).toBeVisible();
 		await expect.element(group.getByRole('radio', SEND_ON_BEHALF_RADIO)).toBeVisible();
+	});
+
+	it('has no axe violations in the sending options', async () => {
+		setupSection(<DelegateSetRightsSection />);
+
+		await selectRights('Send Mails only (no rights to read folders)');
+
+		const group = page.getByRole('radiogroup', { name: 'Sending Options' });
+		await expect.element(group).toBeVisible();
+
+		await expectNoA11yViolations(group.element());
 	});
 
 	it('stores the sending option the user picks, by mouse or keyboard', async () => {

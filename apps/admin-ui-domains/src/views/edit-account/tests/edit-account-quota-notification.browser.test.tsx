@@ -6,6 +6,7 @@
 import {
   createBrowserAPIInterceptor,
   createBrowserSoapAPIInterceptor,
+  expectNoA11yViolations,
   getQueryClient,
   setupBrowserTest,
 } from 'admin-ui-test-utils';
@@ -213,6 +214,20 @@ describe('AccountQuotaNotification (browser)', () => {
       await expect
         .element(page.getByRole('button', { name: 'Frequency' }))
         .toHaveTextContent('Every 30 days');
+    });
+
+    it('has no axe violations in the notification options', async () => {
+      await setupNotificationTest();
+      await waitForSection();
+
+      const group = page.getByRole('radiogroup', { name: 'Quota Notification Email' });
+      await expect.element(group).toBeVisible();
+
+      // The Show/Hide link of the card is below the contrast minimum, whatever the radios do.
+      await expectNoA11yViolations({
+        include: group.element(),
+        exclude: group.getByRole('button', { name: 'Hide' }).element(),
+      });
     });
 
     it('keeps the section enabled when the unlimited quota is on', async () => {

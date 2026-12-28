@@ -3,6 +3,7 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import { expectNoA11yViolations } from 'admin-ui-test-utils';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
@@ -96,6 +97,27 @@ describe('ClickableRowFactory', () => {
     const wrapper = checkbox.closest('td')?.firstElementChild as HTMLElement;
     expect(wrapper.contains(checkbox)).toBe(true);
     expect(wrapper.getBoundingClientRect().width).toBeLessThanOrEqual(1);
+  });
+
+  it('has no axe violations with the row checkbox on', async () => {
+    await render(
+      <table>
+        <tbody>
+          <ClickableRowFactory
+            index={1}
+            row={{ id: 'r1', columns: ['jane@example.com', 'Active'], clickable: true }}
+            selected
+            selectionMode
+            multiSelect
+            showCheckbox
+            onChange={vi.fn()}
+          />
+        </tbody>
+      </table>,
+    );
+    await expect.element(page.getByRole('checkbox', { name: 'jane@example.com' })).toBeChecked();
+
+    await expectNoA11yViolations(page.getByRole('table').element());
   });
 
   describe('row checkbox name', () => {
