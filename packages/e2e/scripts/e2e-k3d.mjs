@@ -1,8 +1,7 @@
 // Runs the e2e suite against the local k3d (the carbonio-k3d repository), in one of two modes:
 //
 //   pnpm e2e:k3d [playwright args]   The deployed build. If k3d does not serve this checkout's
-//                                    console yet, deploys it first: `make upgrade` with
-//                                    ADMIN_CONSOLE_UI_DIR, then a restart of the mailbox.
+//                                    console yet, deploys it first with `pnpm deploy:k3d`.
 //                                    --deploy deploys even when k3d is up to date.
 //   pnpm e2e:dev [playwright args]   The Vite dev server (http://localhost:3001, or ADMIN_UI_URL)
 //                                    serves the console from the working copy; k3d serves the rest.
@@ -140,32 +139,26 @@ function writeDeployRecord(fingerprint, image) {
   kubectl(['apply', '-f', '-'], { input: JSON.stringify(manifest) });
 }
 
+// The deploy leaves Carbonio provisioning in the background, which changes the server settings the
+// tests read and write.
+function waitForProvisioning() {
+  const job = kubectl([
+    'get',
+    'job',
+    'carbonio-provision',
+    '--ignore-not-found',
+    '-o',
+    'name',
+  ]).trim();
+  if (!job) return;
+  log('waiting until Carbonio is provisioned');
+  run(KUBECTL, [...KUBE_ARGS, 'wait', '--for=condition=complete', job, '--timeout=10m']);
+}
+
 function deploy(fingerprint) {
-  log(`deploying ${REPO} to k3d (make upgrade in ${K3D_DIR})`);
-  run('make', ['upgrade'], { cwd: K3D_DIR, env: { ...process.env, ADMIN_CONSOLE_UI_DIR: REPO } });
-
-  log('restarting the mailbox');
-  run(KUBECTL, [...KUBE_ARGS, 'rollout', 'restart', 'statefulset/carbonio-mailbox']);
-  run(KUBECTL, [
-    ...KUBE_ARGS,
-    'rollout',
-    'status',
-    'statefulset/carbonio-mailbox',
-    '--timeout=20m',
-  ]);
-
-  const localUi = join(K3D_DIR, '.generated', 'local-ui.json');
-  const built = JSON.parse(readFileSync(localUi, 'utf8')).images?.['carbonio-admin-console-ui'];
-  const served = servedImage();
-  if (!built || built !== served) {
-    fail(
-      `after the upgrade k3d serves ${served ?? 'no console image'}, not the build ${
-        built ?? '(none in ' + localUi + ')'
-      }.`,
-    );
-  }
-  writeDeployRecord(fingerprint, served);
-  log(`k3d serves ${served}`);
+  run('pnpm', ['deploy:k3d'], { cwd: REPO });
+  waitForProvisioning();
+  writeDeployRecord(fingerprint, servedImage());
 }
 
 function ensureDeployed(force) {
