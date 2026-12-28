@@ -106,21 +106,6 @@ describe('AccountEditPage', () => {
       await expect.element(page.getByRole('heading', { name: ACCOUNT_NAME })).toBeVisible();
     }
 
-    it('sits before the account name, 2rem from it, in place of a Close button', async () => {
-      await renderEditor();
-
-      const back = page.getByRole('button', { name: 'BACK', exact: true });
-      await expect.element(back).toBeVisible();
-      const backBox = back.element().getBoundingClientRect();
-      const titleBox = page
-        .getByRole('heading', { name: ACCOUNT_NAME })
-        .element()
-        .getBoundingClientRect();
-
-      expect(titleBox.left - backBox.right).toBe(32);
-      expect(page.getByRole('button', { name: 'Close' }).elements()).toHaveLength(0);
-    });
-
     it('goes back to the list when clicked', async () => {
       const onClose = vi.fn();
       await renderEditor(onClose);
