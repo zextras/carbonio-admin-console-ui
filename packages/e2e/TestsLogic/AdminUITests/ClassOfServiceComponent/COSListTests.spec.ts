@@ -14,11 +14,8 @@ const test = base.extend({
 });
 
 test.describe('Admin. Class of Service tests.', () => {
-  // Each test deletes the COSes it creates. afterAll deletes the test COSes an interrupted run left, so it
-  // must run once, after all the tests, and never while COSComponent creates its own (both files hold the
-  // custom-cos lock). Only test COSes are deleted: the other ones belong to the server.
-  test.describe.configure({mode: 'default', lock: 'custom-cos'});
-
+  // Each test deletes the COSes it creates. The ones an interrupted run left are deleted by the setup project
+  // (setupEnvironment.ts), not by a hook here: it would delete the COSes of the tests running in parallel.
   let createdCos: Array<string>;
 
   test.beforeEach(() => {
@@ -30,10 +27,6 @@ test.describe('Admin. Class of Service tests.', () => {
     for (const name of createdCos) {
       await api.deleteCos(name);
     }
-  });
-
-  test.afterAll(async ({adminPage, server}) => {
-    await cosApi(adminPage, server.domain).deleteLeftoverTestCos();
   });
 
   test('ATC05-01-01. Verify COS List is visible after clicking on COS List tab @shallow', async ({adminPage}) => {

@@ -110,7 +110,7 @@ const config: PlaywrightTestConfig<TestOptions> = {
 
   /* Configure projects for major browsers */
   projects: [
-    /* Prepares the server and removes the test domains left by earlier runs, once before
+    /* Prepares the server and removes the test domains and COSes left by earlier runs, once before
        the browser projects. */
     {
       name: 'setup',

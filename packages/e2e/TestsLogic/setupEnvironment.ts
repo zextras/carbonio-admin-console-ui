@@ -449,7 +449,7 @@ async function searchDirectory(
   ctx: APIRequestContext,
   auth: AuthSession,
   search: Record<string, unknown>,
-  resultKey: 'domain' | 'account' | 'dl',
+  resultKey: 'domain' | 'account' | 'dl' | 'cos',
 ): Promise<Array<DirectoryEntry>> {
   const data = await soapPostOrThrow(
     ctx,
@@ -521,10 +521,32 @@ async function deleteLeftoverTestDomains(ctx: APIRequestContext, auth: AuthSessi
   console.log(`setup: deleted ${leftovers.length} leftover test domains`);
 }
 
+// The COSes the tests create: every name has "Autotest" (cosApi.createCos callers) or "autotest-cos-" (the create
+// wizard). Any other COS belongs to the server, e.g. the ones a seeder creates, and is never deleted.
+const TEST_COS = /autotest/i;
+
+// Deletes the test COSes that earlier runs left (a run stopped before its afterEach hooks). Here and not in a hook
+// of the COS specs: their tests run in parallel, and a hook would delete the COSes other workers are using.
+async function deleteLeftoverTestCos(ctx: APIRequestContext, auth: AuthSession) {
+  const coses = await searchDirectory(ctx, auth, {types: 'coses', query: '(cn=*autotest*)'}, 'cos');
+  const leftovers = coses.filter(({name}) => TEST_COS.test(name));
+  await Promise.all(
+    leftovers.map(({id}) =>
+      soapPostOrThrow(
+        ctx,
+        'DeleteCosRequest',
+        {DeleteCosRequest: {_jsns: 'urn:zimbraAdmin', id: {_content: id}}},
+        auth,
+      ),
+    ),
+  );
+  console.log(`setup: deleted ${leftovers.length} leftover test COSes`);
+}
+
 // Ensures the test domain, localhost virtual host, notification recipient, quarantine account,
 // backup service and all test accounts exist on the target server via admin SOAP, then deletes the
-// test domains earlier runs left. On an already-provisioned server this performs one auth call,
-// five parallel read queries and the two reads that look for leftover domains.
+// test domains and COSes earlier runs left. On an already-provisioned server this performs one auth call,
+// five parallel read queries and the three reads that look for leftover domains and COSes.
 export async function ensureTestEnvironment(server: Server, admin: Account) {
   const isLocalhost = new URL(server.baseUrl).hostname === 'localhost';
   const ctx = await request.newContext({baseURL: server.adminUrl, ignoreHTTPSErrors: true});
@@ -651,6 +673,7 @@ export async function ensureTestEnvironment(server: Server, admin: Account) {
     });
 
     await deleteLeftoverTestDomains(ctx, auth, server.domain);
+    await deleteLeftoverTestCos(ctx, auth);
   } finally {
     await ctx.dispose();
   }

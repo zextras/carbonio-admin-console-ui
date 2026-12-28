@@ -5,8 +5,6 @@ const COS_TOGGLES = {
   SaveToSent: 'zimbraPrefSaveToSent',
 } as const;
 
-const TEST_COS = /autotest/i;
-
 export function cosApi(page: Page, domain: string) {
   const admin = adminAccount(domain);
 
@@ -49,49 +47,6 @@ export function cosApi(page: Page, domain: string) {
     return cosId;
   }
 
-  // The COSes the tests create: every name has "Autotest" (createCos callers) or "autotest-cos-" (the create
-  // wizard). Any other COS belongs to the server, e.g. the ones a seeder creates, and is never listed here.
-  async function getTestCosIds(): Promise<Array<string>> {
-    const response = await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.SearchDirectoryRequest}`, {
-      data: {
-        Body: {
-          SearchDirectoryRequest: {
-            _jsns: 'urn:zimbraAdmin',
-            limit: 500,
-            offset: 0,
-            sortBy: 'cn',
-            sortAscending: '1',
-            applyCos: 'false',
-            applyConfig: 'false',
-            attrs: 'cn,description',
-            types: 'coses',
-            query: {_content: ''},
-          },
-        },
-        Header: {
-          context: {
-            _jsns: 'urn:zimbra',
-            session: {type: 'admin', id: '33897', _content: '33897'},
-            account: {by: 'name', _content: admin},
-            authToken: [{}],
-            userAgent: {
-              name: 'CarbonioWebClient - Firefox 143.0 (Windows)',
-              version: '25.9.0_ZEXTRAS_202509 carbonio 20250902-1300 FOSS',
-            },
-          },
-        },
-      },
-    });
-
-    const body = await getResponseBody(response);
-    if (body.Body.SearchDirectoryResponse.cos) {
-      return body.Body.SearchDirectoryResponse.cos
-        .filter((cosItem: {name: string}) => TEST_COS.test(cosItem.name))
-        .map((cosItem: {id: string}) => cosItem.id);
-    }
-    return [];
-  }
-
   async function deleteCosById(id: string) {
     await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.DeleteCosRequest}`, {
       data: {
@@ -115,12 +70,6 @@ export function cosApi(page: Page, domain: string) {
         },
       },
     });
-  }
-
-  // Deletes the test COSes an interrupted run left (one stopped before its afterEach hooks).
-  async function deleteLeftoverTestCos() {
-    const cosIds = await getTestCosIds();
-    await Promise.all(cosIds.map((id) => deleteCosById(id)));
   }
 
   // Deletes a COS a test created. Does nothing if it does not exist: the test failed before creating it,
@@ -241,7 +190,6 @@ export function cosApi(page: Page, domain: string) {
     clearMailHostPool,
     createCos,
     deleteCos,
-    deleteLeftoverTestCos,
     enableCosToggle,
     getCosAttributes,
     saveToSentToggle: COS_TOGGLES.SaveToSent,
