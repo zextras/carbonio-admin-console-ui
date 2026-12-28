@@ -495,6 +495,13 @@ async function deleteTestDomain(ctx: APIRequestContext, auth: AuthSession, domai
   );
 }
 
+// Silent when there is nothing to report: leftovers mean that an earlier run was interrupted.
+function reportLeftovers(count: number, kind: 'domains' | 'COSes') {
+  if (count > 0) {
+    console.warn(`setup: deleted ${count} leftover test ${kind}`);
+  }
+}
+
 // Deletes the test domains that earlier runs left: a run stopped before its afterEach hooks (Ctrl-C, a crashed
 // worker, a CI timeout) keeps the domain it created. The tests that create a domain delete it themselves.
 async function deleteLeftoverTestDomains(ctx: APIRequestContext, auth: AuthSession, testDomain: string) {
@@ -518,7 +525,7 @@ async function deleteLeftoverTestDomains(ctx: APIRequestContext, auth: AuthSessi
   for (const domain of leftovers) {
     await deleteTestDomain(ctx, auth, domain);
   }
-  console.log(`setup: deleted ${leftovers.length} leftover test domains`);
+  reportLeftovers(leftovers.length, 'domains');
 }
 
 // The COSes the tests create: every name has "Autotest" (cosApi.createCos callers) or "autotest-cos-" (the create
@@ -540,7 +547,7 @@ async function deleteLeftoverTestCos(ctx: APIRequestContext, auth: AuthSession) 
       ),
     ),
   );
-  console.log(`setup: deleted ${leftovers.length} leftover test COSes`);
+  reportLeftovers(leftovers.length, 'COSes');
 }
 
 // Ensures the test domain, localhost virtual host, notification recipient, quarantine account,
