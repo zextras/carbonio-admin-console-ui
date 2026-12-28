@@ -18,6 +18,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Checkbox, type CheckboxProps } from '../inputs/Checkbox';
 import styles from './clickable-row-factory.module.css';
+import { type ColumnHeaders, columnKey } from './column-key';
 import { rowCheckboxName } from './row-checkbox-name';
 import { clickableRowProps } from './row-keyboard';
 
@@ -40,6 +41,8 @@ export interface ClickableRowFactoryProps {
   selectionMode: boolean;
   multiSelect: boolean;
   showCheckbox: boolean;
+  /** Headers of the table: their ids identify the cells of the row */
+  headers?: ColumnHeaders;
   showCheckboxOnHover?: boolean;
   hoverDelay?: number;
   renderIndex?: (index: number) => ReactNode;
@@ -89,6 +92,7 @@ export const ClickableRowFactory = ({
   selectionMode,
   multiSelect,
   showCheckbox,
+  headers,
   showCheckboxOnHover = true,
   hoverDelay = 0,
   renderIndex,
@@ -141,7 +145,7 @@ export const ClickableRowFactory = ({
   const rowData = row.columns.map((column, i) => (
     <td
       className={getTableCellClassName(styles.tableRowCell, cellClassName, i)}
-      key={`${row.id}-col-${i}`}
+      key={columnKey(headers, i)}
       id={i === 0 ? firstCellId : undefined}
     >
       {typeof column === 'string' ? <ds-text as="span">{column}</ds-text> : column}
@@ -163,7 +167,7 @@ export const ClickableRowFactory = ({
   return (
     <tr
       onClick={onClick}
-      {...clickableRowProps(Boolean(clickableRow), selected, onClick)}
+      {...(clickableRow ? clickableRowProps(selected, onClick) : {})}
       onMouseEnter={revealOnHover ? displayCheckbox : undefined}
       onMouseLeave={revealOnHover ? hideCheckbox : undefined}
       onFocus={revealOnHover ? () => setShowCkb(true) : undefined}

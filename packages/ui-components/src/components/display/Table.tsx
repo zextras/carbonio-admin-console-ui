@@ -272,6 +272,7 @@ const Table = ({
                 selectionMode={selected.length > 0}
                 multiSelect={multiSelect}
                 showCheckbox={showCheckbox}
+                headers={headers}
               />
             ))}
         </tbody>

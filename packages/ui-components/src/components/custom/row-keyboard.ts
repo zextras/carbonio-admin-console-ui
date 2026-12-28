@@ -27,18 +27,15 @@ export function activateOnEnterOrSpace(
 
 /**
  * Makes a clickable row reachable with Tab and operable from the keyboard, and marks it as the
- * current one when selected. Rows that aren't clickable get nothing.
+ * current one when selected. Only for clickable rows: the others must not take focus.
  */
 export function clickableRowProps(
-  clickable: boolean,
   selected: boolean,
   onClick: React.ReactEventHandler,
 ): RowKeyboardProps {
-  return clickable
-    ? {
-        tabIndex: 0,
-        onKeyDown: activateOnEnterOrSpace(onClick),
-        'aria-current': selected ? 'true' : undefined,
-      }
-    : {};
+  return {
+    tabIndex: 0,
+    onKeyDown: activateOnEnterOrSpace(onClick),
+    'aria-current': selected ? 'true' : undefined,
+  };
 }

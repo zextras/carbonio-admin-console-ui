@@ -8,6 +8,7 @@ import clsx from 'clsx';
 import { useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { type ColumnHeaders, columnKey } from '../custom/column-key';
 import { rowCheckboxName } from '../custom/row-checkbox-name';
 import { clickableRowProps } from '../custom/row-keyboard';
 import { Checkbox } from '../inputs/Checkbox';
@@ -22,6 +23,8 @@ export type TRowProps = {
   selectionMode: boolean;
   multiSelect: boolean;
   showCheckbox: boolean;
+  /** Headers of the table: their ids identify the cells of the row */
+  headers?: ColumnHeaders;
 };
 
 export const DefaultRowFactory = ({
@@ -32,6 +35,7 @@ export const DefaultRowFactory = ({
   selectionMode,
   multiSelect,
   showCheckbox,
+  headers,
 }: TRowProps): React.JSX.Element => {
   const [t] = useTranslation();
   const ckbRef = useRef<HTMLInputElement>(null);
@@ -62,7 +66,7 @@ export const DefaultRowFactory = ({
   const firstCellId = useId();
 
   const rowData = row.columns.map((column, i) => (
-    <td key={i} id={i === 0 ? firstCellId : undefined}>
+    <td key={columnKey(headers, i)} id={i === 0 ? firstCellId : undefined}>
       {typeof column === 'string' ? <ds-text as="span">{column}</ds-text> : column}
     </td>
   ));
@@ -76,7 +80,7 @@ export const DefaultRowFactory = ({
     <tr
       ref={trRef}
       onClick={onClick}
-      {...clickableRowProps(isClickable, selected, onClick)}
+      {...(isClickable ? clickableRowProps(selected, onClick) : {})}
       className={clsx(
         styles.bodyRow,
         selected && styles.selected,
