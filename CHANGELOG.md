@@ -1,3 +1,9 @@
+## [0.46.1](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.46.0...v0.46.1) (2026-12-29)
+
+### Other changes
+
+* **admin-ui-domains/grace-period:** use date-fns addMonths for default date ([#1486](https://github.com/zextras/carbonio-admin-console-ui/issues/1486)) ([400c11e](https://github.com/zextras/carbonio-admin-console-ui/commit/400c11e3320185260085d667b1d9f4904412ae20))
+
 ## [0.46.0](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.45.0...v0.46.0) (2026-12-29)
 
 ### Features
