@@ -20,11 +20,12 @@ import { Trans, useTranslation } from 'react-i18next';
 import { domainQueryKeys } from '../../../services/domain-query-keys';
 import { useModifyAccountAttributes } from '../../../services/use-modify-account-attributes';
 import { useAccountForm, useSetAccountValues } from '../account-form-context';
+import { useAccountFieldError } from '../use-account-field-error';
 import { somethingWrongSnackbarConfig } from './utils';
 
 type PasswordFieldRowProps = {
   readonly label: string;
-  readonly inputName: string;
+  readonly inputName: 'password' | 'repeatPassword';
   readonly value: string | undefined;
   readonly onChange: (e: ChangeEvent<HTMLInputElement>) => void;
   readonly disabled: boolean;
@@ -39,6 +40,7 @@ function PasswordFieldRow({
   disabled,
   tooltipLabel,
 }: PasswordFieldRowProps) {
+  const error = useAccountFieldError(inputName);
   const input = (
     <PasswordInput
       required
@@ -48,6 +50,7 @@ function PasswordFieldRow({
       autoComplete="new-password"
       value={value ?? ''}
       disabled={disabled}
+      {...error}
     />
   );
   if (!tooltipLabel) {

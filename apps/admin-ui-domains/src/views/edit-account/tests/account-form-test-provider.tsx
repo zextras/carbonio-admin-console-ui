@@ -8,6 +8,7 @@ import { useQuotaNotificationState } from '@zextras/ui-shared';
 import { type ReactElement, useRef, useState } from 'react';
 
 import { AccountFormContext, type AccountFormContextValue } from '../account-form-context';
+import { buildAccountFormSchema } from '../account-form-schema';
 
 type AccountFormTestProviderProps = {
   values: Record<string, any>;
@@ -26,6 +27,12 @@ export const AccountFormTestProvider = ({
 }: AccountFormTestProviderProps) => {
   const form = useForm({
     defaultValues: values,
+    validators: {
+      onChange: buildAccountFormSchema({
+        saved: values,
+        kind: contextOverrides?.kind ?? 'account',
+      }),
+    },
     onSubmit: async () => {},
   });
   const [deligateDetail, setDeligateDetail] = useState<Record<string, any>>({});

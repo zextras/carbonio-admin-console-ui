@@ -7,6 +7,7 @@ export const notifications = {
   domainInitializedForDelegation: (domainName: string) =>
     `Domain ${domainName} has been successfully initialized for delegation`,
   editsSaved: 'Edits saved correctly',
+  invalidPhoneNumber: 'Phone numbers can contain only digits, spaces and the symbols -+()/,.',
   itemCreated: (itemName: string) => `${itemName} has been created successfully`,
   // Mailing lists and COS deletion put "The" before the name.
   namedItemCreated: (itemName: string) => `The ${itemName} has been created successfully`,

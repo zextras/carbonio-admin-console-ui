@@ -362,6 +362,90 @@ describe('useAccountFormProvider', () => {
     expect(modifyAccountAttributes.mutateAsync).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['a blank surname', { sn: ' ' }, 'Surname is required'],
+    [
+      'a short password',
+      { password: '123', repeatPassword: '123' },
+      'Password should be more than 5 character',
+    ],
+    [
+      'a repeated password that does not match',
+      { password: 'secret123', repeatPassword: 'secret124' },
+      'Passwords do not match',
+    ],
+    [
+      'an invalid phone number',
+      { mobile: '+39 abc' },
+      'Phone numbers can contain only digits, spaces and the symbols -+()/,.',
+    ],
+    [
+      'a quota over the domain limit',
+      { totalComputedQuotaLimit: { type: 'limited', value: 21_474_836_480 } },
+      'The total quota exceeds the domain limit',
+    ],
+  ])('sends nothing, not even the admin rights removal, with %s', async (_case, changes, label) => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { result } = renderHook(
+      () =>
+        useAccountFormProvider({
+          account,
+          onSaved,
+          onDomainRenamed,
+          domainQuotaLimit: 10_737_418_240,
+        }),
+      { wrapper: createWrapper(queryClient) },
+    );
+    await waitFor(() => expect(result.current.savedValues.sn).toBe('Doe'));
+
+    act(() => {
+      Object.entries({
+        ...changes,
+        displayName: 'New Display Name',
+        zimbraIsAdminAccount: 'FALSE',
+        deleteAdministrationRights: [{ id: 'list-1' }],
+      }).forEach(([field, value]) => result.current.form.setFieldValue(field, value));
+    });
+    await act(async () => {
+      await result.current.form.handleSubmit();
+    });
+
+    expect(mockCreateSnackbar.mock.calls).toEqual([[{ severity: 'error', label }]]);
+    const { mutateAsync: modify } = mockUseModifyAccountAttributes.mock.results[0].value;
+    expect(modify).not.toHaveBeenCalled();
+    const { mutateAsync: removeMember } = mockUseRemoveDistributionListMember.mock.results[0].value;
+    expect(removeMember).not.toHaveBeenCalled();
+    expect(onSaved).not.toHaveBeenCalled();
+  });
+
+  it('saves every change once the invalid field is corrected', async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { result } = renderHook(
+      () => useAccountFormProvider({ account, onSaved, onDomainRenamed }),
+      { wrapper: createWrapper(queryClient) },
+    );
+    await waitFor(() => expect(result.current.savedValues.sn).toBe('Doe'));
+
+    act(() => {
+      result.current.form.setFieldValue('displayName', 'New Display Name');
+      result.current.form.setFieldValue('mobile', '+39 abc');
+    });
+    await act(async () => {
+      await result.current.form.handleSubmit();
+    });
+    act(() => {
+      result.current.form.setFieldValue('mobile', '+39 333');
+    });
+    await act(async () => {
+      await result.current.form.handleSubmit();
+    });
+
+    const { mutateAsync: modify } = mockUseModifyAccountAttributes.mock.results[0].value;
+    expect(modify.mock.calls).toEqual([
+      [{ id: 'acc-1', modifiedData: { displayName: 'New Display Name', mobile: '+39 333' } }],
+    ]);
+  });
+
   it('skips resetting the form from fresh data while the form is touched', async () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const detail = createDetail();

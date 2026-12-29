@@ -44,3 +44,14 @@ export function quotaExceedsDomainLimit(
   }
   return (GbToBytes(quotaValue) as number) > domainQuotaConstraint;
 }
+
+/** Same check on the stored limit, for a domain limit that is undefined when not set. */
+export function exceedsDomainQuotaLimit(
+  limit: ComputedLimit | undefined,
+  domainQuotaLimit: number | undefined,
+): boolean {
+  return quotaExceedsDomainLimit(
+    quotaValueFromLimit(computedLimitToLimit(limit)),
+    domainQuotaLimit ?? 'not-set',
+  );
+}

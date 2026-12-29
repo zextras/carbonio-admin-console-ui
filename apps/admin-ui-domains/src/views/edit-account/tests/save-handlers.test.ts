@@ -90,32 +90,6 @@ describe('savePassword', () => {
     expect(deps.setPassword.mutateAsync).not.toHaveBeenCalled();
   });
 
-  it('is invalid for a password shorter than 6 characters', async () => {
-    const result = await savePassword(
-      { password: 'abc', repeatPassword: 'abc' },
-      { zimbraId: 'acc-1' },
-      ['password'],
-      deps,
-      ctx,
-    );
-    expect(result).toBe('invalid');
-    expect(ctx.errorSnackbar).toHaveBeenCalledWith('Password should be more than 5 character');
-    expect(deps.setPassword.mutateAsync).not.toHaveBeenCalled();
-  });
-
-  it('is invalid when password and repeat do not match', async () => {
-    const result = await savePassword(
-      { password: 'secret123', repeatPassword: 'other1234' },
-      { zimbraId: 'acc-1' },
-      ['password', 'repeatPassword'],
-      deps,
-      ctx,
-    );
-    expect(result).toBe('invalid');
-    expect(ctx.errorSnackbar).toHaveBeenCalledWith('Passwords do not match');
-    expect(deps.setPassword.mutateAsync).not.toHaveBeenCalled();
-  });
-
   it('sets the password and removes the keys from modifiedKeys', async () => {
     const modifiedKeys = ['password', 'repeatPassword', 'displayName'];
     const result = await savePassword(

@@ -1,5 +1,5 @@
 import {type Browser, expect, type Page} from '@playwright/test';
-import {clickAndAwaitNotification, openAdminTab} from '../../../ApplicationLogic/Admin/adminActions';
+import {adminNotifications, clickAndAwaitNotification, openAdminTab} from '../../../ApplicationLogic/Admin/adminActions';
 import {accountApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/AccountAPI';
 import {domainsAccountsList} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsAccountsList';
 import {domainsSideMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsSideMenu';
@@ -311,5 +311,33 @@ test.describe('Admin. Domains - User Account Settings tests.', () => {
     await expect
       .poll(() => api.getAccountAttribute(accounts.user.login, 'zimbraPrefPasswordRecoveryAddress'))
       .toBe('');
+  });
+
+  test('ATC02-07-17. [Profile Tab] Save an invalid phone, then correct it. Nothing should be saved until it is valid', async ({
+    adminPage,
+    server,
+    accounts,
+  }) => {
+    const api = accountApi(adminPage, server.domain);
+    const modal = domainsUserNameModal(adminPage);
+    const profile = userNameProfileTab(adminPage);
+
+    await domainsSideMenu(adminPage).accountsItem.click();
+    await domainsAccountsList(adminPage).chooseAccountName(accounts.user.login);
+    await modal.profileTab.click();
+    await profile.company.fill(profileData.company);
+    await profile.phone.fill('+39 abc');
+    await expect(profile.phone, 'The phone should stay as typed').toHaveValue('+39 abc');
+    await modal.saveButton.click();
+    await expect(
+      adminNotifications(adminPage).withText(notifications.invalidPhoneNumber),
+      'The admin should be told why nothing was saved',
+    ).toBeVisible();
+    expect(await api.getAccountAttribute(accounts.user.login, 'company'), 'The company should not be saved').toBe('');
+
+    await profile.phone.fill(profileData.phone);
+    await clickAndAwaitNotification(adminPage, modal.saveButton, notifications.changesSavedSucessfully);
+    await expect.poll(() => api.getAccountAttribute(accounts.user.login, 'telephoneNumber')).toBe(profileData.phone);
+    await expect.poll(() => api.getAccountAttribute(accounts.user.login, 'company')).toBe(profileData.company);
   });
 });

@@ -315,6 +315,104 @@ describe('EditAccount (browser)', () => {
     expect(modifyAccountInterceptor.getCalledTimes()).toBe(1);
   });
 
+  describe('validation', () => {
+    const TEN_GB = 10_737_418_240;
+    const surname = () => page.getByRole('textbox', { name: /^Surname/ });
+    const password = () => page.getByLabelText(/^Password/);
+    const repeatPassword = () => page.getByLabelText(/^Repeat Password/);
+    const saveButton = () => page.getByRole('button', { name: 'Save', exact: true });
+    const notification = (text: string) =>
+      page.getByRole('region', { name: 'Notifications' }).getByText(text);
+
+    async function setupGeneralTab() {
+      setupAdvancedEditAccountMocks();
+      createBrowserAPIInterceptor(
+        'get',
+        '/services/storages/admin/quota/config/domains/domain-id',
+        () => HttpResponse.json({ limit: TEN_GB }),
+      );
+      const queryClient = getQueryClient();
+      queryClient.setQueryData(['advanced-supported'], { supported: true });
+
+      await setupBrowserTest(
+        <EditAccount
+          account={{ id: ACCOUNT_ID, name: ACCOUNT_NAME }}
+          onClose={(): void => {}}
+          onSaved={(): void => {}}
+          onDeleted={(): void => {}}
+          defaultTab={GENERAL_SECTION}
+        />,
+        { queryClient, withDomainIdRoute: true, initialRouterEntry: '/domain-id' },
+      );
+      await expect.element(surname()).toHaveValue('User');
+    }
+
+    it('marks an emptied surname until it is filled again', async () => {
+      await setupGeneralTab();
+
+      await userEvent.clear(surname());
+      await expect.element(surname()).toHaveAccessibleDescription('Surname is required');
+      await expect.element(surname()).toHaveAttribute('aria-invalid', 'true');
+
+      await userEvent.fill(surname(), 'Doe');
+      await expect.element(surname()).not.toHaveAttribute('aria-invalid');
+      await expect.element(surname()).not.toHaveAccessibleDescription();
+    });
+
+    it('marks a password that is too short', async () => {
+      await setupGeneralTab();
+
+      await userEvent.fill(password(), 'abc');
+
+      await expect
+        .element(password())
+        .toHaveAccessibleDescription('Password should be more than 5 character');
+    });
+
+    it('marks the repeated password as different only once it is edited', async () => {
+      await setupGeneralTab();
+
+      await userEvent.fill(password(), 'secret123');
+      await expect.element(saveButton()).toBeVisible();
+      await expect.element(repeatPassword()).not.toHaveAttribute('aria-invalid');
+
+      await userEvent.fill(repeatPassword(), 'secret124');
+      await expect.element(repeatPassword()).toHaveAccessibleDescription('Passwords do not match');
+
+      await userEvent.fill(repeatPassword(), 'secret123');
+      await expect.element(repeatPassword()).not.toHaveAttribute('aria-invalid');
+    });
+
+    it('marks a password that was not repeated when saving', async () => {
+      await setupGeneralTab();
+
+      await userEvent.fill(password(), 'secret123');
+      await saveButton().click();
+
+      await expect.element(notification('Passwords do not match')).toBeVisible();
+      await expect.element(repeatPassword()).toHaveAccessibleDescription('Passwords do not match');
+    });
+
+    it('does not save a quota over the domain limit from the unsaved changes dialog', async () => {
+      const putQuotaInterceptor = await createBrowserAPIInterceptor(
+        'put',
+        `/services/storages/admin/quota/config/accounts/${ACCOUNT_ID}`,
+        () => HttpResponse.json({}),
+      );
+      await setupGeneralTab();
+      const quota = page.getByRole('spinbutton', { name: 'Total quota(GB)' });
+      await expect.element(quota).toHaveAccessibleDescription(/The maximum allowed value is 10 GB/);
+
+      await userEvent.fill(quota, '20');
+      await expect.element(saveButton()).toBeDisabled();
+      await page.getByRole('button', { name: 'BACK', exact: true }).click();
+      await page.getByRole('button', { name: 'Save the changes' }).click();
+
+      await expect.element(notification('The total quota exceeds the domain limit')).toBeVisible();
+      expect(putQuotaInterceptor.getCalledTimes()).toBe(0);
+    });
+  });
+
   describe('User Recovery Email', () => {
     const recoveryEmail = () => page.getByRole('textbox', { name: 'User Recovery Email' });
     const saveButton = () => page.getByRole('button', { name: 'Save' });

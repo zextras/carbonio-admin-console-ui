@@ -67,6 +67,7 @@ import { useSetPassword } from '../../services/use-set-password';
 import { useSignatures } from '../../services/use-signatures';
 import { useUserSessions } from '../../services/use-user-sessions';
 import { type AccountFormContextValue, type AccountFormValues } from './account-form-context';
+import { buildAccountFormSchema, getSnackbarErrorMessage } from './account-form-schema';
 import type { AccountKind } from './account-kind';
 import type { QuotaNotificationHandle } from './general-section/quota-notification/account-quota-notification';
 import { invalidateAccountFormQueries } from './invalidate-account-form-queries';
@@ -85,7 +86,6 @@ import {
 } from './save/save-quota-notification';
 import { saveRename } from './save/save-rename';
 import type { SaveContext, SaveDeps } from './save/types';
-import { isInvalidRecoveryEmail } from './security-section/is-invalid-recovery-email';
 
 export function buildAccountFormValues(detail: FlattenedAccount | undefined): AccountFormValues {
   if (!detail) {
@@ -228,6 +228,8 @@ type AccountFormProviderParams = {
   onDomainRenamed: () => void;
   /** A resource is saved through the calendar-resource calls and skips account-only data. */
   kind?: AccountKind;
+  /** In bytes; undefined when the domain has no limit. */
+  domainQuotaLimit?: number;
 };
 
 export function useAccountFormProvider({
@@ -235,6 +237,7 @@ export function useAccountFormProvider({
   onSaved,
   onDomainRenamed,
   kind = 'account',
+  domainQuotaLimit,
 }: AccountFormProviderParams): AccountFormContextValue {
   const { t } = useTranslation();
   const createSnackbar = useSnackbar();
@@ -327,6 +330,14 @@ export function useAccountFormProvider({
       ...buildAccountFormValues(accountDetailData),
       ...(accountCoreAttributes ? buildCoreAttrValues(accountCoreAttributes) : {}),
     },
+    // Only onChange, which also runs on submit. With onSubmit too, the errors of a refused save would
+    // stay after the field is corrected and keep blocking the next one.
+    validators: {
+      onChange: buildAccountFormSchema({ saved: baseline?.values ?? {}, kind, domainQuotaLimit }),
+    },
+    onSubmitInvalid: ({ formApi }) => {
+      errorSnackbar(getSnackbarErrorMessage(formApi.state.errorMap.onChange, t));
+    },
     onSubmit: async ({ value }) => {
       // Nothing is saved, not even the other fields, while the message is invalid.
       const invalidQuotaNotificationField = quotaNotification.validate();
@@ -337,21 +348,6 @@ export function useAccountFormProvider({
 
       const values = { ...value } as Record<string, any>;
       const saved = (baseline?.values ?? {}) as Record<string, any>;
-
-      // Checked before any request. An invalid address already stored does not block other changes.
-      const recoveryEmail = values.zimbraPrefPasswordRecoveryAddress;
-      if (
-        recoveryEmail !== saved.zimbraPrefPasswordRecoveryAddress &&
-        isInvalidRecoveryEmail(recoveryEmail)
-      ) {
-        errorSnackbar(
-          t(
-            'account_details.invalid_recovery_email',
-            'The user recovery email is not a valid email address',
-          ),
-        );
-        return;
-      }
 
       const saveCtx: SaveContext = {
         t,
@@ -403,15 +399,7 @@ export function useAccountFormProvider({
         const hadOtherChanges = modifiedKeys.length > 0;
         const isDomainRename = modifiedKeys.includes(DOMAIN_NAME);
 
-        if (!isResource && !values.sn?.trim()) {
-          errorSnackbar(t('label.surname_required', 'Surname is required'));
-          return;
-        }
-
         const passwordChange = await savePassword(values, saved, modifiedKeys, saveDeps, saveCtx);
-        if (passwordChange === 'invalid') {
-          return;
-        }
 
         try {
           await saveRename(values, saved, modifiedKeys, saveDeps, saveCtx);

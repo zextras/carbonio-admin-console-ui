@@ -14,7 +14,7 @@ import {
   useSetAccountValues,
   useToggleAccountValue,
 } from '../account-form-context';
-import { isInvalidRecoveryEmail } from './is-invalid-recovery-email';
+import { useAccountFieldError } from '../use-account-field-error';
 
 export const ForgottenPassword = () => {
   const { form } = useAccountForm();
@@ -22,7 +22,7 @@ export const ForgottenPassword = () => {
   const setAccountValues = useSetAccountValues();
   const toggleAccountValue = useToggleAccountValue();
   const [t] = useTranslation();
-  const hasRecoveryEmailError = isInvalidRecoveryEmail(values?.zimbraPrefPasswordRecoveryAddress);
+  const recoveryEmailError = useAccountFieldError('zimbraPrefPasswordRecoveryAddress');
 
   const onRecoveryEmailChange = (e: ChangeEvent<HTMLInputElement>): void => {
     setAccountValues((prev: Record<string, any>) => ({
@@ -86,12 +86,7 @@ export const ForgottenPassword = () => {
                 autoComplete="off"
                 value={values?.zimbraPrefPasswordRecoveryAddress ?? ''}
                 onChange={onRecoveryEmailChange}
-                description={
-                  hasRecoveryEmailError
-                    ? t('label.enter_valid_email_address', 'Enter valid email Address')
-                    : undefined
-                }
-                hasError={hasRecoveryEmailError}
+                {...recoveryEmailError}
               />
             </Container>
             <Container width="30%" padding={{ left: 'small' }}>

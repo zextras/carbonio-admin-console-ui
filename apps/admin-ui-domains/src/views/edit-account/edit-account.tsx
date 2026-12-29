@@ -39,11 +39,7 @@ import { AccountHeaderActions } from './parts/account-header-actions';
 import { AccountSaveCancelActions } from './parts/account-save-cancel-actions';
 import { DeleteAccountDialog } from './parts/delete-account-dialog';
 import { DeleteAccountHintModal } from './parts/delete-account-hint-modal';
-import {
-  computedLimitToLimit,
-  quotaExceedsDomainLimit,
-  quotaValueFromLimit,
-} from './parts/quota-utils';
+import { exceedsDomainQuotaLimit } from './parts/quota-utils';
 import { ReusedDefaultTabBar } from './parts/reused-default-tab-bar';
 import { UnsavedChangesModal } from './parts/unsaved-changes-modal';
 import { EditAccountSecuritySection } from './security-section';
@@ -78,6 +74,10 @@ export const EditAccount = ({
     };
   }, []);
 
+  const { domainId } = useParams();
+  const { data: quotaData } = useDomainQuota(domainId);
+  const domainQuotaLimit = quotaData?.type === 'success' ? quotaData.limit : undefined;
+
   const accountForm = useAccountFormProvider({
     account,
     onSaved,
@@ -85,6 +85,7 @@ export const EditAccount = ({
       if (!hasLeftRef.current) closeEditor();
     },
     kind,
+    domainQuotaLimit,
   });
   const { t } = useTranslation();
   const { form, isSaving, resetToSaved } = accountForm;
@@ -115,17 +116,11 @@ export const EditAccount = ({
   });
   const isSectionLoading = adminRightsAddPending + adminRightsRemovePending > 0;
 
-  const { domainId } = useParams();
-  const { data: quotaData } = useDomainQuota(domainId);
-  const domainQuotaConstraint = quotaData?.type === 'success' ? quotaData.limit : 'not-set';
   const totalComputedQuotaLimit = useSelector(
     form.store,
     (s) => s.values.totalComputedQuotaLimit as ComputedLimit | undefined,
   );
-  const hasQuotaError = quotaExceedsDomainLimit(
-    quotaValueFromLimit(computedLimitToLimit(totalComputedQuotaLimit)),
-    domainQuotaConstraint,
-  );
+  const hasQuotaError = exceedsDomainQuotaLimit(totalComputedQuotaLimit, domainQuotaLimit);
 
   const userType = getUserTypeFromAttrs(userSetting?.attrs);
 
