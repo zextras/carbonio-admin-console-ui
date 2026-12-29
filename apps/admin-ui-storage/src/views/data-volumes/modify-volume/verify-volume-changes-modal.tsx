@@ -101,14 +101,12 @@ export const VerifyVolumeChangesModal: FC<VerifyVolumeChangesModalProps> = ({
 
         <div className={styles.checkboxRow}>
           <Checkbox
-            iconColor="primary"
-            size="small"
             label={t(
               'storage.volume.changeImportantInformation.confirm',
               'I am sure I want to apply these changes',
             )}
-            value={isConfirmed}
-            onClick={(): void => setIsConfirmed(!isConfirmed)}
+            checked={isConfirmed}
+            onChange={(event): void => setIsConfirmed(event.target.checked)}
           />
         </div>
       </div>

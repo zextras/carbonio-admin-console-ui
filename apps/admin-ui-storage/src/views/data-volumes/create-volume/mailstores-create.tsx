@@ -12,6 +12,7 @@ import {
   NumberInput,
   Padding,
   Radio,
+  RadioGroup,
   Row,
   Select,
   Switch,
@@ -114,37 +115,28 @@ export function MailstoresCreate({
         </form.Field>
       </Row>
       {isAdvanced && (
-        <>
-          <Row padding={{ top: 'large' }} width="100%" mainAlignment="flex-start">
-            <Row width="48%" mainAlignment="flex-start">
+        <div className="w-full pt-lg">
+          <RadioGroup
+            aria-label={t('label.volume_type', 'Volume Type')}
+            value={volumeMain ? String(volumeMain) : undefined}
+            onChange={(selected): void => form.setFieldValue('volumeMain', Number(selected))}
+          >
+            <div className="grid w-full grid-cols-2 gap-y-lg">
               <Radio
                 label={t('storage.dataVolume.primaryVolume', 'Primary Volume')}
-                value={PRIMARY_TYPE_VALUE}
-                checked={volumeMain === PRIMARY_TYPE_VALUE}
-                onClick={(): void => form.setFieldValue('volumeMain', PRIMARY_TYPE_VALUE)}
-                iconColor="primary"
+                value={String(PRIMARY_TYPE_VALUE)}
               />
-            </Row>
-            <Row width="48%" mainAlignment="flex-start">
               <Radio
                 label={t('storage.dataVolume.secondaryVolume', 'Secondary Volume')}
-                value={SECONDARY_TYPE_VALUE}
-                checked={volumeMain === SECONDARY_TYPE_VALUE}
-                onClick={(): void => form.setFieldValue('volumeMain', SECONDARY_TYPE_VALUE)}
-                iconColor="primary"
+                value={String(SECONDARY_TYPE_VALUE)}
               />
-            </Row>
-          </Row>
-          <Row padding={{ top: 'large' }} width="100%" mainAlignment="flex-start">
-            <Radio
-              label={t('storage.dataVolume.indexVolume', 'Index Volume')}
-              value={INDEX_TYPE_VALUE}
-              checked={volumeMain === INDEX_TYPE_VALUE}
-              onClick={(): void => form.setFieldValue('volumeMain', INDEX_TYPE_VALUE)}
-              iconColor="primary"
-            />
-          </Row>
-        </>
+              <Radio
+                label={t('storage.dataVolume.indexVolume', 'Index Volume')}
+                value={String(INDEX_TYPE_VALUE)}
+              />
+            </div>
+          </RadioGroup>
+        </div>
       )}
       <Row mainAlignment="flex-start" padding={{ top: 'large' }} width="100%">
         <form.Field name="path">

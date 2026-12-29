@@ -7,6 +7,7 @@
 import { domainByIdKey } from '@zextras/ui-shared';
 import {
   createBrowserSoapAPIInterceptor,
+  getA11yViolations,
   getQueryClient,
   setupBrowserTest as _setupBrowserTest,
   worker,
@@ -511,6 +512,53 @@ describe('EditDistributionList (browser)', () => {
       const params = (await revokeAction) as { action: Record<string, unknown> };
       expect(params.action).toMatchObject({ op: 'revokeRights' });
       await expect.element(page.getByText('sender@example.com')).not.toBeInTheDocument();
+    });
+
+    it('offers the permission levels as a radiogroup with a description for each level', async () => {
+      await setupEditView();
+      await waitForLoad();
+      await page.getByText('SEND AS', { exact: true }).click();
+
+      const levels = page.getByRole('radiogroup', { name: 'Permission level' });
+      await expect
+        .element(levels.getByRole('radio', { name: 'Send As' }))
+        .toHaveAccessibleDescription(
+          'Allows a user to send emails that appear to come directly from a distribution list, with no indication of who actually sent it',
+        );
+      await levels.getByText('Send on behalf of', { exact: true }).click();
+      await expect.element(levels.getByRole('radio', { name: 'Send on behalf of' })).toBeChecked();
+      await expect.element(levels.getByRole('radio', { name: 'Send As' })).not.toBeChecked();
+    });
+
+    it('names the permission levels of the edit modal', async () => {
+      await setupEditView();
+      await waitForLoad();
+      await page.getByText('SEND AS', { exact: true }).click();
+      await expect.element(page.getByText('sender@example.com')).toBeInTheDocument();
+      await page.getByRole('button', { name: 'Edit', exact: true }).click();
+
+      await expect
+        .element(
+          page
+            .getByRole('radiogroup', { name: 'Edit permission level' })
+            .getByRole('radio', { name: 'Send As' }),
+        )
+        .toBeInTheDocument();
+    });
+
+    it('has no axe violations in the permission levels, on the tab and in the edit modal', async () => {
+      await setupEditView();
+      await waitForLoad();
+      await page.getByText('SEND AS', { exact: true }).click();
+      const tabLevels = page.getByRole('radiogroup', { name: 'Permission level' });
+      await expect.element(tabLevels).toBeVisible();
+      expect(await getA11yViolations(tabLevels.element())).toEqual([]);
+
+      await expect.element(page.getByText('sender@example.com')).toBeInTheDocument();
+      await page.getByRole('button', { name: 'Edit', exact: true }).click();
+      const modalLevels = page.getByRole('radiogroup', { name: 'Edit permission level' });
+      await expect.element(modalLevels).toBeVisible();
+      expect(await getA11yViolations(modalLevels.element())).toEqual([]);
     });
 
     it('edits the permission level of an authorized sender', async () => {

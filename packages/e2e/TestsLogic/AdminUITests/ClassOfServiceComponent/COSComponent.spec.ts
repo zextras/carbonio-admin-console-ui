@@ -25,17 +25,11 @@ const test = base.extend({
 });
 
 test.describe('Admin. Class of Service tests.', () => {
-  // The tests share the default COS toggles. Each test deletes the COSes it creates, and beforeAll and
-  // afterAll delete the test COSes an interrupted run left. COSListTests deletes them too, so both files
-  // hold the custom-cos lock. Only test COSes are deleted: the other ones belong to the server.
-  test.describe.configure({mode: 'default', lock: 'custom-cos'});
-
+  // The tests run in parallel: each one works on a COS of its own, which afterEach deletes, or only reads the
+  // built-in ones. ATC05-02-24 saves the default COS, so it shares a lock with the tests that read what it changes.
+  // The test COSes an interrupted run left are deleted by the setup project (setupEnvironment.ts).
   const defaultCos = 'default';
   let createdCos: Array<string>;
-
-  test.beforeAll(async ({adminPage, server}) => {
-    await cosApi(adminPage, server.domain).deleteLeftoverTestCos();
-  });
 
   test.beforeEach(() => {
     createdCos = [];
@@ -46,10 +40,6 @@ test.describe('Admin. Class of Service tests.', () => {
     for (const name of createdCos) {
       await api.deleteCos(name);
     }
-  });
-
-  test.afterAll(async ({adminPage, server}) => {
-    await cosApi(adminPage, server.domain).deleteLeftoverTestCos();
   });
 
   test('ATC05-02-01. Verify General Information for default COS @shallow', async ({adminPage}) => {
@@ -321,7 +311,7 @@ test.describe('Admin. Class of Service tests.', () => {
     await prefs.checkSectionTitlesVisibility();
   });
 
-  test('ATC05-02-19. Preferences. Verify default toggle states @shallow', async ({adminPage}) => {
+  test('ATC05-02-19. Preferences. Verify default toggle states @shallow', {lock: 'default-cos-save-to-sent'}, async ({adminPage}) => {
     await openAdminTab(adminPage, 'classOfService');
     const menu = classOfServiceSideMenu(adminPage);
     await menu.selectCos(defaultCos);
@@ -368,8 +358,8 @@ test.describe('Admin. Class of Service tests.', () => {
     await preferencesCos(adminPage).checkDropdownListsOpen();
   });
 
-  // ATC02-04-07 in DomainsTests needs Save to sent on in the default COS, so the switch is turned back on
-  // after the test, in a hook so that a failed test restores it too.
+  // ATC05-02-19, ATC05-02-25 and ATC02-04-07 (in DomainsTests) need Save to sent on in the default COS, so the
+  // switch is turned back on after the test, in a hook so that a failed test restores it too.
   test.describe('Save to sent of the default COS', {lock: 'default-cos-save-to-sent'}, () => {
     test.afterEach(async ({adminPage, server}) => {
       const api = cosApi(adminPage, server.domain);
@@ -397,7 +387,7 @@ test.describe('Admin. Class of Service tests.', () => {
     });
   });
 
-  test('ATC05-02-25. Preferences. Cancel should revert toggle state @shallow', async ({adminPage}) => {
+  test('ATC05-02-25. Preferences. Cancel should revert toggle state @shallow', {lock: 'default-cos-save-to-sent'}, async ({adminPage}) => {
     await openAdminTab(adminPage, 'classOfService');
     const menu = classOfServiceSideMenu(adminPage);
     await menu.selectCos(defaultCos);

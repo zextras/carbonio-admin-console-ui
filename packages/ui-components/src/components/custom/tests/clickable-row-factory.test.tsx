@@ -8,26 +8,6 @@ import { act, fireEvent, render } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { vi } from 'vitest';
 
-vi.mock('../inputs/Checkbox', () => ({
-  Checkbox: ({
-    value,
-    onClick,
-    'aria-label': ariaLabel,
-  }: {
-    value: boolean;
-    onClick: () => void;
-    'aria-label': string;
-  }) => (
-    <input
-      type="checkbox"
-      checked={value}
-      onClick={onClick}
-      aria-label={ariaLabel}
-      data-testid="checkbox"
-    />
-  ),
-}));
-
 import { ClickableRowFactory, type ClickableRowFactoryProps } from '../clickable-row-factory';
 
 function renderRow(
@@ -44,6 +24,16 @@ function renderRow(
     ...overrides,
   };
   return render(<ClickableRowFactory {...defaultProps} />);
+}
+
+function getCheckbox(container: HTMLElement): HTMLInputElement | null {
+  return container.querySelector('input[type="checkbox"]');
+}
+
+function isCheckboxShown(container: HTMLElement): boolean {
+  const checkbox = getCheckbox(container);
+  const wrapper = checkbox?.closest('td')?.firstElementChild;
+  return checkbox !== null && !wrapper?.className;
 }
 
 describe('ClickableRowFactory', () => {
@@ -77,14 +67,12 @@ describe('ClickableRowFactory', () => {
   describe('Selection', () => {
     it('should render checkbox when showCheckbox and selected', () => {
       const { container } = renderRow({ showCheckbox: true, selected: true });
-      const checkbox = container.querySelector('[data-testid="checkbox"]');
-      expect(checkbox).not.toBeNull();
+      expect(isCheckboxShown(container)).toBe(true);
     });
 
     it('should render checkbox when showCheckbox and selectionMode', () => {
       const { container } = renderRow({ showCheckbox: true, selectionMode: true });
-      const checkbox = container.querySelector('[data-testid="checkbox"]');
-      expect(checkbox).not.toBeNull();
+      expect(isCheckboxShown(container)).toBe(true);
     });
 
     it('should call onChange with row id when checkbox is clicked on non-clickable row', async () => {
@@ -95,7 +83,7 @@ describe('ClickableRowFactory', () => {
         onChange,
         row: { id: 'test-id', columns: ['A'], clickable: false },
       });
-      const checkbox = container.querySelector('[data-testid="checkbox"]')!;
+      const checkbox = getCheckbox(container)!;
       await userEvent.click(checkbox);
       expect(onChange).toHaveBeenCalledWith('test-id');
     });
@@ -137,6 +125,20 @@ describe('ClickableRowFactory', () => {
       await userEvent.click(td);
       expect(onChange).toHaveBeenCalledWith('row-1');
     });
+
+    it('does not call row.onClick when the checkbox is clicked', async () => {
+      const onChange = vi.fn();
+      const rowOnClick = vi.fn();
+      const { getByRole } = renderRow({
+        showCheckbox: true,
+        selected: true,
+        onChange,
+        row: { id: 'row-1', columns: ['A'], onClick: rowOnClick, clickable: false },
+      });
+      await userEvent.click(getByRole('checkbox'));
+      expect(rowOnClick).not.toHaveBeenCalled();
+      expect(onChange).toHaveBeenCalledExactlyOnceWith('row-1');
+    });
   });
 
   describe('Styling', () => {
@@ -171,9 +173,9 @@ describe('ClickableRowFactory', () => {
         multiSelect: false,
       });
       const tr = container.querySelector('tr')!;
+      expect(isCheckboxShown(container)).toBe(false);
       fireEvent.mouseEnter(tr);
-      const checkbox = container.querySelector('[data-testid="checkbox"]');
-      expect(checkbox).not.toBeNull();
+      expect(isCheckboxShown(container)).toBe(true);
     });
 
     it('should use setTimeout when hoverDelay > 0', () => {
@@ -189,14 +191,12 @@ describe('ClickableRowFactory', () => {
       const tr = container.querySelector('tr')!;
       fireEvent.mouseEnter(tr);
 
-      let checkbox = container.querySelector('[data-testid="checkbox"]');
-      expect(checkbox).toBeNull();
+      expect(isCheckboxShown(container)).toBe(false);
 
       act(() => {
         vi.advanceTimersByTime(200);
       });
-      checkbox = container.querySelector('[data-testid="checkbox"]');
-      expect(checkbox).not.toBeNull();
+      expect(isCheckboxShown(container)).toBe(true);
       vi.useRealTimers();
     });
 
@@ -215,8 +215,7 @@ describe('ClickableRowFactory', () => {
       fireEvent.mouseLeave(tr);
 
       vi.advanceTimersByTime(200);
-      const checkbox = container.querySelector('[data-testid="checkbox"]');
-      expect(checkbox).toBeNull();
+      expect(isCheckboxShown(container)).toBe(false);
       vi.useRealTimers();
     });
   });

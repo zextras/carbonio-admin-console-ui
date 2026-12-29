@@ -198,7 +198,9 @@ await expect
   the README: `test.describe('White-label theme', {lock: 'white-label'}, () => { ... })`.
 - **R16 A test that creates a domain, account, resource, list, COS or other object deletes it**
   in a hook or fixture, so the next run starts clean. Name test domains
-  `<uniquePrefix>test-domain.com` so the setup project also removes leftovers.
+  `<uniquePrefix>test-domain.com` and test COSes with `autotest` in the name, so the setup project
+  also removes leftovers. Never delete leftovers in a spec's `beforeAll`/`afterAll`: it would delete
+  what parallel tests are using.
 - **R17 Titles carry the test id and only the tags that select tests**:
   `ATC02-09-14. <action>. <expected result>`. `@shallow` marks render-only checks (skipped by
   `pnpm e2e`) and `@smoke` the quick-check set. Add no suite-wide tag: every test in the package

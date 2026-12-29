@@ -2,8 +2,8 @@ import {expect, type Page} from '@playwright/test';
 import {labeledValue} from '../LabeledValue';
 import {accountEditor} from './DomainsUserNameModal';
 
-// The rights a delegate can get in the simplified view. They are checkboxes without a checkbox
-// role (an icon and a text), so they are found by their text in the "Rights to add" group.
+// The rights a delegate can get in the simplified view: native radios named by their label,
+// found in the "Rights to add" group.
 export type SimplifiedRight = 'Read / Write' | 'Read Only' | 'Send' | 'Send on Behalf of';
 
 // The options of "What rights will the delegate have?" in the add-delegate wizard.
@@ -26,8 +26,10 @@ export function userNameDelegatesTab(page: Page) {
     exact: true,
   });
   const simplifiedRight = (right: SimplifiedRight) =>
-    editor.getByRole('group', {name: 'Rights to add', exact: true}).getByText(right, {exact: true});
-  const addWithSelectedRightsButton = editor.getByRole('button', {
+    dialog
+      .getByRole('group', {name: 'Rights to add', exact: true})
+      .getByRole('radio', {name: right, exact: true});
+  const addWithSelectedRightsButton = dialog.getByRole('button', {
     name: 'ADD THE ACCOUNT / GROUP WITH SELECTED RIGHTS',
     exact: true,
   });

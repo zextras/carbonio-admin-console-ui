@@ -239,7 +239,6 @@ describe('VolumesDetailPanel (browser)', () => {
         await expect.element(page.getByText('Primary', { exact: true }).first()).toBeVisible();
         await expect.element(page.getByText('Indexer', { exact: true }).first()).toBeVisible();
         expect(page.getByText('Secondary', { exact: true }).elements()).toHaveLength(0);
-        await expect.element(page.getByText('ID', { exact: true }).first()).toBeInTheDocument();
         await expect.element(page.getByText('Name', { exact: true }).first()).toBeInTheDocument();
         await expect.element(page.getByText('Path', { exact: true }).first()).toBeInTheDocument();
         await expect
@@ -248,19 +247,23 @@ describe('VolumesDetailPanel (browser)', () => {
         await expect
           .element(page.getByText('Compression', { exact: true }).first())
           .toBeInTheDocument();
-        expect(page.getByText('Storage Type', { exact: true }).elements()).toHaveLength(0);
+        await expect.element(page.getByText('1 result', { exact: true }).first()).toBeVisible();
+        expect(page.getByText('ID', { exact: true }).elements()).toHaveLength(0);
+        expect(page.getByText('Storage type', { exact: true }).elements()).toHaveLength(0);
       });
     });
 
     describe('Empty state', () => {
-      it('should show Empty Table message when no volumes exist', async () => {
+      it('should show an empty message and a zero result count when no volumes exist', async () => {
         setupAllServersInterceptor();
         setupEmptyVolumesCE();
         await setupBrowserTest(renderWithContext(), {
           initialRouterEntry: `/${SERVER_NAME}/data_volumes`,
         });
-        const emptyMessages = page.getByText('Empty Table');
-        await expect.element(emptyMessages.first()).toBeInTheDocument();
+        await expect.element(page.getByText('No primary volumes', { exact: true })).toBeVisible();
+        await expect.element(page.getByText('No indexer volumes', { exact: true })).toBeVisible();
+        await expect.element(page.getByText('0 results', { exact: true }).first()).toBeVisible();
+        expect(page.getByText('Secondary', { exact: true }).elements()).toHaveLength(0);
       });
     });
   });
@@ -282,19 +285,21 @@ describe('VolumesDetailPanel (browser)', () => {
         await expect.element(page.getByText('Secondary', { exact: true }).first()).toBeVisible();
         await expect.element(page.getByText('Indexer', { exact: true }).first()).toBeVisible();
         await expect
-          .element(page.getByText('Storage Type', { exact: true }).first())
+          .element(page.getByText('Storage type', { exact: true }).first())
           .toBeInTheDocument();
       });
     });
 
     describe('Empty state', () => {
-      it('should show Empty Table when no volumes exist in advanced mode', async () => {
+      it('should show an empty message and a zero result count when no volumes exist in advanced mode', async () => {
         setupEmptyVolumesAdvanced();
         await setupBrowserTest(renderWithContext(), {
           initialRouterEntry: `/${SERVER_NAME}/data_volumes`,
         });
-        const emptyMessages = page.getByText('Empty Table');
-        await expect.element(emptyMessages.first()).toBeInTheDocument();
+        await expect.element(page.getByText('No primary volumes', { exact: true })).toBeVisible();
+        await expect.element(page.getByText('No secondary volumes', { exact: true })).toBeVisible();
+        await expect.element(page.getByText('No indexer volumes', { exact: true })).toBeVisible();
+        await expect.element(page.getByText('0 results', { exact: true }).first()).toBeVisible();
       });
     });
 
@@ -373,9 +378,10 @@ describe('VolumesDetailPanel (browser)', () => {
         await expect
           .element(page.getByText('/opt/zextras/idx-path', { exact: true }))
           .toBeVisible();
+        await expect.element(page.getByText('1 result', { exact: true }).first()).toBeVisible();
       });
 
-      it('should display isCurrent as YES or No per volume', async () => {
+      it('should display isCurrent as Yes or No per volume', async () => {
         setupGetAllVolumesAdvanced([
           {
             id: 1,
@@ -404,11 +410,12 @@ describe('VolumesDetailPanel (browser)', () => {
         });
         await expect.element(page.getByText('current-vol', { exact: true })).toBeVisible();
         await expect.element(page.getByText('not-current-vol', { exact: true })).toBeVisible();
-        await expect.element(page.getByText('YES', { exact: true }).first()).toBeVisible();
+        await expect.element(page.getByText('Yes', { exact: true }).first()).toBeVisible();
         await expect.element(page.getByText('No', { exact: true }).first()).toBeVisible();
+        await expect.element(page.getByText('2 results', { exact: true })).toBeVisible();
       });
 
-      it('should display Local Block Device and Object Storage per storeType, with S3 uuid volumes', async () => {
+      it('should display Local block device and Object storage per storeType, with S3 uuid volumes', async () => {
         setupGetAllVolumesAdvanced([
           {
             id: 1,
@@ -443,10 +450,10 @@ describe('VolumesDetailPanel (browser)', () => {
         await expect.element(page.getByText('local-vol', { exact: true })).toBeVisible();
         await expect.element(page.getByText('minio-vol', { exact: true })).toBeVisible();
         await expect
-          .element(page.getByText('Local Block Device', { exact: true }).first())
+          .element(page.getByText('Local block device', { exact: true }).first())
           .toBeVisible();
         await expect
-          .element(page.getByText('Object Storage', { exact: true }).first())
+          .element(page.getByText('Object storage', { exact: true }).first())
           .toBeVisible();
       });
     });

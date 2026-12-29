@@ -18,7 +18,7 @@ import {
   useSnackbar,
 } from '@zextras/ui-components';
 import { sortedUniq, uniq } from 'lodash';
-import { type ChangeEvent, type FC, useState } from 'react';
+import { type ChangeEvent, type FC, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import helmetLogo from '../../../../../assets/helmet_logo.svg';
@@ -57,6 +57,7 @@ export const SendAsTab: FC<SendAsTabProps> = ({
   searchUserLabelValue,
 }) => {
   const [t] = useTranslation();
+  const permissionLevelTitleId = useId();
   const createSnackbar = useSnackbar();
   const sendEmailsList = useSelector(form.store, (state) => state.values.sendEmails);
 
@@ -439,7 +440,7 @@ export const SendAsTab: FC<SendAsTabProps> = ({
           </Row>
           <Container mainAlignment="flex-start">
             <Row width="100%" padding={{ top: 'extralarge' }} mainAlignment="flex-start">
-              <ds-text as="h4" size="small" color="gray0" weight="bold">
+              <ds-text as="h4" size="small" color="gray0" weight="bold" id={permissionLevelTitleId}>
                 {t('domain.distributionList.sendAs.permissionLevel', 'Permission level')}
               </ds-text>
             </Row>
@@ -449,6 +450,7 @@ export const SendAsTab: FC<SendAsTabProps> = ({
               mainAlignment="flex-start"
             >
               <PermissionLevelRadioGroup
+                labelledBy={permissionLevelTitleId}
                 value={radioPermisionValue}
                 onChange={setRadioPermisionValue}
               />
