@@ -1,3 +1,9 @@
+## [0.46.0](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.45.0...v0.46.0) (2026-12-29)
+
+### Features
+
+* edit account in content panel ([#1484](https://github.com/zextras/carbonio-admin-console-ui/issues/1484)) ([271dc86](https://github.com/zextras/carbonio-admin-console-ui/commit/271dc86be9d8fa8efb2b1b888b8ade68e3fd754b))
+
 ## [0.45.0](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.44.0...v0.45.0) (2026-12-23)
 
 ### Features
