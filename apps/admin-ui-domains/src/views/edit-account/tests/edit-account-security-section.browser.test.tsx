@@ -387,6 +387,58 @@ describe('EditAccountSecuritySection (browser)', () => {
       setupEditAccountSecurityTest(wrapSecuritySection(overrides_recoveryContext));
       await expect.element(page.getByText('Forgotten Password', { exact: true })).toBeVisible();
     });
+
+    describe('User Recovery Email', () => {
+      const recoveryEmail = () => page.getByRole('textbox', { name: 'User Recovery Email' });
+      const errorMessage = () => page.getByText('Enter valid email Address');
+
+      it('keeps an address typed one character at a time', async () => {
+        await setupEditAccountSecurityTest(wrapSecuritySection());
+
+        await userEvent.type(recoveryEmail(), 'recovery@example.com');
+
+        await expect.element(recoveryEmail()).toHaveValue('recovery@example.com');
+        await expect.element(recoveryEmail()).toBeValid();
+      });
+
+      it('can be cleared without showing an error', async () => {
+        await setupEditAccountSecurityTest(
+          wrapSecuritySection({ zimbraPrefPasswordRecoveryAddress: 'recovery@example.com' }),
+        );
+
+        await userEvent.clear(recoveryEmail());
+
+        await expect.element(recoveryEmail()).toHaveValue('');
+        await expect.element(recoveryEmail()).toBeValid();
+      });
+
+      it('shows the error while the address is incomplete', async () => {
+        await setupEditAccountSecurityTest(wrapSecuritySection());
+
+        await userEvent.type(recoveryEmail(), 'recovery@');
+
+        await expect.element(recoveryEmail()).toHaveValue('recovery@');
+        await expect.element(recoveryEmail()).toBeInvalid();
+        await expect.element(errorMessage()).toBeVisible();
+      });
+
+      it('does not show the error message when the address is valid', async () => {
+        await setupEditAccountSecurityTest(
+          wrapSecuritySection({ zimbraPrefPasswordRecoveryAddress: 'recovery@example.com' }),
+        );
+
+        await expect.element(recoveryEmail()).toHaveValue('recovery@example.com');
+        await expect.element(errorMessage()).not.toBeInTheDocument();
+      });
+
+      it('drops the spaces around a pasted address', async () => {
+        await setupEditAccountSecurityTest(wrapSecuritySection());
+
+        await userEvent.fill(recoveryEmail(), '  recovery@example.com ');
+
+        await expect.element(recoveryEmail()).toHaveValue('recovery@example.com');
+      });
+    });
   });
 
   describe('OTP and Backup Features', () => {

@@ -436,6 +436,7 @@ export function accountApi(page: Page, domain: string) {
               {n: 'co', _content: ''},
               {n: 'l', _content: ''},
               {n: 'street', _content: ''},
+              {n: 'zimbraPrefPasswordRecoveryAddress', _content: ''},
             ],
           },
         },
@@ -450,10 +451,22 @@ export function accountApi(page: Page, domain: string) {
     });
   }
 
+  // account is a full address; it may be in any domain. An attribute that is not set reads as ''.
+  async function getAccountAttribute(account: string, name: string): Promise<string> {
+    const body = await soapRequest('GetAccountRequest', {account: {by: 'name', _content: account}});
+    const attribute = normalizeAccountAttrs(body.GetAccountResponse?.account?.[0]?.a).find((attr) => attr.n === name);
+    return attribute ? getAttrValue(attribute) : '';
+  }
+
+  // account is a full address; it may be in any domain.
+  async function setAccountAttribute(account: string, name: string, value: string): Promise<void> {
+    const id = await getAccountIdByGetAccount(account);
+    await soapRequest('ModifyAccountRequest', {id, a: [{n: name, _content: value}]});
+  }
+
   // account is a full address; it may be in any domain.
   async function disableAccountConfigurationToggle(account: string, toggleName: string) {
-    const id = await getAccountIdByGetAccount(account);
-    await soapRequest('ModifyAccountRequest', {id, a: [{n: toggleName, _content: 'FALSE'}]});
+    await setAccountAttribute(account, toggleName, 'FALSE');
   }
 
   return {
@@ -473,6 +486,8 @@ export function accountApi(page: Page, domain: string) {
     getAdminNames,
     getAccountIds,
     restoreAccountConfiguration,
+    getAccountAttribute,
+    setAccountAttribute,
     disableAccountConfigurationToggle,
     removeFromAdminGroups,
     limitedQuota: ACCOUNT_QUOTA.Limited,

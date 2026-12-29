@@ -284,6 +284,60 @@ describe('useAccountFormProvider', () => {
     expect(modifyAccountAttributes.mutateAsync).not.toHaveBeenCalled();
   });
 
+  it('sends nothing, not even the admin rights removal, when the recovery email is invalid', async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { result } = renderHook(
+      () => useAccountFormProvider({ account, onSaved, onDomainRenamed }),
+      { wrapper: createWrapper(queryClient) },
+    );
+
+    await waitFor(() => expect(result.current.savedValues.sn).toBe('Doe'));
+
+    act(() => {
+      result.current.form.setFieldValue('zimbraPrefPasswordRecoveryAddress', 'recovery@');
+      result.current.form.setFieldValue('zimbraIsAdminAccount', 'FALSE');
+      result.current.form.setFieldValue('deleteAdministrationRights', [{ id: 'list-1' }]);
+    });
+    await act(async () => {
+      await result.current.form.handleSubmit();
+    });
+
+    expect(mockCreateSnackbar).toHaveBeenCalledWith({
+      severity: 'error',
+      label: 'The user recovery email is not a valid email address',
+    });
+    const modifyAccountAttributes = mockUseModifyAccountAttributes.mock.results[0]?.value;
+    expect(modifyAccountAttributes.mutateAsync).not.toHaveBeenCalled();
+    const removeMember = mockUseRemoveDistributionListMember.mock.results[0]?.value;
+    expect(removeMember.mutateAsync).not.toHaveBeenCalled();
+  });
+
+  it('saves other changes when the stored recovery email is invalid but unchanged', async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    mockUseAccountDetail.mockReturnValue({
+      data: createDetail({ zimbraPrefPasswordRecoveryAddress: 'recovery@localhost' }),
+    });
+    const { result } = renderHook(
+      () => useAccountFormProvider({ account, onSaved, onDomainRenamed }),
+      { wrapper: createWrapper(queryClient) },
+    );
+
+    await waitFor(() => expect(result.current.savedValues.sn).toBe('Doe'));
+
+    act(() => {
+      result.current.form.setFieldValue('displayName', 'New Display Name');
+    });
+    await act(async () => {
+      await result.current.form.handleSubmit();
+    });
+
+    const modifyAccountAttributes = mockUseModifyAccountAttributes.mock.results[0]?.value;
+    expect(modifyAccountAttributes.mutateAsync).toHaveBeenCalledWith({
+      id: 'acc-1',
+      modifiedData: { displayName: 'New Display Name' },
+    });
+  });
+
   it('blocks submission and shows an error when the new password is too short', async () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const { result } = renderHook(

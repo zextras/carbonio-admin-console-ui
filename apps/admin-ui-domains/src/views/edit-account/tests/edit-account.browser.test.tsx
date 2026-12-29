@@ -314,6 +314,88 @@ describe('EditAccount (browser)', () => {
     await expect.element(saveButton).toBeVisible();
     expect(modifyAccountInterceptor.getCalledTimes()).toBe(1);
   });
+
+  describe('User Recovery Email', () => {
+    const recoveryEmail = () => page.getByRole('textbox', { name: 'User Recovery Email' });
+    const saveButton = () => page.getByRole('button', { name: 'Save' });
+
+    function getAccountResponseWithRecoveryEmail(address: string) {
+      const [account] = mockGetAccountResponse.account;
+      return {
+        account: [
+          {
+            ...account,
+            a: [...account.a, { n: 'zimbraPrefPasswordRecoveryAddress', _content: address }],
+          },
+        ],
+      };
+    }
+
+    async function setupSecurityTab() {
+      createBrowserSoapAPIInterceptor(
+        'GetAccount',
+        getAccountResponseWithRecoveryEmail('recovery@example.com'),
+      );
+      const modifyAccountInterceptor = await createBrowserAPIInterceptor(
+        'post',
+        '/service/admin/soap/ModifyAccountRequest',
+        () => HttpResponse.json({ Body: { ModifyAccountResponse: { account: [{}] } } }),
+      );
+      const queryClient = getQueryClient();
+      queryClient.setQueryData(['advanced-supported'], { supported: false });
+
+      await setupBrowserTest(
+        <EditAccount
+          account={{ id: ACCOUNT_ID, name: ACCOUNT_NAME }}
+          onClose={(): void => {}}
+          onSaved={(): void => {}}
+          onDeleted={(): void => {}}
+          defaultTab={SECURITY}
+        />,
+        { queryClient, withDomainIdRoute: true, initialRouterEntry: '/domain-id' },
+      );
+      await expect.element(recoveryEmail()).toHaveValue('recovery@example.com');
+      return modifyAccountInterceptor;
+    }
+
+    it('saves an empty value when the address is cleared', async () => {
+      const modifyAccountInterceptor = await setupSecurityTab();
+
+      await userEvent.clear(recoveryEmail());
+      await expect.element(saveButton()).toBeVisible();
+      // the reload after saving returns the saved value
+      createBrowserSoapAPIInterceptor('GetAccount', getAccountResponseWithRecoveryEmail(''));
+      await saveButton().click();
+
+      await expect.element(page.getByText('Changes have been saved successfully')).toBeVisible();
+      await expect.element(saveButton()).not.toBeInTheDocument();
+      const payload = (await modifyAccountInterceptor.getLastRequest().json()) as {
+        Body: { ModifyAccountRequest: { a: Array<{ n: string; _content: string }> } };
+      };
+      expect(payload.Body.ModifyAccountRequest.a).toEqual([
+        { n: 'zimbraPrefPasswordRecoveryAddress', _content: '' },
+      ]);
+    });
+
+    it('does not save an invalid address and tells the user why', async () => {
+      const modifyAccountInterceptor = await setupSecurityTab();
+
+      await userEvent.fill(recoveryEmail(), 'recovery@');
+      await expect.element(saveButton()).toBeVisible();
+      await saveButton().click();
+
+      await expect
+        .element(
+          page
+            .getByRole('region', { name: 'Notifications' })
+            .getByText('The user recovery email is not a valid email address'),
+        )
+        .toBeVisible();
+      await expect.element(recoveryEmail()).toHaveValue('recovery@');
+      await expect.element(saveButton()).toBeVisible();
+      expect(modifyAccountInterceptor.getCalledTimes()).toBe(0);
+    });
+  });
 });
 
 /** Dark value of the surface token (--color-gray6-regular). */

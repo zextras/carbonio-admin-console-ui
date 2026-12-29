@@ -5,16 +5,16 @@
  */
 import { useSelector } from '@tanstack/react-store';
 import { Container, ListRow, Row, Select, Switch,TextInput } from '@zextras/ui-components';
-import { ChangeEvent, useState } from 'react';
+import { ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { DISABLED, ENABLED } from '../../../constants';
-import { isValidEmail } from '../../utility/utils';
 import {
   useAccountForm,
   useSetAccountValues,
   useToggleAccountValue,
 } from '../account-form-context';
+import { isInvalidRecoveryEmail } from './is-invalid-recovery-email';
 
 export const ForgottenPassword = () => {
   const { form } = useAccountForm();
@@ -22,10 +22,13 @@ export const ForgottenPassword = () => {
   const setAccountValues = useSetAccountValues();
   const toggleAccountValue = useToggleAccountValue();
   const [t] = useTranslation();
-  const [recoveryEmailError, setRecoveryEmailError] = useState<boolean>(false);
+  const hasRecoveryEmailError = isInvalidRecoveryEmail(values?.zimbraPrefPasswordRecoveryAddress);
 
-  const changeValue = (e: ChangeEvent<HTMLInputElement>) => {
-    setAccountValues((prev: Record<string, any>) => ({ ...prev, [e.target.name]: e.target.value }));
+  const onRecoveryEmailChange = (e: ChangeEvent<HTMLInputElement>): void => {
+    setAccountValues((prev: Record<string, any>) => ({
+      ...prev,
+      zimbraPrefPasswordRecoveryAddress: e.target.value.trim(),
+    }));
   };
 
   const onRecoveryStatusChange = (v: string): void => {
@@ -82,19 +85,13 @@ export const ForgottenPassword = () => {
                 name="zimbraPrefPasswordRecoveryAddress"
                 autoComplete="off"
                 value={values?.zimbraPrefPasswordRecoveryAddress ?? ''}
-                onChange={(e: ChangeEvent<HTMLInputElement>): void => {
-                  if (isValidEmail(e?.target?.value)) {
-                    changeValue(e);
-                    setRecoveryEmailError(false);
-                  } else {
-                    setRecoveryEmailError(true);
-                  }
-                }}
-                description={t(
-                  'label.enter_valid_email_address',
-                  'Enter valid email Address',
-                )}
-                hasError={recoveryEmailError}
+                onChange={onRecoveryEmailChange}
+                description={
+                  hasRecoveryEmailError
+                    ? t('label.enter_valid_email_address', 'Enter valid email Address')
+                    : undefined
+                }
+                hasError={hasRecoveryEmailError}
               />
             </Container>
             <Container width="30%" padding={{ left: 'small' }}>

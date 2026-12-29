@@ -85,6 +85,7 @@ import {
 } from './save/save-quota-notification';
 import { saveRename } from './save/save-rename';
 import type { SaveContext, SaveDeps } from './save/types';
+import { isInvalidRecoveryEmail } from './security-section/is-invalid-recovery-email';
 
 export function buildAccountFormValues(detail: FlattenedAccount | undefined): AccountFormValues {
   if (!detail) {
@@ -336,6 +337,22 @@ export function useAccountFormProvider({
 
       const values = { ...value } as Record<string, any>;
       const saved = (baseline?.values ?? {}) as Record<string, any>;
+
+      // Checked before any request. An invalid address already stored does not block other changes.
+      const recoveryEmail = values.zimbraPrefPasswordRecoveryAddress;
+      if (
+        recoveryEmail !== saved.zimbraPrefPasswordRecoveryAddress &&
+        isInvalidRecoveryEmail(recoveryEmail)
+      ) {
+        errorSnackbar(
+          t(
+            'account_details.invalid_recovery_email',
+            'The user recovery email is not a valid email address',
+          ),
+        );
+        return;
+      }
+
       const saveCtx: SaveContext = {
         t,
         successSnackbar,

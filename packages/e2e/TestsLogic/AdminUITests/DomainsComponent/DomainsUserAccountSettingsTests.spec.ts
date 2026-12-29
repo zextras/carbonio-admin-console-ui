@@ -8,6 +8,7 @@ import {userNameConfigurationTab} from '../../../ApplicationLogic/Admin/AdminUIL
 import {userNameGeneralTab} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/UserNameGeneralTab';
 import {userNamePreferencesTab} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/UserNamePreferencesTab';
 import {userNameProfileTab} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/UserNameProfileTab';
+import {userNameSecurityTab} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/UserNameSecurityTab';
 import {notifications} from '../../../ApplicationLogic/Application/appData/appConstants';
 import {mailsApi, SENT_FOLDER_ID} from '../../../ApplicationLogic/Application/ApplicationAPILogic/Mails/MailsAPI';
 import {headerMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/HeaderMenu';
@@ -250,5 +251,65 @@ test.describe('Admin. Domains - User Account Settings tests.', () => {
     await accountsList.chooseAccountName(accounts.user.login);
     await modal.generalTab.click();
     await expect(general.languageDropdown, 'Language should be changed to German').toContainText('German - Deutsch');
+  });
+
+  test('ATC02-07-15. [Security Tab] Type a user recovery email. It should be saved', async ({
+    adminPage,
+    server,
+    accounts,
+  }, testInfo) => {
+    const recoveryEmail = `${uniquePrefix(testInfo)}recovery@example.com`.toLowerCase();
+    const menu = domainsSideMenu(adminPage);
+    const accountsList = domainsAccountsList(adminPage);
+    const modal = domainsUserNameModal(adminPage);
+    const security = userNameSecurityTab(adminPage);
+
+    await menu.accountsItem.click();
+    await accountsList.chooseAccountName(accounts.user.login);
+    await modal.securityTab.click();
+    // Key by key, as an admin types: the address is not valid until it is complete.
+    await security.recoveryEmail.pressSequentially(recoveryEmail);
+    await expect(security.recoveryEmail).toHaveValue(recoveryEmail);
+    await saveAccountConfigurationChanges(adminPage);
+
+    await expect
+      .poll(() =>
+        accountApi(adminPage, server.domain).getAccountAttribute(
+          accounts.user.login,
+          'zimbraPrefPasswordRecoveryAddress',
+        ),
+      )
+      .toBe(recoveryEmail);
+    await adminPage.reload();
+    await menu.accountsItem.click();
+    await accountsList.chooseAccountName(accounts.user.login);
+    await modal.securityTab.click();
+    await expect(security.recoveryEmail).toHaveValue(recoveryEmail);
+  });
+
+  test('ATC02-07-16. [Security Tab] Clear the user recovery email. It should be removed', async ({
+    adminPage,
+    server,
+    accounts,
+  }) => {
+    const api = accountApi(adminPage, server.domain);
+    const security = userNameSecurityTab(adminPage);
+    await api.setAccountAttribute(
+      accounts.user.login,
+      'zimbraPrefPasswordRecoveryAddress',
+      'recovery@example.com',
+    );
+
+    await domainsSideMenu(adminPage).accountsItem.click();
+    await domainsAccountsList(adminPage).chooseAccountName(accounts.user.login);
+    await domainsUserNameModal(adminPage).securityTab.click();
+    await expect(security.recoveryEmail).toHaveValue('recovery@example.com');
+    await security.recoveryEmail.clear();
+    await expect(security.recoveryEmail).toHaveValue('');
+    await saveAccountConfigurationChanges(adminPage);
+
+    await expect
+      .poll(() => api.getAccountAttribute(accounts.user.login, 'zimbraPrefPasswordRecoveryAddress'))
+      .toBe('');
   });
 });

@@ -14,6 +14,7 @@ export function domainsUserNameModal(page: Page) {
   const profileTab = tab('PROFILE');
   const configurationTab = tab('CONFIGURATION');
   const userPreferencesTab = tab('USER PREFERENCES');
+  const securityTab = tab('SECURITY');
   const administrationTab = tab('ADMINISTRATION');
   const delegatesTab = tab('DELEGATES');
 
@@ -30,6 +31,7 @@ export function domainsUserNameModal(page: Page) {
     profileTab,
     configurationTab,
     userPreferencesTab,
+    securityTab,
     administrationTab,
     delegatesTab,
     deleteButton,
