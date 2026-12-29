@@ -66,6 +66,7 @@ The tests may run on a server that holds other data, e.g. one filled by a seeder
 | `white-label` | the `White-label theme` groups in `DomainsGlobalTests` and `DomainsDetailsTests` | the global and domain theme |
 | `privacy-toggles` | `Privacy` | three server-wide privacy settings |
 | `spam-prefix` | `MTAComponentFirst` | the spam subject prefix |
+| `mta-message-size` | ATC12-01-37 and ATC12-01-49 in `MTAComponentSecond` | the max mail message size and the SMTP client port logging |
 | `delegate-users` | `Mailbox Delegation tests` in `DomainsTests`, `AccountDelegatesTests`, ATC02-06-08 in `DomainsDelegatedAdminsTests` | accounts test198, test199 and test197 |
 | `domain-quota` | `Domain Storage Quota tests` in `DomainsTests`, ATC02-02-10 in `DomainsDetailsTests` | the quota of the test domain |
 | `default-cos-save-to-sent` | ATC05-02-19, ATC05-02-24 and ATC05-02-25 in `COSComponent`, ATC02-04-07 in `DomainsTests` | Save to sent in the default COS |

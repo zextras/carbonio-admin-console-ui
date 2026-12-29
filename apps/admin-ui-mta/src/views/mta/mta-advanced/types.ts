@@ -8,7 +8,7 @@ import type { AppFormApi } from '../../../types/app-form-api';
 
 export type MtaAdvancedFormValues = MtaAdvanced & {
   limitMaxMessageSize: boolean;
-  zimbraMtaMaxMessageSizeState: number | string;
+  maxMessageSizeMB: number | string;
 };
 
 export type MtaAdvancedFormApi = AppFormApi<MtaAdvancedFormValues>;

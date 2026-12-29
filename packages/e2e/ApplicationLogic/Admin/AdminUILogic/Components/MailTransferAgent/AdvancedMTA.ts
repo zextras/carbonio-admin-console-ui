@@ -3,7 +3,11 @@ import {type Page, expect} from '@playwright/test';
 export function advancedMta(page: Page) {
   const title = page.getByRole('heading', {name: 'Advanced', exact: true, level: 2});
 
+  const saveButton = page.getByRole('button', {name: 'Save', exact: true});
+
   const dropdownContainer = page.getByRole('listbox');
+
+  const clientPortLoggingSwitch = page.getByRole('switch', {name: 'Enable logging of the remote SMTP client port', exact: true});
 
   const logLevelAmavisDropdown = page.getByRole('button', {name: 'Log level for Amavis', exact: true});
   const sasLogLevelAmavisDropdown = page.getByRole('button', {name: 'SAS Log level for Amavis', exact: true});
@@ -31,11 +35,14 @@ export function advancedMta(page: Page) {
 
   return {
     title,
+    saveButton,
     dropdownContainer,
+    clientPortLoggingSwitch,
     logLevelAmavisDropdown,
     sasLogLevelAmavisDropdown,
     smtpClientLoggingDropdown,
     lmtpClientLoggingDropdown,
+    maxSizeForMailMessagesInput,
     noSizeLimitRadio,
     customMaxSizeRadio,
     checkDefaultInputValues,

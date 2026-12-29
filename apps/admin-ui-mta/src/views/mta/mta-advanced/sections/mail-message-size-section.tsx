@@ -33,12 +33,7 @@ export const MailMessageSizeSection = ({
               <RadioGroup
                 aria-labelledby={titleId}
                 value={limitField.state.value ? 'true' : 'false'}
-                onChange={(limit) => {
-                  limitField.handleChange(limit === 'true');
-                  if (limit === 'false') {
-                    form.setFieldValue('zimbraMtaMaxMessageSize', '');
-                  }
-                }}
+                onChange={(limit) => limitField.handleChange(limit === 'true')}
               >
                 <Radio
                   label={t(
@@ -61,7 +56,7 @@ export const MailMessageSizeSection = ({
                   mainAlignment="flex-start"
                   padding={{ left: 'extralarge', top: 'large' }}
                 >
-                  <form.Field name="zimbraMtaMaxMessageSizeState">
+                  <form.Field name="maxMessageSizeMB">
                     {(sizeField) => {
                       const hasError =
                         Number(sizeField.state.value) <= 0 ||
@@ -74,11 +69,9 @@ export const MailMessageSizeSection = ({
                             'Max size for mail messages (MB)',
                           )}
                           value={sizeField.state.value}
-                          onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                            const { value } = e.target;
-                            form.setFieldValue('zimbraMtaMaxMessageSize', value);
-                            sizeField.handleChange(value);
-                          }}
+                          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                            sizeField.handleChange(e.target.value)
+                          }
                           disabled={!allowSetMTA}
                           hasError={hasError}
                           description={
