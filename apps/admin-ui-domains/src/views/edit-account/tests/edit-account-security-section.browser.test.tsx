@@ -6,6 +6,7 @@
 
 import { domainByIdKey } from '@zextras/ui-shared';
 import { createBrowserAPIInterceptor, getQueryClient, setupBrowserTest } from 'admin-ui-test-utils';
+import { addMonths, format } from 'date-fns';
 import { HttpResponse } from 'msw';
 import React from 'react';
 import { describe, expect, it } from 'vitest';
@@ -141,11 +142,7 @@ describe('EditAccountSecuritySection (browser)', () => {
     it('falls back to one month from now when enabled without a stored value', async () => {
       setupEditAccountSecurityTest(wrapSecuritySection({ ...GRACE_FLAGS }));
 
-      const expected = new Date();
-      expected.setMonth(expected.getMonth() + 1);
-      const expectedText = `${String(expected.getDate()).padStart(2, '0')}/${String(
-        expected.getMonth() + 1,
-      ).padStart(2, '0')}/${expected.getFullYear()}`;
+      const expectedText = format(addMonths(new Date(), 1), 'dd/MM/yyyy');
 
       await expect
         .element(page.getByRole('textbox', { name: /set grace period expiration date/i }))
