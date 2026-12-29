@@ -26,10 +26,10 @@ export function userNameDelegatesTab(page: Page) {
     exact: true,
   });
   const simplifiedRight = (right: SimplifiedRight) =>
-    dialog
+    editor
       .getByRole('group', {name: 'Rights to add', exact: true})
       .getByRole('radio', {name: right, exact: true});
-  const addWithSelectedRightsButton = dialog.getByRole('button', {
+  const addWithSelectedRightsButton = editor.getByRole('button', {
     name: 'ADD THE ACCOUNT / GROUP WITH SELECTED RIGHTS',
     exact: true,
   });
