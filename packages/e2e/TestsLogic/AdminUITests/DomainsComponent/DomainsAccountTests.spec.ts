@@ -1,10 +1,12 @@
-import {expect} from '@playwright/test';
+import {expect, type Page, type Request, type Route} from '@playwright/test';
 import {adminNotifications, escapeRegExp, openAdminTab} from '../../../ApplicationLogic/Admin/adminActions';
 import {accountApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/AccountAPI';
 import {baseAdminApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/BaseAdminAPI';
 import {deleteAdminApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/DeleteAdminAPI';
+import {adminBreadcrumb} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/AdminBreadcrumb';
 import {domainsAccountsList} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsAccountsList';
 import {domainsAdministratorsModal} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsAdministratorsModal';
+import {domainsResourcesList} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsResourcesList';
 import {domainsSideMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsSideMenu';
 import {domainsUserNameModal} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsUserNameModal';
 import {userNameGeneralTab} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/UserNameGeneralTab';
@@ -20,6 +22,27 @@ import {KnownIssueLateTimeout} from '../knownIssues';
 type AccountToMove = {id: string; name: string; localPart: string; targetDomain: string};
 
 const SEEDED_DISPLAY_NAME = 'Seeded Account';
+
+// The request the account editor and its breadcrumb load an account with (use-account-detail.ts).
+function isAccountLoad(request: Request, accountId: string): boolean {
+  if (!request.url().endsWith('/GetAccountRequest')) {
+    return false;
+  }
+  const body = request.postDataJSON()?.Body?.GetAccountRequest;
+  return body?.applyCos === 1 && body?.account?._content === accountId;
+}
+
+// The server cannot be made to fail or stall one request, so the browser does it for the console's
+// load of this account; every other request, and the SOAP helpers, still reach the server.
+async function interceptAccountLoad(
+  page: Page,
+  accountId: string,
+  handle: (route: Route) => Promise<void>,
+): Promise<void> {
+  await page.route('**/service/admin/soap/GetAccountRequest', (route) =>
+    isAccountLoad(route.request(), accountId) ? handle(route) : route.fallback(),
+  );
+}
 
 const test = base.extend<{seededAccount: {id: string; name: string}; accountToMove: AccountToMove}>({
   // An account of its own, so the editor test reads nothing other tests change; deleted afterwards.
@@ -263,5 +286,98 @@ test.describe('Admin. Domains tests. Account editor', () => {
     await expect
       .poll(() => accountApi(adminPage, server.domain).getAccountDisplayName(seededAccount.name), 'The change should not be saved')
       .toBe(SEEDED_DISPLAY_NAME);
+  });
+
+  test('ATC02-01-08. Save an account, then keep editing while reloading it fails. The editor should stay open and the new change should still be saved', async ({
+    adminPage,
+    server,
+    seededAccount,
+  }) => {
+    await openAdminTab(adminPage, 'domains');
+    const menu = domainsSideMenu(adminPage);
+    await menu.selectDomain(server.domain);
+    await menu.accountsItem.click();
+    const {saveButton} = domainsUserNameModal(adminPage);
+    const {displayName} = userNameGeneralTab(adminPage);
+    const editor = domainsAdministratorsModal(adminPage, seededAccount.name);
+    const savedDisplayName = () => accountApi(adminPage, server.domain).getAccountDisplayName(seededAccount.name);
+    const loadFailed = () =>
+      adminPage.waitForEvent('requestfailed', (request) => isAccountLoad(request, seededAccount.id));
+
+    await domainsAccountsList(adminPage).chooseAccountName(seededAccount.name);
+    await displayName.fill('First Edit');
+    await interceptAccountLoad(adminPage, seededAccount.id, (route) => route.abort());
+    // Saving reloads the account; the console retries a failed load once before giving up.
+    const loadAndRetryFailed = loadFailed().then(loadFailed);
+    await saveButton.click();
+    await expect(
+      adminNotifications(adminPage).withText(notifications.changesSavedSucessfully),
+      'The first change should be saved',
+    ).toBeVisible();
+    await expect(saveButton, 'Nothing should be left to save').toBeHidden();
+    await displayName.fill('Second Edit');
+    await loadAndRetryFailed;
+
+    await expect.poll(savedDisplayName, 'Only the first change should be saved yet').toBe('First Edit');
+    await expect(editor.mainContainer, 'The editor should stay open').toBeVisible();
+    await expect(displayName, 'The unsaved change should be kept').toHaveValue('Second Edit');
+    await saveButton.click();
+    await expect.poll(savedDisplayName, 'The second change should be saved').toBe('Second Edit');
+  });
+
+  test('ATC02-01-09. Change the domain of an account, open Resources and choose Save and leave. The account should move and Resources should stay open', async ({
+    adminPage,
+    server,
+    accountToMove,
+  }) => {
+    await openAdminTab(adminPage, 'domains');
+    const menu = domainsSideMenu(adminPage);
+    await menu.selectDomain(server.domain);
+    await menu.accountsItem.click();
+    const movedName = `${accountToMove.localPart}@${accountToMove.targetDomain}`;
+    const api = accountApi(adminPage, server.domain);
+
+    await domainsAccountsList(adminPage).chooseAccountName(accountToMove.name);
+    await userNameGeneralTab(adminPage).chooseDomain(accountToMove.targetDomain);
+    await menu.resourcesItem.click();
+    await unsavedChangesModal(adminPage).saveAndLeaveButton.click();
+
+    // The console reports the save right before it would close the editor.
+    await expect(
+      adminNotifications(adminPage).withText(notifications.changesSavedSucessfully),
+      'The move should be saved',
+    ).toBeVisible();
+    await expect.poll(() => api.accountExists(movedName), 'The account should have moved to the other domain').toBe(true);
+    await expect(adminPage, 'The finished save should not navigate away').toHaveURL(/\/resources$/);
+    await expect(domainsResourcesList(adminPage).title, 'Resources should stay open').toBeVisible();
+  });
+
+  test('ATC02-01-10. Open an account, close it, then open another. The breadcrumb should not name the first account while the second loads', async ({
+    adminPage,
+    server,
+    accounts,
+    seededAccount,
+  }) => {
+    await openAdminTab(adminPage, 'domains');
+    const menu = domainsSideMenu(adminPage);
+    await menu.selectDomain(server.domain);
+    await menu.accountsItem.click();
+    const list = domainsAccountsList(adminPage);
+    const breadcrumb = adminBreadcrumb(adminPage);
+
+    await list.chooseAccountName(accounts.user.login);
+    await expect(breadcrumb, 'The breadcrumb should name the open account').toContainText(accounts.user.login);
+    await domainsUserNameModal(adminPage).backButton.click();
+
+    // Never answered, so the second account stays loading for the check below.
+    await interceptAccountLoad(adminPage, seededAccount.id, () => Promise.resolve());
+    const loadStarted = adminPage.waitForRequest((request) => isAccountLoad(request, seededAccount.id));
+    await list.searchInput.fill(seededAccount.name);
+    await list.accountRow(seededAccount.name).click();
+    await loadStarted;
+
+    await expect(breadcrumb, 'The breadcrumb should not name the closed account').not.toContainText(
+      accounts.user.login,
+    );
   });
 });
