@@ -112,10 +112,11 @@ export const DomainPageHeader = () => {
   const crumbMenus = sectionMenu ? { [sectionPath]: sectionMenu } : undefined;
   const nonNavigableSegments =
     isDomainId && segmentAfterBase ? [GLOBAL_ROUTE, segmentAfterBase] : [GLOBAL_ROUTE];
-  const { data: editedAccount } = useAccountDetail(accountId);
+  const { data: editedAccount, isPlaceholderData: isPreviousAccount } = useAccountDetail(accountId);
+  const editedAccountName = isPreviousAccount ? undefined : editedAccount?.name;
   const labelOverrides = {
     ...crumbLabel(segmentAfterBase, domainName),
-    ...crumbLabel(accountId, editedAccount?.name),
+    ...crumbLabel(accountId, editedAccountName),
   };
   const loading = isDomainId && !domainName;
   const crumbMenuHeaders = isDomainId && domainName ? { [sectionPath]: domainName } : undefined;

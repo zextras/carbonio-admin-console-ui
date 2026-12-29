@@ -854,7 +854,7 @@ describe('ManageAccounts (browser)', () => {
                     expect(routeLeavingPrompt().elements()).toHaveLength(0);
                 });
 
-                async function moveToOtherDomainAndSave(): Promise<void> {
+                async function moveToOtherDomain(): Promise<void> {
                     setupEditAccountInterceptors();
                     // One persistent answer for the list and the domain suggestions alike.
                     worker.use(
@@ -889,6 +889,10 @@ describe('ManageAccounts (browser)', () => {
                     await userEvent.fill(domainField, 'other');
                     await domainField.click();
                     await page.getByRole('option', { name: DOMAIN_B_NAME }).click();
+                }
+
+                async function moveToOtherDomainAndSave(): Promise<void> {
+                    await moveToOtherDomain();
                     await page.getByRole('button', { name: 'Save' }).click();
                 }
 
@@ -900,6 +904,22 @@ describe('ManageAccounts (browser)', () => {
                     await expect.element(accountsTable()).toBeVisible();
                     await expect.poll(currentPath).toBe(`/${DOMAIN_ID}/accounts`);
                     expect(routeLeavingPrompt().elements()).toHaveLength(0);
+                });
+
+                it('stays on the chosen page after leaving with a saved move to another domain', async () => {
+                    const resourcesPath = `/${DOMAIN_ID}/resources`;
+                    createBrowserSoapAPIInterceptor('ModifyAccount', { account: [{ id: 'acc-1' }] });
+                    await moveToOtherDomain();
+                    // Like the sidebar, which replaces the history entry.
+                    useContextBridge.getState().functions.getHistory?.()?.replace(resourcesPath);
+
+                    await page.getByRole('button', { name: 'Save and leave' }).click();
+
+                    await expect
+                        .element(page.getByText('Changes have been saved successfully'))
+                        .toBeVisible();
+                    await expect.element(accountsTable()).toBeVisible();
+                    expect(currentPath()).toBe(resourcesPath);
                 });
 
                 it('stays open with the unsaved changes when the save fails after the move', async () => {

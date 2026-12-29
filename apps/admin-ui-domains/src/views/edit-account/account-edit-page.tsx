@@ -32,7 +32,8 @@ export const AccountEditPage = ({
   const { t } = useTranslation();
   const createSnackbar = useSnackbar();
   const { data: detail, isError, isSuccess } = useAccountDetail(accountId);
-  const isNotFound = isError || (isSuccess && !detail?.zimbraId);
+  // A failed reload keeps the loaded account: only leave when there is no account to show.
+  const isNotFound = (isError || isSuccess) && !detail?.zimbraId;
 
   const leaveMissingAccount = useEffectEvent(() => {
     createSnackbar({

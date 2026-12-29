@@ -6,12 +6,14 @@
 import {
   createBrowserAPIInterceptor,
   createBrowserSoapAPIInterceptor,
+  getQueryClient,
   setupBrowserTest,
 } from 'admin-ui-test-utils';
 import { HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 
+import { domainQueryKeys } from '../../../services/domain-query-keys';
 import { AccountEditPage } from '../account-edit-page';
 
 const ACCOUNT_ID = 'account-1';
@@ -133,6 +135,39 @@ describe('AccountEditPage', () => {
     await expect.element(page.getByText('The account could not be found.')).toBeVisible();
     await expect.poll(() => onClose.mock.calls.length).toBe(1);
     expect(page.getByRole('heading', { name: ACCOUNT_NAME }).elements()).toHaveLength(0);
+  });
+
+  it('stays open with the unsaved changes when reloading the account fails', async () => {
+    interceptExistingAccount();
+    const onClose = vi.fn();
+    const queryClient = getQueryClient();
+    const accountQueryKey = domainQueryKeys.accountDetail(ACCOUNT_ID);
+    await setupBrowserTest(
+      <AccountEditPage
+        accountId={ACCOUNT_ID}
+        onClose={onClose}
+        onSaved={vi.fn()}
+        onDeleted={vi.fn()}
+      />,
+      { withDomainIdRoute: true, initialRouterEntry: '/domain-1', queryClient },
+    );
+    const displayName = page.getByRole('textbox', { name: 'Display Name' });
+    await expect.element(displayName).toHaveValue('John Doe');
+    await userEvent.fill(displayName, 'Unsaved name');
+
+    await createBrowserAPIInterceptor('post', '/service/admin/soap/GetAccountRequest', () =>
+      HttpResponse.error(),
+    );
+    void queryClient.invalidateQueries({ queryKey: accountQueryKey });
+    // The failed reload is retried once, a second later, before the query gives up.
+    await expect
+      .poll(() => queryClient.getQueryState(accountQueryKey)?.status, { timeout: 5_000 })
+      .toBe('error');
+
+    await expect.element(displayName).toHaveValue('Unsaved name');
+    await expect.element(page.getByRole('button', { name: 'Save' })).toBeVisible();
+    expect(page.getByText('The account could not be found.').elements()).toHaveLength(0);
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   describe('inside the content area', () => {

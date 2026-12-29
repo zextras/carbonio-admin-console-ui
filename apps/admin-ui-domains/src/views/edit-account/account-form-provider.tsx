@@ -424,8 +424,8 @@ export function useAccountFormProvider({
               ),
             );
           }
-          // The account left this domain: close only once everything is saved, so a failed step
-          // keeps the editor open with what is left to save.
+          // The account left this domain: close only once the awaited steps are saved, so a failed
+          // one keeps the editor open with what is left to save. Alias changes are not awaited.
           if (isDomainRename && isSaved) {
             onDomainRenamed();
           }

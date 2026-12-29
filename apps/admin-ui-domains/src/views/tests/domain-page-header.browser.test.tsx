@@ -11,10 +11,11 @@ import {
   getQueryClient,
   resetMockWorker,
   setupBrowserTest,
+  worker,
 } from 'admin-ui-test-utils';
-import { HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw';
 import { useNavigate } from 'react-router';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 
 import { DomainPageHeader } from '../domain-page-header';
@@ -178,6 +179,53 @@ describe('DomainPageHeader', () => {
       await expect.element(breadcrumb.getByText(ACCOUNT_NAME)).toBeVisible();
       expect(breadcrumb.getByText('Edit').elements()).toHaveLength(0);
       expect(breadcrumb.getByText('Account-1').elements()).toHaveLength(0);
+    });
+
+    it('does not show the previous account name while the next account loads', async () => {
+      const otherAccountId = 'account-2';
+      const otherAccountName = 'jane@example.com';
+      const releaseOtherAccount = vi.fn();
+      interceptHeaderApis();
+      worker.use(
+        http.post('/service/admin/soap/GetAccountRequest', async ({ request }) => {
+          const { Body } = (await request.json()) as {
+            Body: { GetAccountRequest: { account: { _content: string } } };
+          };
+          const id = Body.GetAccountRequest.account._content;
+          if (id === otherAccountId) {
+            await vi.waitUntil(() => releaseOtherAccount.mock.calls.length > 0, 10_000);
+          }
+          const name = id === otherAccountId ? otherAccountName : ACCOUNT_NAME;
+          return HttpResponse.json({
+            Body: { GetAccountResponse: { account: [{ id, name, a: [] }] } },
+          });
+        }),
+      );
+      const queryClient = getQueryClient();
+      queryClient.setQueryData(domainByIdKey(DOMAIN_ID, 1), { id: DOMAIN_ID, name: DOMAIN_NAME });
+      const accountsPath = `/manage/domains/${DOMAIN_ID}/accounts`;
+
+      await setupBrowserTest(
+        <>
+          <DomainPageHeader />
+          <NavigationTrigger to={accountsPath} label="Go to the list" />
+          <NavigationTrigger to={`${accountsPath}/edit/${otherAccountId}`} label="Open Jane" />
+        </>,
+        { initialRouterEntry: `${accountsPath}/edit/${ACCOUNT_ID}`, queryClient },
+      );
+      const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' });
+      await expect.element(breadcrumb.getByText(ACCOUNT_NAME)).toBeVisible();
+      await page.getByRole('button', { name: 'Go to the list' }).click();
+      await expect.element(breadcrumb.getByText(ACCOUNT_NAME)).not.toBeInTheDocument();
+
+      await page.getByRole('button', { name: 'Open Jane' }).click();
+
+      // Until the account is loaded, its crumb falls back to the id.
+      await expect.element(breadcrumb.getByText('Account-2')).toBeVisible();
+      expect(breadcrumb.getByText(ACCOUNT_NAME).elements()).toHaveLength(0);
+
+      releaseOtherAccount();
+      await expect.element(breadcrumb.getByText(otherAccountName)).toBeVisible();
     });
   });
 

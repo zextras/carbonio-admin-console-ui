@@ -7,7 +7,7 @@ import { useIsMutating } from '@tanstack/react-query';
 import { useSelector } from '@tanstack/react-store';
 import { Button, RouteLeavingGuard, TabBar } from '@zextras/ui-components';
 import { useIsAdvanced, useUserSettings } from '@zextras/ui-shared';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
@@ -68,10 +68,22 @@ export const EditAccount = ({
   defaultTab,
   kind = 'account',
 }: EditAccountProps) => {
+  // A save can finish after the user has left: closing then would navigate them away again.
+  // "Save and leave" sets it too, as the editor can stay mounted for a while after the URL changes.
+  const hasLeftRef = useRef(false);
+  useEffect(() => {
+    hasLeftRef.current = false;
+    return () => {
+      hasLeftRef.current = true;
+    };
+  }, []);
+
   const accountForm = useAccountFormProvider({
     account,
     onSaved,
-    onDomainRenamed: (): void => closeEditor(),
+    onDomainRenamed: (): void => {
+      if (!hasLeftRef.current) closeEditor();
+    },
     kind,
   });
   const { t } = useTranslation();
@@ -142,6 +154,11 @@ export const EditAccount = ({
 
   const onSave = (): void => {
     void form.handleSubmit();
+  };
+
+  const onSaveAndLeave = (): void => {
+    hasLeftRef.current = true;
+    onSave();
   };
 
   const onDeleteAccount = (): void => {
@@ -236,7 +253,7 @@ export const EditAccount = ({
           {change === ADMINISTRATION && <EditAccountAdministrationSection />}
         </div>
       </section>
-      <RouteLeavingGuard when={isDirty && !isClosing} onSave={onSave} />
+      <RouteLeavingGuard when={isDirty && !isClosing} onSave={onSaveAndLeave} />
       <UnsavedChangesModal
         open={showModal}
         onDiscard={(): void => {
