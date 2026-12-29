@@ -22,7 +22,7 @@ export function storageVolumeModal(page: Page) {
   const configPathInput = mainContainer.getByRole('textbox', {name: 'Path', exact: true});
   const configCompressionThresholdInput = mainContainer.getByRole('spinbutton', {name: 'Compression Threshold', exact: true});
 
-  const definitionStorageTypeDropdown = page.getByRole('button', {name: 'Storage Type', exact: true});
+  const definitionStorageTypeDropdown = mainContainer.getByRole('button', {name: 'Storage Type', exact: true});
 
   const primaryVolumeRadio = mainContainer.getByRole('radio', {name: 'Primary volume', exact: true});
   const secondaryVolumeRadio = mainContainer.getByRole('radio', {name: 'Secondary volume', exact: true});
