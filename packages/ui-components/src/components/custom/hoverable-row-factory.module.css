@@ -24,6 +24,12 @@
   background-color: var(--color-highlight-regular) !important;
 }
 
+/* Keyboard focus on a clickable row (it is in the tab order). */
+.tableRow.clickable:focus-visible {
+  outline: 2px solid var(--color-primary-regular);
+  outline-offset: -2px;
+}
+
 .tableRow.clickable {
   cursor: pointer;
 }
@@ -32,4 +38,22 @@
   height: 2.5rem;
   cursor: pointer;
   color: var(--color-gray0-regular);
+}
+
+/* Keeps the row checkbox in the tab order while hidden; it shows up when focused. */
+.revealOnFocus {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.revealOnFocus:focus-within {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
 }

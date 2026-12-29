@@ -19,7 +19,7 @@ pnpm e2e
 `pnpm e2e` tests whatever console k3d serves now. Two commands make it this checkout's, and take the same Playwright arguments:
 
 - `pnpm e2e:dev` — fast, for writing and fixing tests. The admin console comes from the Vite dev server of this checkout at `http://localhost:3001` (`ADMIN_UI_URL` to change it), which proxies the server calls to k3d; logins, SOAP and the end-user app stay on k3d. Nothing is deployed. Playwright starts the dev server if it is not running and stops it after the run; one already running is reused, and the `setup` project stops the run if it belongs to another checkout. It is a development build behind a proxy that rewrites cookies, redirects and URLs in responses, so a test that fails only here (login, logout, white-label URLs) is not necessarily a console bug.
-- `pnpm e2e:k3d` — the deployed build, before merging. If k3d does not serve this checkout's console, it deploys it first: `make upgrade` in carbonio-k3d with `ADMIN_CONSOLE_UI_DIR` set to this checkout, a restart of the mailbox, and a wait until the mailbox is ready (several minutes). It then records the source and the image in the `admin-ui-e2e-deployment` ConfigMap of the cluster, and the next run skips the deploy while the source outside `packages/e2e`, `docs` and `*.md` is unchanged (uncommitted and untracked files count) and k3d still serves that image. `--deploy` deploys anyway.
+- `pnpm e2e:k3d` — the deployed build, before merging. If k3d does not serve this checkout's console, it deploys it first with `pnpm deploy:k3d` (see the README of the repository) and waits until Carbonio is provisioned again. It then records the source and the image in the `admin-ui-e2e-deployment` ConfigMap of the cluster, and the next run skips the deploy while the source outside `packages/e2e`, `docs` and `*.md` is unchanged (uncommitted and untracked files count) and k3d still serves that image. `--deploy` deploys anyway.
 
 Like `pnpm e2e`, both leave out the `@shallow` tests. `pnpm e2e:dev:shallow` and `pnpm e2e:k3d:shallow` run every test, `@shallow` included, like `pnpm e2e:shallow`; add `--grep=@shallow` for only those, or `--grep=@smoke` for the smoke tests (all of which are `@shallow`).
 
@@ -40,24 +40,25 @@ The defaults are in `playwright.config.ts`; each can be set in the environment i
 - One run at a time: a run started while another is in progress on the machine stops before its first test (`TestsLogic/runLock.ts`). Two runs at once would share the test accounts and the server settings and fail each other's tests.
 - The terminal shows one dot per test. Each run also writes an HTML report, with the error, steps and trace of every failed test, to `playwright-report/`, replacing the previous one; `pnpm e2e:report` opens it in the browser.
 
-Many workers also need two mailbox limits lifted, which carbonio-k3d does; a k3d created before those changes gets them with `pnpm e2e:k3d --deploy` (a plain `make upgrade` without `ADMIN_CONSOLE_UI_DIR` would switch the console back to the registry one):
+Many workers also need two mailbox limits lifted, which carbonio-k3d does; a k3d created before those changes gets them with `make upgrade` in carbonio-k3d, which also switches the console back to the registry one:
 
 - The DoS filter allows 100 requests a second from one address, and every request comes from the proxy pod: the tests get HTTP 429. carbonio-k3d exempts the pod network (`zimbraHttpThrottleSafeIPs`).
 - The mailbox allows 10 concurrent requests per account and suspends the rest for a second. All workers use the `zextras` admin, and a suspended console request then fails the mailbox's CSRF check with "no valid authtoken present", so the console jumps to the login page and the test fails. carbonio-k3d turns the limit off (`servlet_max_concurrent_http_requests_per_account` = 0 in the mailbox localconfig).
+- While the global config is being saved, the mailbox can lose the admin port it inherits from it and refuse a valid admin request, also with "no valid authtoken present". Any test that saves the global config can fail another one this way. carbonio-k3d sets `zimbraAdminPort` and `zimbraMailPort` on the server entry, which avoids it.
 
 ### One run
 
 The white-label tests change the theme shared by the whole server and the test domain (dark mode, logos, backgrounds, browser tab title, copyright). They no longer need a second pass with one worker: the `white-label` lock (below) runs them one at a time while the other tests keep running, and each resets the theme and the test user's dark mode (`carbonioPrefDarkMode`) before and after itself.
 
-Each run also runs a step of its own: before the first test, the `setup` project ensures the test domain and accounts exist and deletes the test domains earlier runs left (a run stopped before its `afterEach` hooks keeps the domain it created). It runs whatever `--grep` you pass, so the listed totals are the tests plus 1. Only the domains the tests create, named `<prefix>test-domain.com`, are deleted (`setupEnvironment.ts`), and a domain that cannot be deleted fails the setup; the server's own domains, and its default domain whatever its name, are kept. Deleting the default domain (`carbonio.localhost` on k3d) would make the mailbox health check fail, and Kubernetes would restart the mailbox every few minutes. The tests that create domains, ATC02-04-06, ATC02-04-15 and ATC02-06-07, delete them at the end.
+Each run also runs a step of its own: before the first test, the `setup` project ensures the test domain and accounts exist and deletes the test domains and test COSes earlier runs left (a run stopped before its `afterEach` hooks keeps what it created). It runs whatever `--grep` you pass, so the listed totals are the tests plus 1. Only the domains the tests create, named `<prefix>test-domain.com`, are deleted (`setupEnvironment.ts`), and a domain that cannot be deleted fails the setup; the server's own domains, and its default domain whatever its name, are kept. Deleting the default domain (`carbonio.localhost` on k3d) would make the mailbox health check fail, and Kubernetes would restart the mailbox every few minutes. The tests that create domains, ATC02-04-06, ATC02-04-15 and ATC02-06-07, delete them at the end.
 
-The tests may run on a server that holds other data, e.g. one filled by a seeder: more domains, classes of service, a default COS with pool servers. A test does not assume the server is empty: it creates what it checks, or filters to it, and deletes only what it created. The test COSes are named with `autotest`; the COS tests delete each one after the test, and those an interrupted run left before and after the files, never another COS.
+The tests may run on a server that holds other data, e.g. one filled by a seeder: more domains, classes of service, a default COS with pool servers. A test does not assume the server is empty: it creates what it checks, or filters to it, and deletes only what it created. The test COSes are named with `autotest`; the COS tests delete each one after the test, and the `setup` project deletes those an interrupted run left, never another COS.
 
 ### Parallel tests, groups and locks
 
 `fullyParallel` is on: every test is its own unit, so the tests of one file spread over all the workers. Tests that share state on the server are kept apart in two ways:
 
-- **Files that run in order** in one worker, with `test.describe.configure({mode: 'default'})`: `COSComponent` and `COSListTests` (their `afterAll` deletes the test COSes an interrupted run left, so it must run once), `Privacy` and `MTAComponentFirst`.
+- **Files that run in order** in one worker, with `test.describe.configure({mode: 'default'})`: `Privacy` and `MTAComponentFirst`. Playwright holds every lock of such a file until its last test ends, so keep these files few and short.
 - **Locks**: tests with the same lock never run at the same time, even in different files, while all other tests keep running.
 
 | Lock | Tests | Shared state |
@@ -67,8 +68,7 @@ The tests may run on a server that holds other data, e.g. one filled by a seeder
 | `spam-prefix` | `MTAComponentFirst` | the spam subject prefix |
 | `delegate-users` | `Mailbox Delegation tests` in `DomainsTests`, `AccountDelegatesTests`, ATC02-06-08 in `DomainsDelegatedAdminsTests` | accounts test198, test199 and test197 |
 | `domain-quota` | `Domain Storage Quota tests` in `DomainsTests`, ATC02-02-10 in `DomainsDetailsTests` | the quota of the test domain |
-| `custom-cos` | `COSComponent` and `COSListTests` | the test COSes, which both files delete |
-| `default-cos-save-to-sent` | ATC05-02-24 in `COSComponent` and ATC02-04-07 in `DomainsTests` | Save to sent in the default COS |
+| `default-cos-save-to-sent` | ATC05-02-19, ATC05-02-24 and ATC05-02-25 in `COSComponent`, ATC02-04-07 in `DomainsTests` | Save to sent in the default COS |
 | `domain-delegation` | ATC02-06-02 and ATC02-06-07 in `DomainsDelegatedAdminsTests` | none: two delegation initialisations at once get each other's reply from the server |
 
 A new test that changes something other tests read needs a lock named after that state, or a place in one of the groups above. A test that fails only in a full run, and passes alone, usually lacks one.

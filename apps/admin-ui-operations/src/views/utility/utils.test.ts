@@ -41,6 +41,12 @@ describe('OperationsDoneHeader', () => {
 			'Start date',
 		]);
 	});
+
+	it('gives every header its own id', () => {
+		const ids = OperationsDoneHeader(t).map((h) => h.id);
+
+		expect(new Set(ids).size).toBe(ids.length);
+	});
 });
 
 describe('copyTextToClipboard', () => {

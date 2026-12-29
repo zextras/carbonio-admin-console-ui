@@ -6,6 +6,7 @@
 import {
   createBrowserAPIInterceptor,
   createBrowserSoapAPIInterceptor,
+  getA11yViolations,
   getQueryClient,
   setupBrowserTest,
 } from 'admin-ui-test-utils';
@@ -215,6 +216,20 @@ describe('AccountQuotaNotification (browser)', () => {
         .toHaveTextContent('Every 30 days');
     });
 
+    it('has no axe violations in the notification options', async () => {
+      await setupNotificationTest();
+      await waitForSection();
+
+      const group = page.getByRole('radiogroup', { name: 'Quota Notification Email' });
+      await expect.element(group).toBeVisible();
+
+      // The Show/Hide link of the card is below the contrast minimum, whatever the radios do.
+      expect(await getA11yViolations({
+        include: group.element(),
+        exclude: group.getByRole('button', { name: 'Hide' }).element(),
+      })).toEqual([]);
+    });
+
     it('keeps the section enabled when the unlimited quota is on', async () => {
       await setupNotificationTest({ quota: UNLIMITED_QUOTA });
       await waitForSection();
@@ -234,6 +249,23 @@ describe('AccountQuotaNotification (browser)', () => {
   });
 
   describe('Editing', () => {
+    it('switches to the custom message with the arrow keys', async () => {
+      await setupNotificationTest();
+      await waitForSection();
+
+      const group = page.getByRole('radiogroup', { name: 'Quota Notification Email' });
+      group
+        .getByRole('radio', { name: 'Use the message inherited from the COS (students)' })
+        .element()
+        .focus();
+      await userEvent.keyboard('{ArrowDown}');
+
+      await expect
+        .element(group.getByRole('radio', { name: 'Use a custom message for this account' }))
+        .toBeChecked();
+      await expect.element(page.getByRole('button', { name: 'Save' })).toBeVisible();
+    });
+
     it('shows Save and Cancel as soon as the radio changes and restores on Cancel', async () => {
       await setupNotificationTest();
       await waitForSection();

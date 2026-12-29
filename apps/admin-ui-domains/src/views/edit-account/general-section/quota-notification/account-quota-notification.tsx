@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { Radio, Select } from '@zextras/ui-components';
+import { Radio, RadioGroup, Select } from '@zextras/ui-components';
 import type {
   QuotaNotificationConfig,
   QuotaNotificationField,
@@ -212,68 +212,68 @@ export const AccountQuotaNotification = ({ state, config, ref }: AccountQuotaNot
         />
       </div>
 
-      <div className={styles.options} role="radiogroup" aria-labelledby={titleId}>
-        <div className={styles.option}>
-          <Radio
-            name="account-quota-notification-option"
-            label={getInheritedOptionLabel(t, inheritedContentSource)}
-            checked={!isCustom}
-            padding={{ bottom: 'none' }}
-            aria-describedby={inheritCardId}
-            onClick={() => state.setOption('inherit')}
-          />
-          <ReferenceCard
-            id={inheritCardId}
-            title={getInheritedCardTitle(t, inheritedContentSource)}
-            helper={getInheritedCardHelper(t, inheritedContentSource, example)}
-            subject={config.content.inherited.subject}
-            message={config.content.inherited.body}
-            isOpen={state.isCardOpen('inherit')}
-            onToggle={() => state.toggleCard('inherit')}
-          />
-        </div>
-
-        <div className={styles.option}>
-          <Radio
-            name="account-quota-notification-option"
-            label={t(`${KEY}.option_custom`, 'Use a custom message for this account')}
-            checked={isCustom}
-            padding={{ bottom: 'none' }}
-            aria-describedby={customCardId}
-            onClick={() => state.setOption('custom')}
-          />
-          {(isCustom || hasCustomText) && (
-            <CustomCard
-              id={customCardId}
-              title={t(`${KEY}.custom_card_title`, 'Custom message for this account')}
-              helper={t(
-                `${KEY}.custom_card_help`,
-                'This message is sent only to this user when their used quota passes the threshold. It no longer follows the COS message. The sender address follows the domain of the recipient. Placeholders like {{example}} in the message are replaced with the real values of the user when the email is sent.',
-                { example },
-              )}
-              isEditable={isCustom}
-              isOpen={state.isCardOpen('custom')}
-              onToggle={() => state.toggleCard('custom')}
-              subject={state.subject}
-              message={state.body}
-              errors={state.errors}
-              hasNoRoom={hasNoRoom}
-              disabled={false}
-              subjectRef={subjectRef}
-              messageRef={messageRef}
-              onSubjectChange={(value) => state.setSubject(value)}
-              onMessageChange={(value) => {
-                setHasNoRoom(false);
-                state.setBody(value);
-              }}
-              onMessageFocus={() => {
-                focusedMessage.current = messageRef.current;
-              }}
-              onInsert={handleInsert}
+      <RadioGroup
+        aria-labelledby={titleId}
+        value={isCustom ? 'custom' : 'inherit'}
+        onChange={(option) => state.setOption(option)}
+      >
+        <div className={styles.options}>
+          <div className={styles.option}>
+            <Radio
+              value="inherit"
+              label={getInheritedOptionLabel(t, inheritedContentSource)}
+              aria-describedby={inheritCardId}
             />
-          )}
+            <ReferenceCard
+              id={inheritCardId}
+              title={getInheritedCardTitle(t, inheritedContentSource)}
+              helper={getInheritedCardHelper(t, inheritedContentSource, example)}
+              subject={config.content.inherited.subject}
+              message={config.content.inherited.body}
+              isOpen={state.isCardOpen('inherit')}
+              onToggle={() => state.toggleCard('inherit')}
+            />
+          </div>
+
+          <div className={styles.option}>
+            <Radio
+              value="custom"
+              label={t(`${KEY}.option_custom`, 'Use a custom message for this account')}
+              aria-describedby={customCardId}
+            />
+            {(isCustom || hasCustomText) && (
+              <CustomCard
+                id={customCardId}
+                title={t(`${KEY}.custom_card_title`, 'Custom message for this account')}
+                helper={t(
+                  `${KEY}.custom_card_help`,
+                  'This message is sent only to this user when their used quota passes the threshold. It no longer follows the COS message. The sender address follows the domain of the recipient. Placeholders like {{example}} in the message are replaced with the real values of the user when the email is sent.',
+                  { example },
+                )}
+                isEditable={isCustom}
+                isOpen={state.isCardOpen('custom')}
+                onToggle={() => state.toggleCard('custom')}
+                subject={state.subject}
+                message={state.body}
+                errors={state.errors}
+                hasNoRoom={hasNoRoom}
+                disabled={false}
+                subjectRef={subjectRef}
+                messageRef={messageRef}
+                onSubjectChange={(value) => state.setSubject(value)}
+                onMessageChange={(value) => {
+                  setHasNoRoom(false);
+                  state.setBody(value);
+                }}
+                onMessageFocus={() => {
+                  focusedMessage.current = messageRef.current;
+                }}
+                onInsert={handleInsert}
+              />
+            )}
+          </div>
         </div>
-      </div>
+      </RadioGroup>
     </section>
   );
 };

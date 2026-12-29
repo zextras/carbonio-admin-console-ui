@@ -5,10 +5,13 @@
  */
 
 import clsx from 'clsx';
-import { useRef } from 'react';
+import { useId, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 
+import { type ColumnHeaders, columnKey } from '../custom/column-key';
+import { rowCheckboxName } from '../custom/row-checkbox-name';
+import { clickableRowProps } from '../custom/row-keyboard';
 import { Checkbox } from '../inputs/Checkbox';
-import { Row } from '../layout/Row';
 import { TRow } from './Table';
 import styles from './Table.module.css';
 
@@ -20,6 +23,8 @@ export type TRowProps = {
   selectionMode: boolean;
   multiSelect: boolean;
   showCheckbox: boolean;
+  /** Headers of the table: their ids identify the cells of the row */
+  headers?: ColumnHeaders;
 };
 
 export const DefaultRowFactory = ({
@@ -30,8 +35,10 @@ export const DefaultRowFactory = ({
   selectionMode,
   multiSelect,
   showCheckbox,
+  headers,
 }: TRowProps): React.JSX.Element => {
-  const ckbRef = useRef<HTMLDivElement>(null);
+  const [t] = useTranslation();
+  const ckbRef = useRef<HTMLInputElement>(null);
   const trRef = useRef<HTMLTableRowElement>(null);
   const clickableRow = (!showCheckbox && row.clickable === undefined) || row.clickable;
 
@@ -56,8 +63,12 @@ export const DefaultRowFactory = ({
     }
   };
 
+  const firstCellId = useId();
+
   const rowData = row.columns.map((column, i) => (
-    <td key={i}>{typeof column === 'string' ? <ds-text as="span">{column}</ds-text> : column}</td>
+    <td key={columnKey(headers, i)} id={i === 0 ? firstCellId : undefined}>
+      {typeof column === 'string' ? <ds-text as="span">{column}</ds-text> : column}
+    </td>
   ));
 
   const displayBlockCheckbox = selected || (selectionMode && multiSelect);
@@ -69,6 +80,7 @@ export const DefaultRowFactory = ({
     <tr
       ref={trRef}
       onClick={onClick}
+      {...(isClickable ? clickableRowProps(selected, onClick) : {})}
       className={clsx(
         styles.bodyRow,
         selected && styles.selected,
@@ -77,23 +89,22 @@ export const DefaultRowFactory = ({
       )}
     >
       <td>
-        <Row mainAlignment="center">
+        <div className="flex justify-center">
           {showCheckbox && (
             <Checkbox
               ref={ckbRef}
               className={clsx(styles.checkbox, displayBlockCheckbox && styles.show)}
-              size="small"
-              value={selected}
-              onClick={_onChange}
-              iconColor={displayBlockCheckbox ? 'primary' : 'text'}
+              checked={selected}
+              onChange={_onChange}
+              {...rowCheckboxName(row, firstCellId, t('label.select_row', 'Select row'))}
             />
           )}
           {(!showCheckbox || !displayBlockCheckbox) && (
-            <ds-text as="span">
+            <ds-text as="span" className={clsx(styles.text, showCheckbox && styles.hidden)}>
               {index}
             </ds-text>
           )}
-        </Row>
+        </div>
       </td>
       {rowData}
     </tr>

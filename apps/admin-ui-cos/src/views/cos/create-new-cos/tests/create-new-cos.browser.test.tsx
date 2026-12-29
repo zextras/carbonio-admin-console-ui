@@ -6,6 +6,7 @@
 
 import {
   createBrowserSoapAPIInterceptor,
+  getA11yViolations,
   setupBrowserTest,
   worker,
 } from 'admin-ui-test-utils';
@@ -181,6 +182,44 @@ describe('CreateNewCos wizard', () => {
       await page.getByRole('radio', { name: 'Workspace edition' }).click();
       await expect.element(page.getByRole('radio', { name: 'Workspace edition' })).toBeChecked();
       await expect.element(page.getByRole('radio', { name: 'Email edition' })).not.toBeChecked();
+    });
+
+    it('groups the editions in a radiogroup named and described by the section heading', async () => {
+      await setupWizardTest();
+      await expect
+        .element(page.getByRole('radiogroup', { name: 'Edition' }))
+        .toHaveAccessibleDescription('Select the edition associated with this class of service');
+    });
+
+    it('has no axe violations in the edition field', async () => {
+      await setupWizardTest();
+
+      const group = page.getByRole('radiogroup', { name: 'Edition' });
+      await expect.element(group).toBeVisible();
+
+      expect(await getA11yViolations(group.element())).toEqual([]);
+    });
+
+    it('moves the edition selection with the arrow keys', async () => {
+      await setupWizardTest();
+      const email = page.getByRole('radio', { name: 'Email edition' });
+      await expect.element(email).toBeChecked();
+      email.element().focus();
+      await userEvent.keyboard('{ArrowDown}');
+      await expect.element(page.getByRole('radio', { name: 'Workspace edition' })).toBeChecked();
+      await expect.element(page.getByRole('radio', { name: 'Workspace edition' })).toHaveFocus();
+    });
+
+    it('describes each edition radio with its description', async () => {
+      await setupWizardTest();
+      await expect
+        .element(page.getByRole('radio', { name: 'Email edition' }))
+        .toHaveAccessibleDescription(
+          'Includes email, mobile apps, push notifications, and real-time backup.',
+        );
+      await expect
+        .element(page.getByRole('radio', { name: 'Workspace edition' }))
+        .toHaveAccessibleDescription('Everything in Email, plus Files & Docs and Chat & Video.');
     });
 
     it('renders the email and workspace edition descriptions', async () => {

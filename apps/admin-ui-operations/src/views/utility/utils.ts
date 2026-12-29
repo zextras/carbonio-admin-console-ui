@@ -84,7 +84,7 @@ export const OperationsDoneHeader = (
     align: 'left',
   },
   {
-    id: 'Operation',
+    id: 'Status',
     label: t('operations.operations_list_header.status', 'Status'),
     i18nAllLabel: 'All',
     width: '57px',

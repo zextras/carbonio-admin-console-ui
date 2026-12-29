@@ -13,7 +13,6 @@ export function deleteAdminApi(page: Page, server: Server) {
   const base = baseAdminApi(page, server.domain);
 
   async function deleteDomain(id: string) {
-    console.log('API: Attempting to delete domain with ID:', id);
     const response = await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.DeleteDomainRequest}`, {
       data: {
         Body: {DeleteDomainRequest: {_jsns: 'urn:zimbraAdmin', id, force: true}},
@@ -30,14 +29,10 @@ export function deleteAdminApi(page: Page, server: Server) {
         },
       },
     });
-    console.log('API: Delete domain response status:', response.status());
-    if (!response.ok()) {
-      console.error('API: Delete domain failed with status:', response.status());
-      const responseText = await response.text();
-      console.error('API: Delete domain response body:', responseText);
-    } else {
-      console.log('API: Domain deleted successfully:', id);
-    }
+    expect(
+      response.ok(),
+      `DeleteDomainRequest for ${id} should succeed: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+    ).toBe(true);
   }
 
   // Fails if the server does not delete an account, so a test never leaves one behind unnoticed.
@@ -116,7 +111,6 @@ export function deleteAdminApi(page: Page, server: Server) {
     for (const list of lists) {
       await deleteDistributionList(list.id);
     }
-    console.log(`Deleted ${lists.length} distribution lists of ${domainName}`);
   }
 
   // The API calls use the page's cookies. A test can change them by logging in as another

@@ -6,7 +6,7 @@
 
 import { useForm } from '@tanstack/react-form';
 import { useSelector } from '@tanstack/react-store';
-import { setupBrowserTest } from 'admin-ui-test-utils';
+import { getA11yViolations, setupBrowserTest } from 'admin-ui-test-utils';
 import React from 'react';
 import { Route, Routes } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
@@ -219,6 +219,29 @@ describe('EditHsmPolicyDetailSection (browser)', () => {
         expect(state.isEventEnabled).toBe(true);
         expect(state.isContactEnabled).toBe(true);
       });
+    });
+
+    it('should group the item type checkboxes under the Items heading', async () => {
+      await setupBrowserTest(renderComponent(), {
+        initialRouterEntry: `/${SERVER_NAME}/hsm-settings`,
+      });
+
+      const items = page.getByRole('group', { name: 'Items' });
+      await items.getByRole('checkbox', { name: 'Message' }).click();
+
+      await expect.element(items.getByRole('checkbox', { name: 'Message' })).toBeChecked();
+      await expect.element(items.getByRole('checkbox', { name: 'All' })).not.toBeChecked();
+    });
+
+    it('has no axe violations in the item types', async () => {
+      await setupBrowserTest(renderComponent(), {
+        initialRouterEntry: `/${SERVER_NAME}/hsm-settings`,
+      });
+
+      const group = page.getByRole('group', { name: 'Items' });
+      await expect.element(group).toBeVisible();
+
+      expect(await getA11yViolations(group.element())).toEqual([]);
     });
 
     it('should toggle Message type when Message checkbox is clicked', async () => {

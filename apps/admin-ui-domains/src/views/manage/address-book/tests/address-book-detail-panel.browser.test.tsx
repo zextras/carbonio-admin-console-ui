@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { setupBrowserTest, worker } from 'admin-ui-test-utils';
+import { getA11yViolations, setupBrowserTest, worker } from 'admin-ui-test-utils';
 import { http, HttpResponse } from 'msw';
 import { type ReactElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -449,7 +449,15 @@ describe('AddressBookDetailPanel (browser)', () => {
     await expect.element(page.getByRole('button', { name: 'Add address book' })).toBeEnabled();
     await userEvent.click(page.getByRole('button', { name: 'Add address book' }));
     await expect.element(page.getByText('Add address books', { exact: true })).toBeInTheDocument();
-    await userEvent.click(page.getByText('A specific address book'));
+    const folderModes = page.getByRole('radiogroup', { name: 'Add address books' });
+    await expect
+      .element(folderModes.getByRole('radio', { name: 'All address books' }))
+      .toBeChecked();
+    expect(await getA11yViolations(folderModes.element())).toEqual([]);
+    await userEvent.click(folderModes.getByRole('radio', { name: 'A specific address book' }));
+    await expect
+      .element(folderModes.getByRole('radio', { name: 'A specific address book' }))
+      .toBeChecked();
     await userEvent.click(page.getByRole('button', { name: /Select an address book/i }));
     await expect.element(page.getByRole('option', { name: '/Contacts/Sales' })).toBeInTheDocument();
   });

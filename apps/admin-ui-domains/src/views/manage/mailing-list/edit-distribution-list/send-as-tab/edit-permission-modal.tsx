@@ -58,27 +58,22 @@ export const EditPermissionModal: FC<EditPermissionModalProps> = ({
 			showCloseIcon
 			onClose={onCancel}
 		>
-			<RadioGroup
-				value={value}
-				onChange={(changed: string | undefined): void => {
-					if (changed) onValueChange(changed as PermissionLevelValue);
-				}}
-				style={{ marginTop: '1rem', marginBottom: '0.5rem' }}
-			>
-				<Radio
-					key={'send-as-option'}
-					label={t('domain.distributionList.sendAs.sendAs', 'Send As')}
-					value="sendAs"
-					iconColor="primary"
-					padding={{ bottom: 'large' }}
-				/>
-				<Radio
-					key={'send-on-behalf-of-option'}
-					label={t('domain.distributionList.sendAs.sendOnBehalfOf', 'Send on behalf of')}
-					value="sendOnBehalfOf"
-					iconColor="primary"
-				/>
-			</RadioGroup>
+			<div className="mt-md mb-sm">
+				<RadioGroup
+					aria-label={t(
+						'domain.distributionList.sendAs.editPermissionLevel',
+						'Edit permission level',
+					)}
+					value={value}
+					onChange={onValueChange}
+				>
+					<Radio label={t('domain.distributionList.sendAs.sendAs', 'Send As')} value="sendAs" />
+					<Radio
+						label={t('domain.distributionList.sendAs.sendOnBehalfOf', 'Send on behalf of')}
+						value="sendOnBehalfOf"
+					/>
+				</RadioGroup>
+			</div>
 		</Modal>
 	);
 };

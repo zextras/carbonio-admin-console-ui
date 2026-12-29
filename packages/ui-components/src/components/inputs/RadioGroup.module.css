@@ -4,10 +4,20 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-.fieldset {
-	margin-inline: 0;
-	padding-block: 0;
-	padding-inline: 0;
-	border: none;
-	width: 100%;
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--padding-size-small);
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.legend {
+  padding: 0;
+  margin-bottom: var(--padding-size-small);
+  color: var(--color-text-regular);
+  font-size: var(--font-size-medium);
 }
