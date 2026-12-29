@@ -18,6 +18,11 @@
   box-sizing: border-box;
 }
 
+/* the list stays mounted (keeping its page) while the editor is open */
+.page[hidden] {
+  display: none;
+}
+
 .headerBar {
   display: flex;
   flex-direction: column;

@@ -27,6 +27,8 @@ export type PageHeaderProps = {
   crumbMenuHeaders?: Record<string, string>;
   nonNavigableSegments?: Array<string>;
   labelOverrides?: Record<string, string>;
+  /** Path segments left out of the trail; the crumbs after them keep their full path. */
+  hiddenSegments?: Array<string>;
   loading?: boolean;
 };
 
@@ -78,6 +80,7 @@ export const PageHeader = ({
   crumbMenuHeaders,
   nonNavigableSegments,
   labelOverrides,
+  hiddenSegments,
   loading,
 }: Readonly<PageHeaderProps>) => {
   const [t] = useTranslation();
@@ -87,7 +90,10 @@ export const PageHeader = ({
     accountId: userSetting?.attrs?.zimbraId?.toString(),
     enabled: Boolean(userSetting?.attrs?.zimbraId),
   });
-  const splitRoutes = buildSplitRoutes(location?.pathname ?? '', t, labelOverrides);
+  const hiddenSet = new Set(hiddenSegments);
+  const splitRoutes = buildSplitRoutes(location?.pathname ?? '', t, labelOverrides).filter(
+    (item, index) => index === 0 || !hiddenSet.has(item.segment),
+  );
 
   return (
     <nav aria-label={t('label.breadcrumb', 'Breadcrumb')} className={styles.breadcrumb}>
@@ -100,9 +106,9 @@ export const PageHeader = ({
             <BreadcrumbComponent
               crumbMenus={crumbMenus}
               crumbMenuHeaders={crumbMenuHeaders}
-              labelOverrides={labelOverrides}
               key={item.path}
               index={index}
+              isLast={index === splitRoutes.length - 1}
               item={item}
               nonNavigableSegments={nonNavigableSegments}
             />

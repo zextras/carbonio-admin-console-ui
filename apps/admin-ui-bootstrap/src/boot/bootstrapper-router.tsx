@@ -7,7 +7,8 @@
 import { ModalManagerContext, useSnackbar } from '@zextras/ui-components';
 import { BASENAME, useBridge } from '@zextras/ui-shared';
 import { useContext } from 'react';
-import { BrowserRouter, useLocation, useNavigate } from 'react-router';
+import { createBrowserRouter, useLocation, useNavigate } from 'react-router';
+import { RouterProvider } from 'react-router/dom';
 
 import { ShellView } from '../shell/shell-view';
 import { TrackerProvider } from '../tracker/provider';
@@ -40,12 +41,19 @@ const ContextBridge = () => {
   return null;
 };
 
-export const BootstrapperRouter = () => (
-  <BrowserRouter basename={BASENAME}>
-    <TrackerProvider>
-      <ContextBridge />
-      <AppLoaderMounter />
-      <ShellView />
-    </TrackerProvider>
-  </BrowserRouter>
+const ShellRoot = () => (
+  <TrackerProvider>
+    <ContextBridge />
+    <AppLoaderMounter />
+    <ShellView />
+  </TrackerProvider>
 );
+
+// A data router, so that pages can block leaving them with unsaved changes (useBlocker) before the
+// navigation unmounts them. The apps keep declaring their routes with nested <Routes> under the
+// catch-all route.
+const router = createBrowserRouter([{ path: '*', element: <ShellRoot /> }], {
+  basename: BASENAME,
+});
+
+export const BootstrapperRouter = () => <RouterProvider router={router} />;

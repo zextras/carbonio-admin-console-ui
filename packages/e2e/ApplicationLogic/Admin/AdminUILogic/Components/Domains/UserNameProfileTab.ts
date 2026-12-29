@@ -1,15 +1,15 @@
 import {type Page} from '@playwright/test';
-import {accountDialog} from './DomainsUserNameModal';
+import {accountEditor} from './DomainsUserNameModal';
 
 export function userNameProfileTab(page: Page) {
-  const dialog = accountDialog(page);
-  const phone = dialog.getByRole('textbox', {name: 'Phone', exact: true});
-  const mobile = dialog.getByRole('textbox', {name: 'Mobile', exact: true});
-  const company = dialog.getByRole('textbox', {name: 'Company', exact: true});
-  const jobTitle = dialog.getByRole('textbox', {name: 'Job Title', exact: true});
-  const country = dialog.getByRole('textbox', {name: 'Country', exact: true});
-  const city = dialog.getByRole('textbox', {name: 'City', exact: true});
-  const address = dialog.getByRole('textbox', {name: 'Address', exact: true});
+  const editor = accountEditor(page);
+  const phone = editor.getByRole('textbox', {name: 'Phone', exact: true});
+  const mobile = editor.getByRole('textbox', {name: 'Mobile', exact: true});
+  const company = editor.getByRole('textbox', {name: 'Company', exact: true});
+  const jobTitle = editor.getByRole('textbox', {name: 'Job Title', exact: true});
+  const country = editor.getByRole('textbox', {name: 'Country', exact: true});
+  const city = editor.getByRole('textbox', {name: 'City', exact: true});
+  const address = editor.getByRole('textbox', {name: 'Address', exact: true});
 
   return {
     phone,

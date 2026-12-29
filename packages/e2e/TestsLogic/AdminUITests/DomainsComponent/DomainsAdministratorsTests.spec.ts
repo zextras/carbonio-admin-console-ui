@@ -43,11 +43,11 @@ test.describe('Admin. Domains tests. @shallow', () => {
     await expect(modal.delegatesTab, 'Delegates tab should be visible').toBeVisible();
   });
 
-  test('ATC02-05-04. Close administrator modal. Administrator modal should not be visible', async ({adminPage, admin}) => {
+  test('ATC02-05-04. Go back from the administrator editor. The editor should not be visible', async ({adminPage, admin}) => {
     await domainsAdministrationRights(adminPage).accountRow(admin.login).click();
     const modal = domainsAdministratorsModal(adminPage, admin.login);
-    await expect(modal.mainContainer, 'Administrator details modal should be visible').toBeVisible();
-    await modal.closeButton.click();
-    await expect(modal.mainContainer, 'Administrator details modal should not be visible').toBeHidden();
+    await expect(modal.mainContainer, 'The administrator editor should be visible').toBeVisible();
+    await modal.backButton.click();
+    await expect(modal.mainContainer, 'The administrator editor should not be visible').toBeHidden();
   });
 });

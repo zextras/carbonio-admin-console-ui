@@ -348,7 +348,8 @@ describe('EditAccount in dark mode', () => {
     );
     await expect.element(page.getByText('Storage usage')).toBeVisible();
 
-    const header = page.getByRole('button', { name: 'Close' }).element();
+    // the button's wrapper: a plain element of the header, unlike its own painted surface
+    const header = page.getByRole('button', { name: 'BACK', exact: true }).element().parentElement;
     const tabBarSection = page.getByRole('tablist').element().parentElement;
     const content = page.getByText('Storage usage').element();
     expect({

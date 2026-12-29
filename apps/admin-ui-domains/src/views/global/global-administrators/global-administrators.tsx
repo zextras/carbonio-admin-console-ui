@@ -7,7 +7,6 @@ import { useQueryClient } from '@tanstack/react-query';
 import {
 	CustomHeaderFactory,
 	HoverableRowFactory,
-	ModalOverlay,
 	Paging,
 	Table,
 	TrackNumberPerPage,
@@ -15,39 +14,34 @@ import {
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { RECORD_DISPLAY_LIMIT } from '../../../constants';
+import { GENERAL_SECTION, RECORD_DISPLAY_LIMIT } from '../../../constants';
 import {
 	adminAccountListQueryKeys,
 	useAdminAccountList,
 } from '../../../services/use-admin-account-list';
-import { EditAccount } from '../../edit-account/edit-account';
+import { AccountEditPage } from '../../edit-account/account-edit-page';
+import { useEditRoute } from '../../edit-account/use-edit-route';
 import { AdministratorsEmptyState } from './administrators-empty-state';
 import styles from './global-administrators.module.css';
 import { type AdminAccountEntry,buildAdministratorRows } from './utils';
 
 /**
  * Global administrators view: paginated list of admin/delegated-admin
- * accounts, with the account editor opened over the table on row click.
+ * accounts; a row click opens the account editor in place of the table.
  */
 export const GlobalAdministrators = () => {
 	const [t] = useTranslation();
 	const queryClient = useQueryClient();
 	const [offset, setOffset] = useState<number>(0);
 	const [limit, setLimit] = useState<number>(RECORD_DISPLAY_LIMIT);
-	const [selectedAccount, setSelectedAccount] = useState<{
-		id: string;
-		name: string;
-		[key: string]: unknown;
-	} | null>(null);
-	const [showEditAccountView, setShowEditAccountView] = useState<boolean>(false);
+	const { editingId, openEditor, closeEditor } = useEditRoute();
 
 	const { data, isPending, isFetching } = useAdminAccountList(offset, limit);
 	const accounts = data?.accounts ?? [];
 	const totalAccount = data?.total ?? 0;
 
 	const openDetailView = (acc: AdminAccountEntry): void => {
-		setSelectedAccount({ ...acc, id: acc.id ?? '', name: acc.name ?? '' });
-		setShowEditAccountView(true);
+		if (acc.id) openEditor(acc.id);
 	};
 
 	const accountList = buildAdministratorRows(accounts, openDetailView);
@@ -86,7 +80,18 @@ export const GlobalAdministrators = () => {
 	};
 
 	return (
-		<div className={styles.root}>
+		<>
+			{editingId && (
+				<AccountEditPage
+					key={editingId}
+					accountId={editingId}
+					initialTab={GENERAL_SECTION}
+					onClose={closeEditor}
+					onSaved={invalidateAdminAccountList}
+					onDeleted={invalidateAdminAccountList}
+				/>
+			)}
+		<div className={styles.root} hidden={!!editingId}>
 			<div className={styles.header}>
 				<ds-text as="h1" size="medium" weight="bold" color="gray0">
 					{t('label.administrators', 'Administrators')}
@@ -128,26 +133,10 @@ export const GlobalAdministrators = () => {
 							</div>
 						</div>
 					)}
-					{showEditAccountView && selectedAccount && (
-						<ModalOverlay
-							open={showEditAccountView}
-							label={selectedAccount?.name ?? ''}
-							maxWidth="58.75rem"
-						>
-							<EditAccount
-								account={selectedAccount}
-								onClose={(): void => {
-									setShowEditAccountView(false);
-								}}
-								onSaved={invalidateAdminAccountList}
-								onDeleted={invalidateAdminAccountList}
-								defaultTab="general"
-							/>
-						</ModalOverlay>
-					)}
 				</div>
 			</div>
 		</div>
 		</div>
+		</>
 	);
 };

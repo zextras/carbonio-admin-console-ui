@@ -19,6 +19,11 @@
   padding: var(--padding-size-large) var(--padding-size-large) 0 var(--padding-size-large);
 }
 
+/* the list stays mounted (keeping its page) while the editor is open */
+.root[hidden] {
+  display: none;
+}
+
 .header {
   display: flex;
   align-items: center;

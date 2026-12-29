@@ -154,10 +154,7 @@ export function useCreateAccountForm(props: CreateAccountProps): {
     }
     if (values.administrationRigths) {
       props.setShowCreateAccountView(false);
-      props.openDetailView(values as unknown as AccountRowItem);
-      props.setShowAccountDetailView(false);
-      props.setShowEditAccountView(true);
-      props.setDefaultTab('administration');
+      props.onOpenCreatedAccount(values as unknown as AccountRowItem);
       return;
     }
     props.setShowCreateAccountView(false);

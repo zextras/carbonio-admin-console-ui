@@ -7,7 +7,7 @@
 import { useSelector } from '@tanstack/react-store';
 import { setupBrowserTest } from 'admin-ui-test-utils';
 import { format } from 'date-fns';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 
 import { useAccountForm } from '../account-form-context';
@@ -117,6 +117,15 @@ function buildGentime(date: Date): string {
 }
 
 describe('GracePeriodDatePicker interactions (browser)', () => {
+  // At the end of a month, adding months can skip a shorter one, and the calendar with it.
+  beforeEach(() => {
+    vi.useFakeTimers({ now: new Date(2026, 5, 10, 12), toFake: ['Date'] });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('defaults to one month ahead and stores a gentime when the user picks a date', async () => {
     const nextMonth = new Date();
     nextMonth.setMonth(nextMonth.getMonth() + 1);

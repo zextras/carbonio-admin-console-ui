@@ -8,6 +8,7 @@ import { type QueryClient } from '@tanstack/react-query';
 import { domainByIdKey, useContextBridge } from '@zextras/ui-shared';
 import {
     advancedSupportedApiForBrowser,
+    createBrowserAPIInterceptor,
     createBrowserSoapAPIInterceptor,
     getQueryClient,
     resetMockWorker,
@@ -34,6 +35,7 @@ function setupBrowserTest(
     ui: ReactElement,
     domainId: string = DOMAIN_ID,
     domainName: string = DOMAIN_NAME,
+    subPath: string = '',
 ): Promise<{ queryClient: QueryClient; render: RenderResult }> {
     const queryClient = getQueryClient();
     const domains: Array<[string, string]> = [
@@ -50,7 +52,7 @@ function setupBrowserTest(
     return _setupBrowserTest(ui, {
         queryClient,
         withDomainIdRoute: true,
-        initialRouterEntry: `/${domainId}`,
+        initialRouterEntry: `/${domainId}${subPath}`,
     }).then((render) => ({ queryClient, render }));
 }
 
@@ -768,6 +770,207 @@ describe('ManageAccounts (browser)', () => {
             await expect
                 .element(page.getByRole('heading', { name: 'user1@example.com' }))
                 .toBeVisible();
+        });
+
+        describe('Editor in the content panel', () => {
+            const EDIT_PATH = `/${DOMAIN_ID}/accounts/edit/acc-1`;
+
+            function currentPath(): string | undefined {
+                return useContextBridge.getState().functions.getHistory?.()?.location?.pathname;
+            }
+
+            const editorHeading = () => page.getByRole('heading', { name: 'user1@example.com' });
+            const accountsTable = () => page.getByRole('table', { name: 'Accounts' });
+            const searchInput = () => page.getByLabelText("I'm looking for this account…");
+
+            it('opens the editor in place of the list and changes the URL', async () => {
+                setupEditAccountInterceptors();
+                setupSearchDirectoryInterceptor();
+                await setupBrowserTest(<ManageAccounts />, DOMAIN_ID, DOMAIN_NAME, '/accounts');
+
+                await page.getByText('user1@example.com').click();
+
+                await expect.element(editorHeading()).toBeVisible();
+                await expect.poll(currentPath).toBe(EDIT_PATH);
+                await expect.element(accountsTable()).not.toBeInTheDocument();
+                expect(page.getByRole('dialog').elements()).toHaveLength(0);
+            });
+
+            it('shows the list again with its search kept after closing the editor', async () => {
+                setupEditAccountInterceptors();
+                setupSearchDirectoryInterceptor();
+                await setupBrowserTest(<ManageAccounts />, DOMAIN_ID, DOMAIN_NAME, '/accounts');
+                await userEvent.fill(searchInput(), 'user1');
+
+                await page.getByText('user1@example.com').click();
+                await expect.element(editorHeading()).toBeVisible();
+                await page.getByRole('button', { name: 'BACK', exact: true }).click();
+
+                await expect.element(accountsTable()).toBeVisible();
+                await expect.element(searchInput()).toHaveValue('user1');
+                await expect.poll(currentPath).toBe(`/${DOMAIN_ID}/accounts`);
+                expect(editorHeading().elements()).toHaveLength(0);
+            });
+
+            it('closes the editor on browser Back', async () => {
+                setupEditAccountInterceptors();
+                setupSearchDirectoryInterceptor();
+                await setupBrowserTest(<ManageAccounts />, DOMAIN_ID, DOMAIN_NAME, '/accounts');
+
+                await page.getByText('user1@example.com').click();
+                await expect.element(editorHeading()).toBeVisible();
+                useContextBridge.getState().functions.getHistory?.()?.goBack();
+
+                await expect.element(accountsTable()).toBeVisible();
+                await expect.poll(currentPath).toBe(`/${DOMAIN_ID}/accounts`);
+                expect(editorHeading().elements()).toHaveLength(0);
+            });
+
+            describe('with unsaved changes', () => {
+                const routeLeavingPrompt = () =>
+                    page.getByRole('heading', { name: 'You have unsaved changes' });
+
+                async function openEditorWithUnsavedChanges(): Promise<void> {
+                    setupEditAccountInterceptors();
+                    setupSearchDirectoryInterceptor();
+                    await setupBrowserTest(<ManageAccounts />, DOMAIN_ID, DOMAIN_NAME, '/accounts');
+                    await page.getByText('user1@example.com').click();
+                    await expect.element(editorHeading()).toBeVisible();
+                    await userEvent.fill(
+                        page.getByRole('textbox', { name: 'Display Name' }),
+                        'Changed name',
+                    );
+                    await expect.element(page.getByRole('button', { name: 'Save' })).toBeVisible();
+                }
+
+                it('closes straight to the list after discarding them from BACK', async () => {
+                    await openEditorWithUnsavedChanges();
+
+                    await page.getByRole('button', { name: 'BACK', exact: true }).click();
+                    await page.getByRole('button', { name: 'Discard' }).click();
+
+                    await expect.element(accountsTable()).toBeVisible();
+                    await expect.poll(currentPath).toBe(`/${DOMAIN_ID}/accounts`);
+                    expect(routeLeavingPrompt().elements()).toHaveLength(0);
+                });
+
+                async function moveToOtherDomain(): Promise<void> {
+                    setupEditAccountInterceptors();
+                    // One persistent answer for the list and the domain suggestions alike.
+                    worker.use(
+                        http.post('/service/admin/soap/SearchDirectoryRequest', () =>
+                            HttpResponse.json({
+                                Body: {
+                                    SearchDirectoryResponse: {
+                                        account: ACCOUNTS,
+                                        domain: [
+                                            { id: DOMAIN_ID, name: DOMAIN_NAME },
+                                            { id: DOMAIN_B_ID, name: DOMAIN_B_NAME },
+                                        ],
+                                        searchTotal: ACCOUNTS.length,
+                                        more: false,
+                                    },
+                                },
+                            }),
+                        ),
+                    );
+                    createBrowserSoapAPIInterceptor('RenameAccount', {
+                        account: [{ id: 'acc-1', name: `user1@${DOMAIN_B_NAME}` }],
+                    });
+                    await setupBrowserTest(<ManageAccounts />, DOMAIN_ID, DOMAIN_NAME, '/accounts');
+                    await page.getByText('user1@example.com').click();
+                    await expect.element(editorHeading()).toBeVisible();
+
+                    // Saved after the rename, by ModifyAccount: the mocked account has no surname.
+                    await userEvent.fill(page.getByRole('textbox', { name: /^Surname/ }), 'One');
+                    const domainField = page
+                        .getByRole('combobox', { name: /type here a domain|domain name/i })
+                        .first();
+                    await userEvent.fill(domainField, 'other');
+                    await domainField.click();
+                    await page.getByRole('option', { name: DOMAIN_B_NAME }).click();
+                }
+
+                async function moveToOtherDomainAndSave(): Promise<void> {
+                    await moveToOtherDomain();
+                    await page.getByRole('button', { name: 'Save' }).click();
+                }
+
+                it('closes to the list without asking after saving a move to another domain', async () => {
+                    createBrowserSoapAPIInterceptor('ModifyAccount', { account: [{ id: 'acc-1' }] });
+
+                    await moveToOtherDomainAndSave();
+
+                    await expect.element(accountsTable()).toBeVisible();
+                    await expect.poll(currentPath).toBe(`/${DOMAIN_ID}/accounts`);
+                    expect(routeLeavingPrompt().elements()).toHaveLength(0);
+                });
+
+                it('stays on the chosen page after leaving with a saved move to another domain', async () => {
+                    const resourcesPath = `/${DOMAIN_ID}/resources`;
+                    createBrowserSoapAPIInterceptor('ModifyAccount', { account: [{ id: 'acc-1' }] });
+                    await moveToOtherDomain();
+                    // Like the sidebar, which replaces the history entry.
+                    useContextBridge.getState().functions.getHistory?.()?.replace(resourcesPath);
+
+                    await page.getByRole('button', { name: 'Save and leave' }).click();
+
+                    await expect
+                        .element(page.getByText('Changes have been saved successfully'))
+                        .toBeVisible();
+                    await expect.element(accountsTable()).toBeVisible();
+                    expect(currentPath()).toBe(resourcesPath);
+                });
+
+                it('stays open with the unsaved changes when the save fails after the move', async () => {
+                    const modifyInterceptor = await createBrowserAPIInterceptor(
+                        'post',
+                        '/service/admin/soap/ModifyAccountRequest',
+                        () =>
+                            HttpResponse.json({
+                                Body: {
+                                    Fault: {
+                                        Code: { Value: 'soap:Receiver' },
+                                        Reason: { Text: 'system failure' },
+                                        Detail: { Error: { Code: 'service.FAILURE' } },
+                                    },
+                                },
+                            }),
+                    );
+
+                    await moveToOtherDomainAndSave();
+                    await expect.poll(() => modifyInterceptor.getLastRequest()).toBeTruthy();
+
+                    await expect.element(page.getByText('system failure')).toBeVisible();
+                    await expect.element(editorHeading()).toBeVisible();
+                    await expect.element(page.getByRole('button', { name: 'Save' })).toBeVisible();
+                    expect(currentPath()).toBe(EDIT_PATH);
+                });
+
+                it('asks before browser Back throws them away', async () => {
+                    await openEditorWithUnsavedChanges();
+
+                    useContextBridge.getState().functions.getHistory?.()?.goBack();
+
+                    await expect.element(routeLeavingPrompt()).toBeVisible();
+                    await expect.element(editorHeading()).toBeVisible();
+                    expect(currentPath()).toBe(EDIT_PATH);
+                });
+            });
+
+            it('opens the editor from a direct link', async () => {
+                setupEditAccountInterceptors();
+                setupSearchDirectoryInterceptor();
+                await setupBrowserTest(
+                    <ManageAccounts />,
+                    DOMAIN_ID,
+                    DOMAIN_NAME,
+                    '/accounts/edit/acc-1',
+                );
+
+                await expect.element(editorHeading()).toBeVisible();
+                await expect.element(accountsTable()).not.toBeInTheDocument();
+            });
         });
     });
 

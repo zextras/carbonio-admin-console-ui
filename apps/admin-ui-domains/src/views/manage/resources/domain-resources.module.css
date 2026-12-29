@@ -20,6 +20,11 @@
   box-sizing: border-box;
 }
 
+/* the list stays mounted (keeping its search, filters and page) while the editor is open */
+.page[hidden] {
+  display: none;
+}
+
 .headerOuterRow {
   display: flex;
   flex-direction: row;

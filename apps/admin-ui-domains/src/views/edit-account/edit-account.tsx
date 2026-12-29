@@ -7,7 +7,8 @@ import { useIsMutating } from '@tanstack/react-query';
 import { useSelector } from '@tanstack/react-store';
 import { Button, RouteLeavingGuard, TabBar } from '@zextras/ui-components';
 import { useIsAdvanced, useUserSettings } from '@zextras/ui-shared';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 
@@ -67,10 +68,22 @@ export const EditAccount = ({
   defaultTab,
   kind = 'account',
 }: EditAccountProps) => {
+  // A save can finish after the user has left: closing then would navigate them away again.
+  // "Save and leave" sets it too, as the editor can stay mounted for a while after the URL changes.
+  const hasLeftRef = useRef(false);
+  useEffect(() => {
+    hasLeftRef.current = false;
+    return () => {
+      hasLeftRef.current = true;
+    };
+  }, []);
+
   const accountForm = useAccountFormProvider({
     account,
     onSaved,
-    onDomainRenamed: onClose,
+    onDomainRenamed: (): void => {
+      if (!hasLeftRef.current) closeEditor();
+    },
     kind,
   });
   const { t } = useTranslation();
@@ -92,6 +105,7 @@ export const EditAccount = ({
   const [isOpenDeleteDialog, setIsOpenDeleteDialog] = useState<boolean>(false);
   const [isOpenDeleteHintModel, setIsOpenDeleteHintModel] = useState(false);
   const [isOpenResourceDeleteDialog, setIsOpenResourceDeleteDialog] = useState(false);
+  const [isClosing, setIsClosing] = useState(false);
 
   const adminRightsAddPending = useIsMutating({
     mutationKey: ['distribution-list-member-add', ADMIN_RIGHTS_MUTATION_SCOPE],
@@ -142,6 +156,11 @@ export const EditAccount = ({
     void form.handleSubmit();
   };
 
+  const onSaveAndLeave = (): void => {
+    hasLeftRef.current = true;
+    onSave();
+  };
+
   const onDeleteAccount = (): void => {
     if (kind === 'resource') {
       setIsOpenResourceDeleteDialog(true);
@@ -158,6 +177,13 @@ export const EditAccount = ({
     }
   };
 
+  // The route-leaving guard blocks on the state of the last render: commit that the editor is
+  // closing first, so the guard lets the editor's own close through.
+  function closeEditor(): void {
+    flushSync(() => setIsClosing(true));
+    onClose();
+  }
+
   const handleClose = (): void => {
     if (isDirty) {
       setShowModal(true);
@@ -169,9 +195,18 @@ export const EditAccount = ({
   return (
     <AccountFormContext.Provider value={accountForm}>
       {(!hasName || isSaving || isSectionLoading) && <ds-spinner></ds-spinner>}
-      <div className={styles.root}>
+      <section className={styles.root} aria-label={account.name}>
         <div className={styles.header}>
-          <div className={styles.headerSpacer}></div>
+          <div className={styles.backWrapper}>
+            <Button
+              aria-label={t('label.back', 'BACK')}
+              size="large"
+              icon="ArrowBackOutline"
+              type="ghost"
+              color="text"
+              onClick={handleClose}
+            />
+          </div>
           <div className={styles.title}>
             <ds-text size="medium" overflow="ellipsis" weight="bold" as="h1">
               {`${account?.name}`}
@@ -191,19 +226,6 @@ export const EditAccount = ({
               onDelete={onDeleteAccount}
             />
           )}
-          <div className={styles.closeWrapper}>
-            <Button
-              size="medium"
-              type="ghost"
-              color={'text'}
-              icon="CloseOutline"
-              aria-label={t('label.close', 'Close')}
-              onClick={handleClose}
-            />
-          </div>
-        </div>
-        <div>
-          <ds-divider color="gray3"></ds-divider>
         </div>
         <div className={styles.tabBarSection}>
           <TabBar
@@ -230,14 +252,14 @@ export const EditAccount = ({
           {change === DELEGATES && <EditAccountDelegatesSection />}
           {change === ADMINISTRATION && <EditAccountAdministrationSection />}
         </div>
-      </div>
-      <RouteLeavingGuard when={isDirty} onSave={onSave} />
+      </section>
+      <RouteLeavingGuard when={isDirty && !isClosing} onSave={onSaveAndLeave} />
       <UnsavedChangesModal
         open={showModal}
         onDiscard={(): void => {
           setShowModal(false);
           resetToSaved();
-          onClose();
+          closeEditor();
         }}
         onSave={(): void => {
           setShowModal(false);

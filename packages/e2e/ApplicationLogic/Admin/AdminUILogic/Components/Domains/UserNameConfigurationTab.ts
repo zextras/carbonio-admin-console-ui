@@ -1,12 +1,12 @@
 import {type Locator, type Page, expect} from '@playwright/test';
 import {KnownIssueTimeout} from '../../../../../TestsLogic/AdminUITests/knownIssues';
-import {accountDialog} from './DomainsUserNameModal';
+import {accountEditor} from './DomainsUserNameModal';
 
 export function userNameConfigurationTab(page: Page) {
   // Each toggle is an InheritedSwitch (ui-components inherited-switch.tsx), a switch named by its
   // label. Names from wsc-settings.tsx: the account Configuration tab hides the Chat section
   // (AccountConfigHidesChatAndFiles).
-  const switchNamed = (name: string) => accountDialog(page).getByRole('switch', {name, exact: true});
+  const switchNamed = (name: string) => accountEditor(page).getByRole('switch', {name, exact: true});
   const enableChatSwitch = switchNamed('Enable Chat');
   // The last switch of the tab in its accessibility tree (Features > Tasks). The switches come with the
   // tab's one render, so once it is there the tab has rendered.
