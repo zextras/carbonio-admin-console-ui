@@ -4,20 +4,28 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+import clsx from 'clsx';
 import {
-  type FunctionComponent,
+  type ComponentType,
   type ReactElement,
   type ReactEventHandler,
   type ReactNode,
+  useId,
   useRef,
   useState,
 } from 'react';
+import { useTranslation } from 'react-i18next';
 
-import { Checkbox } from '../inputs/Checkbox';
+import { Checkbox, type CheckboxProps } from '../inputs/Checkbox';
 import styles from './clickable-row-factory.module.css';
+import { type ColumnHeaders, columnKey } from './column-key';
+import { rowCheckboxName } from './row-checkbox-name';
+import { clickableRowProps } from './row-keyboard';
 
 export type ClickableRow = {
   id: string;
+  /** Accessible name of the row's selection checkbox; defaults to the first cell's text. */
+  label?: string;
   columns: Array<ReactElement | string>;
   highlight?: boolean;
   clickable?: boolean;
@@ -33,10 +41,12 @@ export interface ClickableRowFactoryProps {
   selectionMode: boolean;
   multiSelect: boolean;
   showCheckbox: boolean;
+  /** Headers of the table: their ids identify the cells of the row */
+  headers?: ColumnHeaders;
   showCheckboxOnHover?: boolean;
   hoverDelay?: number;
   renderIndex?: (index: number) => ReactNode;
-  CheckboxComponent?: FunctionComponent<Record<string, unknown>>;
+  CheckboxComponent?: ComponentType<CheckboxProps>;
   rowClassName?: string;
   cellClassName?: string | ((colIndex: number) => string);
 }
@@ -47,20 +57,13 @@ function getTableRowClassNames(
   showCheckbox?: boolean,
   clickable?: boolean,
   customClass?: string,
-) {
-  const classNames = [styles.tableRow];
-
-  if (selected || highlight) {
-    classNames.push(styles.selected);
-  }
-  if (clickable === true || (clickable === undefined && showCheckbox === false)) {
-    classNames.push(styles.clickable);
-  }
-  if (customClass) {
-    classNames.push(customClass);
-  }
-
-  return classNames.join(' ');
+): string {
+  return clsx(
+    styles.tableRow,
+    (selected === true || highlight === true) && styles.selected,
+    (clickable === true || (clickable === undefined && showCheckbox === false)) && styles.clickable,
+    customClass,
+  );
 }
 
 function getTableCellClassName(
@@ -77,6 +80,10 @@ function getTableCellClassName(
   return defaultClassName;
 }
 
+function isFocusLeaving(event: React.FocusEvent<HTMLElement>): boolean {
+  return !event.currentTarget.contains(event.relatedTarget);
+}
+
 export const ClickableRowFactory = ({
   index,
   row,
@@ -85,6 +92,7 @@ export const ClickableRowFactory = ({
   selectionMode,
   multiSelect,
   showCheckbox,
+  headers,
   showCheckboxOnHover = true,
   hoverDelay = 0,
   renderIndex,
@@ -92,7 +100,9 @@ export const ClickableRowFactory = ({
   rowClassName,
   cellClassName,
 }: ClickableRowFactoryProps) => {
-  const ckbRef = useRef<HTMLDivElement>(null);
+  const ckbRef = useRef<HTMLSpanElement>(null);
+  const [t] = useTranslation();
+  const firstCellId = useId();
   const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [showCkb, setShowCkb] = useState<boolean>(selected || selectionMode);
   const clickableRow = (!showCheckbox && row.clickable === undefined) || row.clickable;
@@ -135,7 +145,8 @@ export const ClickableRowFactory = ({
   const rowData = row.columns.map((column, i) => (
     <td
       className={getTableCellClassName(styles.tableRowCell, cellClassName, i)}
-      key={`${row.id}-col-${i}`}
+      key={columnKey(headers, i)}
+      id={i === 0 ? firstCellId : undefined}
     >
       {typeof column === 'string' ? <ds-text as="span">{column}</ds-text> : column}
     </td>
@@ -144,20 +155,23 @@ export const ClickableRowFactory = ({
   const CheckboxComponentToRender = CheckboxComponent || Checkbox;
   const displayBlockCheckbox = !showCheckboxOnHover || selected || (multiSelect && selectionMode);
 
-  const hoverHandlers =
-    showCheckboxOnHover && showCheckbox
-      ? {
-          onMouseEnter: displayCheckbox,
-          onMouseLeave: hideCheckbox,
-          onFocus: displayCheckbox,
-          onBlur: hideCheckbox,
-        }
-      : {};
+  const revealOnHover = showCheckboxOnHover && showCheckbox;
+  const isCheckboxVisible = showCkb || displayBlockCheckbox;
+
+  const hideOnBlur = (event: React.FocusEvent<HTMLTableRowElement>): void => {
+    if (isFocusLeaving(event)) {
+      hideCheckbox();
+    }
+  };
 
   return (
     <tr
       onClick={onClick}
-      {...hoverHandlers}
+      {...(clickableRow ? clickableRowProps(selected, onClick) : {})}
+      onMouseEnter={revealOnHover ? displayCheckbox : undefined}
+      onMouseLeave={revealOnHover ? hideCheckbox : undefined}
+      onFocus={revealOnHover ? () => setShowCkb(true) : undefined}
+      onBlur={revealOnHover ? hideOnBlur : undefined}
       className={getTableRowClassNames(
         selected,
         row.highlight,
@@ -167,16 +181,16 @@ export const ClickableRowFactory = ({
       )}
     >
       <td width="1.875rem" height="1.875rem" align="center">
-        {showCheckbox && (showCkb || displayBlockCheckbox) ? (
-          <CheckboxComponentToRender
-            ref={ckbRef}
-            size={'small'}
-            value={selected}
-            onClick={_onChange}
-            iconColor={(multiSelect && selectionMode) || selected ? 'primary' : 'text'}
-            aria-label={`Select row ${index}`}
-          />
-        ) : (
+        {showCheckbox && (
+          <span ref={ckbRef} className={isCheckboxVisible ? undefined : styles.revealOnFocus}>
+            <CheckboxComponentToRender
+              checked={selected}
+              onChange={_onChange}
+              {...rowCheckboxName(row, firstCellId, t('label.select_row', 'Select row'))}
+            />
+          </span>
+        )}
+        {!(showCheckbox && isCheckboxVisible) && (
           <span>
             {typeof renderIndex === 'function' ? (
               renderIndex(index)

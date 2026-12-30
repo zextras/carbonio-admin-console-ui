@@ -118,6 +118,18 @@ The deploy script:
 - Uploads the package to the remote host
 - Installs the package via apt
 
+### Deploying to k3d
+
+```bash
+pnpm deploy:k3d   # Build this checkout and deploy it to the local k3d
+```
+
+The script builds the working copy, uncommitted changes included, packs it with the `Dockerfile`, imports the image into the cluster and runs `make upgrade` in the carbonio-k3d checkout with that image. It needs a running cluster (`make up`) and Docker, and looks for the checkout in `CARBONIO_K3D_DIR`, then next to this repository.
+
+- The web proxy restarts, so Carbonio does not answer for a moment. An unchanged build restarts nothing.
+- `make upgrade` provisions Carbonio again in the background. Until that ends, another deploy stops with a message.
+- To go back to the registry console, run `make upgrade` in carbonio-k3d. Any later `make up` or `make upgrade` does the same.
+
 ### Seeding k3d
 
 ```bash

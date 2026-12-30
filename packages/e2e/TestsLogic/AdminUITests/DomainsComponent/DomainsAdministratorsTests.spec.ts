@@ -1,18 +1,18 @@
-import {expect, type Page} from '@playwright/test';
-import {openAdminTab} from '../../../ApplicationLogic/Admin/adminActions';
-import {accountApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/AccountAPI';
-import {deleteAdminApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/DeleteAdminAPI';
-import {domainsAdministratorsModal} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsAdministratorsModal';
-import {domainsList} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsList';
-import {domainsSideMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsSideMenu';
-import {globalAdministratorsList} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/GlobalAdministratorsList';
-import {test as base} from '../../fixtures';
-import {uniquePrefix} from '../../uniquePrefix';
+import { expect, type Page } from '@playwright/test';
+import { openAdminTab } from '../../../ApplicationLogic/Admin/adminActions';
+import { accountApi } from '../../../ApplicationLogic/Admin/AdminApiLogic/AccountAPI';
+import { deleteAdminApi } from '../../../ApplicationLogic/Admin/AdminApiLogic/DeleteAdminAPI';
+import { domainsAdministratorsModal } from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsAdministratorsModal';
+import { domainsList } from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsList';
+import { domainsSideMenu } from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsSideMenu';
+import { globalAdministratorsList } from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/GlobalAdministratorsList';
+import { test as base } from '../../fixtures';
+import { uniquePrefix } from '../../uniquePrefix';
 
-type SeededAdmins = {prefix: string; admin: string; delegated: string};
+type SeededAdmins = { prefix: string; admin: string; delegated: string };
 
-const test = base.extend<{seededAdmins: SeededAdmins}>({
-  adminPage: async ({adminPage}, use) => {
+const test = base.extend<{ seededAdmins: SeededAdmins }>({
+  adminPage: async ({ adminPage }, use) => {
     await openAdminTab(adminPage, 'domains');
     await domainsList(adminPage).waitUntilOpen();
     await domainsSideMenu(adminPage).administratorsItem.click();
@@ -20,15 +20,15 @@ const test = base.extend<{seededAdmins: SeededAdmins}>({
   },
   // A global admin and a delegated admin named with a unique prefix, so a search for the prefix
   // lists exactly these two whatever other admins the server holds.
-  seededAdmins: async ({adminPage, server, admin}, use, testInfo) => {
+  seededAdmins: async ({ adminPage, server, admin }, use, testInfo) => {
     const prefix = 'ga' + uniquePrefix(testInfo);
     const api = accountApi(adminPage, server.domain);
     const created = await Promise.all([
       api.createAdminAccount(`${prefix}admin@${server.domain}`, admin.password, 'admin'),
       api.createAdminAccount(`${prefix}deleg@${server.domain}`, admin.password, 'delegated'),
     ]);
-    await use({prefix, admin: created[0].name, delegated: created[1].name});
-    await deleteAdminApi(adminPage, server).deleteAccount(created.map(({id}) => id));
+    await use({ prefix, admin: created[0].name, delegated: created[1].name });
+    await deleteAdminApi(adminPage, server).deleteAccount(created.map(({ id }) => id));
   },
 });
 
@@ -40,13 +40,18 @@ async function openAdministrator(page: Page, account: string) {
 }
 
 test.describe('Admin. Global administrators tests.', () => {
-  test('ATC02-05-01. Open Global Administrators. Table and total count should be visible @shallow', async ({adminPage}) => {
+  test('ATC02-05-01. Open Global Administrators. Table and total count should be visible @shallow', async ({
+    adminPage,
+  }) => {
     const list = globalAdministratorsList(adminPage);
     await expect(list.table, 'Administrators table should be visible').toBeVisible();
     await expect(list.totalCount, 'Total administrators count should be visible').toBeVisible();
   });
 
-  test('ATC02-05-02. Open administrator details. Administrator modal should be visible @shallow', async ({adminPage, admin}) => {
+  test('ATC02-05-02. Open administrator details. Administrator modal should be visible @shallow', async ({
+    adminPage,
+    admin,
+  }) => {
     await openAdministrator(adminPage, admin.login);
     await expect(
       domainsAdministratorsModal(adminPage, admin.login).mainContainer,
@@ -54,7 +59,10 @@ test.describe('Admin. Global administrators tests.', () => {
     ).toBeVisible();
   });
 
-  test('ATC02-05-03. Verify administrator modal navigation tabs. All tabs should be visible @shallow', async ({adminPage, admin}) => {
+  test('ATC02-05-03. Verify administrator modal navigation tabs. All tabs should be visible @shallow', async ({
+    adminPage,
+    admin,
+  }) => {
     await openAdministrator(adminPage, admin.login);
     const modal = domainsAdministratorsModal(adminPage, admin.login);
     await expect(modal.generalTab, 'General tab should be visible').toBeVisible();
@@ -66,12 +74,18 @@ test.describe('Admin. Global administrators tests.', () => {
     await expect(modal.delegatesTab, 'Delegates tab should be visible').toBeVisible();
   });
 
-  test('ATC02-05-04. Close administrator modal. Administrator modal should not be visible @shallow', async ({adminPage, admin}) => {
+  test('ATC02-05-04. Go back from the administrator editor. The editor should not be visible', async ({
+    adminPage,
+    admin,
+  }) => {
     await openAdministrator(adminPage, admin.login);
     const modal = domainsAdministratorsModal(adminPage, admin.login);
-    await expect(modal.mainContainer, 'Administrator details modal should be visible').toBeVisible();
-    await modal.closeButton.click();
-    await expect(modal.mainContainer, 'Administrator details modal should not be visible').toBeHidden();
+    await expect(modal.mainContainer, 'The administrator editor should be visible').toBeVisible();
+    await modal.backButton.click();
+    await expect(
+      modal.mainContainer,
+      'The administrator editor should not be visible',
+    ).toBeHidden();
   });
 
   test('ATC02-05-05. Search administrators by prefix. Only the seeded admins should be listed', async ({
@@ -80,8 +94,17 @@ test.describe('Admin. Global administrators tests.', () => {
   }) => {
     const list = globalAdministratorsList(adminPage);
     await list.searchInput.fill(seededAdmins.prefix);
-    await expect(list.rowsMatching(seededAdmins.prefix), 'Both seeded admins should be listed').toHaveCount(2);
-    await expect(list.accountRow(seededAdmins.admin), 'The global admin should be listed').toBeVisible();
-    await expect(list.accountRow(seededAdmins.delegated), 'The delegated admin should be listed').toBeVisible();
+    await expect(
+      list.rowsMatching(seededAdmins.prefix),
+      'Both seeded admins should be listed',
+    ).toHaveCount(2);
+    await expect(
+      list.accountRow(seededAdmins.admin),
+      'The global admin should be listed',
+    ).toBeVisible();
+    await expect(
+      list.accountRow(seededAdmins.delegated),
+      'The delegated admin should be listed',
+    ).toBeVisible();
   });
 });

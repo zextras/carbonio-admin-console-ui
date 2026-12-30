@@ -5,10 +5,10 @@
  */
 
 import { useForm } from '@tanstack/react-form';
-import { advancedSupportedApiForBrowser, setupBrowserTest } from 'admin-ui-test-utils';
+import { advancedSupportedApiForBrowser, getA11yViolations, setupBrowserTest } from 'admin-ui-test-utils';
 import React from 'react';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 
 import { MailstoresCreate } from '../mailstores-create';
 import { volumeCreateSchema } from '../schema';
@@ -70,5 +70,29 @@ describe('MailstoresCreate (browser)', () => {
 
     await expect.element(page.getByText('Primary Volume', { exact: true })).toBeVisible();
     await page.getByText('Secondary Volume', { exact: true }).click();
+  });
+
+  it('should group the volume types in a radiogroup and follow the arrow keys', async () => {
+    await advancedSupportedApiForBrowser.withAdvancedSupported();
+
+    await setupBrowserTest(renderMailstoresCreate());
+
+    const types = page.getByRole('radiogroup', { name: 'Volume Type' });
+    await types.getByRole('radio', { name: 'Primary Volume' }).click();
+    await expect.element(types.getByRole('radio', { name: 'Primary Volume' })).toBeChecked();
+    await userEvent.keyboard('{ArrowDown}');
+
+    await expect.element(types.getByRole('radio', { name: 'Secondary Volume' })).toBeChecked();
+    await expect.element(types.getByRole('radio', { name: 'Primary Volume' })).not.toBeChecked();
+  });
+
+  it('has no axe violations in the volume types', async () => {
+    await advancedSupportedApiForBrowser.withAdvancedSupported();
+    await setupBrowserTest(renderMailstoresCreate());
+
+    const group = page.getByRole('radiogroup', { name: 'Volume Type' });
+    await expect.element(group).toBeVisible();
+
+    expect(await getA11yViolations(group.element())).toEqual([]);
   });
 });

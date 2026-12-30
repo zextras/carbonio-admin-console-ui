@@ -21,6 +21,8 @@ export default [
         { assertFunctionPatterns: ['^(check|expect)[A-Z]', 'And(Expect|Verify|Await)[A-Z]'] },
       ],
       '@typescript-eslint/no-floating-promises': 'error',
+      // Output of a passing test lands between the dots of the reporter: put the detail in the message of an expect.
+      'no-console': ['error', { allow: ['warn'] }],
     },
   },
   {

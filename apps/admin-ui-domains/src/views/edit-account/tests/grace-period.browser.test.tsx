@@ -6,8 +6,8 @@
 
 import { useSelector } from '@tanstack/react-store';
 import { setupBrowserTest } from 'admin-ui-test-utils';
-import { format } from 'date-fns';
-import { describe, expect, it } from 'vitest';
+import { addMonths, format, setDate } from 'date-fns';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 
 import { useAccountForm } from '../account-form-context';
@@ -24,6 +24,18 @@ const GRACE_FLAGS = {
 };
 
 describe('computeGracePeriodDefaultDate (unit)', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('suggests the last day of the next month when that month is too short', () => {
+    vi.useFakeTimers({ now: new Date(2027, 0, 31, 12), toFake: ['Date'] });
+
+    const result = computeGracePeriodDefaultDate(undefined, 'TRUE');
+
+    expect(result && format(result, 'dd/MM/yyyy')).toBe('28/02/2027');
+  });
+
   it('parses a Zimbra gentime string into a UTC date', () => {
     expect(computeGracePeriodDefaultDate('20260615100000Z', 'TRUE')?.toISOString()).toBe(
       '2026-06-15T10:00:00.000Z',
@@ -31,8 +43,7 @@ describe('computeGracePeriodDefaultDate (unit)', () => {
   });
 
   it('falls back to one month ahead when enabled without a stored value', () => {
-    const expected = new Date();
-    expected.setMonth(expected.getMonth() + 1);
+    const expected = addMonths(new Date(), 1);
     const result = computeGracePeriodDefaultDate(undefined, 'TRUE');
     expect(result?.getMonth()).toBe(expected.getMonth());
     expect(result?.getFullYear()).toBe(expected.getFullYear());
@@ -117,14 +128,20 @@ function buildGentime(date: Date): string {
 }
 
 describe('GracePeriodDatePicker interactions (browser)', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ now: new Date(2026, 5, 10, 12), toFake: ['Date'] });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('defaults to one month ahead and stores a gentime when the user picks a date', async () => {
-    const nextMonth = new Date();
-    nextMonth.setMonth(nextMonth.getMonth() + 1);
+    const nextMonth = addMonths(new Date(), 1);
     // DayPicker single-mode toggles off when the already-selected day is clicked.
     // Default selection is "today + 1 month" (same day-of-month), so pick a different day.
     const pickDay = nextMonth.getDate() >= 28 ? 10 : nextMonth.getDate() + 1;
-    const expectedDate = new Date(nextMonth);
-    expectedDate.setDate(pickDay);
+    const expectedDate = setDate(nextMonth, pickDay);
 
     setupBrowserTest(
       <AccountFormTestProvider values={GRACE_FLAGS}>
@@ -160,9 +177,7 @@ describe('GracePeriodDatePicker interactions (browser)', () => {
   });
 
   it('clears the stored ending time when the selected day is toggled off', async () => {
-    const target = new Date();
-    target.setMonth(target.getMonth() + 2);
-    target.setDate(15);
+    const target = setDate(addMonths(new Date(), 2), 15);
     const gentime = buildGentime(target);
 
     setupBrowserTest(
@@ -197,8 +212,7 @@ describe('GracePeriodDatePicker interactions (browser)', () => {
       .click();
 
     await expect.element(page.getByText('probe-grace:', { exact: true })).toBeVisible();
-    const fallbackMonth = new Date();
-    fallbackMonth.setMonth(fallbackMonth.getMonth() + 1);
+    const fallbackMonth = addMonths(new Date(), 1);
     await expect.element(input).toHaveValue(format(fallbackMonth, 'dd/MM/yyyy'));
   });
 });

@@ -41,6 +41,7 @@ export const RESOURCES = 'resources';
 export const ACTIVE_SYNC = 'active_sync';
 export const RESTORE_ACCOUNT = 'restore_account';
 export const CREATE_NEW_DOMAIN_ROUTE_ID = 'create-new-domain';
+export const EDIT_ROUTE = 'edit';
 export const DASHBOARD = 'dashboard';
 export const MAX_COS_DISPLAY = 20;
 export const DEFAULT = 'default';
@@ -205,8 +206,8 @@ export const PRIMARY_COLOR_CODE_EX = 'ex. #225CA8';
 export const ZIMBRA_ADMIN_URN = 'urn:zimbraAdmin';
 
 export const TRUE_FALSE = {
-	TRUE: 'TRUE',
-	FALSE: 'FALSE'
+  TRUE: 'TRUE',
+  FALSE: 'FALSE',
 } as const;
 
 // Storages API constants\

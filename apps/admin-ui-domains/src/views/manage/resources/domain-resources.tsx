@@ -22,7 +22,6 @@ import {
   DataTableTable,
   DataTableTableFooter,
   DataTableToolbar,
-  ModalOverlay,
   removeFilterChip,
 } from '@zextras/ui-components';
 import {
@@ -44,7 +43,8 @@ import { useServerTableState } from '../../../hooks/use-server-table-state';
 import { domainQueryKeys } from '../../../services/domain-query-keys';
 import { type ResourceEntry, useCalResourceList } from '../../../services/use-cal-resource';
 import { useResourcesTableWidthStore } from '../../../store/resources-table-width';
-import { EditAccount } from '../../edit-account/edit-account';
+import { AccountEditPage } from '../../edit-account/account-edit-page';
+import { useEditRoute } from '../../edit-account/use-edit-route';
 import { CreateResource } from './create-resource';
 import styles from './domain-resources.module.css';
 import { buildResourceColumns, RESOURCE_SORT_FIELDS } from './resource-columns';
@@ -71,7 +71,10 @@ const TYPE_OPTIONS = [
 
 /** The server field a column sorts by; a column that cannot sort falls back to the default one. */
 function sortField(columnId: string): string {
-  return RESOURCE_SORT_FIELDS[columnId as keyof typeof RESOURCE_SORT_FIELDS] ?? RESOURCE_SORT_FIELDS.displayName;
+  return (
+    RESOURCE_SORT_FIELDS[columnId as keyof typeof RESOURCE_SORT_FIELDS] ??
+    RESOURCE_SORT_FIELDS.displayName
+  );
 }
 
 function sortingToParams(sorting: ResourceSortState): {
@@ -100,7 +103,7 @@ export const DomainResources = () => {
   const domainName = domain?.name;
   const domainLoading = !domain || isPlaceholderData;
 
-  const [selectedResource, setSelectedResource] = useState<ResourceRow | null>(null);
+  const { editingId, closeEditor, openEditor } = useEditRoute();
   const queryClient = useQueryClient();
 
   function refreshResources(): void {
@@ -164,7 +167,7 @@ export const DomainResources = () => {
   useQueryErrorSnackbar(error);
 
   function openEditView(row: ResourceRow): void {
-    setSelectedResource(row);
+    openEditor(row.id);
   }
 
   function handleSortingChange(
@@ -235,7 +238,7 @@ export const DomainResources = () => {
     row: ResourceRow;
   }): void {
     if (action.id === ROW_ACTION_EDIT) {
-      setSelectedResource(row);
+      openEditView(row);
     } else if (action.id === ROW_ACTION_DELETE) {
       setResourceToDelete(row);
     }
@@ -246,153 +249,154 @@ export const DomainResources = () => {
   const searchLabel = t('label.i_am_looking_for_this_resource', "I'm looking for this resource…");
 
   return (
-    <div className={styles.page}>
-      <div className={styles.headerOuterRow}>
-        <div className={styles.headerBar}>
-          <div className={styles.headerRow}>
-            <div className={styles.headerSide}>
-              <div className={styles.headerTitles}>
-                <ds-text as="h1" size="medium" weight="bold" color="gray0">
-                  {t('label.resources', 'Resources')}
-                </ds-text>
-                <ds-text as="p" size="small" weight="light" color="gray1">
-                  {t('label.resource_count', '{{count}} resources', { count: catalogTotal })}
-                </ds-text>
-              </div>
-            </div>
-            <div className={styles.headerActions}>
-              <Button
-                color="primary"
-                icon="Plus"
-                iconPlacement="left"
-                label={t('label.create_resource', 'Create resource')}
-                style={{ textTransform: 'none' }}
-                disabled={domainLoading}
-                onClick={(): void => setShowCreateView(true)}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-      <div className={styles.dividerRow}>
-        <ds-divider></ds-divider>
-      </div>
-      <div className={styles.scrollArea}>
-        <div className={styles.contentRow}>
-          <div className={styles.tablePanel}>
-            <div className={styles.tableRow}>
-              <DataTableRoot
-                data={rows}
-                columns={buildResourceColumns(t)}
-                getRowId={(row) => row.id}
-                primaryColumnId="displayName"
-                getRowLabel={(row) => row.displayName || row.name}
-                manualSorting
-                manualPagination
-                manualFiltering
-                rowCount={totalResources ?? 0}
-                persistenceKey="admin.domains.resources"
-                enableRowSelection
-                state={{ sorting, pagination, rowSelection }}
-                onSortingChange={handleSortingChange}
-                onPaginationChange={handlePaginationChange}
-                onRowSelectionChange={setRowSelection}
-                rowActions={rowActions}
-                onRowAction={handleRowAction}
-              >
-                <DataTableLiveRegion />
-                {/* The bulk bar replaces the toolbar in a slot of fixed height, so selecting
-                    rows never shifts the table. */}
-                <div className={styles.toolbarSlot}>
-                  {!hasSelection && (
-                    <DataTableToolbar>
-                      <DataTableSearch
-                        value={searchString}
-                        onSearchChange={setSearchString}
-                        placeholder={searchLabel}
-                        label={searchLabel}
-                      />
-                      <DataTableFilters
-                        filterDefs={filterDefs}
-                        filters={filters}
-                        onFiltersChange={setFilters}
-                        onApplyResetSelection={noop}
-                      />
-                      <DataTableCustomize width={tableWidth} onWidthChange={setTableWidth} />
-                    </DataTableToolbar>
-                  )}
-                  <DataTableBulkBar
-                    actions={bulkActions}
-                    onBulkAction={onBulkAction}
-                    clearSelectionLabel={t('label.deselect_all', 'Deselect all')}
-                  />
-                </div>
-                {filterChips.length > 0 && (
-                  <DataTableFilterChips
-                    chips={filterChips}
-                    onRemoveChip={(chip) => {
-                      setFilters(removeFilterChip(filters, chip));
-                    }}
-                    onClearAll={() => {
-                      setFilters({});
-                    }}
-                  />
-                )}
-                <DataTableTable
-                  aria-label={t('label.resources', 'Resources')}
-                  status={tableStatus}
-                  onRetry={() => {
-                    void refetch();
-                  }}
-                  onRowClick={handleRowClick}
-                  emptyTitle={t('label.this_list_is_empty', 'This list is empty.')}
-                  emptyDescription={
-                    <Trans
-                      i18nKey="label.create_resource_msg"
-                      defaults="You can create a new resource by clicking on <bold>Create</bold> button (upper left corner) or on the Add (<bold>+</bold>) button up here"
-                      components={{ bold: <strong /> }}
-                    />
-                  }
-                  errorTitle={t('label.something_went_wrong', 'Something went wrong')}
-                  errorDescription={t(
-                    'label.error_loading_resources',
-                    'Failed to load resources. Please try again.',
-                  )}
-                  retryLabel={t('label.retry', 'Retry')}
-                />
-                {tableStatus !== 'loading' &&
-                  tableStatus !== 'error' &&
-                  (showPaginationControls ? (
-                    <DataTablePagination />
-                  ) : (
-                    <DataTableTableFooter paginationThreshold={RECORD_DISPLAY_LIMIT} />
-                  ))}
-              </DataTableRoot>
-            </div>
-          </div>
-        </div>
-      </div>
-      {selectedResource && (
-        <ModalOverlay open label={selectedResource.name} maxWidth="58.75rem">
-          <EditAccount
-            kind="resource"
-            account={{ id: selectedResource.id, name: selectedResource.name }}
-            onClose={() => setSelectedResource(null)}
-            onSaved={refreshResources}
-            onDeleted={refreshResources}
-          />
-        </ModalOverlay>
-      )}
-      {resourceToDelete && (
-        <ResourceDeleteDialog
-          resourceId={resourceToDelete.id}
-          resourceName={resourceToDelete.name}
-          isAccountClosed={resourceToDelete.status === 'closed'}
-          onClose={() => setResourceToDelete(null)}
-          onDeleted={() => setResourceToDelete(null)}
+    <>
+      {editingId && (
+        <AccountEditPage
+          kind="resource"
+          key={editingId}
+          accountId={editingId}
+          onClose={closeEditor}
+          onSaved={refreshResources}
+          onDeleted={refreshResources}
         />
       )}
-      {showCreateView && <CreateResource onClose={() => setShowCreateView(false)} />}
-    </div>
+      <div className={styles.page} hidden={!!editingId}>
+        <div className={styles.headerOuterRow}>
+          <div className={styles.headerBar}>
+            <div className={styles.headerRow}>
+              <div className={styles.headerSide}>
+                <div className={styles.headerTitles}>
+                  <ds-text as="h1" size="medium" weight="bold" color="gray0">
+                    {t('label.resources', 'Resources')}
+                  </ds-text>
+                  <ds-text as="p" size="small" weight="light" color="gray1">
+                    {t('label.resource_count', '{{count}} resources', { count: catalogTotal })}
+                  </ds-text>
+                </div>
+              </div>
+              <div className={styles.headerActions}>
+                <Button
+                  color="primary"
+                  icon="Plus"
+                  iconPlacement="left"
+                  label={t('label.create_resource', 'Create resource')}
+                  style={{ textTransform: 'none' }}
+                  disabled={domainLoading}
+                  onClick={(): void => setShowCreateView(true)}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className={styles.dividerRow}>
+          <ds-divider></ds-divider>
+        </div>
+        <div className={styles.scrollArea}>
+          <div className={styles.contentRow}>
+            <div className={styles.tablePanel}>
+              <div className={styles.tableRow}>
+                <DataTableRoot
+                  data={rows}
+                  columns={buildResourceColumns(t)}
+                  getRowId={(row) => row.id}
+                  primaryColumnId="displayName"
+                  getRowLabel={(row) => row.displayName || row.name}
+                  manualSorting
+                  manualPagination
+                  manualFiltering
+                  rowCount={totalResources ?? 0}
+                  persistenceKey="admin.domains.resources"
+                  enableRowSelection
+                  state={{ sorting, pagination, rowSelection }}
+                  onSortingChange={handleSortingChange}
+                  onPaginationChange={handlePaginationChange}
+                  onRowSelectionChange={setRowSelection}
+                  rowActions={rowActions}
+                  onRowAction={handleRowAction}
+                >
+                  <DataTableLiveRegion />
+                  {/* The bulk bar replaces the toolbar in a slot of fixed height, so selecting
+                    rows never shifts the table. */}
+                  <div className={styles.toolbarSlot}>
+                    {!hasSelection && (
+                      <DataTableToolbar>
+                        <DataTableSearch
+                          value={searchString}
+                          onSearchChange={setSearchString}
+                          placeholder={searchLabel}
+                          label={searchLabel}
+                        />
+                        <DataTableFilters
+                          filterDefs={filterDefs}
+                          filters={filters}
+                          onFiltersChange={setFilters}
+                          onApplyResetSelection={noop}
+                        />
+                        <DataTableCustomize width={tableWidth} onWidthChange={setTableWidth} />
+                      </DataTableToolbar>
+                    )}
+                    <DataTableBulkBar
+                      actions={bulkActions}
+                      onBulkAction={onBulkAction}
+                      clearSelectionLabel={t('label.deselect_all', 'Deselect all')}
+                    />
+                  </div>
+                  {filterChips.length > 0 && (
+                    <DataTableFilterChips
+                      chips={filterChips}
+                      onRemoveChip={(chip) => {
+                        setFilters(removeFilterChip(filters, chip));
+                      }}
+                      onClearAll={() => {
+                        setFilters({});
+                      }}
+                    />
+                  )}
+                  <DataTableTable
+                    aria-label={t('label.resources', 'Resources')}
+                    status={tableStatus}
+                    onRetry={() => {
+                      void refetch();
+                    }}
+                    onRowClick={handleRowClick}
+                    emptyTitle={t('label.this_list_is_empty', 'This list is empty.')}
+                    emptyDescription={
+                      <Trans
+                        i18nKey="label.create_resource_msg"
+                        defaults="You can create a new resource by clicking on <bold>Create</bold> button (upper left corner) or on the Add (<bold>+</bold>) button up here"
+                        components={{ bold: <strong /> }}
+                      />
+                    }
+                    errorTitle={t('label.something_went_wrong', 'Something went wrong')}
+                    errorDescription={t(
+                      'label.error_loading_resources',
+                      'Failed to load resources. Please try again.',
+                    )}
+                    retryLabel={t('label.retry', 'Retry')}
+                  />
+                  {tableStatus !== 'loading' &&
+                    tableStatus !== 'error' &&
+                    (showPaginationControls ? (
+                      <DataTablePagination />
+                    ) : (
+                      <DataTableTableFooter paginationThreshold={RECORD_DISPLAY_LIMIT} />
+                    ))}
+                </DataTableRoot>
+              </div>
+            </div>
+          </div>
+        </div>
+        {resourceToDelete && (
+          <ResourceDeleteDialog
+            resourceId={resourceToDelete.id}
+            resourceName={resourceToDelete.name}
+            isAccountClosed={resourceToDelete.status === 'closed'}
+            onClose={() => setResourceToDelete(null)}
+            onDeleted={() => setResourceToDelete(null)}
+          />
+        )}
+        {showCreateView && <CreateResource onClose={() => setShowCreateView(false)} />}
+      </div>
+    </>
   );
 };

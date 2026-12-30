@@ -1,3 +1,21 @@
+## [0.46.2](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.46.1...v0.46.2) (2026-12-30)
+
+### Bug Fixes
+
+* **mta:** keep max message size when saving other MTA settings ([#1485](https://github.com/zextras/carbonio-admin-console-ui/issues/1485)) ([e81a582](https://github.com/zextras/carbonio-admin-console-ui/commit/e81a5826981cc7da0f95d0e030b354c56401b794))
+
+## [0.46.1](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.46.0...v0.46.1) (2026-12-29)
+
+### Other changes
+
+* **admin-ui-domains/grace-period:** use date-fns addMonths for default date ([#1486](https://github.com/zextras/carbonio-admin-console-ui/issues/1486)) ([400c11e](https://github.com/zextras/carbonio-admin-console-ui/commit/400c11e3320185260085d667b1d9f4904412ae20))
+
+## [0.46.0](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.45.0...v0.46.0) (2026-12-29)
+
+### Features
+
+* edit account in content panel ([#1484](https://github.com/zextras/carbonio-admin-console-ui/issues/1484)) ([271dc86](https://github.com/zextras/carbonio-admin-console-ui/commit/271dc86be9d8fa8efb2b1b888b8ade68e3fd754b))
+
 ## [0.45.0](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.44.0...v0.45.0) (2026-12-23)
 
 ### Features

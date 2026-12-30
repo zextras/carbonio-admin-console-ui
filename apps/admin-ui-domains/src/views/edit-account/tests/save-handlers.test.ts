@@ -49,7 +49,6 @@ function createContext(overrides: Partial<SaveContext> = {}): SaveContext {
     notifySaveError: vi.fn(),
     flushAccountCache: vi.fn().mockResolvedValue(undefined),
     onSaved: vi.fn(),
-    onDomainRenamed: vi.fn(),
     isAdvanced: true,
     focusQuotaNotificationField: vi.fn(),
     ...overrides,
@@ -171,19 +170,7 @@ describe('saveRename', () => {
     });
     expect(ctx.successSnackbar).not.toHaveBeenCalled();
     expect(ctx.onSaved).toHaveBeenCalledTimes(1);
-    expect(ctx.onDomainRenamed).not.toHaveBeenCalled();
     expect(modifiedKeys).toEqual(['displayName']);
-  });
-
-  it('calls onDomainRenamed when the domain changed', async () => {
-    await saveRename(
-      { uid: 'user', domainName: 'new.com' },
-      { zimbraId: 'acc-1' },
-      ['domainName'],
-      deps,
-      ctx,
-    );
-    expect(ctx.onDomainRenamed).toHaveBeenCalledTimes(1);
   });
 
   it('still calls onSaved when the rename fails', async () => {

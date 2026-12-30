@@ -6,13 +6,14 @@
 
 import {
   createBrowserSoapAPIInterceptor,
+  getA11yViolations,
   getAllConfigRightsResponseMock,
   getGetInfoResponseMock,
   resetMockWorker,
   setupBrowserTest,
 } from 'admin-ui-test-utils';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 
 import { MTAAdvanced } from './mta-advanced';
 
@@ -37,7 +38,9 @@ async function expectMailMessagesSizeSectionVisible() {
   await expect.element(page.getByText('Custom max size mail messages (MB)')).toBeVisible();
 }
 
-function getAllConfigResponse(zimbraMtaMaxMessageSize: string) {
+type ConfigAttributes = Record<string, string>;
+
+function getAllConfigResponse(zimbraMtaMaxMessageSize: string, changes: ConfigAttributes = {}) {
   return {
     a: [
       { n: 'zimbraMtaSmtpdClientPortLogging', _content: 'yes' },
@@ -52,7 +55,7 @@ function getAllConfigResponse(zimbraMtaMaxMessageSize: string) {
       { n: 'zimbraMtaSmtpSaslAuthEnable', _content: 'yes' },
       { n: 'zimbraMtaSmtpdSenderLoginMaps', _content: 'proxy:ldap://localhost:389' },
       { n: 'zimbraMtaMaxMessageSize', _content: zimbraMtaMaxMessageSize },
-    ],
+    ].map(({ n, _content }) => ({ n, _content: changes[n] ?? _content })),
   };
 }
 
@@ -80,6 +83,28 @@ async function toggleLoggingSwitch() {
 
 async function toggleAuthSwitch() {
   await toggleSwitch('Enable simple authentication and security layer');
+}
+
+async function fillMessageSize(size: string) {
+  const sizeInput = await waitForInputEnabled('Max size for mail messages (MB)');
+  await sizeInput.fill(size);
+}
+
+/** Saves the form, answers the refetch with `savedConfig` and returns the attributes sent to the server. */
+async function saveAndGetSentAttributes(
+  savedConfig: ReturnType<typeof getAllConfigResponse>,
+): Promise<ConfigAttributes> {
+  const modifyConfig = createBrowserSoapAPIInterceptor<{
+    a: Array<{ n: string; _content: string }>;
+  }>('ModifyConfig');
+  createBrowserSoapAPIInterceptor('GetAllConfig', savedConfig);
+
+  await page.getByRole('button', { name: 'Save' }).click();
+
+  const { a } = await modifyConfig;
+  await expect.element(page.getByText('The change has been saved successfully')).toBeVisible();
+  await expect.element(page.getByRole('button', { name: 'Save' })).not.toBeInTheDocument();
+  return Object.fromEntries(a.map(({ n, _content }) => [n, _content]));
 }
 
 describe('MTAAdvanced', () => {
@@ -112,13 +137,46 @@ describe('MTAAdvanced', () => {
 
     await expect.element(customSizeRadio).toBeChecked();
 
-    await expect.element(page.getByRole('textbox', { name: /^Max size for mail messages \(MB\)/ })).toBeVisible();
+    await expect
+      .element(page.getByRole('textbox', { name: /^Max size for mail messages \(MB\)/ }))
+      .toBeVisible();
 
     await noLimitRadio.click();
 
     await customSizeRadio.click();
 
-    await expect.element(page.getByRole('textbox', { name: /^Max size for mail messages \(MB\)/ })).toBeVisible();
+    await expect
+      .element(page.getByRole('textbox', { name: /^Max size for mail messages \(MB\)/ }))
+      .toBeVisible();
+  });
+
+  it('should group the message size options under the section heading and follow the arrow keys', async () => {
+    await setupBrowserTest(<MTAAdvanced />, { grantRights: 'config' });
+
+    const sizeOptions = page.getByRole('radiogroup', { name: 'Mail messages size' });
+    const customSizeRadio = sizeOptions.getByRole('radio', {
+      name: 'Custom max size mail messages (MB)',
+    });
+    await expect.element(customSizeRadio).toBeChecked();
+
+    customSizeRadio.element().focus();
+    await userEvent.keyboard('{ArrowUp}');
+
+    await expect
+      .element(sizeOptions.getByRole('radio', { name: 'No size limit for mail messages' }))
+      .toBeChecked();
+    await expect
+      .element(page.getByRole('textbox', { name: /^Max size for mail messages \(MB\)/ }))
+      .not.toBeInTheDocument();
+  });
+
+  it('has no axe violations in the message size options', async () => {
+    await setupBrowserTest(<MTAAdvanced />, { grantRights: 'config' });
+
+    const group = page.getByRole('radiogroup', { name: 'Mail messages size' });
+    await expect.element(group).toBeVisible();
+
+    expect(await getA11yViolations(group.element())).toEqual([]);
   });
 
   it('should show error message for invalid message size input', async () => {
@@ -377,36 +435,84 @@ describe('MTAAdvanced', () => {
     await cancelButton.click();
   }, 20000);
 
-  it('should handle save functionality with form submission', async () => {
-    createBrowserSoapAPIInterceptor('ModifyConfig', {});
+  it('should send every changed setting on save', async () => {
     await setupBrowserTest(<MTAAdvanced />, { grantRights: 'config' });
+    const changes = {
+      zimbraMtaSmtpdClientPortLogging: 'no',
+      zimbraMtaSmtpSaslAuthEnable: 'no',
+      zimbraClamAVMaxThreads: '15',
+      zimbraMtaSmtpdSenderLoginMaps: 'proxy:ldap:/opt/zextras/conf/ldap-slm.cf',
+      zimbraMtaMaxMessageSize: '157286400',
+    };
 
-    // Make multiple changes to trigger different parts of the save logic
     await toggleLoggingSwitch();
     await toggleAuthSwitch();
-
-    // Change input values
     const antivirusInput = await waitForInputEnabled('Max antivirus threads (value)');
-    await antivirusInput.clear();
-    await antivirusInput.fill('15');
-
+    await antivirusInput.fill(changes.zimbraClamAVMaxThreads);
     const smtpdInput = await waitForInputEnabled('Smtpd sender login maps');
-    await smtpdInput.clear();
-    await smtpdInput.fill('proxy:ldap://testhost:389');
+    await smtpdInput.fill(changes.zimbraMtaSmtpdSenderLoginMaps);
+    await fillMessageSize('150');
 
-    // Set custom message size
-    const customSizeRadio = page.getByRole('radio', { name: 'Custom max size mail messages (MB)' });
-    await customSizeRadio.click();
+    const sent = await saveAndGetSentAttributes(getAllConfigResponse('10485760', changes));
 
-    const sizeInput = await waitForInputEnabled('Max size for mail messages (MB)');
-    await sizeInput.clear();
-    await sizeInput.fill('150');
-
-    // Click save - this should trigger the onSave method and all its logic
-    const saveButton = page.getByRole('button', { name: 'Save' });
-    await expect.element(saveButton).toBeVisible();
-    await saveButton.click();
+    expect(sent).toMatchObject(changes);
   }, 20000);
+
+  describe('Saving the max message size', () => {
+    it('should not send the size when only another setting changed', async () => {
+      createBrowserSoapAPIInterceptor('GetAllConfig', getAllConfigResponse('10240000'));
+      await setupBrowserTest(<MTAAdvanced />, { grantRights: 'config' });
+
+      await toggleLoggingSwitch();
+      const sent = await saveAndGetSentAttributes(
+        getAllConfigResponse('10240000', { zimbraMtaSmtpdClientPortLogging: 'no' }),
+      );
+
+      expect(sent.zimbraMtaSmtpdClientPortLogging).toBe('no');
+      expect(sent).not.toHaveProperty('zimbraMtaMaxMessageSize');
+    });
+
+    it('should send an empty size when the limit is removed', async () => {
+      await setupBrowserTest(<MTAAdvanced />, { grantRights: 'config' });
+
+      await page.getByRole('radio', { name: 'No size limit for mail messages' }).click();
+      const sent = await saveAndGetSentAttributes(getAllConfigResponse(''));
+
+      expect(sent.zimbraMtaMaxMessageSize).toBe('');
+    });
+
+    it('should send whole bytes for a size with decimals', async () => {
+      await setupBrowserTest(<MTAAdvanced />, { grantRights: 'config' });
+
+      await fillMessageSize('9.77');
+      const sent = await saveAndGetSentAttributes(getAllConfigResponse('10244588'));
+
+      expect(sent.zimbraMtaMaxMessageSize).toBe('10244588');
+    });
+
+    it('should send the size shown after switching to no limit and back', async () => {
+      await setupBrowserTest(<MTAAdvanced />, { grantRights: 'config' });
+
+      await fillMessageSize('50');
+      await page.getByRole('radio', { name: 'No size limit for mail messages' }).click();
+      await page.getByRole('radio', { name: 'Custom max size mail messages (MB)' }).click();
+      const sent = await saveAndGetSentAttributes(getAllConfigResponse('52428800'));
+
+      expect(sent.zimbraMtaMaxMessageSize).toBe('52428800');
+    });
+
+    it('should not send a size of 0, which would disable email sending', async () => {
+      await setupBrowserTest(<MTAAdvanced />, { grantRights: 'config' });
+
+      await toggleLoggingSwitch();
+      await fillMessageSize('0');
+      const sent = await saveAndGetSentAttributes(
+        getAllConfigResponse('10485760', { zimbraMtaSmtpdClientPortLogging: 'no' }),
+      );
+
+      expect(sent).not.toHaveProperty('zimbraMtaMaxMessageSize');
+    });
+  });
 
   it('should handle invalid SMTPD sender login maps', async () => {
     await setupBrowserTest(<MTAAdvanced />, { grantRights: 'config' });

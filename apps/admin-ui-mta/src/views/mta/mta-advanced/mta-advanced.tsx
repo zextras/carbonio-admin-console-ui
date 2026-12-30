@@ -62,7 +62,6 @@ function buildInitialState(
     zimbraClamAVMaxThreads: findConfigValue(configInformation, ZIMBRA_CLAM_AV_MAX_THREADS) ?? '',
     zimbraMilterNumThreads: findConfigValue(configInformation, ZIMBRA_MITER_NUM_THREADS) ?? '',
     zimbraLmtpNumThreads: findConfigValue(configInformation, ZIMBRA_LMTP_NUM_THREADS) ?? '',
-    zimbraMtaMaxMessageSize: maxMessageSize ?? '',
     zimbraMilterMaxConnections:
       findConfigValue(configInformation, ZIMBRA_MILTER_MAX_CONNECTIONS) ?? '',
     zimbraMtaSmtpSaslAuthEnable: findConfigValueYesNo(
@@ -72,26 +71,35 @@ function buildInitialState(
     zimbraMtaSmtpdSenderLoginMaps:
       findConfigValue(configInformation, ZIMBRA_MTA_SMTPD_SENDER_LOGIN_MAPS) ?? '',
     limitMaxMessageSize: hasLimit,
-    zimbraMtaMaxMessageSizeState: hasLimit ? bytesToMB(Number(maxMessageSize)) : 0,
+    maxMessageSizeMB: hasLimit ? bytesToMB(Number(maxMessageSize)) : 0,
   };
 }
 
+type MessageSizeValues = Pick<MtaAdvancedFormValues, 'limitMaxMessageSize' | 'maxMessageSizeMB'>;
+
+/**
+ * The form holds the size in MB, rounded to two decimals: converting an untouched value back to
+ * bytes would change the limit, so the size is sent only when the admin changed it.
+ */
 function buildMessageSizeAttributes(
-  limitMaxMessageSize: boolean,
-  zimbraMtaMaxMessageSize: string,
+  current: MessageSizeValues,
+  initial: MessageSizeValues,
 ): Array<ConfigAttribute> {
-  if (limitMaxMessageSize === false) {
+  const size = Number(current.maxMessageSizeMB);
+  const isUnchanged =
+    current.limitMaxMessageSize === initial.limitMaxMessageSize &&
+    size === Number(initial.maxMessageSizeMB);
+
+  if (isUnchanged) {
+    return [];
+  }
+  if (!current.limitMaxMessageSize) {
     return [{ n: ZIMBRA_MTA_MESSAGE_SIZE, _content: '' }];
   }
-  if (zimbraMtaMaxMessageSize) {
-    return [
-      {
-        n: ZIMBRA_MTA_MESSAGE_SIZE,
-        _content: mbToBytes(Number(zimbraMtaMaxMessageSize)).toString(),
-      },
-    ];
-  }
-  return [];
+  // A size of 0 would disable email sending.
+  return size > 0
+    ? [{ n: ZIMBRA_MTA_MESSAGE_SIZE, _content: Math.round(mbToBytes(size)).toString() }]
+    : [];
 }
 
 type MTAAdvancedFormProps = Readonly<{
@@ -106,8 +114,10 @@ const MTAAdvancedForm = ({ configInformation }: MTAAdvancedFormProps) => {
 
   const [isErrorInSmtpdProxy, setIsErrorInSmtpdProxy] = useState<boolean>(false);
 
+  const initialValues = buildInitialState(configInformation);
+
   const form = useForm({
-    defaultValues: buildInitialState(configInformation),
+    defaultValues: initialValues,
     onSubmit: async ({ value }) => {
       if (isErrorInSmtpdProxy) {
         createSnackbar({
@@ -117,8 +127,7 @@ const MTAAdvancedForm = ({ configInformation }: MTAAdvancedFormProps) => {
         return;
       }
 
-      const attributes: Array<ConfigAttribute> = [];
-      attributes.push(
+      const attributes: Array<ConfigAttribute> = [
         {
           n: ZIMBRA_MTA_SMTPD_CLIENT_PORT_LOGGING,
           _content: value.zimbraMtaSmtpdClientPortLogging ? 'yes' : 'no',
@@ -144,7 +153,7 @@ const MTAAdvancedForm = ({ configInformation }: MTAAdvancedFormProps) => {
         ...(value.zimbraMilterNumThreads
           ? [{ n: ZIMBRA_MITER_NUM_THREADS, _content: value.zimbraMilterNumThreads }]
           : []),
-        ...buildMessageSizeAttributes(value.limitMaxMessageSize, value.zimbraMtaMaxMessageSize),
+        ...buildMessageSizeAttributes(value, initialValues),
         ...(value.zimbraMilterMaxConnections
           ? [{ n: ZIMBRA_MILTER_MAX_CONNECTIONS, _content: value.zimbraMilterMaxConnections }]
           : []),
@@ -156,7 +165,7 @@ const MTAAdvancedForm = ({ configInformation }: MTAAdvancedFormProps) => {
           n: ZIMBRA_MTA_SMTPD_SENDER_LOGIN_MAPS,
           _content: value.zimbraMtaSmtpdSenderLoginMaps ? value.zimbraMtaSmtpdSenderLoginMaps : '',
         },
-      );
+      ];
 
       try {
         await modifyConfigAsync(attributes);

@@ -449,7 +449,7 @@ async function searchDirectory(
   ctx: APIRequestContext,
   auth: AuthSession,
   search: Record<string, unknown>,
-  resultKey: 'domain' | 'account' | 'dl',
+  resultKey: 'domain' | 'account' | 'dl' | 'cos',
 ): Promise<Array<DirectoryEntry>> {
   const data = await soapPostOrThrow(
     ctx,
@@ -495,6 +495,13 @@ async function deleteTestDomain(ctx: APIRequestContext, auth: AuthSession, domai
   );
 }
 
+// Silent when there is nothing to report: leftovers mean that an earlier run was interrupted.
+function reportLeftovers(count: number, kind: 'domains' | 'COSes') {
+  if (count > 0) {
+    console.warn(`setup: deleted ${count} leftover test ${kind}`);
+  }
+}
+
 // Deletes the test domains that earlier runs left: a run stopped before its afterEach hooks (Ctrl-C, a crashed
 // worker, a CI timeout) keeps the domain it created. The tests that create a domain delete it themselves.
 async function deleteLeftoverTestDomains(ctx: APIRequestContext, auth: AuthSession, testDomain: string) {
@@ -518,13 +525,35 @@ async function deleteLeftoverTestDomains(ctx: APIRequestContext, auth: AuthSessi
   for (const domain of leftovers) {
     await deleteTestDomain(ctx, auth, domain);
   }
-  console.log(`setup: deleted ${leftovers.length} leftover test domains`);
+  reportLeftovers(leftovers.length, 'domains');
+}
+
+// The COSes the tests create: every name has "Autotest" (cosApi.createCos callers) or "autotest-cos-" (the create
+// wizard). Any other COS belongs to the server, e.g. the ones a seeder creates, and is never deleted.
+const TEST_COS = /autotest/i;
+
+// Deletes the test COSes that earlier runs left (a run stopped before its afterEach hooks). Here and not in a hook
+// of the COS specs: their tests run in parallel, and a hook would delete the COSes other workers are using.
+async function deleteLeftoverTestCos(ctx: APIRequestContext, auth: AuthSession) {
+  const coses = await searchDirectory(ctx, auth, {types: 'coses', query: '(cn=*autotest*)'}, 'cos');
+  const leftovers = coses.filter(({name}) => TEST_COS.test(name));
+  await Promise.all(
+    leftovers.map(({id}) =>
+      soapPostOrThrow(
+        ctx,
+        'DeleteCosRequest',
+        {DeleteCosRequest: {_jsns: 'urn:zimbraAdmin', id: {_content: id}}},
+        auth,
+      ),
+    ),
+  );
+  reportLeftovers(leftovers.length, 'COSes');
 }
 
 // Ensures the test domain, localhost virtual host, notification recipient, quarantine account,
 // backup service and all test accounts exist on the target server via admin SOAP, then deletes the
-// test domains earlier runs left. On an already-provisioned server this performs one auth call,
-// five parallel read queries and the two reads that look for leftover domains.
+// test domains and COSes earlier runs left. On an already-provisioned server this performs one auth call,
+// five parallel read queries and the three reads that look for leftover domains and COSes.
 export async function ensureTestEnvironment(server: Server, admin: Account) {
   const isLocalhost = new URL(server.baseUrl).hostname === 'localhost';
   const ctx = await request.newContext({baseURL: server.adminUrl, ignoreHTTPSErrors: true});
@@ -651,6 +680,7 @@ export async function ensureTestEnvironment(server: Server, admin: Account) {
     });
 
     await deleteLeftoverTestDomains(ctx, auth, server.domain);
+    await deleteLeftoverTestCos(ctx, auth);
   } finally {
     await ctx.dispose();
   }

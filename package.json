@@ -22,6 +22,7 @@
     "bump-version:dry": "semantic-release --dry-run",
     "deploy": "pnpm exec tsx scripts/deploy.ts",
     "deploy:dev": "pnpm exec tsx scripts/deploy.ts development",
+    "deploy:k3d": "pnpm exec tsx scripts/deploy-k3d.ts",
     "test": "turbo run test",
     "test:ci": "turbo run test:ci --concurrency=2 && pnpm exec tsx scripts/strip-lcov-branches.ts",
     "test:headed": "HEADED=true turbo run test --no-cache",

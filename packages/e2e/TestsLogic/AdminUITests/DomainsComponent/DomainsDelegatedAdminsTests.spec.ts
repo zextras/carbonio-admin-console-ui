@@ -177,7 +177,7 @@ test.describe('Admin. Domains tests.', () => {
       await adminTab.selectDomain(server.domain);
       await adminTab.selectRole(RoleNames.delegatedAdmin);
       await clickAndAwaitNotification(adminPage, userModal.saveButton, notifications.changesSavedSucessfully);
-      await userModal.closeModalButton.click();
+      await userModal.backButton.click();
       await expect(accountsList.accountRole('DelegatedAdmin')).toBeVisible();
     });
 
@@ -197,7 +197,7 @@ test.describe('Admin. Domains tests.', () => {
       await adminTab.selectDomain(server.domain);
       await adminTab.selectRole(RoleNames.delegatedAdmin);
       await clickAndAwaitNotification(adminPage, userModal.saveButton, notifications.changesSavedSucessfully);
-      await userModal.closeModalButton.click();
+      await userModal.backButton.click();
       await menu.delegatedDomainAdminsItem.click();
       await expect(delegatedDomainAdmins(adminPage).accountRow(accounts.second.login)).toBeVisible();
     });
@@ -231,7 +231,7 @@ test.describe('Admin. Domains tests.', () => {
       await adminTab.selectDomain(testDomainName);
       await adminTab.selectRole(RoleNames.delegatedAdmin);
       await clickAndAwaitNotification(adminPage, userModal.saveButton, notifications.changesSavedSucessfully);
-      await userModal.closeModalButton.click();
+      await userModal.backButton.click();
 
       // The delegated admin signs in over the admin SOAP API, as the adminPage fixture does: the login page
       // cannot finish a login in the test browser ("Error connecting to Credential Management service"), and

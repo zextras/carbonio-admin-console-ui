@@ -5,6 +5,7 @@
  */
 import { useSelector } from '@tanstack/react-store';
 import { DatePicker, ListRow, Padding, Row } from '@zextras/ui-components';
+import { addMonths } from 'date-fns';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -33,9 +34,7 @@ export function computeGracePeriodDefaultDate(
     }
   }
   if (enabled) {
-    const date = new Date();
-    date.setMonth(date.getMonth() + 1);
-    return date;
+    return addMonths(new Date(), 1);
   }
   return null;
 }
