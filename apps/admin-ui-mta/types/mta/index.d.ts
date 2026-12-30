@@ -91,7 +91,6 @@ export type MtaAdvanced = {
 	zimbraClamAVMaxThreads: string;
 	zimbraLmtpNumThreads: string;
 	zimbraMilterNumThreads: string;
-	zimbraMtaMaxMessageSize: string;
 	zimbraMilterMaxConnections: string;
 	zimbraMtaSmtpSaslAuthEnable: boolean;
 	zimbraMtaSmtpdSenderLoginMaps: string;

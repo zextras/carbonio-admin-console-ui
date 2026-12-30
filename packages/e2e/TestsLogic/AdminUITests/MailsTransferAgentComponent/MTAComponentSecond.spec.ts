@@ -1,16 +1,36 @@
 import {expect} from '@playwright/test';
-import {openAdminTab} from '../../../ApplicationLogic/Admin/adminActions';
+import {clickAndAwaitNotification, openAdminTab} from '../../../ApplicationLogic/Admin/adminActions';
 import {baseAdminApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/BaseAdminAPI';
+import {toggleApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/ToggleAPI';
 import {advancedMta} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/MailTransferAgent/AdvancedMTA';
 import {mailTransferAgentSideMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/MailTransferAgent/MailTransferAgentSideMenu';
 import {outboundFlow} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/MailTransferAgent/OutboundFlow';
 import {postscreenTuning} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/MailTransferAgent/PostscreenTuning';
+import {notifications} from '../../../ApplicationLogic/Application/appData/appConstants';
 import {test as base} from '../../fixtures';
 
-const test = base.extend({
+const MESSAGE_SIZE = 'zimbraMtaMaxMessageSize';
+const CLIENT_PORT_LOGGING = 'zimbraMtaSmtpdClientPortLogging';
+
+const test = base.extend<{messageSizeLimit: string}>({
   adminPage: async ({adminPage}, use) => {
     await openAdminTab(adminPage, 'mailTransferAgent');
     await use(adminPage);
+  },
+  // The default limit in bytes, with the client port logging off; both settings get their earlier values back.
+  messageSizeLimit: async ({adminPage, server}, use) => {
+    const limit = '10240000';
+    const {getConfigValue} = baseAdminApi(adminPage, server.domain);
+    const {setConfigAttribute} = toggleApi(adminPage, server.domain);
+    const earlierLimit = await getConfigValue(MESSAGE_SIZE);
+    const earlierLogging = await getConfigValue(CLIENT_PORT_LOGGING);
+    await setConfigAttribute(MESSAGE_SIZE, limit);
+    await setConfigAttribute(CLIENT_PORT_LOGGING, 'no');
+    // The open console page keeps the config it loaded before.
+    await adminPage.reload();
+    await use(limit);
+    await setConfigAttribute(MESSAGE_SIZE, earlierLimit);
+    await setConfigAttribute(CLIENT_PORT_LOGGING, earlierLogging);
   },
 });
 
@@ -53,10 +73,10 @@ test.describe('Admin. Mail Transfer Agent Test. @shallow', () => {
     await expect(screen.dropdownContainer, 'Dropdown list should be visible').toBeVisible();
   });
 
-  test('ATC12-01-37. Advanced. Verify "Mail messages size" radio buttons should be visible', async ({adminPage, server}) => {
+  test('ATC12-01-37. Advanced. Verify "Mail messages size" radio buttons should be visible', {lock: 'mta-message-size'}, async ({adminPage, server}) => {
     // "Custom max size" is selected when zimbraMtaMaxMessageSize is set, "No size limit" otherwise
     // (admin console apps/admin-ui-mta/src/views/mta/mta-advanced/mta-advanced.tsx, hasLimit).
-    const hasLimit = (await baseAdminApi(adminPage, server.domain).getConfigValue('zimbraMtaMaxMessageSize')) !== '';
+    const hasLimit = (await baseAdminApi(adminPage, server.domain).getConfigValue(MESSAGE_SIZE)) !== '';
     const screen = advancedMta(adminPage);
 
     await mailTransferAgentSideMenu(adminPage).advanced.click();
@@ -140,5 +160,23 @@ test.describe('Admin. Mail Transfer Agent Test. @shallow', () => {
     await expect(screen.tlsSecurityLevelValue, '"TLS Security Level" should have "None" value').toHaveText('None');
     await expect.soft(screen.saveButton, '"Save" button should be visible').toBeVisible();
     await expect.soft(screen.cancelButton, '"Cancel" button should be visible').toBeVisible();
+  });
+});
+
+test.describe('Admin. Mail Transfer Agent. Mail message size', {lock: 'mta-message-size'}, () => {
+  test('ATC12-01-49. Advanced. Save another setting. The max mail message size should not change', async ({adminPage, server, messageSizeLimit}) => {
+    const {getConfigValue} = baseAdminApi(adminPage, server.domain);
+    const screen = advancedMta(adminPage);
+    await mailTransferAgentSideMenu(adminPage).advanced.click();
+    await expect(screen.maxSizeForMailMessagesInput, 'The default limit should be shown in MB').toHaveValue('9.77');
+
+    await screen.clientPortLoggingSwitch.click();
+    await clickAndAwaitNotification(adminPage, screen.saveButton, notifications.changeSaved);
+
+    // One request saves the whole form: once the logging is on, the size the server holds is the saved one.
+    await expect
+      .poll(() => getConfigValue(CLIENT_PORT_LOGGING), 'The client port logging should be saved')
+      .toBe('yes');
+    expect(await getConfigValue(MESSAGE_SIZE), 'The max message size should not change').toBe(messageSizeLimit);
   });
 });
