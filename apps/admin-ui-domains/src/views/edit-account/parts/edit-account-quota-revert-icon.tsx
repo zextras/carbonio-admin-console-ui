@@ -26,9 +26,7 @@ export const EditAccountQuotaRevertIcon = ({
       tooltip={
         <>
           <ds-text weight="bold" as="span">
-            {t('account_details.inherited_value_was', 'The inherited value was: {{value}}', {
-              value: inheritedValue || '',
-            })}
+            {t('account_details.inherited_value_was', 'The inherited value was')}: {inheritedValue}
           </ds-text>
           <div className="pt-sm">
             <ds-text weight="bold" as="span">
