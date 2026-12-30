@@ -5,11 +5,13 @@
  */
 import { useSelector } from '@tanstack/react-store';
 import { Switch, TextInput } from '@zextras/ui-components';
+import { useCosList, useCosQuota } from '@zextras/ui-shared';
 import { TFunction } from 'i18next';
 import { isEqual } from 'lodash-es';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { DEFAULT } from '../../../constants';
 import { ComputedLimit, QuotaSource } from '../../../services/account-quota';
 import { BytesToGB, GbToBytes } from '../../utility/utils';
 import { useAccountForm } from '../account-form-context';
@@ -70,8 +72,17 @@ function sanitizeQuotaText(text: string): string {
   return text.replaceAll(/[^\d.]/g, '');
 }
 
+/** The quota of the saved COS of the account; without one, the account uses the COS named "default". */
+function useAccountCosLimit(savedCosId: string | undefined): QuotaLimitValue {
+  const { data: cosList } = useCosList({ searchQuery: '', limit: 0, offset: 0 });
+  const defaultCosId = cosList?.cos?.find((cos) => cos.name === DEFAULT)?.id;
+  const { data: cosQuota } = useCosQuota(savedCosId || defaultCosId, true);
+  return computedLimitToLimit(cosQuota?.totalComputedLimit);
+}
+
 export const EditAccountQuotaInputs = () => {
-  const { form, savedValues, cosDetail, domainQuotaLimit } = useAccountForm();
+  const { form, savedValues, domainQuotaLimit } = useAccountForm();
+  const cosLimit = useAccountCosLimit(savedValues.zimbraCOSId);
   const limit: ComputedLimit | undefined = useSelector(form.store, (s) => s.values[QUOTA_FIELD]);
   const source: QuotaSource | undefined = useSelector(
     form.store,
@@ -127,11 +138,7 @@ export const EditAccountQuotaInputs = () => {
           icon={
             source === 'account' ? (
               <EditAccountQuotaRevertIcon
-                inheritedValue={getInheritedValue(
-                  domainQuotaLimit,
-                  computedLimitToLimit(cosDetail.totalComputedQuotaLimit),
-                  t,
-                )}
+                inheritedValue={getInheritedValue(domainQuotaLimit, cosLimit, t)}
                 onClick={() => {
                   setLimit(undefined);
                 }}

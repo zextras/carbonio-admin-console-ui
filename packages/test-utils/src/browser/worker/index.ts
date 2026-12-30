@@ -67,6 +67,9 @@ const defaultHandlers = [
 	http.all(/\/service\/extension\/zextras_admin\/quota\/notification\/configs\//, () =>
 		new HttpResponse(null, { status: 404 }),
 	),
+	http.get('/services/storages/admin/quota/cos/:cosId', () =>
+		HttpResponse.json({ computedLimit: { type: 'unlimited', source: 'global' } }),
+	),
 	http.get('/services/license/v1/info', () => HttpResponse.json({}, { status: 404 })),
 	http.get(
 		'/service/extension/zextras_admin/core/getAllServers',

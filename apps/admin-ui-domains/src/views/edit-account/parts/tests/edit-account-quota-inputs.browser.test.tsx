@@ -4,7 +4,14 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { useSelector } from '@tanstack/react-store';
-import { setupBrowserTest } from 'admin-ui-test-utils';
+import { cosQuotaQueryKey } from '@zextras/ui-shared';
+import {
+  createBrowserAPIInterceptor,
+  createBrowserSoapAPIInterceptor,
+  getQueryClient,
+  setupBrowserTest,
+} from 'admin-ui-test-utils';
+import { HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
@@ -35,16 +42,29 @@ type SetupOptions = {
   quota?: ComputedLimit;
   source?: QuotaSource;
   domainQuotaLimit?: number;
+  cosId?: string;
+  /** The quota of every COS given here is already loaded. */
+  cosQuotas?: Record<string, ComputedLimit>;
 };
 
 async function setupQuotaInputs({
   quota,
   source,
   domainQuotaLimit,
+  cosId,
+  cosQuotas = {},
 }: SetupOptions = {}): Promise<void> {
+  const queryClient = getQueryClient();
+  Object.entries(cosQuotas).forEach(([id, totalComputedLimit]) => {
+    queryClient.setQueryData(cosQuotaQueryKey(id), {
+      type: 'success',
+      totalComputedLimit,
+      totalQuotaSource: 'cos',
+    });
+  });
   await setupBrowserTest(
     <AccountFormTestProvider
-      values={{ totalComputedQuotaLimit: quota, totalQuotaSource: source }}
+      values={{ totalComputedQuotaLimit: quota, totalQuotaSource: source, zimbraCOSId: cosId }}
       contextOverrides={{ domainQuotaLimit }}
     >
       <>
@@ -52,6 +72,7 @@ async function setupQuotaInputs({
         <FormQuota />
       </>
     </AccountFormTestProvider>,
+    { queryClient },
   );
   await expect.element(quotaInput()).toBeVisible();
 }
@@ -248,8 +269,57 @@ describe('EditAccountQuotaInputs', () => {
       await expect.element(page.getByText('Click to revert.')).toBeVisible();
     });
 
-    it.todo('shows the COS quota as the inherited quota');
-    it.todo('shows the COS quota when it is lower than the domain limit');
-    it.todo('shows the domain limit when it is lower than the COS quota');
+    it.each([
+      ['the COS quota when the domain has no limit', 5 * GB, undefined],
+      ['the COS quota when it is lower than the domain limit', 5 * GB, TEN_GB],
+      ['the domain limit when it is lower than the COS quota', TEN_GB, 5 * GB],
+    ])('shows %s', async (_, cosQuota, domainQuotaLimit) => {
+      await setupQuotaInputs({
+        quota: limited(TEN_GB),
+        source: 'account',
+        domainQuotaLimit,
+        cosId: 'cos-1',
+        cosQuotas: { 'cos-1': limited(cosQuota) },
+      });
+
+      await userEvent.hover(revertIcon());
+
+      await expect.element(page.getByText(/The inherited value was: 5/)).toBeVisible();
+    });
+
+    it('shows the quota of the default COS when the account has no COS of its own', async () => {
+      createBrowserSoapAPIInterceptor('SearchDirectory', {
+        cos: [
+          { name: 'other', id: 'cos-other' },
+          { name: 'default', id: 'cos-default' },
+        ],
+      });
+      await setupQuotaInputs({
+        quota: limited(TEN_GB),
+        source: 'account',
+        cosQuotas: { 'cos-other': limited(3 * GB), 'cos-default': limited(5 * GB) },
+      });
+
+      await userEvent.hover(revertIcon());
+
+      await expect.element(page.getByText(/The inherited value was: 5/)).toBeVisible();
+    });
+
+    it('shows the domain limit when the COS quota cannot be read', async () => {
+      createBrowserAPIInterceptor('get', '/services/storages/admin/quota/cos/cos-1', () =>
+        HttpResponse.json({}, { status: 500 }),
+      );
+      await setupQuotaInputs({
+        quota: limited(TEN_GB),
+        source: 'account',
+        domainQuotaLimit: TEN_GB,
+        cosId: 'cos-1',
+      });
+      await expect.element(quotaInput()).toBeEnabled();
+
+      await userEvent.hover(revertIcon());
+
+      await expect.element(page.getByText(/The inherited value was: 10/)).toBeVisible();
+    });
   });
 });
