@@ -5,13 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import {
-  TOTAL_COMPUTED_QUOTA_LIMIT,
-  TOTAL_QUOTA_SOURCE,
-  TOTAL_QUOTA_STATUS,
-  TOTAL_QUOTA_USED,
-  TOTAL_QUOTA_USED_BY_MODULE,
-} from '../../../constants';
+import { TOTAL_COMPUTED_QUOTA_LIMIT, TOTAL_QUOTA_SOURCE } from '../../../constants';
 import type { FlattenedAccount } from '../../../services/use-account-detail';
 import {
   buildAccountFormValues,
@@ -43,22 +37,18 @@ describe('buildAccountFormValues', () => {
     const values = buildAccountFormValues(mockDetail);
 
     expect(values[TOTAL_COMPUTED_QUOTA_LIMIT]).toBeUndefined();
-    expect(values[TOTAL_QUOTA_USED]).toBeUndefined();
-    expect(values[TOTAL_QUOTA_USED_BY_MODULE]).toBeUndefined();
     expect(values[TOTAL_QUOTA_SOURCE]).toBeUndefined();
-    expect(values[TOTAL_QUOTA_STATUS]).toBeUndefined();
   });
 });
 
 describe('buildSyncedAccountFormValues', () => {
-  it('merges quota fields when quota data is available', () => {
+  it('merges only the quota limit and its source when quota data is available', () => {
     const values = buildSyncedAccountFormValues(mockDetail, mockQuota);
 
+    const quotaKeys = Object.keys(values).filter((key) => /quota/i.test(key));
+    expect(quotaKeys.toSorted()).toEqual([TOTAL_COMPUTED_QUOTA_LIMIT, TOTAL_QUOTA_SOURCE]);
     expect(values[TOTAL_COMPUTED_QUOTA_LIMIT]).toEqual(mockQuota.totalComputedLimit);
-    expect(values[TOTAL_QUOTA_USED]).toBe(mockQuota.totalUsed);
-    expect(values[TOTAL_QUOTA_USED_BY_MODULE]).toEqual(mockQuota.usedByModules);
     expect(values[TOTAL_QUOTA_SOURCE]).toBe(mockQuota.totalLimitSource);
-    expect(values[TOTAL_QUOTA_STATUS]).toBe(mockQuota.totalStatus);
     expect(values.uid).toBe('test-user');
     expect(values.domainName).toBe('test-domain.com');
   });
@@ -67,6 +57,5 @@ describe('buildSyncedAccountFormValues', () => {
     const values = buildSyncedAccountFormValues(mockDetail);
 
     expect(values[TOTAL_COMPUTED_QUOTA_LIMIT]).toBeUndefined();
-    expect(values[TOTAL_QUOTA_USED]).toBeUndefined();
   });
 });

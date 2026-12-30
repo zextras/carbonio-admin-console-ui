@@ -34,9 +34,6 @@ import {
   IS_DEFAULT_USER_NAME,
   TOTAL_COMPUTED_QUOTA_LIMIT,
   TOTAL_QUOTA_SOURCE,
-  TOTAL_QUOTA_STATUS,
-  TOTAL_QUOTA_USED,
-  TOTAL_QUOTA_USED_BY_MODULE,
   TRUE,
 } from '../../constants';
 import { type GetAccountQuotaResponse } from '../../services/account-quota';
@@ -130,10 +127,7 @@ type SuccessfulAccountQuota = Extract<GetAccountQuotaResponse, { type: 'success'
 function buildQuotaValues(quota: SuccessfulAccountQuota): Record<string, unknown> {
   return {
     [TOTAL_COMPUTED_QUOTA_LIMIT]: quota.totalComputedLimit,
-    [TOTAL_QUOTA_USED]: quota.totalUsed,
-    [TOTAL_QUOTA_USED_BY_MODULE]: quota.usedByModules,
     [TOTAL_QUOTA_SOURCE]: quota.totalLimitSource,
-    [TOTAL_QUOTA_STATUS]: quota.totalStatus,
   };
 }
 
