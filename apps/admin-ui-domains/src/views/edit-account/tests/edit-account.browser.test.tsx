@@ -324,13 +324,15 @@ describe('EditAccount (browser)', () => {
     const notification = (text: string) =>
       page.getByRole('region', { name: 'Notifications' }).getByText(text);
 
-    async function setupGeneralTab() {
+    async function setupGeneralTab({ hasDomainQuota = true } = {}) {
       setupAdvancedEditAccountMocks();
-      createBrowserAPIInterceptor(
-        'get',
-        '/services/storages/admin/quota/config/domains/domain-id',
-        () => HttpResponse.json({ limit: TEN_GB }),
-      );
+      if (hasDomainQuota) {
+        createBrowserAPIInterceptor(
+          'get',
+          '/services/storages/admin/quota/config/domains/domain-id',
+          () => HttpResponse.json({ limit: TEN_GB }),
+        );
+      }
       const queryClient = getQueryClient();
       queryClient.setQueryData(['advanced-supported'], { supported: true });
 
@@ -391,6 +393,33 @@ describe('EditAccount (browser)', () => {
 
       await expect.element(notification('Passwords do not match')).toBeVisible();
       await expect.element(repeatPassword()).toHaveAccessibleDescription('Passwords do not match');
+    });
+
+    it('restores the saved quota on Cancel', async () => {
+      await setupGeneralTab();
+      const quota = page.getByRole('spinbutton', { name: 'Total quota(GB)' });
+      await expect.element(quota).toHaveValue(10);
+
+      await userEvent.fill(quota, '5');
+      await expect.element(saveButton()).toBeVisible();
+      await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+
+      await expect.element(quota).toHaveValue(10);
+      await expect.element(saveButton()).not.toBeInTheDocument();
+    });
+
+    it('is not dirty after switching unlimited on and off', async () => {
+      await setupGeneralTab({ hasDomainQuota: false });
+      const unlimited = page.getByRole('switch', { name: 'Unlimited quota' });
+      await expect
+        .element(page.getByRole('spinbutton', { name: 'Total quota(GB)' }))
+        .toHaveValue(10);
+
+      await unlimited.click();
+      await expect.element(saveButton()).toBeVisible();
+      await unlimited.click();
+
+      await expect.element(saveButton()).not.toBeInTheDocument();
     });
 
     it('does not save a quota over the domain limit from the unsaved changes dialog', async () => {

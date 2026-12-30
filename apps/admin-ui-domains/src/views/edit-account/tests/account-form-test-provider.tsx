@@ -31,6 +31,7 @@ export const AccountFormTestProvider = ({
       onChange: buildAccountFormSchema({
         saved: values,
         kind: contextOverrides?.kind ?? 'account',
+        domainQuotaLimit: contextOverrides?.domainQuotaLimit,
       }),
     },
     onSubmit: async () => {},

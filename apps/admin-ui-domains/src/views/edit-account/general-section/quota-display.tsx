@@ -9,15 +9,14 @@ import { useIsAdvanced } from '@zextras/ui-shared';
 import { useTranslation } from 'react-i18next';
 
 import { ABQStatus, backupEnabledStatus } from '../../utility/utils';
-import { useAccountForm, useSetAccountValues } from '../account-form-context';
+import { useAccountForm } from '../account-form-context';
 import { EditAccountQuotaInputs } from '../parts/edit-account-quota-inputs';
 import { AccountQuotaNotification } from './quota-notification/account-quota-notification';
 import { formatZimbraDateOr } from './utils';
 
 export const QuotaDisplay = () => {
-  const { form, cosDetail, savedValues, quotaNotification } = useAccountForm();
+  const { form, quotaNotification } = useAccountForm();
   const values = useSelector(form.store, (s) => s.values as Record<string, any>);
-  const setAccountValues = useSetAccountValues();
   const [t] = useTranslation();
   const isAdvanced = useIsAdvanced();
 
@@ -64,12 +63,7 @@ export const QuotaDisplay = () => {
           </Row>
         </Row>
       )}
-      <EditAccountQuotaInputs
-        cosDetail={cosDetail}
-        accountDetail={values}
-        initialAccountDetail={savedValues}
-        setAccountDetail={setAccountValues}
-      />
+      {isAdvanced && <EditAccountQuotaInputs />}
       {isAdvanced && quotaNotification.config && (
         <>
           <AccountQuotaNotification config={quotaNotification.config} ref={quotaNotification.ref} />

@@ -543,6 +543,7 @@ export function useAccountFormProvider({
     resetToSaved,
     isSaving,
     savedValues: baseline?.values ?? {},
+    domainQuotaLimit,
     cosDetail,
     accSpecificDetail,
     signatureList,

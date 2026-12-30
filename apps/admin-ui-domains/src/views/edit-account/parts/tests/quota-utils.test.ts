@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   computedLimitToLimit,
-  quotaExceedsDomainLimit,
+  exceedsDomainQuotaLimit,
   quotaValueFromLimit,
 } from '../quota-utils';
 
@@ -32,6 +32,10 @@ describe('quotaValueFromLimit', () => {
     expect(quotaValueFromLimit(5 * GB)).toBe(5);
   });
 
+  it('should hide the rounding of a decimal value to whole bytes', () => {
+    expect(quotaValueFromLimit(1_181_116_006)).toBe(1.1);
+  });
+
   it('should map zero to undefined', () => {
     expect(quotaValueFromLimit(0)).toBeUndefined();
   });
@@ -42,19 +46,19 @@ describe('quotaValueFromLimit', () => {
   });
 });
 
-describe('quotaExceedsDomainLimit', () => {
-  it('should be true when the GB value exceeds the domain constraint', () => {
-    expect(quotaExceedsDomainLimit(11, 10 * GB)).toBe(true);
+describe('exceedsDomainQuotaLimit', () => {
+  it('should be true when the quota is over the domain limit, even by one byte', () => {
+    expect(exceedsDomainQuotaLimit({ type: 'limited', value: 10 * GB + 1 }, 10 * GB)).toBe(true);
   });
 
-  it('should be false when the GB value is within the domain constraint', () => {
-    expect(quotaExceedsDomainLimit(10, 10 * GB)).toBe(false);
-    expect(quotaExceedsDomainLimit(9, 10 * GB)).toBe(false);
+  it('should be false when the quota is within the domain limit', () => {
+    expect(exceedsDomainQuotaLimit({ type: 'limited', value: 10 * GB }, 10 * GB)).toBe(false);
+    expect(exceedsDomainQuotaLimit({ type: 'limited', value: 9 * GB }, 10 * GB)).toBe(false);
   });
 
-  it('should be false without a numeric constraint or value', () => {
-    expect(quotaExceedsDomainLimit(11, 'not-set')).toBe(false);
-    expect(quotaExceedsDomainLimit(undefined, 10 * GB)).toBe(false);
-    expect(quotaExceedsDomainLimit('unlimited', 10 * GB)).toBe(false);
+  it('should be false without a domain limit or a limited quota', () => {
+    expect(exceedsDomainQuotaLimit({ type: 'limited', value: 11 * GB }, undefined)).toBe(false);
+    expect(exceedsDomainQuotaLimit(undefined, 10 * GB)).toBe(false);
+    expect(exceedsDomainQuotaLimit({ type: 'unlimited' }, 10 * GB)).toBe(false);
   });
 });

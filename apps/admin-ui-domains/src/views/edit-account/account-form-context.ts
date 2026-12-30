@@ -41,6 +41,8 @@ export type AccountFormContextValue = {
   resetToSaved: () => void;
   isSaving: boolean;
   savedValues: AccountFormValues;
+  /** In bytes; undefined when the domain has no limit. */
+  domainQuotaLimit?: number;
   cosDetail: Record<string, any>;
   accSpecificDetail: Record<string, any>;
   signatureList: Array<any>;

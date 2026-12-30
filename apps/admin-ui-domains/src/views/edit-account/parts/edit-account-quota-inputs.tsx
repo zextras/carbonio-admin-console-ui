@@ -3,227 +3,144 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { Container, NumberInput, Padding, Row, Switch, SwitchProps } from '@zextras/ui-components';
-import { useIsAdvanced } from '@zextras/ui-shared';
+import { useSelector } from '@tanstack/react-store';
+import { Switch, TextInput } from '@zextras/ui-components';
 import { TFunction } from 'i18next';
-import React, { ComponentProps, Dispatch, SetStateAction, useState } from 'react';
+import { isEqual } from 'lodash-es';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useParams } from 'react-router';
 
 import { ComputedLimit, QuotaSource } from '../../../services/account-quota';
-import { useDomainQuota } from '../../../services/use-domain-quota';
-import { AccountDetail, CosDetail } from '../../manage/accounts/account-detail-types';
 import { BytesToGB, GbToBytes } from '../../utility/utils';
+import { useAccountForm } from '../account-form-context';
+import { useAccountFieldError } from '../use-account-field-error';
 import { EditAccountQuotaRevertIcon } from './edit-account-quota-revert-icon';
-import { computedLimitToLimit, quotaExceedsDomainLimit, quotaValueFromLimit } from './quota-utils';
+import {
+  computedLimitToLimit,
+  QuotaLimitValue,
+  quotaTextToLimit,
+  quotaValueFromLimit,
+} from './quota-utils';
 import { TotalQuotaSourceIcon } from './total-quota-source-icon';
 
-type QuotaLimitInputProps = {
-  totalComputedQuotaLimit?: number | 'unlimited';
-  initialTotalComputedQuotaLimit?: number | 'unlimited';
-  cosComputedLimit?: number | 'unlimited';
-  totalQuotaSource?: QuotaSource;
-  onChange: (value?: ComputedLimit) => void;
-};
-
-type QuotaValue = number | 'unlimited' | undefined;
+const QUOTA_FIELD = 'totalComputedQuotaLimit';
 
 function getInputDescription(
-  domainQuotaConstraint: number | 'not-set',
-  quotaValue: QuotaValue,
+  domainQuotaLimit: number | undefined,
+  hasError: boolean,
   t: TFunction,
 ): string | undefined {
-  if (typeof domainQuotaConstraint !== 'number') {
+  if (domainQuotaLimit === undefined) {
     return undefined;
   }
-  const quotaValueInBytes = typeof quotaValue === 'number' ? GbToBytes(quotaValue) : undefined;
-  const exceedsConstraint =
-    quotaValueInBytes !== undefined && quotaValueInBytes > domainQuotaConstraint;
-
-  if (exceedsConstraint) {
-    return t('label.exceeds_domain_limit', {
-      defaultValue: `This value exceeds the domain limit (${BytesToGB(
-        domainQuotaConstraint,
-      )} GB). Please enter a lower value.`,
-      limit: BytesToGB(domainQuotaConstraint),
-    });
-  }
-
-  return t('label.maximum_allowed_value', {
-    defaultValue: `The maximum allowed value is ${BytesToGB(
-      domainQuotaConstraint,
-    )} GB. Unlimited is not available.`,
-    value: BytesToGB(domainQuotaConstraint),
-  });
+  const limitInGB = BytesToGB(domainQuotaLimit);
+  return hasError
+    ? t('label.exceeds_domain_limit', {
+        defaultValue: `This value exceeds the domain limit (${limitInGB} GB). Please enter a lower value.`,
+        limit: limitInGB,
+      })
+    : t('label.maximum_allowed_value', {
+        defaultValue: `The maximum allowed value is ${limitInGB} GB. Unlimited is not available.`,
+        value: limitInGB,
+      });
 }
 
 function getInheritedValue(
-  domainQuotaConstraint: number | 'not-set',
-  cosComputedLimit: number | 'unlimited' | undefined,
+  domainQuotaLimit: number | undefined,
+  cosLimit: QuotaLimitValue,
   t: TFunction,
 ): string | number | undefined {
-  if (typeof domainQuotaConstraint === 'number') {
-    if (typeof cosComputedLimit === 'number') {
-      return BytesToGB(Math.min(domainQuotaConstraint, cosComputedLimit));
-    }
-    return BytesToGB(domainQuotaConstraint);
+  if (domainQuotaLimit !== undefined) {
+    return BytesToGB(
+      typeof cosLimit === 'number' ? Math.min(domainQuotaLimit, cosLimit) : domainQuotaLimit,
+    );
   }
-  if (cosComputedLimit === 'unlimited') {
+  if (cosLimit === 'unlimited') {
     return t('account_details.unlimited', 'Unlimited');
   }
-  if (typeof cosComputedLimit === 'number') {
-    return BytesToGB(cosComputedLimit);
-  }
-  return undefined;
+  return cosLimit === undefined ? undefined : BytesToGB(cosLimit);
 }
 
-export const QuotaLimitInput = ({
-  totalComputedQuotaLimit,
-  initialTotalComputedQuotaLimit,
-  cosComputedLimit,
-  totalQuotaSource,
-  onChange,
-}: QuotaLimitInputProps): React.JSX.Element | null => {
-  const [quotaValue, setQuotaValue] = useState<number | 'unlimited' | undefined>(() =>
-    quotaValueFromLimit(totalComputedQuotaLimit),
+function getLimitedQuota(savedLimit: ComputedLimit | undefined): ComputedLimit {
+  return savedLimit?.type === 'limited' ? savedLimit : { type: 'limited', value: GbToBytes(1) };
+}
+
+/** Digits and the decimal point only: a number input also accepts signs and exponents. */
+function sanitizeQuotaText(text: string): string {
+  return text.replaceAll(/[^\d.]/g, '');
+}
+
+export const EditAccountQuotaInputs = () => {
+  const { form, savedValues, cosDetail, domainQuotaLimit } = useAccountForm();
+  const limit: ComputedLimit | undefined = useSelector(form.store, (s) => s.values[QUOTA_FIELD]);
+  const source: QuotaSource | undefined = useSelector(
+    form.store,
+    (s) => s.values.totalQuotaSource,
   );
-  const [prevLimit, setPrevLimit] = useState(totalComputedQuotaLimit);
-
-  const { domainId } = useParams();
-  const { data: quotaData } = useDomainQuota(domainId);
-  const domainQuotaConstraint = quotaData?.type === 'success' ? quotaData.limit : 'not-set';
-
-  // adjust during render: reseed the editable GB value when the limit changes
-  if (prevLimit !== totalComputedQuotaLimit) {
-    setPrevLimit(totalComputedQuotaLimit);
-    setQuotaValue(quotaValueFromLimit(totalComputedQuotaLimit));
-  }
-
-  const inputOnChange = (value: string): void => {
-    const parsedValue = value === '' ? undefined : Number.parseInt(value, 10);
-    const valueInGB = parsedValue !== undefined && parsedValue > 0 ? parsedValue : undefined;
-    const valueInBytes = valueInGB === undefined ? undefined : (GbToBytes(valueInGB) as number);
-    onChange(valueInBytes ? { type: 'limited', value: valueInBytes } : undefined);
-    setQuotaValue(valueInGB);
-  };
-
-  const switchOnChange: NonNullable<SwitchProps['onClick']> = () => {
-    setQuotaValue((prevState) => {
-      if (prevState === 'unlimited') {
-        if (typeof initialTotalComputedQuotaLimit === 'number') {
-          onChange({ type: 'limited', value: initialTotalComputedQuotaLimit });
-          return BytesToGB(initialTotalComputedQuotaLimit);
-        } else {
-          onChange({ type: 'limited', value: GbToBytes(1) });
-          return 1;
-        }
-      } else {
-        onChange({ type: 'unlimited' });
-        return 'unlimited';
-      }
-    });
-  };
-
-  const isAdvanced = useIsAdvanced();
+  const { hasError } = useAccountFieldError(QUOTA_FIELD);
+  const [typedText, setTypedText] = useState('');
   const [t] = useTranslation();
 
-  const switchValue = quotaValue === 'unlimited';
+  const quotaValue = quotaValueFromLimit(computedLimitToLimit(limit));
+  const isUnlimited = quotaValue === 'unlimited';
+  const formText = typeof quotaValue === 'number' ? String(quotaValue) : '';
+  // What was typed ("0.", "1.50") is lost in the form value, so it is shown as long as it means the same.
+  const inputText = isEqual(quotaTextToLimit(typedText), limit) ? typedText : formText;
 
-  // change between defined and undefined value breaks the input component, so we need to set it to empty string when it's undefined
-  const inputValue = typeof quotaValue === 'number' ? quotaValue : '';
-
-  const inputDescription = getInputDescription(domainQuotaConstraint, quotaValue, t);
-
-  const hasError = quotaExceedsDomainLimit(quotaValue, domainQuotaConstraint);
-
-  const onChangeReset = () => {
-    setQuotaValue(undefined);
-    onChange(undefined);
-  };
-
-  const inheritedValue = getInheritedValue(domainQuotaConstraint, cosComputedLimit, t);
-
-  if (!isAdvanced) {
-    return null;
-  }
-
-  return (
-    <Container crossAlignment={'flex-start'} mainAlignment={'flex-start'} height={'fit'}>
-      <Padding top={'large'} left={'large'}>
-        <Container orientation={'horizontal'} gap={'0.5rem'}>
-          <Switch
-            onClick={switchOnChange}
-            value={switchValue}
-            disabled={typeof domainQuotaConstraint === 'number'}
-            label={t('label.unlimited_quota', 'Unlimited quota')}
-          />
-        </Container>
-      </Padding>
-      <Row
-        wrap={'nowrap'}
-        width="100%"
-        padding={{ top: 'large', left: 'large' }}
-        mainAlignment="space-between"
-        crossAlignment="center"
-      >
-        <Container
-          orientation={'horizontal'}
-          gap={'0.5rem'}
-          mainAlignment={'flex-start'}
-          crossAlignment={'center'}
-        >
-          <NumberInput
-            description={inputDescription}
-            label={t('label.total_quota_limit_gb', 'Total quota(GB)')}
-            name="totalQuota"
-            onChange={inputOnChange}
-            value={inputValue}
-            disabled={switchValue}
-            hasError={hasError}
-            icon={
-              totalQuotaSource === 'account' ? (
-                <EditAccountQuotaRevertIcon
-                  inheritedValue={inheritedValue}
-                  onClick={onChangeReset}
-                />
-              ) : undefined
-            }
-          />
-          {totalQuotaSource !== undefined && <TotalQuotaSourceIcon source={totalQuotaSource} />}
-        </Container>
-      </Row>
-    </Container>
-  );
-};
-
-type EditAccountQuotaInputsProps = {
-  accountDetail: AccountDetail;
-  cosDetail: CosDetail;
-  initialAccountDetail: AccountDetail;
-  setAccountDetail: Dispatch<SetStateAction<AccountDetail>>;
-};
-
-export const EditAccountQuotaInputs = ({
-  accountDetail,
-  cosDetail,
-  initialAccountDetail,
-  setAccountDetail,
-}: EditAccountQuotaInputsProps): React.JSX.Element => {
-  const onTotalComputedQuotaLimitChange: ComponentProps<typeof QuotaLimitInput>['onChange'] = (
-    value,
-  ) => {
-    setAccountDetail((prev) => ({ ...prev, totalComputedQuotaLimit: value }));
+  const setLimit = (value: ComputedLimit | undefined): void => {
+    form.setFieldValue(QUOTA_FIELD, value);
   };
 
   return (
-    <QuotaLimitInput
-      cosComputedLimit={computedLimitToLimit(cosDetail.totalComputedQuotaLimit)}
-      totalComputedQuotaLimit={computedLimitToLimit(accountDetail.totalComputedQuotaLimit)}
-      initialTotalComputedQuotaLimit={computedLimitToLimit(
-        initialAccountDetail.totalComputedQuotaLimit,
-      )}
-      totalQuotaSource={accountDetail.totalQuotaSource}
-      onChange={onTotalComputedQuotaLimitChange}
-    />
+    <div className="w-full">
+      <div className="flex pt-lg pl-lg">
+        <Switch
+          onClick={() => {
+            setLimit(
+              isUnlimited ? getLimitedQuota(savedValues[QUOTA_FIELD]) : { type: 'unlimited' },
+            );
+          }}
+          value={isUnlimited}
+          disabled={domainQuotaLimit !== undefined}
+          label={t('label.unlimited_quota', 'Unlimited quota')}
+        />
+      </div>
+      <div className="flex items-center gap-[0.5rem] pt-lg pl-lg">
+        <TextInput
+          type="number"
+          inputMode="decimal"
+          step="any"
+          description={getInputDescription(domainQuotaLimit, hasError, t)}
+          label={t('label.total_quota_limit_gb', 'Total quota(GB)')}
+          name="totalQuota"
+          onChange={(e) => {
+            const text = sanitizeQuotaText(e.target.value);
+            setTypedText(text);
+            setLimit(quotaTextToLimit(text));
+          }}
+          onBlur={() => {
+            setTypedText('');
+          }}
+          value={inputText}
+          disabled={isUnlimited}
+          hasError={hasError}
+          icon={
+            source === 'account' ? (
+              <EditAccountQuotaRevertIcon
+                inheritedValue={getInheritedValue(
+                  domainQuotaLimit,
+                  computedLimitToLimit(cosDetail.totalComputedQuotaLimit),
+                  t,
+                )}
+                onClick={() => {
+                  setLimit(undefined);
+                }}
+              />
+            ) : undefined
+          }
+        />
+        {source !== undefined && <TotalQuotaSourceIcon source={source} />}
+      </div>
+    </div>
   );
 };

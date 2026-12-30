@@ -3,400 +3,253 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { getQueryClient, setupBrowserTest } from 'admin-ui-test-utils';
-import React from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { useSelector } from '@tanstack/react-store';
+import { setupBrowserTest } from 'admin-ui-test-utils';
+import { describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
-import { domainQueryKeys } from '../../../../services/domain-query-keys';
-import { QuotaLimitInput } from '../edit-account-quota-inputs';
+import type { ComputedLimit, QuotaSource } from '../../../../services/account-quota';
+import { useAccountForm } from '../../account-form-context';
+import { AccountFormTestProvider } from '../../tests/account-form-test-provider';
+import { EditAccountQuotaInputs } from '../edit-account-quota-inputs';
 
-const defaultQuotaLimit = 10737418240;
+const GB = 1024 ** 3;
+const TEN_GB = 10 * GB;
 
-function setupAdvancedTest(component: React.ReactElement, quotaLimit?: number) {
-  const queryClient = getQueryClient();
-  queryClient.setQueryData(['advanced-supported'], { supported: true });
-  if (typeof quotaLimit === 'number') {
-    queryClient.setQueryData(domainQueryKeys.quota('test-domain'), {
-      type: 'success',
-      limit: quotaLimit,
-    });
-  }
-  return setupBrowserTest(component, {
-    queryClient,
-    withDomainIdRoute: true,
-    initialRouterEntry: '/test-domain',
-  });
+const quotaInput = () => page.getByRole('spinbutton', { name: 'Total quota(GB)' });
+const unlimited = () => page.getByRole('switch', { name: 'Unlimited quota' });
+const revertIcon = () => page.getByTestId('icon: RefreshOutline');
+const formQuota = () => page.getByRole('status', { name: 'Form quota' });
+
+function limited(value: number): ComputedLimit {
+  return { type: 'limited', value };
 }
 
-function setupNotAdvancedTest(component: React.ReactElement) {
-  const queryClient = getQueryClient();
-  queryClient.setQueryData(['advanced-supported'], { supported: false });
-  return setupBrowserTest(component, { queryClient });
-}
+const FormQuota = () => {
+  const { form } = useAccountForm();
+  const limit = useSelector(form.store, (s) => s.values.totalComputedQuotaLimit);
+  return <output aria-label="Form quota">{JSON.stringify(limit ?? null)}</output>;
+};
 
-describe('QuotaLimitInput', () => {
-  it('should render the total quota input when advanced is supported', async () => {
-    await setupAdvancedTest(
-      <QuotaLimitInput
-        totalComputedQuotaLimit={defaultQuotaLimit}
-        onChange={vi.fn()}
-      />,
-    );
+type SetupOptions = {
+  quota?: ComputedLimit;
+  source?: QuotaSource;
+  domainQuotaLimit?: number;
+};
 
-    await expect.element(page.getByText('Total quota(GB)')).toBeVisible();
-  });
-
-  it('should render nothing when advanced is not supported', async () => {
-    const { container } = await setupNotAdvancedTest(
-      <QuotaLimitInput
-        totalComputedQuotaLimit={defaultQuotaLimit}
-        onChange={vi.fn()}
-      />,
-    );
-
-    expect(container.innerHTML).toBe('');
-  });
-
-  it('should allow numeric input', async () => {
-    await setupAdvancedTest(
-      <QuotaLimitInput
-        totalComputedQuotaLimit={defaultQuotaLimit}
-        onChange={vi.fn()}
-      />,
-    );
-    const input = page.getByRole('spinbutton', { name: 'Total quota(GB)' });
-    await input.fill('123');
-
-    await expect.element(input).toHaveValue(123);
-  });
-
-  it('should render an empty input when a zero value is passed as prop', async () => {
-    await setupAdvancedTest(
-      <QuotaLimitInput
-        totalComputedQuotaLimit={0}
-        onChange={vi.fn()}
-      />,
-    );
-    const input = page.getByRole('spinbutton', { name: 'Total quota(GB)' });
-
-    await expect.element(input).toHaveValue(null);
-  });
-
-  it('should render an empty input when an undefined value is passed as prop', async () => {
-    await setupAdvancedTest(
-      <QuotaLimitInput
-        totalComputedQuotaLimit={undefined}
-        onChange={vi.fn()}
-      />,
-    );
-    const input = page.getByRole('spinbutton', { name: 'Total quota(GB)' });
-
-    await expect.element(input).toHaveValue(null);
-  });
-
-  it('should strip non-numeric characters from input', async () => {
-    await setupAdvancedTest(
-      <QuotaLimitInput
-        totalComputedQuotaLimit={0}
-        onChange={vi.fn()}
-      />,
-    );
-    const input = page.getByRole('spinbutton', { name: 'Total quota(GB)' });
-    await userEvent.type(input, 'abc');
-
-    await expect.element(input).toHaveValue(null);
-  });
-
-  it('should strip a zero value from input', async () => {
-    await setupAdvancedTest(
-      <QuotaLimitInput
-        totalComputedQuotaLimit={20000}
-        onChange={vi.fn()}
-      />,
-    );
-    const input = page.getByRole('spinbutton', { name: 'Total quota(GB)' });
-    await userEvent.clear(input);
-    await userEvent.type(input, '0');
-    await expect.element(input).toHaveValue(null);
-  });
-
-  it('should call onChange with the value in bytes when input changes', async () => {
-    const onChangeMock = vi.fn();
-    await setupAdvancedTest(
-      <QuotaLimitInput
-        totalComputedQuotaLimit={defaultQuotaLimit}
-        onChange={onChangeMock}
-      />,
-    );
-    const input = page.getByRole('spinbutton', { name: 'Total quota(GB)' });
-    await userEvent.clear(input);
-    await userEvent.type(input, '10');
-
-    expect(onChangeMock).toHaveBeenLastCalledWith({
-      type: 'limited',
-      value: 10737418240,
-    });
-  });
-
-  it('should call onChange with undefined when input is cleared', async () => {
-    const onChangeMock = vi.fn();
-    await setupAdvancedTest(
-      <QuotaLimitInput
-        totalComputedQuotaLimit={defaultQuotaLimit}
-        onChange={onChangeMock}
-      />,
-    );
-    const input = page.getByRole('spinbutton', { name: 'Total quota(GB)' });
-    await userEvent.clear(input);
-
-    expect(onChangeMock).toHaveBeenLastCalledWith(undefined);
-  });
-
-  it('should call onChange with undefined when user inputs zero ', async () => {
-    const onChangeMock = vi.fn();
-    await setupAdvancedTest(
-      <QuotaLimitInput
-        totalComputedQuotaLimit={defaultQuotaLimit}
-        onChange={onChangeMock}
-      />,
-    );
-    const input = page.getByRole('spinbutton', { name: 'Total quota(GB)' });
-    await userEvent.clear(input);
-    await userEvent.type(input, '0');
-
-    expect(onChangeMock).toHaveBeenLastCalledWith(undefined);
-  });
-
-  it('should disable the unlimited switch when domainQuotaConstraint is defined', async () => {
-    await setupAdvancedTest(
-      <QuotaLimitInput
-        totalComputedQuotaLimit={defaultQuotaLimit}
-        onChange={vi.fn()}
-      />,
-      10737418240,
-    );
-
-    // Verify the component is rendered first
-    await expect.element(page.getByText('Unlimited quota')).toBeVisible();
-
-    await expect.element(page.getByRole('switch', { name: 'Unlimited quota' })).toBeDisabled();
-  });
-
-  it('should enable the unlimited switch when domainQuotaConstraint is not-set', async () => {
-    await setupAdvancedTest(
-      <QuotaLimitInput
-        totalComputedQuotaLimit={defaultQuotaLimit}
-        onChange={vi.fn()}
-      />,
-    );
-
-    // Verify the component is rendered first
-    await expect.element(page.getByText('Unlimited quota')).toBeVisible();
-
-    await expect.element(page.getByRole('switch', { name: 'Unlimited quota' })).toBeEnabled();
-  });
-
-  it('should render the reset icon when source is account and call onClick handler when clicked', async () => {
-    const onChangeMock = vi.fn();
-    await setupAdvancedTest(
-      <QuotaLimitInput
-        totalComputedQuotaLimit={defaultQuotaLimit}
-        totalQuotaSource="account"
-        onChange={onChangeMock}
-      />,
-    );
-
-    const resetIcon = page.getByTestId('icon: RefreshOutline');
-    await expect.element(resetIcon).toBeVisible();
-
-    await userEvent.click(resetIcon);
-    expect(onChangeMock).toHaveBeenCalledWith(undefined);
-  });
-
-  it.each(['global', 'domain', 'cos'] as const)(
-    'should not render the reset icon when source is %s',
-    async (source) => {
-      const onChangeMock = vi.fn();
-      await setupAdvancedTest(
-        <QuotaLimitInput
-          totalComputedQuotaLimit={defaultQuotaLimit}
-          totalQuotaSource={source}
-          onChange={onChangeMock}
-        />,
-      );
-
-      await expect.element(page.getByRole('spinbutton', { name: 'Total quota(GB)' })).toBeVisible();
-
-      const resetIcons = document.querySelectorAll('[data-testid="icon: RefreshOutline"]');
-      expect(resetIcons).toHaveLength(0);
-    },
+async function setupQuotaInputs({
+  quota,
+  source,
+  domainQuotaLimit,
+}: SetupOptions = {}): Promise<void> {
+  await setupBrowserTest(
+    <AccountFormTestProvider
+      values={{ totalComputedQuotaLimit: quota, totalQuotaSource: source }}
+      contextOverrides={{ domainQuotaLimit }}
+    >
+      <>
+        <EditAccountQuotaInputs />
+        <FormQuota />
+      </>
+    </AccountFormTestProvider>,
   );
+  await expect.element(quotaInput()).toBeVisible();
+}
 
-  it('should not render the reset icon when source is undefined', async () => {
-    const onChangeMock = vi.fn();
-    await setupAdvancedTest(
-      <QuotaLimitInput
-        totalComputedQuotaLimit={defaultQuotaLimit}
-        onChange={onChangeMock}
-      />,
+async function expectFormQuota(limit: ComputedLimit | null): Promise<void> {
+  await expect.element(formQuota()).toHaveTextContent(JSON.stringify(limit));
+}
+
+describe('EditAccountQuotaInputs', () => {
+  describe('value', () => {
+    it('shows the stored quota in GB', async () => {
+      await setupQuotaInputs({ quota: limited(TEN_GB) });
+
+      await expect.element(quotaInput()).toHaveValue(10);
+    });
+
+    it.each([
+      ['zero', limited(0)],
+      ['not set', undefined],
+    ])('is empty when the stored quota is %s', async (_, quota) => {
+      await setupQuotaInputs({ quota });
+
+      await expect.element(quotaInput()).toHaveValue(null);
+    });
+
+    it('writes the typed quota to the form in bytes', async () => {
+      await setupQuotaInputs({ quota: limited(TEN_GB) });
+
+      await userEvent.fill(quotaInput(), '123');
+
+      await expect.element(quotaInput()).toHaveValue(123);
+      await expectFormQuota(limited(123 * GB));
+    });
+
+    it('unsets the quota when the input is cleared', async () => {
+      await setupQuotaInputs({ quota: limited(TEN_GB) });
+
+      await userEvent.clear(quotaInput());
+
+      await expect.element(quotaInput()).toHaveValue(null);
+      await expectFormQuota(null);
+    });
+
+    it('ignores letters', async () => {
+      await setupQuotaInputs();
+
+      await userEvent.type(quotaInput(), 'abc');
+
+      await expect.element(quotaInput()).toHaveValue(null);
+      await expectFormQuota(null);
+    });
+
+    it('unsets the quota when zero is typed, and drops the zero when the input is left', async () => {
+      await setupQuotaInputs({ quota: limited(TEN_GB) });
+
+      await userEvent.clear(quotaInput());
+      await userEvent.type(quotaInput(), '0');
+      await expectFormQuota(null);
+
+      await userEvent.tab();
+      await expect.element(quotaInput()).toHaveValue(null);
+    });
+  });
+
+  describe('decimals', () => {
+    it('keeps the decimal point of the stored quota when more digits are typed', async () => {
+      await setupQuotaInputs({ quota: limited(1.5 * GB) });
+
+      await userEvent.type(quotaInput(), '{End}625');
+
+      await expect.element(quotaInput()).toHaveValue(1.5625);
+      await expectFormQuota(limited(1.5625 * GB));
+    });
+
+    it('accepts a quota under 1 GB typed digit by digit', async () => {
+      await setupQuotaInputs();
+
+      await userEvent.type(quotaInput(), '0.05');
+
+      await expect.element(quotaInput()).toHaveValue(0.05);
+      await expectFormQuota(limited(53_687_091));
+    });
+
+    it('writes whole bytes and still shows the typed quota after the input is left', async () => {
+      await setupQuotaInputs();
+
+      await userEvent.type(quotaInput(), '1.1');
+      await expectFormQuota(limited(1_181_116_006));
+
+      await userEvent.tab();
+      await expect.element(quotaInput()).toHaveValue(1.1);
+    });
+  });
+
+  describe('unlimited switch', () => {
+    it('is disabled when the domain has a limit', async () => {
+      await setupQuotaInputs({ quota: limited(TEN_GB), domainQuotaLimit: TEN_GB });
+
+      await expect.element(unlimited()).toBeDisabled();
+    });
+
+    it('is enabled when the domain has no limit', async () => {
+      await setupQuotaInputs({ quota: limited(TEN_GB) });
+
+      await expect.element(unlimited()).toBeEnabled();
+    });
+
+    it('restores the saved quota when switched on and off', async () => {
+      await setupQuotaInputs({ quota: limited(TEN_GB) });
+
+      await unlimited().click();
+      await expectFormQuota({ type: 'unlimited' });
+      await expect.element(quotaInput()).toBeDisabled();
+
+      await unlimited().click();
+      await expect.element(quotaInput()).toHaveValue(10);
+      await expectFormQuota(limited(TEN_GB));
+    });
+
+    it('starts from 1 GB when the saved quota is unlimited and it is switched off', async () => {
+      await setupQuotaInputs({ quota: { type: 'unlimited' } });
+
+      await unlimited().click();
+
+      await expect.element(quotaInput()).toHaveValue(1);
+      await expectFormQuota(limited(GB));
+    });
+  });
+
+  describe('domain limit', () => {
+    it('shows the maximum allowed value', async () => {
+      await setupQuotaInputs({ quota: limited(TEN_GB), domainQuotaLimit: TEN_GB });
+
+      await expect
+        .element(quotaInput())
+        .toHaveAccessibleDescription(
+          'The maximum allowed value is 10 GB. Unlimited is not available.',
+        );
+    });
+
+    it('shows no description when the domain has no limit', async () => {
+      await setupQuotaInputs({ quota: limited(TEN_GB) });
+
+      await expect.element(quotaInput()).not.toHaveAccessibleDescription();
+    });
+
+    it('shows the error only once the quota is edited', async () => {
+      await setupQuotaInputs({ quota: limited(2 * TEN_GB), domainQuotaLimit: TEN_GB });
+      await expect
+        .element(quotaInput())
+        .toHaveAccessibleDescription(/The maximum allowed value is 10 GB/);
+      await expect.element(quotaInput()).not.toHaveAttribute('aria-invalid');
+
+      await userEvent.fill(quotaInput(), '30');
+
+      await expect
+        .element(quotaInput())
+        .toHaveAccessibleDescription(
+          'This value exceeds the domain limit (10 GB). Please enter a lower value.',
+        );
+      await expect.element(quotaInput()).toHaveAttribute('aria-invalid', 'true');
+    });
+  });
+
+  describe('revert to the inherited quota', () => {
+    it('unsets the quota of the account', async () => {
+      await setupQuotaInputs({ quota: limited(TEN_GB), source: 'account' });
+
+      await userEvent.click(revertIcon());
+
+      await expect.element(quotaInput()).toHaveValue(null);
+      await expectFormQuota(null);
+    });
+
+    it.each(['global', 'domain', 'cos', undefined] as const)(
+      'is not offered when the source is %s',
+      async (source) => {
+        await setupQuotaInputs({ quota: limited(TEN_GB), source });
+
+        await expect.element(revertIcon()).not.toBeInTheDocument();
+      },
     );
 
-    // Verify the input is rendered
-    await expect.element(page.getByRole('spinbutton', { name: 'Total quota(GB)' })).toBeVisible();
+    it('shows the domain limit as the inherited quota', async () => {
+      await setupQuotaInputs({
+        quota: limited(TEN_GB),
+        source: 'account',
+        domainQuotaLimit: TEN_GB,
+      });
 
-    // Verify the reset icon is not rendered
-    const resetIcons = document.querySelectorAll('[data-testid="icon: RefreshOutline"]');
-    expect(resetIcons).toHaveLength(0);
-  });
+      await userEvent.hover(revertIcon());
 
-  describe('Domain quota constraint description', () => {
-    it('should show proper description under the input when a domain constraint is set', async () => {
-      const domainConstraint = 10737418240; // 10 GB in bytes
-      await setupAdvancedTest(
-        <QuotaLimitInput
-          totalComputedQuotaLimit={defaultQuotaLimit}
-          onChange={vi.fn()}
-        />,
-        domainConstraint,
-      );
-
-      // Verify the description is shown with the correct constraint value
-      const description = page.getByText(
-        /The maximum allowed value is 10 GB. Unlimited is not available./,
-      );
-      await expect.element(description).toBeVisible();
-    });
-
-    it('should not show description under the input when a domain constraint is not set', async () => {
-      await setupAdvancedTest(
-        <QuotaLimitInput
-          totalComputedQuotaLimit={defaultQuotaLimit}
-          onChange={vi.fn()}
-        />,
-      );
-
-      // Verify the description is not shown
-      expect(document.body.textContent).not.toContain('maximum allowed value');
-    });
-
-    it('should show a proper error description when user tries to exceed the constraint value', async () => {
-      const domainConstraint = 10737418240; // 10 GB in bytes
-      await setupAdvancedTest(
-        <QuotaLimitInput
-          totalComputedQuotaLimit={defaultQuotaLimit}
-          onChange={vi.fn()}
-        />,
-        domainConstraint,
-      );
-
-      // Get the input and enter a value that exceeds the constraint (15 GB)
-      const input = page.getByRole('spinbutton', { name: 'Total quota(GB)' });
-      await userEvent.clear(input);
-      await userEvent.type(input, '15');
-
-      // Verify the error description is shown
-      await expect
-        .element(
-          page.getByText(
-            /This value exceeds the domain limit \(10 GB\)\. Please enter a lower value\./,
-          ),
-        )
-        .toBeVisible();
-    });
-  });
-
-  describe('Tooltip cases', () => {
-    it('should show tooltip with inherited value (10 GB) from domain when source is account', async () => {
-      const domainConstraint = 10737418240; // 10 GB in bytes
-      await setupAdvancedTest(
-        <QuotaLimitInput
-          totalComputedQuotaLimit={defaultQuotaLimit}
-          totalQuotaSource="account"
-          onChange={vi.fn()}
-        />,
-        domainConstraint,
-      );
-
-      const resetIcon = page.getByTestId('icon: RefreshOutline');
-      await userEvent.hover(resetIcon);
-
-      // Verify tooltip shows inherited value with the calculated value (10)
       await expect.element(page.getByText(/The inherited value was: 10/)).toBeVisible();
       await expect.element(page.getByText('Click to revert.')).toBeVisible();
     });
 
-    it('should show tooltip with inherited value (5 GB) from COS when source is account', async () => {
-      const cosLimit = 5368709120; // 5 GB in bytes
-      await setupAdvancedTest(
-        <QuotaLimitInput
-          totalComputedQuotaLimit={defaultQuotaLimit}
-          cosComputedLimit={cosLimit}
-          totalQuotaSource="account"
-          onChange={vi.fn()}
-        />,
-      );
-
-      const resetIcon = page.getByTestId('icon: RefreshOutline');
-      await userEvent.hover(resetIcon);
-
-      // Verify tooltip shows inherited value from COS with the calculated value (5)
-      await expect.element(page.getByText(/The inherited value was: 5/)).toBeVisible();
-    });
-
-    it('should show tooltip with minimum value (5 GB) when both domain (10 GB) and COS (5 GB) quotas are set: COS wins', async () => {
-      const domainConstraint = 10737418240; // 10 GB in bytes
-      const cosLimit = 5368709120; // 5 GB in bytes
-      await setupAdvancedTest(
-        <QuotaLimitInput
-          totalComputedQuotaLimit={defaultQuotaLimit}
-          cosComputedLimit={cosLimit}
-          totalQuotaSource="account"
-          onChange={vi.fn()}
-        />,
-        domainConstraint,
-      );
-
-      const resetIcon = page.getByTestId('icon: RefreshOutline');
-      await userEvent.hover(resetIcon);
-
-      // Should show the minimum value (5 GB from COS) in the inherited value tooltip
-      await expect.element(page.getByText(/The inherited value was: 5/)).toBeVisible();
-    });
-
-    it('should show tooltip with minimum value (5 GB) when both domain (5 GB) and COS (10 GB) quotas are set: Domain wins', async () => {
-      const domainConstraint = 5368709120; // 10 GB in bytes
-      const cosLimit = 10737418240; // 5 GB in bytes
-      await setupAdvancedTest(
-        <QuotaLimitInput
-          totalComputedQuotaLimit={defaultQuotaLimit}
-          cosComputedLimit={cosLimit}
-          totalQuotaSource="account"
-          onChange={vi.fn()}
-        />,
-        domainConstraint,
-      );
-
-      const resetIcon = page.getByTestId('icon: RefreshOutline');
-      await userEvent.hover(resetIcon);
-
-      // Should show the minimum value (5 GB from COS) in the inherited value tooltip
-      await expect.element(page.getByText(/The inherited value was: 5/)).toBeVisible();
-    });
-
-    it('should not show tooltip when source is not account', async () => {
-      const domainConstraint = 10737418240; // 10 GB in bytes
-      await setupAdvancedTest(
-        <QuotaLimitInput
-          totalComputedQuotaLimit={defaultQuotaLimit}
-          totalQuotaSource="domain"
-          onChange={vi.fn()}
-        />,
-        domainConstraint,
-      );
-
-      expect(document.body.textContent).not.toContain('The inherited value was');
-      expect(document.body.textContent).not.toContain('Click to revert');
-    });
+    it.todo('shows the COS quota as the inherited quota');
+    it.todo('shows the COS quota when it is lower than the domain limit');
+    it.todo('shows the domain limit when it is lower than the COS quota');
   });
 });

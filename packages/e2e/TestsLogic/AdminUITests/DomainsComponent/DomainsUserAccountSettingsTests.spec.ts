@@ -400,7 +400,6 @@ test.describe('Admin. Domains - User Account Settings tests.', () => {
       server,
       accounts,
     }) => {
-      test.fail(true, 'CO-5166: the total quota field drops the decimal point');
       const api = accountApi(adminPage, server.domain);
       const {totalQuota} = userNameGeneralTab(adminPage);
       await api.setTotalQuota(accounts.user.login, 1.5 * GB);
