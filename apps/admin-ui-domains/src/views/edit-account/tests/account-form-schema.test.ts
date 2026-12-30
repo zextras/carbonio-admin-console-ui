@@ -163,6 +163,55 @@ describe('buildAccountFormSchema', () => {
     });
   });
 
+  describe('quota notification', () => {
+    const INHERITED = { option: 'inherit', subject: '', body: '', interval: 'inherit' };
+    const CUSTOM = { option: 'custom', subject: 'Almost full', body: 'Hi', interval: 7 };
+
+    /** The invalid parts of the message, with the reason shown under each field. */
+    function validateNotification(
+      quotaNotification: Record<string, unknown>,
+      savedNotification: Record<string, unknown> = INHERITED,
+    ): Record<string, unknown> {
+      const saved = { ...SAVED, quotaNotification: savedNotification };
+      const result = buildAccountFormSchema({ saved, kind: 'account' }).safeParse({
+        ...saved,
+        quotaNotification,
+      });
+      return Object.fromEntries(
+        (result.error?.issues ?? []).map((issue) => [
+          issue.path.join('.'),
+          issue.code === 'custom' ? issue.params : issue.code,
+        ]),
+      );
+    }
+
+    it('accepts an inherited message', () => {
+      expect(validateNotification({ ...INHERITED, interval: 30 })).toEqual({});
+    });
+
+    it('accepts a complete custom message', () => {
+      expect(validateNotification(CUSTOM)).toEqual({});
+    });
+
+    it('requires both the subject and the text of a custom message', () => {
+      expect(validateNotification({ ...CUSTOM, subject: ' ', body: '' })).toEqual({
+        'quotaNotification.subject': { code: 'REQUIRED' },
+        'quotaNotification.body': { code: 'REQUIRED' },
+      });
+    });
+
+    it('rejects an unknown placeholder and says which one', () => {
+      expect(validateNotification({ ...CUSTOM, body: 'Hi {{firstName}}' })).toEqual({
+        'quotaNotification.body': { code: 'UNKNOWN_PLACEHOLDER', detail: '{{firstName}}' },
+      });
+    });
+
+    it('accepts an invalid message that was already stored', () => {
+      const stored = { ...CUSTOM, body: 'Hi {{firstName}}' };
+      expect(validateNotification({ ...stored, interval: 30 }, stored)).toEqual({});
+    });
+  });
+
   it('reports every invalid field at once', () => {
     expect(validate({ sn: '', mobile: 'abc', password: 'abc' })).toEqual([
       'sn: label.surname_required',

@@ -89,8 +89,7 @@ export const EditAccount = ({
   });
   const { t } = useTranslation();
   const { form, isSaving, resetToSaved } = accountForm;
-  const isFormDirty = useSelector(form.store, (s) => !s.isDefaultValue);
-  const isDirty = isFormDirty || accountForm.quotaNotification.state.isDirty;
+  const isDirty = useSelector(form.store, (s) => !s.isDefaultValue);
   const isAdvanced = useIsAdvanced();
   const userSetting = useUserSettings();
 

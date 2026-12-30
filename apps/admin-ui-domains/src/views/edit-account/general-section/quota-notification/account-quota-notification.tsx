@@ -10,7 +10,6 @@ import type {
   QuotaNotificationIntervalChoice,
   QuotaNotificationPlaceholder,
   QuotaNotificationSource,
-  QuotaNotificationState,
 } from '@zextras/ui-shared';
 import {
   countCodePoints,
@@ -23,6 +22,7 @@ import type { TFunction } from 'i18next';
 import { useId, useImperativeHandle, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useAccountQuotaNotification } from '../../use-account-quota-notification';
 import { CustomCard } from './custom-card';
 import styles from './quota-notification.module.css';
 import { ReferenceCard } from './reference-card';
@@ -34,7 +34,6 @@ export type QuotaNotificationHandle = {
 };
 
 type AccountQuotaNotificationProps = {
-  state: QuotaNotificationState;
   config: QuotaNotificationConfig;
   ref?: React.Ref<QuotaNotificationHandle>;
 };
@@ -125,8 +124,9 @@ function getFrequencyHelper(
   );
 }
 
-export const AccountQuotaNotification = ({ state, config, ref }: AccountQuotaNotificationProps) => {
+export const AccountQuotaNotification = ({ config, ref }: AccountQuotaNotificationProps) => {
   const [t] = useTranslation();
+  const state = useAccountQuotaNotification();
   const titleId = useId();
   const inheritCardId = useId();
   const customCardId = useId();

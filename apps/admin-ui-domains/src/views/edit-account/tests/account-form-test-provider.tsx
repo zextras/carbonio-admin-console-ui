@@ -4,11 +4,11 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { useForm } from '@tanstack/react-form';
-import { useQuotaNotificationState } from '@zextras/ui-shared';
 import { type ReactElement, useRef, useState } from 'react';
 
 import { AccountFormContext, type AccountFormContextValue } from '../account-form-context';
 import { buildAccountFormSchema } from '../account-form-schema';
+import { INITIAL_QUOTA_NOTIFICATION_VIEW } from '../use-account-quota-notification';
 
 type AccountFormTestProviderProps = {
   values: Record<string, any>;
@@ -36,11 +36,9 @@ export const AccountFormTestProvider = ({
     onSubmit: async () => {},
   });
   const [deligateDetail, setDeligateDetail] = useState<Record<string, any>>({});
-  const quotaNotificationState = useQuotaNotificationState({
-    target: 'accounts',
-    id: values?.zimbraId,
-    config: undefined,
-  });
+  const [quotaNotificationView, setQuotaNotificationView] = useState(
+    INITIAL_QUOTA_NOTIFICATION_VIEW,
+  );
   const quotaNotificationRef = useRef(null);
   const contextValue: AccountFormContextValue = {
     form,
@@ -65,7 +63,8 @@ export const AccountFormTestProvider = ({
     refetchGrants: () => {},
     allowedDeletePassword: false,
     quotaNotification: {
-      state: quotaNotificationState,
+      view: quotaNotificationView,
+      setView: setQuotaNotificationView,
       config: undefined,
       ref: quotaNotificationRef,
     },

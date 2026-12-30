@@ -111,7 +111,7 @@ export const resetMockWorker = () => {
 export const createBrowserAPIInterceptor = async (
   method: 'get' | 'post' | 'put' | 'delete' | 'patch',
   url: string | RegExp,
-  response: () => HttpResponse<DefaultBodyType>,
+  response: () => HttpResponse<DefaultBodyType> | Promise<HttpResponse<DefaultBodyType>>,
 ): Promise<BrowserAPIInterceptor> => {
   let calledTimes = 0;
   const requests: Array<StrictRequest<DefaultBodyType>> = [];

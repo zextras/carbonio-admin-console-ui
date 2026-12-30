@@ -24,7 +24,7 @@ export type SaveDeps = {
   modifyAccountAttributes: ReturnType<typeof useModifyAccountAttributes>;
   removeDistributionListMember: ReturnType<typeof useRemoveDistributionListMember>;
   setCoreAttributes: (body: Record<string, unknown>) => Promise<unknown>;
-  quotaNotification: QuotaNotificationState;
+  quotaNotification: Pick<QuotaNotificationState, 'isDirty' | 'save'>;
   setLoginAs: ReturnType<typeof useLoginAsMutation>;
 };
 

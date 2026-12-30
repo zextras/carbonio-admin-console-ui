@@ -37,23 +37,17 @@ const mockUseUserAccount = vi.hoisted(() => vi.fn());
 const mockUseUserSettings = vi.hoisted(() => vi.fn());
 const mockCreateSnackbar = vi.hoisted(() => vi.fn());
 const mockUseQuotaNotificationConfig = vi.hoisted(() => vi.fn(() => ({ data: undefined })));
-const mockQuotaNotificationState = vi.hoisted(() => ({
-  isDirty: false,
-  validate: vi.fn(() => null),
-  reset: vi.fn(),
-  save: vi.fn(),
-}));
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (_key: string, fallback?: string) => fallback ?? _key }),
 }));
 
-vi.mock('@zextras/ui-shared', () => ({
+vi.mock('@zextras/ui-shared', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@zextras/ui-shared')>()),
   flushCache: mockFlushCache,
   setCoreAttributes: mockSetCoreAttributes,
   useIsAdvanced: mockUseIsAdvanced,
   useQuotaNotificationConfig: mockUseQuotaNotificationConfig,
-  useQuotaNotificationState: () => mockQuotaNotificationState,
   useSnackbar: mockUseSnackbar,
   useUserAccount: mockUseUserAccount,
   useUserSettings: mockUseUserSettings,

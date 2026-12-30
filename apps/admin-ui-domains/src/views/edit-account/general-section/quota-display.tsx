@@ -72,11 +72,7 @@ export const QuotaDisplay = () => {
       />
       {isAdvanced && quotaNotification.config && (
         <>
-          <AccountQuotaNotification
-            state={quotaNotification.state}
-            config={quotaNotification.config}
-            ref={quotaNotification.ref}
-          />
+          <AccountQuotaNotification config={quotaNotification.config} ref={quotaNotification.ref} />
           <div className="w-full pt-md">
             <ds-divider></ds-divider>
           </div>
