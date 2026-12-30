@@ -24,10 +24,7 @@ export async function saveQuota(
     });
     remove(modifiedKeys, (key) => key === TOTAL_COMPUTED_QUOTA_LIMIT);
   } catch (error) {
-    ctx.errorSnackbar(
-      (error as { message?: string })?.message ??
-        ctx.t('label.something_wrong_error_msg', 'Something went wrong. Please try again.'),
-    );
+    ctx.notifySaveError(error as { message?: string });
     throw error;
   }
 }

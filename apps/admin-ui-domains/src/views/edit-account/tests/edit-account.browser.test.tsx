@@ -15,7 +15,7 @@ import { describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
 import { GENERAL_SECTION, SECURITY } from '../../../constants';
-import type { GetAccountQuotaRawResponse } from '../../../services/account-quota';
+import type { GetAccountQuotaRawResponse, QuotaSource } from '../../../services/account-quota';
 import { EditAccount } from '../edit-account';
 
 const ACCOUNT_ID = 'mock-id';
@@ -324,8 +324,23 @@ describe('EditAccount (browser)', () => {
     const notification = (text: string) =>
       page.getByRole('region', { name: 'Notifications' }).getByText(text);
 
-    async function setupGeneralTab({ hasDomainQuota = true } = {}) {
+    async function setupGeneralTab({
+      hasDomainQuota = true,
+      quotaSource = 'account',
+    }: { hasDomainQuota?: boolean; quotaSource?: QuotaSource } = {}) {
       setupAdvancedEditAccountMocks();
+      createBrowserAPIInterceptor(
+        'get',
+        `/services/storages/admin/quota/accounts/${ACCOUNT_ID}`,
+        () =>
+          HttpResponse.json({
+            ...mockAccountQuotaResponse,
+            total: {
+              ...mockAccountQuotaResponse.total,
+              computedLimit: { type: 'limited', value: TEN_GB, source: quotaSource },
+            },
+          }),
+      );
       if (hasDomainQuota) {
         createBrowserAPIInterceptor(
           'get',
@@ -420,6 +435,50 @@ describe('EditAccount (browser)', () => {
       await unlimited.click();
 
       await expect.element(saveButton()).not.toBeInTheDocument();
+    });
+
+    it('shows the inherited quota again after it is cleared and saved', async () => {
+      await setupGeneralTab({ quotaSource: 'domain' });
+      const deleteQuotaInterceptor = await createBrowserAPIInterceptor(
+        'delete',
+        `/services/storages/admin/quota/config/accounts/${ACCOUNT_ID}`,
+        () => HttpResponse.json({}),
+      );
+      const quota = page.getByRole('spinbutton', { name: 'Total quota(GB)' });
+      await expect.element(quota).toHaveValue(10);
+
+      await userEvent.clear(quota);
+      await expect.element(quota).toHaveValue(null);
+      await saveButton().click();
+
+      await expect.element(notification('Changes have been saved successfully')).toBeVisible();
+      await expect.element(quota).toHaveValue(10);
+      await expect.element(saveButton()).not.toBeInTheDocument();
+      expect(deleteQuotaInterceptor.getCalledTimes()).toBe(1);
+    });
+
+    it('keeps the saved quota when it cannot be read again', async () => {
+      await setupGeneralTab();
+      const putQuotaInterceptor = await createBrowserAPIInterceptor(
+        'put',
+        `/services/storages/admin/quota/config/accounts/${ACCOUNT_ID}`,
+        () => HttpResponse.json({}),
+      );
+      const quota = page.getByRole('spinbutton', { name: 'Total quota(GB)' });
+      await expect.element(quota).toHaveValue(10);
+      createBrowserAPIInterceptor(
+        'get',
+        `/services/storages/admin/quota/accounts/${ACCOUNT_ID}`,
+        () => HttpResponse.json({}, { status: 500 }),
+      );
+
+      await userEvent.fill(quota, '5');
+      await saveButton().click();
+
+      await expect.element(notification('Changes have been saved successfully')).toBeVisible();
+      await expect.element(saveButton()).not.toBeInTheDocument();
+      await expect.element(quota).toHaveValue(5);
+      expect(putQuotaInterceptor.getCalledTimes()).toBe(1);
     });
 
     it('says why a quota over the domain limit is not saved', async () => {

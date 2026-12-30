@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { useForm } from '@tanstack/react-form';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { type QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   flushCache,
   getFirstInvalidQuotaNotificationField,
@@ -129,6 +129,17 @@ function buildQuotaValues(quota: SuccessfulAccountQuota): Record<string, unknown
     [TOTAL_COMPUTED_QUOTA_LIMIT]: quota.totalComputedLimit,
     [TOTAL_QUOTA_SOURCE]: quota.totalLimitSource,
   };
+}
+
+/** The quota as last read from the server; undefined when the last read failed, as the known one is old. */
+function getFreshQuota(
+  queryClient: QueryClient,
+  accountId: string,
+): SuccessfulAccountQuota | undefined {
+  const state = queryClient.getQueryState<SuccessfulAccountQuota>(
+    domainQueryKeys.accountQuota(accountId),
+  );
+  return state?.status === 'success' ? state.data : undefined;
 }
 
 function buildCoreAttrValues(coreAttrs: AccountCoreAttributes): Record<string, unknown> {
@@ -407,16 +418,19 @@ export function useAccountFormProvider({
       };
 
       const finalize = (unsavedQuotaNotification?: QuotaNotificationDraft): void => {
-        form.reset(values, { keepDefaultValues: true });
+        // A cleared quota is replaced by the inherited one, which only the server knows.
+        const freshQuota = getFreshQuota(queryClient, account.id);
+        const newSavedValues = { ...values, ...(freshQuota ? buildQuotaValues(freshQuota) : {}) };
+        form.reset(newSavedValues, { keepDefaultValues: true });
         if (unsavedQuotaNotification) {
           form.setFieldValue('quotaNotification', unsavedQuotaNotification);
         }
         setBaseline({
           detail: accountDetailData,
-          quota: accountQuota,
+          quota: freshQuota ?? accountQuota,
           coreAttrs: accountCoreAttributes,
           loginAs: values.loginAs,
-          values,
+          values: newSavedValues,
         });
         onSaved();
         invalidateAccountFormQueries(queryClient, account.id);

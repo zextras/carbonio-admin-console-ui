@@ -379,6 +379,31 @@ describe('useAccountFormProvider', () => {
     );
   });
 
+  it('shows the generic error when a quota save fails without a message', async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    mockUseIsAdvanced.mockReturnValue(true);
+    mockUseSetAccountQuota.mockReturnValue({
+      mutateAsync: vi.fn().mockRejectedValue(new Error('')),
+    });
+    const { result } = renderHook(
+      () => useAccountFormProvider({ account, onSaved, onDomainRenamed }),
+      { wrapper: createWrapper(queryClient) },
+    );
+    await waitFor(() => expect(result.current.savedValues.sn).toBe('Doe'));
+
+    act(() => {
+      result.current.form.setFieldValue('totalComputedQuotaLimit', { type: 'unlimited' });
+    });
+    await act(async () => {
+      await result.current.form.handleSubmit();
+    });
+
+    expect(mockCreateSnackbar.mock.calls).toEqual([
+      [{ severity: 'error', label: 'Something went wrong. Please try again.' }],
+    ]);
+    expect(onSaved).not.toHaveBeenCalled();
+  });
+
   it('blocks submission and shows an error when the new password is too short', async () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const { result } = renderHook(

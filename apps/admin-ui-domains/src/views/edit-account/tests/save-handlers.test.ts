@@ -279,7 +279,8 @@ describe('saveQuota', () => {
         ctx,
       ),
     ).rejects.toThrow('quota failed');
-    expect(ctx.errorSnackbar).toHaveBeenCalledWith('quota failed');
+    expect(ctx.notifySaveError).toHaveBeenCalledWith(new Error('quota failed'));
+    expect(ctx.errorSnackbar).not.toHaveBeenCalled();
   });
 });
 

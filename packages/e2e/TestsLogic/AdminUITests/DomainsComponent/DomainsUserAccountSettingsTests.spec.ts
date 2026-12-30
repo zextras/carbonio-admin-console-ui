@@ -373,7 +373,6 @@ test.describe('Admin. Domains - User Account Settings tests.', () => {
       server,
       accounts,
     }) => {
-      test.fail(true, 'CO-5166: clearing an inherited quota leaves the field empty until the page is reloaded');
       const {totalQuota} = userNameGeneralTab(adminPage);
       await baseAdminApi(adminPage, server.domain).setDomainQuotaLimit(10 * GB);
       await openGeneralTab(adminPage, accounts);

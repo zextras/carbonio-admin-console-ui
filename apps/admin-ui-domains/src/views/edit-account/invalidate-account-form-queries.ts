@@ -20,4 +20,8 @@ export function invalidateAccountFormQueries(
   void queryClient.invalidateQueries({
     queryKey: domainQueryKeys.accountSpecificDetail(accountId),
   });
+  // Another COS can change the inherited quota.
+  void queryClient.invalidateQueries({
+    queryKey: domainQueryKeys.accountQuota(accountId),
+  });
 }
