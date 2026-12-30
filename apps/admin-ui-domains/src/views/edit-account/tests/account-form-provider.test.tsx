@@ -332,6 +332,53 @@ describe('useAccountFormProvider', () => {
     });
   });
 
+  it('saves other changes when the stored quota is over the domain limit', async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    mockUseIsAdvanced.mockReturnValue(true);
+    const storedLimit = { type: 'limited', value: 21_474_836_480 };
+    const quota = {
+      data: {
+        type: 'success',
+        totalComputedLimit: storedLimit,
+        totalLimitSource: 'account',
+        totalStatus: 'UNDERQUOTA',
+        totalUsed: 0,
+        usedByModules: { mailbox: 0, files: 0, wsc: 0 },
+      },
+    };
+    mockUseAccountQuota.mockReturnValue(quota);
+    const { result } = renderHook(
+      () =>
+        useAccountFormProvider({
+          account,
+          onSaved,
+          onDomainRenamed,
+          domainQuotaLimit: 10_737_418_240,
+        }),
+      { wrapper: createWrapper(queryClient) },
+    );
+    await waitFor(() =>
+      expect(result.current.savedValues.totalComputedQuotaLimit).toEqual(storedLimit),
+    );
+
+    act(() => {
+      result.current.form.setFieldValue('displayName', 'New Display Name');
+    });
+    await act(async () => {
+      await result.current.form.handleSubmit();
+    });
+
+    const { mutateAsync: modify } = mockUseModifyAccountAttributes.mock.results[0].value;
+    expect(modify.mock.calls).toEqual([
+      [{ id: 'acc-1', modifiedData: { displayName: 'New Display Name' } }],
+    ]);
+    const { mutateAsync: setQuota } = mockUseSetAccountQuota.mock.results[0].value;
+    expect(setQuota).not.toHaveBeenCalled();
+    expect(mockCreateSnackbar).not.toHaveBeenCalledWith(
+      expect.objectContaining({ severity: 'error' }),
+    );
+  });
+
   it('blocks submission and shows an error when the new password is too short', async () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const { result } = renderHook(

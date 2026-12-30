@@ -11,6 +11,7 @@ import type {
 } from '@zextras/ui-shared';
 import { validateQuotaNotification } from '@zextras/ui-shared';
 import type { TFunction } from 'i18next';
+import { isEqual } from 'lodash-es';
 import { z } from 'zod';
 
 import type { ComputedLimit } from '../../services/account-quota';
@@ -91,9 +92,12 @@ export function buildAccountFormSchema({ saved, kind, domainQuotaLimit }: Accoun
       facsimileTelephoneNumber: phone('facsimileTelephoneNumber'),
       totalComputedQuotaLimit: z
         .custom<ComputedLimit>()
-        .refine((limit) => !exceedsDomainQuotaLimit(limit, domainQuotaLimit), {
-          message: QUOTA_EXCEEDS_DOMAIN_LIMIT,
-        })
+        .refine(
+          (limit) =>
+            isEqual(limit, saved.totalComputedQuotaLimit) ||
+            !exceedsDomainQuotaLimit(limit, domainQuotaLimit),
+          { message: QUOTA_EXCEEDS_DOMAIN_LIMIT },
+        )
         .optional(),
       // The params say what to show under the field, which needs more than a fixed text.
       quotaNotification: z

@@ -161,6 +161,27 @@ describe('buildAccountFormSchema', () => {
     it('accepts any value when the domain has no limit', () => {
       expect(validate(limited(2 * TEN_GB))).toEqual([]);
     });
+
+    describe('when the stored quota is already over the domain limit', () => {
+      const overLimit = {
+        saved: { ...SAVED, ...limited(2 * TEN_GB) },
+        domainQuotaLimit: TEN_GB,
+      };
+
+      it('accepts other changes', () => {
+        expect(validate({ displayName: 'New name' }, overLimit)).toEqual([]);
+      });
+
+      it('accepts the stored quota typed again', () => {
+        expect(validate(limited(2 * TEN_GB), overLimit)).toEqual([]);
+      });
+
+      it('rejects another value over the limit', () => {
+        expect(validate(limited(3 * TEN_GB), overLimit)).toEqual([
+          'totalComputedQuotaLimit: account_details.quota_exceeds_domain_limit',
+        ]);
+      });
+    });
   });
 
   describe('quota notification', () => {
