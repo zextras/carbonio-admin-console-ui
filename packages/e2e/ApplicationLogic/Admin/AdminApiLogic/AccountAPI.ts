@@ -1,9 +1,12 @@
 import {expect, type Page} from '@playwright/test';
-import {SOAP_REQUESTS, SOAP_URL, adminAccount, getResponseBody} from './BaseAdminAPI';
-
-// The total quota lives in the storages service, not in LDAP. The version header selects the API the console uses.
-const STORAGES_QUOTA_URL = '/services/storages/admin/quota';
-const STORAGES_HEADERS = {'X-API-Version': '2'};
+import {
+  SOAP_REQUESTS,
+  SOAP_URL,
+  STORAGES_HEADERS,
+  STORAGES_QUOTA_URL,
+  adminAccount,
+  getResponseBody,
+} from './BaseAdminAPI';
 
 // Limits are in bytes. The source says where the limit comes from: the account itself or what it inherits.
 type AccountTotalQuota = {type: 'limited' | 'unlimited'; value?: number; source: 'global' | 'domain' | 'cos' | 'account'};

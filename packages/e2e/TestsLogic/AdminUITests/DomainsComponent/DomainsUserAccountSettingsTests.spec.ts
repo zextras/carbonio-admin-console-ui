@@ -2,6 +2,7 @@ import {type Browser, expect, type Page} from '@playwright/test';
 import {adminNotifications, clickAndAwaitNotification, openAdminTab} from '../../../ApplicationLogic/Admin/adminActions';
 import {accountApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/AccountAPI';
 import {baseAdminApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/BaseAdminAPI';
+import {cosApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/CosApi';
 import {deleteAdminApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/DeleteAdminAPI';
 import {domainsAccountsList} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsAccountsList';
 import {domainsSideMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsSideMenu';
@@ -25,16 +26,32 @@ import {ensureMailTabReady} from '../../uiHelpers/mailTabHelpers';
 import {uniquePrefix} from '../../uniquePrefix';
 import {AccountConfigHidesChatAndFiles} from '../knownIssues';
 
+const GB = 1024 ** 3;
+
 // The tests change the worker's own accounts (testAccounts.ts) and put each one's configuration back to its
 // defaults around themselves, so they run in parallel like the tests of the other files.
 // Their end-user page starts without a login; loginToUserApp() signs it in when a test needs it.
-const test = base.extend({
+const test = base.extend<{limitedCos: {id: string; name: string}}>({
   userPage: async ({browser}, use) => {
     const context = await browser.newContext({strictSelectors: false});
     const page = await context.newPage();
     await page.goto('/');
     await use(page);
     await context.close();
+  },
+  // A COS with a total quota of 3 GB. Afterwards accounts.user gets back the COS it had.
+  limitedCos: async ({adminPage, server, accounts}, use, testInfo) => {
+    const api = cosApi(adminPage, server.domain);
+    const account = accountApi(adminPage, server.domain);
+    // The server stores COS names in lowercase.
+    const name = `autotestcos${uniquePrefix(testInfo)}`;
+    const accountCosId = await account.getAccountAttribute(accounts.user.login, 'zimbraCOSId');
+    await api.createCos(name, 'Autotest COS with a total quota', '');
+    await api.setTotalQuota(name, 3 * GB);
+    await use({id: await api.getCosIdByName(name), name});
+    await account.setAccountAttribute(accounts.user.login, 'zimbraCOSId', accountCosId);
+    await api.deleteTotalQuota(name);
+    await api.deleteCos(name);
   },
 });
 
@@ -345,8 +362,6 @@ test.describe('Admin. Domains - User Account Settings tests.', () => {
 
   // The domain quota is both what the account inherits and the most it can have, so no other test may change it.
   test.describe('Total quota', {lock: 'domain-quota'}, () => {
-    const GB = 1024 ** 3;
-
     async function clearQuotas(adminPage: Page, server: Server, accounts: Accounts): Promise<void> {
       await accountApi(adminPage, server.domain).deleteTotalQuota(accounts.user.login);
       await deleteAdminApi(adminPage, server).deleteDomainQuota(server.domain);
@@ -417,6 +432,178 @@ test.describe('Admin. Domains - User Account Settings tests.', () => {
       await expect
         .poll(() => api.getTotalQuota(accounts.user.login))
         .toEqual({type: 'limited', value: 1.5625 * GB, source: 'account'});
+    });
+
+    test('ATC02-07-20. [General Tab] Revert the total quota of the account and save. The COS quota should be inherited', async ({
+      adminPage,
+      server,
+      accounts,
+      limitedCos,
+    }) => {
+      const api = accountApi(adminPage, server.domain);
+      const {totalQuota, revertTotalQuotaButton} = userNameGeneralTab(adminPage);
+      await api.setAccountAttribute(accounts.user.login, 'zimbraCOSId', limitedCos.id);
+      await api.setTotalQuota(accounts.user.login, 5 * GB);
+      await openGeneralTab(adminPage, accounts);
+      await expect(totalQuota, 'The account should have its own quota').toHaveValue('5');
+
+      await revertTotalQuotaButton.hover();
+      await expect(
+        adminPage.getByText('The inherited value was: 3', {exact: true}),
+        'The tooltip should announce the COS quota',
+      ).toBeVisible();
+      await revertTotalQuotaButton.click();
+      await expect(totalQuota).toHaveValue('');
+      await clickAndAwaitNotification(
+        adminPage,
+        domainsUserNameModal(adminPage).saveButton,
+        notifications.changesSavedSucessfully,
+      );
+
+      await expect(totalQuota, 'The COS quota should be shown without a reload').toHaveValue('3');
+      await expect
+        .poll(() => api.getTotalQuota(accounts.user.login))
+        .toEqual({type: 'limited', value: 3 * GB, source: 'cos'});
+    });
+
+    test('ATC02-07-21. [General Tab] Move an account to a COS with a total quota. The COS quota should be shown', async ({
+      adminPage,
+      server,
+      accounts,
+      limitedCos,
+    }) => {
+      const api = accountApi(adminPage, server.domain);
+      const {totalQuota, chooseCos} = userNameGeneralTab(adminPage);
+      // Makes the quota inherited before the move differ from the COS one, whatever the default COS has.
+      await baseAdminApi(adminPage, server.domain).setDomainQuotaLimit(10 * GB);
+      await openGeneralTab(adminPage, accounts);
+      await expect(totalQuota, 'The account should inherit the domain quota').toHaveValue('10');
+
+      await chooseCos(limitedCos.name);
+      await clickAndAwaitNotification(
+        adminPage,
+        domainsUserNameModal(adminPage).saveButton,
+        notifications.changesSavedSucessfully,
+      );
+
+      await expect(totalQuota, 'The COS quota should be shown without a reload').toHaveValue('3');
+      await expect
+        .poll(() => api.getTotalQuota(accounts.user.login))
+        .toEqual({type: 'limited', value: 3 * GB, source: 'cos'});
+    });
+
+    test('ATC02-07-22. [General Tab] Turn the unlimited quota on, then off. Each choice should be saved', async ({
+      adminPage,
+      server,
+      accounts,
+    }) => {
+      const api = accountApi(adminPage, server.domain);
+      const {saveButton} = domainsUserNameModal(adminPage);
+      const {totalQuota, unlimitedQuotaSwitch} = userNameGeneralTab(adminPage);
+      await api.setTotalQuota(accounts.user.login, 5 * GB);
+      await openGeneralTab(adminPage, accounts);
+      await expect(totalQuota).toHaveValue('5');
+      await expect(unlimitedQuotaSwitch).not.toBeChecked();
+
+      await unlimitedQuotaSwitch.click();
+      await clickAndAwaitNotification(adminPage, saveButton, notifications.changesSavedSucessfully);
+      await expect
+        .poll(() => api.getTotalQuota(accounts.user.login))
+        .toEqual({type: 'unlimited', source: 'account'});
+
+      await adminPage.reload();
+      await expect(unlimitedQuotaSwitch, 'The saved unlimited quota should be shown').toBeChecked();
+      await unlimitedQuotaSwitch.click();
+      await expect(totalQuota, 'A limited quota should start from 1 GB').toHaveValue('1');
+      await clickAndAwaitNotification(adminPage, saveButton, notifications.changesSavedSucessfully);
+      await expect
+        .poll(() => api.getTotalQuota(accounts.user.login))
+        .toEqual({type: 'limited', value: GB, source: 'account'});
+    });
+
+    test('ATC02-07-23. [General Tab] Save another field of an account with a quota over the domain limit. The account should keep its quota', async ({
+      adminPage,
+      server,
+      accounts,
+    }) => {
+      const api = accountApi(adminPage, server.domain);
+      await api.setTotalQuota(accounts.user.login, 20 * GB);
+      await baseAdminApi(adminPage, server.domain).setDomainQuotaLimit(10 * GB);
+      await openGeneralTab(adminPage, accounts);
+      await expect(
+        userNameGeneralTab(adminPage).totalQuota,
+        'The domain limit should cap the quota of the account',
+      ).toHaveValue('10');
+
+      await domainsUserNameModal(adminPage).profileTab.click();
+      await userNameProfileTab(adminPage).company.fill(profileData.company);
+      await clickAndAwaitNotification(
+        adminPage,
+        domainsUserNameModal(adminPage).saveButton,
+        notifications.changesSavedSucessfully,
+      );
+
+      await expect.poll(() => api.getAccountAttribute(accounts.user.login, 'company')).toBe(profileData.company);
+      // The server reports the lower of the two limits, so the account's own shows only without the domain one.
+      await deleteAdminApi(adminPage, server).deleteDomainQuota(server.domain);
+      await expect
+        .poll(() => api.getTotalQuota(accounts.user.login))
+        .toEqual({type: 'limited', value: 20 * GB, source: 'account'});
+    });
+
+    test('ATC02-07-24. [General Tab] Save a total quota over the domain limit, then correct it. Nothing should be saved until it is valid', async ({
+      adminPage,
+      server,
+      accounts,
+    }) => {
+      const api = accountApi(adminPage, server.domain);
+      const {generalTab, profileTab, saveButton} = domainsUserNameModal(adminPage);
+      const {totalQuota} = userNameGeneralTab(adminPage);
+      await baseAdminApi(adminPage, server.domain).setDomainQuotaLimit(10 * GB);
+      await openGeneralTab(adminPage, accounts);
+      await expect(totalQuota).toHaveValue('10');
+      await profileTab.click();
+      await userNameProfileTab(adminPage).company.fill(profileData.company);
+      await generalTab.click();
+
+      await totalQuota.fill('20');
+      await clickAndAwaitNotification(adminPage, saveButton, notifications.quotaExceedsDomainLimit);
+      expect(
+        await api.getAccountAttribute(accounts.user.login, 'company'),
+        'The valid change should not be saved without the quota',
+      ).toBe('');
+
+      await totalQuota.fill('8');
+      await clickAndAwaitNotification(adminPage, saveButton, notifications.changesSavedSucessfully);
+      await expect.poll(() => api.getAccountAttribute(accounts.user.login, 'company')).toBe(profileData.company);
+      await expect
+        .poll(() => api.getTotalQuota(accounts.user.login))
+        .toEqual({type: 'limited', value: 8 * GB, source: 'account'});
+    });
+
+    test('ATC02-07-25. [General Tab] Save a total quota of 1.1 GB. It should be stored in whole bytes and shown as 1.1', async ({
+      adminPage,
+      server,
+      accounts,
+    }) => {
+      const api = accountApi(adminPage, server.domain);
+      const {totalQuota} = userNameGeneralTab(adminPage);
+      await api.setTotalQuota(accounts.user.login, 5 * GB);
+      await openGeneralTab(adminPage, accounts);
+      await expect(totalQuota).toHaveValue('5');
+
+      await totalQuota.fill('1.1');
+      await clickAndAwaitNotification(
+        adminPage,
+        domainsUserNameModal(adminPage).saveButton,
+        notifications.changesSavedSucessfully,
+      );
+      await expect
+        .poll(() => api.getTotalQuota(accounts.user.login))
+        .toEqual({type: 'limited', value: 1_181_116_006, source: 'account'});
+
+      await adminPage.reload();
+      await expect(totalQuota, 'The field should show what was typed').toHaveValue('1.1');
     });
   });
 });

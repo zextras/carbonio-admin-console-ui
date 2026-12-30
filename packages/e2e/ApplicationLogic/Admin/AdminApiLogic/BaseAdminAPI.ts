@@ -3,6 +3,10 @@ import projectsData from '../../../TestData/PlaywrightProjectsData.json';
 
 export const SOAP_URL = '/service/admin/soap/';
 
+// The total quotas live in the storages service, not in LDAP. The version header selects the API the console uses.
+export const STORAGES_QUOTA_URL = '/services/storages/admin/quota';
+export const STORAGES_HEADERS = {'X-API-Version': '2'};
+
 export const SOAP_REQUESTS = {
   FlushCacheRequest: 'FlushCacheRequest',
   GetConfigRequest: 'GetConfigRequest',

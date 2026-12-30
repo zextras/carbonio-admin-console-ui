@@ -12,6 +12,7 @@ export const notifications = {
   // Mailing lists and COS deletion put "The" before the name.
   namedItemCreated: (itemName: string) => `The ${itemName} has been created successfully`,
   namedItemDeleted: (itemName: string) => `The ${itemName} has been deleted successfully`,
+  quotaExceedsDomainLimit: 'The total quota exceeds the domain limit',
   userPasswordSet: 'User password set successfully',
   userRightDeleted: 'Right for selected user deleted successfully',
 } as const;
