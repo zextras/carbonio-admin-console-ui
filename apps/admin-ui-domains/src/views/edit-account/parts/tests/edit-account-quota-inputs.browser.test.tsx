@@ -25,7 +25,8 @@ const TEN_GB = 10 * GB;
 
 const quotaInput = () => page.getByRole('spinbutton', { name: 'Total quota(GB)' });
 const unlimited = () => page.getByRole('switch', { name: 'Unlimited quota' });
-const revertIcon = () => page.getByTestId('icon: RefreshOutline');
+const revertButton = () =>
+  page.getByRole('button', { name: 'Total quota(GB): Click to revert to the inherited value' });
 const formQuota = () => page.getByRole('status', { name: 'Form quota' });
 
 function limited(value: number): ComputedLimit {
@@ -241,7 +242,19 @@ describe('EditAccountQuotaInputs', () => {
     it('unsets the quota of the account', async () => {
       await setupQuotaInputs({ quota: limited(TEN_GB), source: 'account' });
 
-      await userEvent.click(revertIcon());
+      await userEvent.click(revertButton());
+
+      await expect.element(quotaInput()).toHaveValue(null);
+      await expectFormQuota(null);
+    });
+
+    it('is reached and used with the keyboard', async () => {
+      await setupQuotaInputs({ quota: limited(TEN_GB), source: 'account' });
+      await userEvent.click(quotaInput());
+
+      await userEvent.tab();
+      await expect.element(revertButton()).toHaveFocus();
+      await userEvent.keyboard('{Enter}');
 
       await expect.element(quotaInput()).toHaveValue(null);
       await expectFormQuota(null);
@@ -252,7 +265,7 @@ describe('EditAccountQuotaInputs', () => {
       async (source) => {
         await setupQuotaInputs({ quota: limited(TEN_GB), source });
 
-        await expect.element(revertIcon()).not.toBeInTheDocument();
+        await expect.element(revertButton()).not.toBeInTheDocument();
       },
     );
 
@@ -263,7 +276,7 @@ describe('EditAccountQuotaInputs', () => {
         domainQuotaLimit: TEN_GB,
       });
 
-      await userEvent.hover(revertIcon());
+      await userEvent.hover(revertButton());
 
       await expect.element(page.getByText(/The inherited value was: 10/)).toBeVisible();
       await expect.element(page.getByText('Click to revert.')).toBeVisible();
@@ -282,7 +295,7 @@ describe('EditAccountQuotaInputs', () => {
         cosQuotas: { 'cos-1': limited(cosQuota) },
       });
 
-      await userEvent.hover(revertIcon());
+      await userEvent.hover(revertButton());
 
       await expect.element(page.getByText(/The inherited value was: 5/)).toBeVisible();
     });
@@ -300,7 +313,7 @@ describe('EditAccountQuotaInputs', () => {
         cosQuotas: { 'cos-other': limited(3 * GB), 'cos-default': limited(5 * GB) },
       });
 
-      await userEvent.hover(revertIcon());
+      await userEvent.hover(revertButton());
 
       await expect.element(page.getByText(/The inherited value was: 5/)).toBeVisible();
     });
@@ -317,7 +330,7 @@ describe('EditAccountQuotaInputs', () => {
       });
       await expect.element(quotaInput()).toBeEnabled();
 
-      await userEvent.hover(revertIcon());
+      await userEvent.hover(revertButton());
 
       await expect.element(page.getByText(/The inherited value was: 10/)).toBeVisible();
     });
