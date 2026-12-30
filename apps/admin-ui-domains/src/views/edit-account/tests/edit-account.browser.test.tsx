@@ -422,6 +422,24 @@ describe('EditAccount (browser)', () => {
       await expect.element(saveButton()).not.toBeInTheDocument();
     });
 
+    it('says why a quota over the domain limit is not saved', async () => {
+      const putQuotaInterceptor = await createBrowserAPIInterceptor(
+        'put',
+        `/services/storages/admin/quota/config/accounts/${ACCOUNT_ID}`,
+        () => HttpResponse.json({}),
+      );
+      await setupGeneralTab();
+      const quota = page.getByRole('spinbutton', { name: 'Total quota(GB)' });
+      await expect.element(quota).toHaveAccessibleDescription(/The maximum allowed value is 10 GB/);
+
+      await userEvent.fill(quota, '20');
+      await saveButton().click();
+
+      await expect.element(notification('The total quota exceeds the domain limit')).toBeVisible();
+      await expect.element(quota).toHaveAttribute('aria-invalid', 'true');
+      expect(putQuotaInterceptor.getCalledTimes()).toBe(0);
+    });
+
     it('does not save a quota over the domain limit from the unsaved changes dialog', async () => {
       const putQuotaInterceptor = await createBrowserAPIInterceptor(
         'put',
@@ -433,7 +451,7 @@ describe('EditAccount (browser)', () => {
       await expect.element(quota).toHaveAccessibleDescription(/The maximum allowed value is 10 GB/);
 
       await userEvent.fill(quota, '20');
-      await expect.element(saveButton()).toBeDisabled();
+      await expect.element(saveButton()).toBeEnabled();
       await page.getByRole('button', { name: 'BACK', exact: true }).click();
       await page.getByRole('button', { name: 'Save the changes' }).click();
 

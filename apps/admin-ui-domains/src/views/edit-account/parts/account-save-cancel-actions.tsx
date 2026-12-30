@@ -7,16 +7,11 @@ import { Button } from '@zextras/ui-components';
 import { useTranslation } from 'react-i18next';
 
 type AccountSaveCancelActionsProps = {
-  hasQuotaError: boolean;
   onSave: () => void;
   onCancel: () => void;
 };
 
-export const AccountSaveCancelActions = ({
-  hasQuotaError,
-  onSave,
-  onCancel,
-}: AccountSaveCancelActionsProps) => {
+export const AccountSaveCancelActions = ({ onSave, onCancel }: AccountSaveCancelActionsProps) => {
   const { t } = useTranslation();
 
   return (
@@ -25,12 +20,7 @@ export const AccountSaveCancelActions = ({
         <Button label={t('label.cancel', 'Cancel')} color="secondary" onClick={onCancel} />
       </div>
       <div className="pr-sm">
-        <Button
-          label={t('label.save', 'Save')}
-          color="primary"
-          onClick={onSave}
-          disabled={hasQuotaError}
-        />
+        <Button label={t('label.save', 'Save')} color="primary" onClick={onSave} />
       </div>
     </div>
   );

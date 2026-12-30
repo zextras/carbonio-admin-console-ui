@@ -21,7 +21,6 @@ import {
   SECURITY,
   USER_PREFERENCES,
 } from '../../constants';
-import { ComputedLimit } from '../../services/account-quota';
 import { useDomainQuota } from '../../services/use-domain-quota';
 import { STATUS } from '../manage/resources/resource-constants';
 import { ResourceDeleteDialog } from '../manage/resources/resource-delete-dialog';
@@ -39,7 +38,6 @@ import { AccountHeaderActions } from './parts/account-header-actions';
 import { AccountSaveCancelActions } from './parts/account-save-cancel-actions';
 import { DeleteAccountDialog } from './parts/delete-account-dialog';
 import { DeleteAccountHintModal } from './parts/delete-account-hint-modal';
-import { exceedsDomainQuotaLimit } from './parts/quota-utils';
 import { ReusedDefaultTabBar } from './parts/reused-default-tab-bar';
 import { UnsavedChangesModal } from './parts/unsaved-changes-modal';
 import { EditAccountSecuritySection } from './security-section';
@@ -114,12 +112,6 @@ export const EditAccount = ({
     mutationKey: ['distribution-list-member-remove', ADMIN_RIGHTS_MUTATION_SCOPE],
   });
   const isSectionLoading = adminRightsAddPending + adminRightsRemovePending > 0;
-
-  const totalComputedQuotaLimit = useSelector(
-    form.store,
-    (s) => s.values.totalComputedQuotaLimit as ComputedLimit | undefined,
-  );
-  const hasQuotaError = exceedsDomainQuotaLimit(totalComputedQuotaLimit, domainQuotaLimit);
 
   const userType = getUserTypeFromAttrs(userSetting?.attrs);
 
@@ -206,13 +198,7 @@ export const EditAccount = ({
               {`${account?.name}`}
             </ds-text>
           </div>
-          {isDirty && (
-            <AccountSaveCancelActions
-              hasQuotaError={hasQuotaError}
-              onSave={onSave}
-              onCancel={resetToSaved}
-            />
-          )}
+          {isDirty && <AccountSaveCancelActions onSave={onSave} onCancel={resetToSaved} />}
           {!isDirty && (
             <AccountHeaderActions
               accountId={account.id}
