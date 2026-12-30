@@ -32,7 +32,6 @@ export const useSetAccountQuota = () => {
       void queryClient.invalidateQueries({
         queryKey: domainQueryKeys.accountDetail(vars.accountId),
       });
-      // Awaited: without a quota of its own, the account gets one that only the server knows.
       return queryClient.invalidateQueries({
         queryKey: domainQueryKeys.accountQuota(vars.accountId),
       });
