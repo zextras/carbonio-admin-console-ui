@@ -10,7 +10,7 @@ export function domainsRestoreAccountList(page: Page) {
   const nextButton = page.getByRole('button', {name: 'NEXT', exact: true});
   const restoreAccountButton = page.getByRole('button', {name: 'Restore Account', exact: true});
 
-  const filterAccountList = page.getByRole('textbox', {name: 'Filter Account List', exact: true});
+  const filterAccountList = page.getByRole('searchbox', {name: 'Filter Account List', exact: true});
   const accountRow = (username: string) => accountsTable.getByRole('row').filter({hasText: username});
   const configEmailAddress = page.getByRole('textbox', {name: 'Email address', exact: true});
   const domainInput = page.getByRole('combobox', {name: 'Domain', exact: true});
