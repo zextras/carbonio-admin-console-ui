@@ -1,3 +1,9 @@
+## [0.46.2](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.46.1...v0.46.2) (2026-12-30)
+
+### Bug Fixes
+
+* **mta:** keep max message size when saving other MTA settings ([#1485](https://github.com/zextras/carbonio-admin-console-ui/issues/1485)) ([e81a582](https://github.com/zextras/carbonio-admin-console-ui/commit/e81a5826981cc7da0f95d0e030b354c56401b794))
+
 ## [0.46.1](https://github.com/zextras/carbonio-admin-console-ui/compare/v0.46.0...v0.46.1) (2026-12-29)
 
 ### Other changes
