@@ -8,6 +8,7 @@ export function userNameGeneralTab(page: Page) {
   const reapeatPassword = editor.getByRole('textbox', {name: 'Repeat Password', exact: true});
   const languageDropdown = page.getByRole('button', {name: 'Language', exact: true});
   const displayName = editor.getByRole('textbox', {name: 'Display Name', exact: true});
+  const totalQuota = editor.getByRole('spinbutton', {name: 'Total quota(GB)', exact: true});
   // Named "Domain Name" once a domain is chosen, "Type here a domain" while typing.
   const domainField = editor.getByRole('combobox', {name: /^(Domain Name|Type here a domain)$/});
 
@@ -30,6 +31,7 @@ export function userNameGeneralTab(page: Page) {
   return {
     languageDropdown,
     displayName,
+    totalQuota,
     chooseDomain,
     enterPassword,
     languageGermanOption,

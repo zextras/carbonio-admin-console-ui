@@ -1,6 +1,8 @@
 import {type Browser, expect, type Page} from '@playwright/test';
 import {adminNotifications, clickAndAwaitNotification, openAdminTab} from '../../../ApplicationLogic/Admin/adminActions';
 import {accountApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/AccountAPI';
+import {baseAdminApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/BaseAdminAPI';
+import {deleteAdminApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/DeleteAdminAPI';
 import {domainsAccountsList} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsAccountsList';
 import {domainsSideMenu} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsSideMenu';
 import {domainsUserNameModal} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/DomainsUserNameModal';
@@ -339,5 +341,84 @@ test.describe('Admin. Domains - User Account Settings tests.', () => {
     await clickAndAwaitNotification(adminPage, modal.saveButton, notifications.changesSavedSucessfully);
     await expect.poll(() => api.getAccountAttribute(accounts.user.login, 'telephoneNumber')).toBe(profileData.phone);
     await expect.poll(() => api.getAccountAttribute(accounts.user.login, 'company')).toBe(profileData.company);
+  });
+
+  // The domain quota is both what the account inherits and the most it can have, so no other test may change it.
+  test.describe('Total quota', {lock: 'domain-quota'}, () => {
+    const GB = 1024 ** 3;
+
+    async function clearQuotas(adminPage: Page, server: Server, accounts: Accounts): Promise<void> {
+      await accountApi(adminPage, server.domain).deleteTotalQuota(accounts.user.login);
+      await deleteAdminApi(adminPage, server).deleteDomainQuota(server.domain);
+    }
+
+    // The console has read the domain before the test sets a quota, so it is reloaded first.
+    async function openGeneralTab(adminPage: Page, accounts: Accounts): Promise<void> {
+      await adminPage.reload();
+      await domainsSideMenu(adminPage).accountsItem.click();
+      await domainsAccountsList(adminPage).chooseAccountName(accounts.user.login);
+      await domainsUserNameModal(adminPage).generalTab.click();
+    }
+
+    test.beforeEach(async ({adminPage, server, accounts}) => {
+      await clearQuotas(adminPage, server, accounts);
+    });
+
+    test.afterEach(async ({adminPage, server, accounts}) => {
+      await clearQuotas(adminPage, server, accounts);
+    });
+
+    test('ATC02-07-18. [General Tab] Clear an inherited total quota and save. The inherited quota should be shown again', async ({
+      adminPage,
+      server,
+      accounts,
+    }) => {
+      test.fail(true, 'CO-5166: clearing an inherited quota leaves the field empty until the page is reloaded');
+      const {totalQuota} = userNameGeneralTab(adminPage);
+      await baseAdminApi(adminPage, server.domain).setDomainQuotaLimit(10 * GB);
+      await openGeneralTab(adminPage, accounts);
+      await expect(totalQuota, 'The account should inherit the domain quota').toHaveValue('10');
+
+      await totalQuota.clear();
+      await expect(totalQuota).toHaveValue('');
+      await clickAndAwaitNotification(
+        adminPage,
+        domainsUserNameModal(adminPage).saveButton,
+        notifications.changesSavedSucessfully,
+      );
+
+      expect(await accountApi(adminPage, server.domain).getTotalQuota(accounts.user.login)).toEqual({
+        type: 'limited',
+        value: 10 * GB,
+        source: 'domain',
+      });
+      await expect(totalQuota, 'The inherited quota should be back without a reload').toHaveValue('10');
+    });
+
+    test('ATC02-07-19. [General Tab] Add decimals to a total quota of 1.5 GB. The typed quota should be saved', async ({
+      adminPage,
+      server,
+      accounts,
+    }) => {
+      test.fail(true, 'CO-5166: the total quota field drops the decimal point');
+      const api = accountApi(adminPage, server.domain);
+      const {totalQuota} = userNameGeneralTab(adminPage);
+      await api.setTotalQuota(accounts.user.login, 1.5 * GB);
+      await openGeneralTab(adminPage, accounts);
+      await expect(totalQuota).toHaveValue('1.5');
+
+      await totalQuota.press('End');
+      await totalQuota.pressSequentially('625');
+      await expect(totalQuota, 'The field should show what was typed').toHaveValue('1.5625');
+      await clickAndAwaitNotification(
+        adminPage,
+        domainsUserNameModal(adminPage).saveButton,
+        notifications.changesSavedSucessfully,
+      );
+
+      await expect
+        .poll(() => api.getTotalQuota(accounts.user.login))
+        .toEqual({type: 'limited', value: 1.5625 * GB, source: 'account'});
+    });
   });
 });

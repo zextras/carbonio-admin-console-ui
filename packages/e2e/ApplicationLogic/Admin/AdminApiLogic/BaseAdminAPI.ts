@@ -102,6 +102,14 @@ export function baseAdminApi(page: Page, domain: string) {
     return body.limit;
   }
 
+  async function setDomainQuotaLimit(bytes: number, name = domain): Promise<void> {
+    const domainId = await getDomainId(name);
+    const response = await page.request.put(`/services/storages/admin/quota/config/domains/${domainId}`, {
+      data: {limit: bytes},
+    });
+    expect(response.ok(), `Setting the quota of ${name} should succeed`).toBe(true);
+  }
+
   // The first server running the MTA service: the servers the console's Mail Transfer Agent server list
   // offers (useMtaServers, GetAllServersRequest with service mta).
   async function getMtaServerName(): Promise<string> {
@@ -142,5 +150,6 @@ export function baseAdminApi(page: Page, domain: string) {
     getDomainQuotaLimit,
     getMtaServerName,
     getServerName,
+    setDomainQuotaLimit,
   };
 }

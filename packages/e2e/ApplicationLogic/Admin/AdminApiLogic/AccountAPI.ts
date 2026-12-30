@@ -1,6 +1,13 @@
 import {expect, type Page} from '@playwright/test';
 import {SOAP_REQUESTS, SOAP_URL, adminAccount, getResponseBody} from './BaseAdminAPI';
 
+// The total quota lives in the storages service, not in LDAP. The version header selects the API the console uses.
+const STORAGES_QUOTA_URL = '/services/storages/admin/quota';
+const STORAGES_HEADERS = {'X-API-Version': '2'};
+
+// Limits are in bytes. The source says where the limit comes from: the account itself or what it inherits.
+type AccountTotalQuota = {type: 'limited' | 'unlimited'; value?: number; source: 'global' | 'domain' | 'cos' | 'account'};
+
 const ACCOUNT_QUOTA = {
   Unlimited: [{n: 'zimbraMailQuota', _content: '0'}],
   Limited: [{n: 'zimbraMailQuota', _content: '1073741824'}],
@@ -469,7 +476,35 @@ export function accountApi(page: Page, domain: string) {
     await setAccountAttribute(account, toggleName, 'FALSE');
   }
 
+  // account is a full address; it may be in any domain.
+  async function getTotalQuota(account: string): Promise<AccountTotalQuota> {
+    const id = await getAccountIdByGetAccount(account);
+    const response = await page.request.get(`${STORAGES_QUOTA_URL}/accounts/${id}`, {headers: STORAGES_HEADERS});
+    expect(response.ok(), `Reading the total quota of ${account} should succeed`).toBe(true);
+    const body = (await response.json()) as {total: {computedLimit: AccountTotalQuota}};
+    return body.total.computedLimit;
+  }
+
+  // account is a full address; it may be in any domain.
+  async function setTotalQuota(account: string, bytes: number): Promise<void> {
+    const id = await getAccountIdByGetAccount(account);
+    const response = await page.request.put(`${STORAGES_QUOTA_URL}/config/accounts/${id}`, {
+      headers: STORAGES_HEADERS,
+      data: {limit: {type: 'limited', value: bytes}},
+    });
+    expect(response.ok(), `Setting the total quota of ${account} should succeed`).toBe(true);
+  }
+
+  // Leaves the account with the quota it inherits. account is a full address; it may be in any domain.
+  async function deleteTotalQuota(account: string): Promise<void> {
+    const id = await getAccountIdByGetAccount(account);
+    await page.request.delete(`${STORAGES_QUOTA_URL}/config/accounts/${id}`, {headers: STORAGES_HEADERS});
+  }
+
   return {
+    getTotalQuota,
+    setTotalQuota,
+    deleteTotalQuota,
     resetAccountQuota,
     createAccount,
     accountExists,
