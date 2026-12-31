@@ -125,6 +125,15 @@ describe('EditAccountQuotaInputs', () => {
       await expectFormQuota(null);
     });
 
+    it.each(['e', '+', '-'])('keeps the quota when %s is typed', async (key) => {
+      await setupQuotaInputs({ quota: limited(5 * GB) });
+
+      await userEvent.type(quotaInput(), `{End}${key}`);
+
+      await expect.element(quotaInput()).toHaveValue(5);
+      await expectFormQuota(limited(5 * GB));
+    });
+
     it('unsets the quota when zero is typed, and drops the zero when the input is left', async () => {
       await setupQuotaInputs({ quota: limited(TEN_GB) });
 

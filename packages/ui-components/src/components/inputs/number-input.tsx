@@ -6,32 +6,61 @@
 
 import { TextInput, type TextInputProps } from './text-input';
 
-/**
- * Normalizes a raw number-input value to digits only. Leading zeros are collapsed
- * while a single zero is preserved (`"007"` → `"7"`, `"0"` → `"0"`, `"000"` → `"0"`).
- */
-function sanitizeNumberValue(raw: string): string {
-  const digits = raw.replaceAll(/\D/g, '');
-  return digits.replace(/^0+(?=\d)/, '');
+const DIGITS_TEXT = /^\s*\d*\s*$/;
+const DECIMAL_TEXT = /^\s*\d*[.,]?\d*\s*$/;
+
+function sanitizeNumberValue(raw: string, allowDecimals = false): string {
+  const text = raw.replaceAll(allowDecimals ? /[^\d.]/g : /\D/g, '');
+  return text.replace(/^0+(?=\d)/, '');
 }
+
+function createTextFilterRef(allowedText: RegExp) {
+  return function filterText(input: HTMLInputElement | null) {
+    function refuseText(event: InputEvent): void {
+      if (event.data !== null && !allowedText.test(event.data)) {
+        event.preventDefault();
+      }
+    }
+    input?.addEventListener('beforeinput', refuseText);
+    return () => {
+      input?.removeEventListener('beforeinput', refuseText);
+    };
+  };
+}
+
+const digitsFilterRef = createTextFilterRef(DIGITS_TEXT);
+const decimalFilterRef = createTextFilterRef(DECIMAL_TEXT);
 
 export type NumberInputProps = Omit<
   TextInputProps,
-  'type' | 'value' | 'onChange' | 'inputMode'
+  'type' | 'value' | 'onChange' | 'inputMode' | 'step' | 'ref'
 > & {
-  /** Controlled numeric value. */
   value: string | number;
-  /** Receives the sanitized digits-only string; `''` when the field is empty. The caller owns the fallback. */
   onChange: (value: string) => void;
+  allowDecimals?: boolean;
 };
 
-export const NumberInput = ({ value, onChange, ...rest }: NumberInputProps) => (
+export const NumberInput = ({
+  value,
+  onChange,
+  onBlur,
+  allowDecimals = false,
+  ...rest
+}: NumberInputProps) => (
   <TextInput
+    ref={allowDecimals ? decimalFilterRef : digitsFilterRef}
     type="number"
-    inputMode="numeric"
+    inputMode={allowDecimals ? 'decimal' : 'numeric'}
+    step={allowDecimals ? 'any' : undefined}
     value={value}
     onChange={(e) => {
-      onChange(sanitizeNumberValue(e.target.value));
+      onChange(sanitizeNumberValue(e.target.value, allowDecimals));
+    }}
+    onBlur={(e) => {
+      if (e.currentTarget.validity.badInput) {
+        e.currentTarget.value = '';
+      }
+      onBlur?.(e);
     }}
     {...rest}
   />

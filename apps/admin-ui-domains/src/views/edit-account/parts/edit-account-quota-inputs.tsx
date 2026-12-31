@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { useSelector } from '@tanstack/react-store';
-import { Switch, TextInput } from '@zextras/ui-components';
+import { NumberInput, Switch } from '@zextras/ui-components';
 import { useCosList, useCosQuota } from '@zextras/ui-shared';
 import { TFunction } from 'i18next';
 import { isEqual } from 'lodash-es';
@@ -67,10 +67,6 @@ function getLimitedQuota(savedLimit: ComputedLimit | undefined): ComputedLimit {
   return savedLimit?.type === 'limited' ? savedLimit : { type: 'limited', value: GbToBytes(1) };
 }
 
-function sanitizeQuotaText(text: string): string {
-  return text.replaceAll(/[^\d.]/g, '');
-}
-
 function useAccountCosLimit(savedCosId: string | undefined): QuotaLimitValue {
   const { data: cosList } = useCosList({ searchQuery: '', limit: 0, offset: 0 });
   const defaultCosId = cosList?.cos?.find((cos) => cos.name === DEFAULT)?.id;
@@ -114,15 +110,12 @@ export const EditAccountQuotaInputs = () => {
         />
       </div>
       <div className="flex items-center gap-[0.5rem] pt-lg pl-lg">
-        <TextInput
-          type="number"
-          inputMode="decimal"
-          step="any"
+        <NumberInput
+          allowDecimals
           description={getInputDescription(domainQuotaLimit, hasError, t)}
           label={t('label.total_quota_limit_gb', 'Total quota(GB)')}
           name={QUOTA_FIELD}
-          onChange={(e) => {
-            const text = sanitizeQuotaText(e.target.value);
+          onChange={(text) => {
             setTypedText(text);
             setLimit(quotaTextToLimit(text));
           }}

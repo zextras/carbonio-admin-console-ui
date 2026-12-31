@@ -28,6 +28,40 @@ const ControlledLimitInput = ({
   );
 };
 
+const limitInput = () => page.getByRole('spinbutton', { name: 'Limit' });
+const clipboardSource = () => page.getByRole('textbox', { name: 'Clipboard source' });
+
+type EditableLimitProps = {
+  initialValue: string;
+  allowDecimals?: boolean;
+  pastedText?: string;
+};
+
+const EditableLimit = ({ initialValue, allowDecimals, pastedText = '' }: EditableLimitProps) => {
+  const [value, setValue] = useState(initialValue);
+  return (
+    <>
+      <NumberInput label="Limit" value={value} onChange={setValue} allowDecimals={allowDecimals} />
+      <output aria-label="Received value">{value}</output>
+      <textarea aria-label="Clipboard source" readOnly value={pastedText} />
+    </>
+  );
+};
+
+async function expectLimit(shown: number | null, received: string): Promise<void> {
+  await expect.element(limitInput()).toHaveValue(shown);
+  await expect
+    .poll(() => page.getByRole('status', { name: 'Received value' }).element().textContent)
+    .toBe(received);
+}
+
+async function replaceByPasting(): Promise<void> {
+  await userEvent.tripleClick(clipboardSource());
+  await userEvent.copy();
+  await userEvent.tripleClick(limitInput());
+  await userEvent.paste();
+}
+
 describe('NumberInput', () => {
   describe('number semantics', () => {
     it('renders a spinbutton whose accessible name is the label', async () => {
@@ -118,6 +152,98 @@ describe('NumberInput', () => {
         .element()) as HTMLInputElement;
       expect(input.value).toBe('');
       expect(changes).toEqual(['']);
+    });
+  });
+
+  describe('characters that are not allowed', () => {
+    it.each([
+      ['e', false],
+      ['+', false],
+      ['-', false],
+      ['e', true],
+      ['+', true],
+      ['-', true],
+    ])('keeps the value when %s is typed, with allowDecimals %s', async (key, allowDecimals) => {
+      await render(<EditableLimit initialValue="5" allowDecimals={allowDecimals} />);
+
+      await userEvent.type(limitInput(), `{End}${key}`);
+
+      await expectLimit(5, '5');
+    });
+
+    it.each(['1e3', '-3', '1.5', '5 GB'])('keeps the value when %s is pasted', async (text) => {
+      await render(<EditableLimit initialValue="7" pastedText={text} />);
+
+      await replaceByPasting();
+
+      await expectLimit(7, '7');
+    });
+
+    it.each(['1e3', '-3', '5 GB'])(
+      'keeps the value when %s is pasted and decimals are allowed',
+      async (text) => {
+        await render(<EditableLimit initialValue="7" pastedText={text} allowDecimals />);
+
+        await replaceByPasting();
+
+        await expectLimit(7, '7');
+      },
+    );
+
+    it('accepts a pasted number with spaces around it', async () => {
+      await render(<EditableLimit initialValue="7" pastedText=" 42 " />);
+
+      await replaceByPasting();
+
+      await expectLimit(42, '42');
+    });
+  });
+
+  describe('decimals', () => {
+    it.each([
+      ['1.5', 1.5],
+      ['0.05', 0.05],
+      ['1.05', 1.05],
+    ])('accepts %s typed digit by digit', async (text, shown) => {
+      await render(<EditableLimit initialValue="" allowDecimals />);
+
+      await userEvent.type(limitInput(), text);
+
+      await expectLimit(shown, text);
+    });
+
+    it('accepts a pasted decimal', async () => {
+      await render(<EditableLimit initialValue="7" pastedText="1.5" allowDecimals />);
+
+      await replaceByPasting();
+
+      await expectLimit(1.5, '1.5');
+    });
+
+    it('is valid for the browser while a decimal is typed', async () => {
+      await render(<EditableLimit initialValue="" allowDecimals />);
+
+      await userEvent.type(limitInput(), '1.5');
+
+      await expectLimit(1.5, '1.5');
+      await expect.element(limitInput()).toBeValid();
+    });
+
+    it('asks for a keyboard with the decimal separator', async () => {
+      await render(<EditableLimit initialValue="" allowDecimals />);
+
+      await expect.element(limitInput()).toHaveAttribute('inputmode', 'decimal');
+    });
+
+    it('clears a decimal point without digits when the field is left', async () => {
+      await render(<EditableLimit initialValue="" allowDecimals />);
+
+      await userEvent.type(limitInput(), '.');
+      await expect.element(limitInput()).toBeInvalid();
+      await userEvent.tab();
+
+      await expect.element(limitInput()).toBeValid();
+      await expectLimit(null, '');
     });
   });
 
