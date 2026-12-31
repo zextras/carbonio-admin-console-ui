@@ -69,7 +69,14 @@ export const FormPageLayout = ({
         <ds-divider></ds-divider>
       </div>
       <div className={styles.content}>{children}</div>
-      {onSave && <RouteLeavingGuard when={unsavedChanges} onSave={onSave} />}
+      {onSave && (
+        <RouteLeavingGuard
+          when={unsavedChanges}
+          onSave={() => {
+            onSave();
+          }}
+        />
+      )}
     </form>
   );
 };

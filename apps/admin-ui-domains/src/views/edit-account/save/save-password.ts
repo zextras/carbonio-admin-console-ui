@@ -22,7 +22,12 @@ export async function savePassword(
   if (!modifiedKeys.includes('password') && !modifiedKeys.includes('repeatPassword')) {
     return 'skipped';
   }
-  await deps.setPassword.mutateAsync({ id: saved.zimbraId, newPassword: values.password });
+  try {
+    await deps.setPassword.mutateAsync({ id: saved.zimbraId, newPassword: values.password });
+  } catch (error) {
+    ctx.notifySaveError(error as { message?: string });
+    throw error;
+  }
   void ctx.flushAccountCache();
   remove(modifiedKeys, (ele) => ele === 'password' || ele === 'repeatPassword');
   return 'changed';

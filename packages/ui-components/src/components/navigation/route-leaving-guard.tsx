@@ -16,21 +16,23 @@ import {
 
 import { Modal } from '../feedback/Modal';
 
+type SaveOutcome = boolean | void;
+
 type RouteLeavingGuardProps = Readonly<{
-  /** When true, navigation away is blocked until the user confirms. */
   when?: boolean;
-  /** Called when the user chooses "Save and leave". */
-  onSave: () => void;
-  /**
-   * Optional custom modal body. When omitted, the standard "unsaved changes"
-   * copy is rendered.
-   */
+  onSave: () => SaveOutcome | Promise<SaveOutcome>;
   children?: ReactNode;
 }>;
 
-/**
- * Standard body copy shown when no custom children are provided.
- */
+async function isSaveRefused(onSave: RouteLeavingGuardProps['onSave']): Promise<boolean> {
+  try {
+    return (await onSave()) === false;
+  } catch (error) {
+    console.error(error);
+    return false;
+  }
+}
+
 function DefaultUnsavedChangesBody() {
   const [t] = useTranslation();
   return (
@@ -48,14 +50,6 @@ function DefaultUnsavedChangesBody() {
   );
 }
 
-/**
- * Guards against leaving the current route when there are unsaved changes.
- *
- * Uses react-router's blocker API under a data router (createMemoryRouter /
- * createBrowserRouter + RouterProvider) and falls back to a location-revert
- * implementation under the plain routers (BrowserRouter / MemoryRouter +
- * Routes) the production shell renders, where useBlocker would throw.
- */
 export const RouteLeavingGuard = (props: RouteLeavingGuardProps) => {
   const dataRouterContext = useContext(UNSAFE_DataRouterContext);
   if (dataRouterContext) {
@@ -64,16 +58,21 @@ export const RouteLeavingGuard = (props: RouteLeavingGuardProps) => {
   return <RouteLeavingGuardBrowserRouter {...props} />;
 };
 
-/**
- * On navigation it intercepts, and shows a modal offering "Save and leave"
- * (calls `onSave` then proceeds) or "Leave anyway" (discards).
- */
 function RouteLeavingGuardDataRouter({ children, when, onSave }: RouteLeavingGuardProps) {
   const [t] = useTranslation();
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
       when === true && currentLocation.pathname !== nextLocation.pathname,
   );
+  const [savingLocation, setSavingLocation] = useState<Location | null>(null);
+  const blockerRef = useRef<typeof blocker | null>(null);
+
+  useLayoutEffect(() => {
+    blockerRef.current = blocker;
+    return () => {
+      blockerRef.current = null;
+    };
+  }, [blocker]);
 
   const onLeave = (): void => {
     if (blocker.state === 'blocked') {
@@ -81,18 +80,25 @@ function RouteLeavingGuardDataRouter({ children, when, onSave }: RouteLeavingGua
     }
   };
 
-  const onSaveAndLeave = (): void => {
-    onSave();
-    if (blocker.state === 'blocked') {
-      blocker.proceed();
+  const onSaveAndLeave = async (): Promise<void> => {
+    setSavingLocation(blocker.location ?? null);
+    const isRefused = await isSaveRefused(onSave);
+    const currentBlocker = blockerRef.current;
+    if (currentBlocker?.state !== 'blocked') {
+      return;
+    }
+    if (isRefused) {
+      currentBlocker.reset();
+    } else {
+      currentBlocker.proceed();
     }
   };
 
   return (
     <Modal
-      open={blocker.state === 'blocked'}
+      open={blocker.state === 'blocked' && blocker.location !== savingLocation}
       onClose={onLeave}
-      onConfirm={onSaveAndLeave}
+      onConfirm={() => void onSaveAndLeave()}
       title={t('label.unsaved_changes', 'You have unsaved changes')}
       dismissLabel={t('label.leave_anyway', 'Leave anyway')}
       confirmLabel={t('label.save_and_leave', 'Save and leave')}
@@ -102,10 +108,6 @@ function RouteLeavingGuardDataRouter({ children, when, onSave }: RouteLeavingGua
   );
 }
 
-/**
- * On navigation it intercepts, reverts the navigation, and shows a modal offering
- * "Save and leave" (calls `onSave` then proceeds) or "Leave anyway" (discards).
- */
 function RouteLeavingGuardBrowserRouter({ children, when, onSave }: RouteLeavingGuardProps) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -120,10 +122,13 @@ function RouteLeavingGuardBrowserRouter({ children, when, onSave }: RouteLeaving
     setConfirmedNavigation(true);
   };
 
-  const onConfirm = (): void => {
+  const onConfirm = async (): Promise<void> => {
     setModalVisible(false);
-    onSave();
-    setConfirmedNavigation(true);
+    if (await isSaveRefused(onSave)) {
+      setLastLocation(lastLocationInitial);
+    } else {
+      setConfirmedNavigation(true);
+    }
   };
 
   useLayoutEffect(() => {
@@ -161,7 +166,7 @@ function RouteLeavingGuardBrowserRouter({ children, when, onSave }: RouteLeaving
     <Modal
       open={modalVisible}
       onClose={onClose}
-      onConfirm={onConfirm}
+      onConfirm={() => void onConfirm()}
       title={t('label.unsaved_changes', 'You have unsaved changes')}
       dismissLabel={t('label.leave_anyway', 'Leave anyway')}
       confirmLabel={t('label.save_and_leave', 'Save and leave')}

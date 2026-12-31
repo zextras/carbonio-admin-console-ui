@@ -246,6 +246,10 @@ type AccountFormProviderParams = {
   openTab?: (tab: string) => void;
 };
 
+type AccountFormProviderValue = AccountFormContextValue & {
+  save: () => Promise<boolean>;
+};
+
 export function useAccountFormProvider({
   account,
   onSaved,
@@ -253,7 +257,7 @@ export function useAccountFormProvider({
   kind = 'account',
   domainQuotaLimit,
   openTab,
-}: AccountFormProviderParams): AccountFormContextValue {
+}: AccountFormProviderParams): AccountFormProviderValue {
   const { t } = useTranslation();
   const createSnackbar = useSnackbar();
   const queryClient = useQueryClient();
@@ -289,6 +293,7 @@ export function useAccountFormProvider({
     INITIAL_QUOTA_NOTIFICATION_VIEW,
   );
   const sectionsRef = useRef<HTMLDivElement>(null);
+  const isSavedRef = useRef(false);
   const { data: loginAs } = useQuery({
     queryKey: loginAsQueryKey(account.id),
     queryFn: () => getLoginAs(account.id),
@@ -461,9 +466,8 @@ export function useAccountFormProvider({
         const hadOtherChanges = modifiedKeys.length > 0;
         const isDomainRename = modifiedKeys.includes(DOMAIN_NAME);
 
-        const passwordChange = await savePassword(values, saved, modifiedKeys, deps, saveCtx);
-
-        const saveSteps = async (): Promise<void> => {
+        const saveSteps = async (): Promise<boolean> => {
+          const passwordChange = await savePassword(values, saved, modifiedKeys, deps, saveCtx);
           await saveRename(values, saved, modifiedKeys, deps, saveCtx);
           await saveCoreAttributes(values, modifiedKeys, deps, saveCtx);
           await saveLoginAs(values, modifiedKeys, deps, saveCtx);
@@ -496,8 +500,9 @@ export function useAccountFormProvider({
           if (isDomainRename && isSaved) {
             onDomainRenamed();
           }
+          return isSaved;
         };
-        await saveSteps().catch(() => undefined);
+        isSavedRef.current = await saveSteps().catch(() => false);
       } finally {
         setIsSaving(false);
       }
@@ -546,8 +551,15 @@ export function useAccountFormProvider({
     setQuotaNotificationView(INITIAL_QUOTA_NOTIFICATION_VIEW);
   };
 
-  const contextValue: AccountFormContextValue = {
+  const save = async (): Promise<boolean> => {
+    isSavedRef.current = false;
+    await form.handleSubmit();
+    return isSavedRef.current;
+  };
+
+  const contextValue: AccountFormProviderValue = {
     form,
+    save,
     account,
     kind,
     sectionsRef,

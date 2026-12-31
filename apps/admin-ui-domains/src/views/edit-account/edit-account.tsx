@@ -78,15 +78,13 @@ export const EditAccount = ({
   const accountForm = useAccountFormProvider({
     account,
     onSaved,
-    onDomainRenamed: (): void => {
-      if (!hasLeftRef.current) closeEditor();
-    },
+    onDomainRenamed: closeEditor,
     kind,
     domainQuotaLimit,
     openTab: setChange,
   });
   const { t } = useTranslation();
-  const { form, isSaving, resetToSaved, sectionsRef } = accountForm;
+  const { form, save, isSaving, resetToSaved, sectionsRef } = accountForm;
   const isDirty = useSelector(form.store, (s) => !s.isDefaultValue);
   const isAdvanced = useIsAdvanced();
   const userSetting = useUserSettings();
@@ -138,12 +136,23 @@ export const EditAccount = ({
   };
 
   const onSave = (): void => {
-    void form.handleSubmit();
+    void save();
   };
 
-  const onSaveAndLeave = (): void => {
+  const onSaveAndLeave = async (): Promise<boolean> => {
     hasLeftRef.current = true;
-    onSave();
+    const isSaved = await save();
+    if (!isSaved) {
+      hasLeftRef.current = false;
+    }
+    return isSaved;
+  };
+
+  const onSaveAndClose = async (): Promise<void> => {
+    setShowModal(false);
+    if (await save()) {
+      closeEditor();
+    }
   };
 
   const onDeleteAccount = (): void => {
@@ -163,6 +172,10 @@ export const EditAccount = ({
   };
 
   function closeEditor(): void {
+    if (hasLeftRef.current) {
+      return;
+    }
+    hasLeftRef.current = true;
     flushSync(() => setIsClosing(true));
     onClose();
   }
@@ -238,10 +251,7 @@ export const EditAccount = ({
           resetToSaved();
           closeEditor();
         }}
-        onSave={(): void => {
-          setShowModal(false);
-          onSave();
-        }}
+        onSave={() => void onSaveAndClose()}
         onClose={(): void => {
           setShowModal(false);
         }}
