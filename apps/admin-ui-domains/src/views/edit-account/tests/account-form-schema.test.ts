@@ -15,6 +15,7 @@ const SAVED = {
   userPassword: 'VALUE-BLOCKED',
   password: '******',
   repeatPassword: '******',
+  zimbraPasswordMinLength: '8',
 };
 
 type ValidateOptions = {
@@ -78,14 +79,42 @@ describe('buildAccountFormSchema', () => {
       expect(validate({ displayName: 'New' })).toEqual([]);
     });
 
-    it('accepts 6 characters', () => {
-      expect(validate({ password: 'secret', repeatPassword: 'secret' })).toEqual([]);
-    });
+    describe('minimum length', () => {
+      const TOO_SHORT = ['password: account_details.password_too_short'];
+      const validatePassword = (password: string, zimbraPasswordMinLength?: string) =>
+        validate(
+          { password, repeatPassword: password },
+          { saved: { ...SAVED, zimbraPasswordMinLength } },
+        );
 
-    it('rejects 5 characters', () => {
-      expect(validate({ password: 'secre', repeatPassword: 'secre' })).toEqual([
-        'password: label.password_length_msg',
-      ]);
+      it.each([
+        { min: '8', password: '1234567', errors: TOO_SHORT },
+        { min: '8', password: '12345678', errors: [] },
+        { min: '4', password: '123', errors: TOO_SHORT },
+        { min: '4', password: '1234', errors: [] },
+      ])('with a minimum of $min, checks $password', ({ min, password, errors }) => {
+        expect(validatePassword(password, min)).toEqual(errors);
+      });
+
+      it.each([
+        ['missing', undefined],
+        ['empty', ''],
+        ['0', '0'],
+      ])('accepts any length when the minimum is %s', (_case, min) => {
+        expect(validatePassword('a', min)).toEqual([]);
+      });
+
+      it('accepts the masked password when it is shorter than the minimum', () => {
+        expect(
+          validate({ displayName: 'New' }, { saved: { ...SAVED, zimbraPasswordMinLength: '10' } }),
+        ).toEqual([]);
+      });
+
+      it('uses the saved minimum, not the one being edited', () => {
+        expect(
+          validate({ password: '12345', repeatPassword: '12345', zimbraPasswordMinLength: '4' }),
+        ).toEqual(TOO_SHORT);
+      });
     });
 
     it('rejects a repeated password that does not match', () => {
@@ -264,7 +293,7 @@ describe('buildAccountFormSchema', () => {
   it('reports every invalid field at once', () => {
     expect(validate({ sn: '', mobile: 'abc', password: 'abc' })).toEqual([
       'sn: label.surname_required',
-      'password: label.password_length_msg',
+      'password: account_details.password_too_short',
       'mobile: domain.accounts.phoneNumber.tooltip',
       'repeatPassword: label.password_and_repeat_password_not_match',
     ]);

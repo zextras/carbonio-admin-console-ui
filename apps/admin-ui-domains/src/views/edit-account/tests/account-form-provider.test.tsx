@@ -145,6 +145,7 @@ function createDetail(overrides: Record<string, unknown> = {}): Record<string, a
     name: 'jane@example.com',
     sn: 'Doe',
     displayName: 'Old Display Name',
+    zimbraPasswordMinLength: '6',
     ...overrides,
   };
 }
@@ -422,7 +423,7 @@ describe('useAccountFormProvider', () => {
     });
 
     expect(mockCreateSnackbar).toHaveBeenCalledWith(
-      expect.objectContaining({ label: 'Password should be more than 5 character' }),
+      expect.objectContaining({ label: 'The password must have at least {{min}} characters' }),
     );
     const modifyAccountAttributes = mockUseModifyAccountAttributes.mock.results[0]?.value;
     expect(modifyAccountAttributes.mutateAsync).not.toHaveBeenCalled();
@@ -433,7 +434,7 @@ describe('useAccountFormProvider', () => {
     [
       'a short password',
       { password: '123', repeatPassword: '123' },
-      'Password should be more than 5 character',
+      'The password must have at least {{min}} characters',
     ],
     [
       'a repeated password that does not match',

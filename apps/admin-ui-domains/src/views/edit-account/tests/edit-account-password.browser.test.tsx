@@ -27,9 +27,13 @@ const deleteButton = () => page.getByRole('button', { name: 'DELETE USER PASSWOR
 const notification = (text: string) =>
   page.getByRole('region', { name: 'Notifications' }).getByText(text);
 
-type SavedAccount = { displayName?: string; hasPassword: boolean };
+type SavedAccount = { displayName?: string; hasPassword: boolean; minLength?: string };
 
-function serveAccount({ displayName: name = 'Test User', hasPassword }: SavedAccount): void {
+function serveAccount({
+  displayName: name = 'Test User',
+  hasPassword,
+  minLength,
+}: SavedAccount): void {
   createBrowserSoapAPIInterceptor('GetAccount', {
     account: [
       {
@@ -41,6 +45,7 @@ function serveAccount({ displayName: name = 'Test User', hasPassword }: SavedAcc
           { n: 'zimbraCOSId', _content: 'cos-1' },
           { n: 'zimbraAccountStatus', _content: 'active' },
           ...(hasPassword ? [{ n: 'userPassword', _content: 'VALUE-BLOCKED' }] : []),
+          ...(minLength ? [{ n: 'zimbraPasswordMinLength', _content: minLength }] : []),
         ],
       },
     ],
@@ -56,8 +61,10 @@ async function modifyAccountCalls(interceptor: Interceptor) {
   return { count: interceptor.getCalledTimes(), last: payload.Body.ModifyAccountRequest.a };
 }
 
-async function setupEditor({ canDeletePassword }: { canDeletePassword: boolean }) {
-  serveAccount({ hasPassword: true });
+type EditorOptions = { canDeletePassword?: boolean; minLength?: string };
+
+async function setupEditor({ canDeletePassword = false, minLength }: EditorOptions) {
+  serveAccount({ hasPassword: true, minLength });
   createBrowserSoapAPIInterceptor('SearchDirectory', { cos: [{ name: 'default', id: 'cos-1' }] });
   createBrowserSoapAPIInterceptor('CheckRight', { allow: canDeletePassword });
   const modifyAccount = await createBrowserAPIInterceptor(
@@ -95,7 +102,38 @@ async function deletePassword(): Promise<void> {
   await expect.element(password()).toHaveValue('');
 }
 
+async function changePassword(value: string): Promise<void> {
+  await userEvent.fill(password(), value);
+  await userEvent.fill(repeatPassword(), value);
+  await saveButton().click();
+}
+
 describe('EditAccount password (browser)', () => {
+  it('refuses a password shorter than the minimum of the account and says what it is', async () => {
+    const message = 'The password must have at least 8 characters';
+    const { setPassword } = await setupEditor({ minLength: '8' });
+
+    await changePassword('1234567');
+
+    await expect.element(notification(message)).toBeVisible();
+    await expect.element(password()).toHaveAccessibleDescription(message);
+    await expect.element(password()).toHaveFocus();
+    expect(setPassword.getCalledTimes()).toBe(0);
+  });
+
+  it.each([
+    { name: 'as long as the minimum of the account', minLength: '8', value: '12345678' },
+    { name: 'of 3 characters when the account has no minimum', minLength: undefined, value: 'abc' },
+  ])('saves a password $name', async ({ minLength, value }) => {
+    const { setPassword } = await setupEditor({ minLength });
+
+    await changePassword(value);
+
+    await expect.element(notification('User password set successfully')).toBeVisible();
+    await expect.element(saveButton()).not.toBeInTheDocument();
+    expect(setPassword.getCalledTimes()).toBe(1);
+  });
+
   it.each([
     {
       name: 'an admin who can delete the password',
@@ -144,10 +182,8 @@ describe('EditAccount password (browser)', () => {
     const { modifyAccount, setPassword } = await setupEditor({ canDeletePassword: true });
     await deletePassword();
 
-    await userEvent.fill(password(), 'secret123');
-    await userEvent.fill(repeatPassword(), 'secret123');
     serveAccount({ hasPassword: true });
-    await saveButton().click();
+    await changePassword('secret123');
 
     await expect.element(saveButton()).not.toBeInTheDocument();
     expect(setPassword.getCalledTimes()).toBe(1);

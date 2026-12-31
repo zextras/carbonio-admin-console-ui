@@ -10,7 +10,7 @@ import type {
   QuotaNotificationValidationError,
 } from '@zextras/ui-shared';
 import { validateQuotaNotification } from '@zextras/ui-shared';
-import type { TFunction } from 'i18next';
+import type { TFunction, TOptions } from 'i18next';
 import { isEqual } from 'lodash-es';
 import { z } from 'zod';
 
@@ -21,7 +21,7 @@ import type { AccountKind } from './account-kind';
 import { exceedsDomainQuotaLimit } from './parts/quota-utils';
 
 const SURNAME_REQUIRED = 'label.surname_required';
-const PASSWORD_TOO_SHORT = 'label.password_length_msg';
+const PASSWORD_TOO_SHORT = 'account_details.password_too_short';
 const PASSWORD_EMPTY = 'account_details.password_empty';
 const PASSWORD_EMPTY_USE_DELETE = 'account_details.password_empty_use_delete';
 const PASSWORDS_DO_NOT_MATCH = 'label.password_and_repeat_password_not_match';
@@ -32,7 +32,7 @@ const INVALID_QUOTA_NOTIFICATION = 'account_details.quota_notification.invalid';
 
 const FIELD_MESSAGES: Record<string, string> = {
   [SURNAME_REQUIRED]: 'Surname is required',
-  [PASSWORD_TOO_SHORT]: 'Password should be more than 5 character',
+  [PASSWORD_TOO_SHORT]: 'The password must have at least {{min}} characters',
   [PASSWORD_EMPTY]: 'The password cannot be empty',
   [PASSWORD_EMPTY_USE_DELETE]:
     'The password cannot be empty. To remove it, use the delete password button.',
@@ -89,11 +89,17 @@ export function buildAccountFormSchema({
   domainQuotaLimit,
   canDeletePassword = false,
 }: AccountFormSchemaParams) {
-  const optionalText = (field: string, isValid: (value: string) => boolean, message: string) =>
+  const minPasswordLength = Number(saved.zimbraPasswordMinLength) || 0;
+  const optionalText = (
+    field: string,
+    isValid: (value: string) => boolean,
+    message: string,
+    params?: Record<string, unknown>,
+  ) =>
     z
       .string()
       .optional()
-      .refine((value) => !value || value === saved[field] || isValid(value), { message });
+      .refine((value) => !value || value === saved[field] || isValid(value), { message, params });
   const phone = (field: string) => optionalText(field, isValidPhoneNumber, INVALID_PHONE);
 
   return z
@@ -104,7 +110,12 @@ export function buildAccountFormSchema({
         .refine((value) => kind === 'resource' || value.trim() !== '', {
           message: SURNAME_REQUIRED,
         }),
-      password: optionalText('password', (value) => value.length >= 6, PASSWORD_TOO_SHORT),
+      password: optionalText(
+        'password',
+        (value) => value.length >= minPasswordLength,
+        PASSWORD_TOO_SHORT,
+        { min: minPasswordLength },
+      ),
       repeatPassword: z.string().optional(),
       zimbraPrefPasswordRecoveryAddress: optionalText(
         'zimbraPrefPasswordRecoveryAddress',
@@ -166,8 +177,10 @@ export function getFieldErrorMessage(
   field: string,
   t: TFunction,
 ): string | undefined {
-  const key = errors?.[field]?.[0]?.message;
-  return key ? t(key, FIELD_MESSAGES[key] ?? key) : undefined;
+  const issue = errors?.[field]?.[0];
+  return issue
+    ? t(issue.message, FIELD_MESSAGES[issue.message] ?? issue.message, issue.params as TOptions)
+    : undefined;
 }
 
 export function getQuotaNotificationErrors(
@@ -181,10 +194,11 @@ export function getQuotaNotificationErrors(
 }
 
 export function getSnackbarErrorMessage(errors: AccountFormErrors, t: TFunction): string {
-  const key = Object.values(errors ?? {})[0]?.[0]?.message;
-  if (!key) {
+  const issue = Object.values(errors ?? {})[0]?.[0];
+  if (!issue) {
     return t('label.something_wrong_error_msg', 'Something went wrong. Please try again.');
   }
+  const { message: key, params } = issue;
   const message = SNACKBAR_MESSAGES[key] ?? { key, text: FIELD_MESSAGES[key] ?? key };
-  return t(message.key, message.text);
+  return t(message.key, message.text, params as TOptions);
 }

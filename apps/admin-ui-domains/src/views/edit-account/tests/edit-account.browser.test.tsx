@@ -34,6 +34,7 @@ const mockGetAccountResponse = {
         { n: 'zimbraAccountStatus', _content: 'active' },
         { n: 'zimbraPrefLocale', _content: 'en' },
         { n: 'zimbraMailHost', _content: 'mail.example.com' },
+        { n: 'zimbraPasswordMinLength', _content: '6' },
       ],
     },
   ],
@@ -382,7 +383,7 @@ describe('EditAccount (browser)', () => {
 
       await expect
         .element(password())
-        .toHaveAccessibleDescription('Password should be more than 5 character');
+        .toHaveAccessibleDescription('The password must have at least 6 characters');
     });
 
     it('marks the repeated password as different only once it is edited', async () => {
