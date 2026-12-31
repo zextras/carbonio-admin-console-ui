@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { buildAccountFormSchema } from '../account-form-schema';
+import { buildAccountFormSchema, getFirstInvalidField } from '../account-form-schema';
 
 const TEN_GB = 10_737_418_240;
 
@@ -297,5 +297,48 @@ describe('buildAccountFormSchema', () => {
       'mobile: domain.accounts.phoneNumber.tooltip',
       'repeatPassword: label.password_and_repeat_password_not_match',
     ]);
+  });
+});
+
+describe('getFirstInvalidField', () => {
+  const buildErrors = (fields: Array<string>) =>
+    Object.fromEntries(fields.map((field) => [field, [{ message: 'invalid' }]]));
+
+  it('follows the order of the fields on screen', () => {
+    const fieldsOnScreen = [
+      'sn',
+      'totalComputedQuotaLimit',
+      'quotaNotification.subject',
+      'quotaNotification.body',
+      'password',
+      'repeatPassword',
+      'telephoneNumber',
+      'homePhone',
+      'mobile',
+      'pager',
+      'facsimileTelephoneNumber',
+      'zimbraPrefPasswordRecoveryAddress',
+    ];
+
+    expect(
+      fieldsOnScreen.map((_field, index) =>
+        getFirstInvalidField(buildErrors(fieldsOnScreen.slice(index).toReversed())),
+      ),
+    ).toEqual(fieldsOnScreen);
+  });
+
+  it('prefers a field with a known position', () => {
+    expect(getFirstInvalidField(buildErrors(['unknown', 'mobile']))).toBe('mobile');
+  });
+
+  it('returns the first error when no field has a known position', () => {
+    expect(getFirstInvalidField(buildErrors(['unknown', 'other']))).toBe('unknown');
+  });
+
+  it.each([
+    ['missing', undefined],
+    ['empty', {}],
+  ])('returns nothing when the errors are %s', (_case, errors) => {
+    expect(getFirstInvalidField(errors)).toBeUndefined();
   });
 });

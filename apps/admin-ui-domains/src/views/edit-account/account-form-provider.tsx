@@ -70,6 +70,7 @@ import { type AccountFormContextValue, type AccountFormValues } from './account-
 import {
   buildAccountFormSchema,
   getFieldTab,
+  getFirstInvalidField,
   getSnackbarErrorMessage,
 } from './account-form-schema';
 import type { AccountKind } from './account-kind';
@@ -393,8 +394,9 @@ export function useAccountFormProvider({
       if (invalidFields.some(isQuotaNotificationFieldName)) {
         openCustomNotificationCard();
       }
-      if (invalidFields[0]) {
-        focusField(invalidFields[0]);
+      const firstInvalidField = getFirstInvalidField(errors);
+      if (firstInvalidField) {
+        focusField(firstInvalidField);
       }
     },
     onSubmit: async ({ value }) => {

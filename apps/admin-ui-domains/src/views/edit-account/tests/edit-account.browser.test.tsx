@@ -482,6 +482,64 @@ describe('EditAccount (browser)', () => {
           await expect.element(field()).toHaveFocus();
         },
       );
+
+      describe('with several invalid fields', () => {
+        const invalidSurname = { tab: 'GENERAL', field: surname, value: '' };
+        const invalidQuota = { tab: 'GENERAL', field: quota, value: '20' };
+        const shortPassword = { tab: 'GENERAL', field: password, value: 'abc' };
+        const passwordNotRepeated = { tab: 'GENERAL', field: password, value: 'secret123' };
+        const invalidPhone = { tab: 'PROFILE', field: phone, value: 'abc' };
+        const invalidRecoveryEmail = { tab: 'SECURITY', field: recoveryEmail, value: 'recovery@' };
+
+        it.each([
+          {
+            name: 'the phone before the recovery email',
+            edits: [invalidPhone, invalidRecoveryEmail],
+            tab: 'PROFILE',
+            invalid: phone,
+            message: 'Phone numbers can contain only digits, spaces and the symbols -+()/,.',
+          },
+          {
+            name: 'the repeated password before the phone',
+            edits: [passwordNotRepeated, invalidPhone],
+            tab: 'GENERAL',
+            invalid: repeatPassword,
+            message: 'Passwords do not match',
+          },
+          {
+            name: 'the total quota before the password',
+            edits: [shortPassword, invalidQuota],
+            tab: 'GENERAL',
+            invalid: quota,
+            message: 'The total quota exceeds the domain limit',
+          },
+          {
+            name: 'the surname before the recovery email of the open tab',
+            edits: [invalidSurname, invalidRecoveryEmail],
+            tab: 'GENERAL',
+            invalid: surname,
+            message: 'Surname is required',
+          },
+        ])('goes to $name', async ({ edits, tab, invalid, message }) => {
+          const tabItem = (name: string) => page.getByRole('tab', { name, exact: true });
+          await setupGeneralTab();
+          await expect.element(quota()).toHaveValue(10);
+          await expect
+            .element(quota())
+            .toHaveAccessibleDescription(/The maximum allowed value is 10 GB/);
+          for (const edit of edits) {
+            await tabItem(edit.tab).click();
+            await userEvent.fill(edit.field(), edit.value);
+          }
+
+          await saveButton().click();
+
+          await expect.element(notification(message)).toBeVisible();
+          await expect.element(tabItem(tab)).toHaveAttribute('aria-selected', 'true');
+          await expect.element(invalid()).toHaveAttribute('aria-invalid', 'true');
+          await expect.element(invalid()).toHaveFocus();
+        });
+      });
     });
 
     it('restores the saved quota on Cancel', async () => {

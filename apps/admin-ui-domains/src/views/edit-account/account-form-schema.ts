@@ -57,13 +57,13 @@ const SNACKBAR_MESSAGES: Record<string, { key: string; text: string }> = {
   },
 };
 
-const FIELD_TABS: Record<string, string> = {
+const FIELD_TABS_IN_SCREEN_ORDER: Record<string, string> = {
   sn: GENERAL_SECTION,
-  password: GENERAL_SECTION,
-  repeatPassword: GENERAL_SECTION,
   totalComputedQuotaLimit: GENERAL_SECTION,
   'quotaNotification.subject': GENERAL_SECTION,
   'quotaNotification.body': GENERAL_SECTION,
+  password: GENERAL_SECTION,
+  repeatPassword: GENERAL_SECTION,
   telephoneNumber: PROFILE,
   homePhone: PROFILE,
   mobile: PROFILE,
@@ -73,7 +73,7 @@ const FIELD_TABS: Record<string, string> = {
 };
 
 export function getFieldTab(field: string): string | undefined {
-  return FIELD_TABS[field];
+  return FIELD_TABS_IN_SCREEN_ORDER[field];
 }
 
 type AccountFormSchemaParams = {
@@ -172,6 +172,14 @@ type AccountFormErrors =
   | Record<string, ReadonlyArray<{ message: string; params?: unknown }>>
   | undefined;
 
+export function getFirstInvalidField(errors: AccountFormErrors): string | undefined {
+  const invalidFields = Object.keys(errors ?? {});
+  return (
+    Object.keys(FIELD_TABS_IN_SCREEN_ORDER).find((field) => invalidFields.includes(field)) ??
+    invalidFields[0]
+  );
+}
+
 export function getFieldErrorMessage(
   errors: AccountFormErrors,
   field: string,
@@ -194,7 +202,8 @@ export function getQuotaNotificationErrors(
 }
 
 export function getSnackbarErrorMessage(errors: AccountFormErrors, t: TFunction): string {
-  const issue = Object.values(errors ?? {})[0]?.[0];
+  const field = getFirstInvalidField(errors);
+  const issue = field ? errors?.[field]?.[0] : undefined;
   if (!issue) {
     return t('label.something_wrong_error_msg', 'Something went wrong. Please try again.');
   }
