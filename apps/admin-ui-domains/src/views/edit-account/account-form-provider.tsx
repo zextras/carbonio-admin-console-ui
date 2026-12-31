@@ -20,6 +20,7 @@ import {
 } from '@zextras/ui-shared';
 import { isEqual } from 'lodash-es';
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -340,15 +341,15 @@ export function useAccountFormProvider({
 
   const focusField = (name: string): void => {
     const tab = getFieldTab(name);
-    if (tab) {
-      openTab?.(tab);
-    }
-    if (isQuotaNotificationFieldName(name)) {
-      openCustomNotificationCard();
-    }
-    requestAnimationFrame(() => {
-      sectionsRef.current?.querySelector<HTMLElement>(`[name="${name}"]`)?.focus();
+    flushSync(() => {
+      if (tab) {
+        openTab?.(tab);
+      }
+      if (isQuotaNotificationFieldName(name)) {
+        openCustomNotificationCard();
+      }
     });
+    sectionsRef.current?.querySelector<HTMLElement>(`[name="${name}"]`)?.focus();
   };
 
   const saveDeps: Omit<SaveDeps, 'quotaNotification'> = {

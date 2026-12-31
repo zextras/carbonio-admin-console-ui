@@ -11,7 +11,7 @@ import {
   useDarkScheme,
 } from 'admin-ui-test-utils';
 import { HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
 import { GENERAL_SECTION, SECURITY } from '../../../constants';
@@ -482,6 +482,26 @@ describe('EditAccount (browser)', () => {
           await expect.element(field()).toHaveFocus();
         },
       );
+
+      it('focuses the field when the next frame comes before the tab is rendered', async () => {
+        await setupGeneralTab();
+        await page.getByRole('tab', { name: 'PROFILE', exact: true }).click();
+        await userEvent.fill(phone(), 'abc');
+        await page.getByRole('tab', { name: 'GENERAL', exact: true }).click();
+        await expect.element(phone()).not.toBeInTheDocument();
+        const nextFrame = vi
+          .spyOn(globalThis, 'requestAnimationFrame')
+          .mockImplementation((callback) => {
+            callback(performance.now());
+            return 0;
+          });
+        onTestFinished(() => nextFrame.mockRestore());
+
+        await saveButton().click();
+
+        await expect.element(phone()).toBeVisible();
+        await expect.element(phone()).toHaveFocus();
+      });
 
       describe('with several invalid fields', () => {
         const invalidSurname = { tab: 'GENERAL', field: surname, value: '' };
