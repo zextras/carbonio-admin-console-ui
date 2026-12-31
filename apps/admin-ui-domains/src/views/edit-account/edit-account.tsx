@@ -73,6 +73,8 @@ export const EditAccount = ({
   const { data: quotaData } = useDomainQuota(domainId);
   const domainQuotaLimit = quotaData?.type === 'success' ? quotaData.limit : undefined;
 
+  const [change, setChange] = useState(defaultTab ?? GENERAL_SECTION);
+
   const accountForm = useAccountFormProvider({
     account,
     onSaved,
@@ -81,6 +83,7 @@ export const EditAccount = ({
     },
     kind,
     domainQuotaLimit,
+    openTab: setChange,
   });
   const { t } = useTranslation();
   const { form, isSaving, resetToSaved, sectionsRef } = accountForm;
@@ -95,7 +98,6 @@ export const EditAccount = ({
     (s) => s.values.zimbraAccountStatus === STATUS.CLOSED,
   );
 
-  const [change, setChange] = useState(defaultTab ?? GENERAL_SECTION);
   const [showModal, setShowModal] = useState(false);
   const [isOpenDeleteDialog, setIsOpenDeleteDialog] = useState<boolean>(false);
   const [isOpenDeleteHintModel, setIsOpenDeleteHintModel] = useState(false);

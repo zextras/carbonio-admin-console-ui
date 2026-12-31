@@ -14,6 +14,7 @@ import type { TFunction } from 'i18next';
 import { isEqual } from 'lodash-es';
 import { z } from 'zod';
 
+import { GENERAL_SECTION, PROFILE, SECURITY } from '../../constants';
 import type { ComputedLimit } from '../../services/account-quota';
 import { isValidEmail, isValidPhoneNumber } from '../utility/utils';
 import type { AccountKind } from './account-kind';
@@ -50,6 +51,25 @@ const SNACKBAR_MESSAGES: Record<string, { key: string; text: string }> = {
     text: 'The quota notification message is not valid. Check its subject and text in the General tab.',
   },
 };
+
+const FIELD_TABS: Record<string, string> = {
+  sn: GENERAL_SECTION,
+  password: GENERAL_SECTION,
+  repeatPassword: GENERAL_SECTION,
+  totalComputedQuotaLimit: GENERAL_SECTION,
+  'quotaNotification.subject': GENERAL_SECTION,
+  'quotaNotification.body': GENERAL_SECTION,
+  telephoneNumber: PROFILE,
+  homePhone: PROFILE,
+  mobile: PROFILE,
+  pager: PROFILE,
+  facsimileTelephoneNumber: PROFILE,
+  zimbraPrefPasswordRecoveryAddress: SECURITY,
+};
+
+export function getFieldTab(field: string): string | undefined {
+  return FIELD_TABS[field];
+}
 
 type AccountFormSchemaParams = {
   saved: Record<string, unknown>;

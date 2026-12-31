@@ -470,6 +470,23 @@ describe('AccountQuotaNotification (browser)', () => {
       await expect.element(message).toHaveFocus();
     });
 
+    it('opens the General tab and the collapsed card to focus the invalid message', async () => {
+      await setupNotificationTest({ config: OWN_OVERRIDES });
+      await waitForSection();
+      const message = page.getByRole('textbox', { name: 'Notification message' });
+
+      await userEvent.clear(message);
+      await page.getByRole('button', { name: 'Hide' }).click();
+      await page.getByRole('tab', { name: 'PROFILE' }).click();
+      await page.getByRole('button', { name: 'Save' }).click();
+
+      await expect
+        .element(page.getByRole('tab', { name: 'GENERAL' }))
+        .toHaveAttribute('aria-selected', 'true');
+      await expect.element(page.getByText('Enter a message.')).toBeVisible();
+      await expect.element(message).toHaveFocus();
+    });
+
     it('focuses the first invalid field, not the notification after it', async () => {
       await setupNotificationTest();
       await waitForSection();
@@ -743,6 +760,30 @@ describe('AccountQuotaNotification (browser)', () => {
       await expect
         .element(page.getByRole('textbox', { name: 'Notification subject' }))
         .toHaveFocus();
+    });
+
+    it('opens the General tab to focus the field rejected by the backend', async () => {
+      await createBrowserAPIInterceptor(
+        'put',
+        `${NOTIFICATION_URL}/content`,
+        () =>
+          HttpResponse.json(
+            { errors: [{ field: 'content.subject', code: 'FORBIDDEN_CHARACTER', detail: 'U+2028' }] },
+            { status: 400 },
+          ),
+      );
+      await setupNotificationTest({ config: OWN_OVERRIDES });
+      await waitForSection();
+      const subject = page.getByRole('textbox', { name: 'Notification subject' });
+
+      await userEvent.fill(subject, 'Subject');
+      await page.getByRole('tab', { name: 'PROFILE' }).click();
+      await page.getByRole('button', { name: 'Save' }).click();
+
+      await expect
+        .element(page.getByText('The text contains a character that is not allowed (U+2028).'))
+        .toBeVisible();
+      await expect.element(subject).toHaveFocus();
     });
 
     it('opens the collapsed card to focus the field rejected by the backend', async () => {

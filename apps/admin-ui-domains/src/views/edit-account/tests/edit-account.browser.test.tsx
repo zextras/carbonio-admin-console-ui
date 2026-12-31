@@ -447,6 +447,40 @@ describe('EditAccount (browser)', () => {
         await expect.element(invalid()).toHaveAttribute('aria-invalid', 'true');
         await expect.element(invalid()).toHaveFocus();
       });
+
+      it.each([
+        { name: 'surname', tab: 'GENERAL', openTab: 'PROFILE', field: surname, value: '' },
+        { name: 'password', tab: 'GENERAL', openTab: 'SECURITY', field: password, value: 'abc' },
+        { name: 'total quota', tab: 'GENERAL', openTab: 'PROFILE', field: quota, value: '20' },
+        { name: 'phone', tab: 'PROFILE', openTab: 'GENERAL', field: phone, value: 'abc' },
+        {
+          name: 'recovery email',
+          tab: 'SECURITY',
+          openTab: 'GENERAL',
+          field: recoveryEmail,
+          value: 'recovery@',
+        },
+      ])(
+        'opens the $tab tab for the invalid $name when $openTab is open',
+        async ({ tab, openTab, field, value }) => {
+          const tabItem = (name: string) => page.getByRole('tab', { name, exact: true });
+          await setupGeneralTab();
+          await expect.element(quota()).toHaveValue(10);
+          await expect
+            .element(quota())
+            .toHaveAccessibleDescription(/The maximum allowed value is 10 GB/);
+          await tabItem(tab).click();
+          await userEvent.fill(field(), value);
+          await tabItem(openTab).click();
+          await expect.element(field()).not.toBeInTheDocument();
+
+          await saveButton().click();
+
+          await expect.element(tabItem(tab)).toHaveAttribute('aria-selected', 'true');
+          await expect.element(field()).toHaveAttribute('aria-invalid', 'true');
+          await expect.element(field()).toHaveFocus();
+        },
+      );
     });
 
     it('restores the saved quota on Cancel', async () => {

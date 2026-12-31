@@ -67,7 +67,11 @@ import { useSetPassword } from '../../services/use-set-password';
 import { useSignatures } from '../../services/use-signatures';
 import { useUserSessions } from '../../services/use-user-sessions';
 import { type AccountFormContextValue, type AccountFormValues } from './account-form-context';
-import { buildAccountFormSchema, getSnackbarErrorMessage } from './account-form-schema';
+import {
+  buildAccountFormSchema,
+  getFieldTab,
+  getSnackbarErrorMessage,
+} from './account-form-schema';
 import type { AccountKind } from './account-kind';
 import { invalidateAccountFormQueries } from './invalidate-account-form-queries';
 import { saveAliases } from './save/save-aliases';
@@ -239,6 +243,7 @@ type AccountFormProviderParams = {
   onDomainRenamed: () => void;
   kind?: AccountKind;
   domainQuotaLimit?: number;
+  openTab?: (tab: string) => void;
 };
 
 export function useAccountFormProvider({
@@ -247,6 +252,7 @@ export function useAccountFormProvider({
   onDomainRenamed,
   kind = 'account',
   domainQuotaLimit,
+  openTab,
 }: AccountFormProviderParams): AccountFormContextValue {
   const { t } = useTranslation();
   const createSnackbar = useSnackbar();
@@ -327,6 +333,10 @@ export function useAccountFormProvider({
   };
 
   const focusField = (name: string): void => {
+    const tab = getFieldTab(name);
+    if (tab) {
+      openTab?.(tab);
+    }
     if (isQuotaNotificationFieldName(name)) {
       openCustomNotificationCard();
     }
