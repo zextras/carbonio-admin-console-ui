@@ -6,8 +6,8 @@
 
 import { TextInput, type TextInputProps } from './text-input';
 
-const DIGITS_TEXT = /^\s*\d*\s*$/;
-const DECIMAL_TEXT = /^\s*\d*[.,]?\d*\s*$/;
+const DIGITS_TEXT = /^\d*$/;
+const DECIMAL_TEXT = /^\d*(?:[.,]\d*)?$/;
 
 function sanitizeNumberValue(raw: string, allowDecimals = false): string {
   const text = raw.replaceAll(allowDecimals ? /[^\d.]/g : /\D/g, '');
@@ -15,12 +15,12 @@ function sanitizeNumberValue(raw: string, allowDecimals = false): string {
 }
 
 function createTextFilterRef(allowedText: RegExp) {
-  return function filterText(input: HTMLInputElement | null) {
-    function refuseText(event: InputEvent): void {
-      if (event.data !== null && !allowedText.test(event.data)) {
-        event.preventDefault();
-      }
+  function refuseText(event: InputEvent): void {
+    if (event.data !== null && !allowedText.test(event.data.trim())) {
+      event.preventDefault();
     }
+  }
+  return function filterText(input: HTMLInputElement | null) {
     input?.addEventListener('beforeinput', refuseText);
     return () => {
       input?.removeEventListener('beforeinput', refuseText);

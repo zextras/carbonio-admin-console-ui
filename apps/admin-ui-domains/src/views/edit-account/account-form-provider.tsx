@@ -461,16 +461,16 @@ export function useAccountFormProvider({
 
       setIsSaving(true);
       try {
-        const unsentKeys = [
+        const unsentKeys = new Set([
           CHANGE_NAME_BOOLEAN,
           CHANGE_DISPLAY_NAME_BOOLEAN,
           IS_DEFAULT_USER_NAME,
           DEFAULT_COS_BOOLEAN,
           'userPassword',
           ...(values.password ? [] : ['password', 'repeatPassword']),
-        ];
+        ]);
         const modifiedKeys = Object.keys(values).filter(
-          (key) => !unsentKeys.includes(key) && !isEqual(values[key], saved[key]),
+          (key) => !unsentKeys.has(key) && !isEqual(values[key], saved[key]),
         );
 
         saveAdministrationRights(values, modifiedKeys, deps, saveCtx);

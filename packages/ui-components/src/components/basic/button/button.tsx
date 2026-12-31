@@ -141,7 +141,7 @@ const SIZES: Record<ButtonSize, { label: string; icon: string; padding: string; 
   },
 } as const;
 
-const SUPPORTS_SECONDARY_ACTION: Array<ButtonSize> = ['medium', 'large', 'extralarge'];
+const SUPPORTS_SECONDARY_ACTION = new Set<ButtonSize>(['medium', 'large', 'extralarge']);
 
 const DEFAULT_COLORS = {
   outlined: {
@@ -361,7 +361,7 @@ const Button = ({
 
   const colors = getColors(type, { type, ...rest });
 
-  const hasSecondaryAction = secondaryAction && SUPPORTS_SECONDARY_ACTION.includes(size);
+  const hasSecondaryAction = secondaryAction && SUPPORTS_SECONDARY_ACTION.has(size);
 
   warnIfEmptyAccessibleName(label, rest['aria-label']);
 
