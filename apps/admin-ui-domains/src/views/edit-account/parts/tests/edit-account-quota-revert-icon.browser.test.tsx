@@ -11,7 +11,6 @@ import { page, userEvent } from 'vitest/browser';
 
 import { EditAccountQuotaRevertIcon } from '../edit-account-quota-revert-icon';
 
-/** The text the server ships in every language: it has no placeholder for the value. */
 async function createDeployedI18n(): Promise<i18n> {
   const instance = i18next.createInstance();
   await instance.init({

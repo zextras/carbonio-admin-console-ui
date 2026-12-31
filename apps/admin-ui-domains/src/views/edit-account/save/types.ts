@@ -37,6 +37,5 @@ export type SaveContext = {
   flushAccountCache: () => Promise<void>;
   onSaved: () => void;
   isAdvanced: boolean;
-  /** Takes the name of the form field, the same as its error key. */
   focusField: (name: string) => void;
 };

@@ -67,12 +67,10 @@ function getLimitedQuota(savedLimit: ComputedLimit | undefined): ComputedLimit {
   return savedLimit?.type === 'limited' ? savedLimit : { type: 'limited', value: GbToBytes(1) };
 }
 
-/** Digits and the decimal point only: a number input also accepts signs and exponents. */
 function sanitizeQuotaText(text: string): string {
   return text.replaceAll(/[^\d.]/g, '');
 }
 
-/** The quota of the saved COS of the account; without one, the account uses the COS named "default". */
 function useAccountCosLimit(savedCosId: string | undefined): QuotaLimitValue {
   const { data: cosList } = useCosList({ searchQuery: '', limit: 0, offset: 0 });
   const defaultCosId = cosList?.cos?.find((cos) => cos.name === DEFAULT)?.id;
@@ -95,7 +93,6 @@ export const EditAccountQuotaInputs = () => {
   const quotaValue = quotaValueFromLimit(computedLimitToLimit(limit));
   const isUnlimited = quotaValue === 'unlimited';
   const formText = typeof quotaValue === 'number' ? String(quotaValue) : '';
-  // What was typed ("0.", "1.50") is lost in the form value, so it is shown as long as it means the same.
   const inputText = isEqual(quotaTextToLimit(typedText), limit) ? typedText : formText;
 
   const setLimit = (value: ComputedLimit | undefined): void => {

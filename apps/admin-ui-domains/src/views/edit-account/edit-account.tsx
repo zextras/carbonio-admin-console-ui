@@ -50,7 +50,6 @@ export type EditAccountProps = {
   onSaved: () => void;
   onDeleted: () => void;
   defaultTab?: string;
-  /** Edits a calendar resource: resource tabs and fields, resource save and delete calls. */
   kind?: AccountKind;
 };
 
@@ -62,8 +61,6 @@ export const EditAccount = ({
   defaultTab,
   kind = 'account',
 }: EditAccountProps) => {
-  // A save can finish after the user has left: closing then would navigate them away again.
-  // "Save and leave" sets it too, as the editor can stay mounted for a while after the URL changes.
   const hasLeftRef = useRef(false);
   useEffect(() => {
     hasLeftRef.current = false;
@@ -163,8 +160,6 @@ export const EditAccount = ({
     }
   };
 
-  // The route-leaving guard blocks on the state of the last render: commit that the editor is
-  // closing first, so the guard lets the editor's own close through.
   function closeEditor(): void {
     flushSync(() => setIsClosing(true));
     onClose();

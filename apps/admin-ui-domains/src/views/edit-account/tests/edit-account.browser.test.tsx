@@ -122,7 +122,6 @@ describe('EditAccount (browser)', () => {
   it('hides the save button after saving the backup self-undelete switch', async () => {
     createBrowserSoapAPIInterceptor('GetAccount', mockGetAccountResponse);
 
-    // stateful: the get endpoint reflects whatever the set endpoint last saved
     let selfUndeleteValue = '';
     createBrowserAPIInterceptor(
       'post',
@@ -607,7 +606,6 @@ describe('EditAccount (browser)', () => {
 
       await userEvent.clear(recoveryEmail());
       await expect.element(saveButton()).toBeVisible();
-      // the reload after saving returns the saved value
       createBrowserSoapAPIInterceptor('GetAccount', getAccountResponseWithRecoveryEmail(''));
       await saveButton().click();
 
@@ -642,10 +640,8 @@ describe('EditAccount (browser)', () => {
   });
 });
 
-/** Dark value of the surface token (--color-gray6-regular). */
 const DARK_SURFACE = 'rgb(32, 33, 35)';
 
-/** Background actually painted behind an element: its nearest non-transparent ancestor. */
 function paintedSurface(element: Element | null): string {
   if (!element) return 'none';
   const background = getComputedStyle(element).backgroundColor;
@@ -674,7 +670,6 @@ describe('EditAccount in dark mode', () => {
     );
     await expect.element(page.getByText('Storage usage')).toBeVisible();
 
-    // the button's wrapper: a plain element of the header, unlike its own painted surface
     const header = page.getByRole('button', { name: 'BACK', exact: true }).element().parentElement;
     const tabBarSection = page.getByRole('tablist').element().parentElement;
     const content = page.getByText('Storage usage').element();

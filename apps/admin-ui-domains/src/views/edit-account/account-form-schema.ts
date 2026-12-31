@@ -27,7 +27,6 @@ const INVALID_PHONE = 'domain.accounts.phoneNumber.tooltip';
 const QUOTA_EXCEEDS_DOMAIN_LIMIT = 'account_details.quota_exceeds_domain_limit';
 const INVALID_QUOTA_NOTIFICATION = 'account_details.quota_notification.invalid';
 
-/** Default texts of the schema messages, which are translation keys. */
 const FIELD_MESSAGES: Record<string, string> = {
   [SURNAME_REQUIRED]: 'Surname is required',
   [PASSWORD_TOO_SHORT]: 'Password should be more than 5 character',
@@ -37,7 +36,6 @@ const FIELD_MESSAGES: Record<string, string> = {
   [QUOTA_EXCEEDS_DOMAIN_LIMIT]: 'The total quota exceeds the domain limit',
 };
 
-/** A snackbar is read away from the field, so these messages must also name what is invalid. */
 const SNACKBAR_MESSAGES: Record<string, { key: string; text: string }> = {
   [INVALID_EMAIL]: {
     key: 'account_details.invalid_recovery_email',
@@ -54,10 +52,8 @@ const SNACKBAR_MESSAGES: Record<string, { key: string; text: string }> = {
 };
 
 type AccountFormSchemaParams = {
-  /** The stored values. An invalid value already stored does not block other changes. */
   saved: Record<string, unknown>;
   kind: AccountKind;
-  /** In bytes; undefined when the domain has no limit. */
   domainQuotaLimit?: number;
 };
 
@@ -71,7 +67,6 @@ export function buildAccountFormSchema({ saved, kind, domainQuotaLimit }: Accoun
 
   return z
     .looseObject({
-      // The default makes the check run for an account without the attribute too.
       sn: z
         .string()
         .default('')
@@ -99,7 +94,6 @@ export function buildAccountFormSchema({ saved, kind, domainQuotaLimit }: Accoun
           { message: QUOTA_EXCEEDS_DOMAIN_LIMIT },
         )
         .optional(),
-      // The params say what to show under the field, which needs more than a fixed text.
       quotaNotification: z
         .custom<QuotaNotificationDraft>()
         .superRefine((draft, ctx) => {
@@ -121,7 +115,6 @@ export function buildAccountFormSchema({ saved, kind, domainQuotaLimit }: Accoun
     });
 }
 
-/** The form's `errorMap.onChange`: the schema issues of each invalid field. */
 type AccountFormErrors =
   | Record<string, ReadonlyArray<{ message: string; params?: unknown }>>
   | undefined;
@@ -145,7 +138,6 @@ export function getQuotaNotificationErrors(
   return { subject: getError('subject'), body: getError('body') };
 }
 
-/** What to tell the admin when a save is refused: the first invalid field. */
 export function getSnackbarErrorMessage(errors: AccountFormErrors, t: TFunction): string {
   const key = Object.values(errors ?? {})[0]?.[0]?.message;
   if (!key) {

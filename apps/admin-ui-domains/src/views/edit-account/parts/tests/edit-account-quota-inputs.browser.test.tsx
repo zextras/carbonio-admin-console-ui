@@ -44,7 +44,6 @@ type SetupOptions = {
   source?: QuotaSource;
   domainQuotaLimit?: number;
   cosId?: string;
-  /** The quota of every COS given here is already loaded. */
   cosQuotas?: Record<string, ComputedLimit>;
 };
 

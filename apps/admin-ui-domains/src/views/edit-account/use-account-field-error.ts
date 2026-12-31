@@ -14,7 +14,6 @@ type AccountFieldError = {
   description?: string;
 };
 
-/** Error props of an input, shown once its field is edited or a save is attempted. */
 export function useAccountFieldError(field: string): AccountFieldError {
   const { form } = useAccountForm();
   const { t } = useTranslation();

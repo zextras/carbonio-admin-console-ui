@@ -124,7 +124,6 @@ export const AccountQuotaNotification = ({ config }: AccountQuotaNotificationPro
   const inheritCardId = useId();
   const customCardId = useId();
   const messageRef = useRef<HTMLTextAreaElement>(null);
-  // the textarea the user has put the caret in: until then a value is appended at the end
   const focusedMessage = useRef<HTMLTextAreaElement | null>(null);
   const [hasNoRoom, setHasNoRoom] = useState(false);
 
@@ -148,7 +147,6 @@ export const AccountQuotaNotification = ({ config }: AccountQuotaNotificationPro
   const isCustom = state.option === 'custom';
   const example = getQuotaNotificationPlaceholderToken('totalQuota');
 
-  // the insert buttons only fill the message: the subject takes no placeholder
   function handleInsert(placeholder: QuotaNotificationPlaceholder): void {
     const element = messageRef.current;
     if (!element) {
@@ -167,7 +165,6 @@ export const AccountQuotaNotification = ({ config }: AccountQuotaNotificationPro
       return;
     }
     setHasNoRoom(false);
-    // typed through the browser, so that Ctrl+Z undoes it in the message (not an edit elsewhere)
     if (insertTextAsTyped(element, token, start, end)) {
       return;
     }

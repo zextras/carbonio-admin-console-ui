@@ -28,16 +28,10 @@ import type {
 } from './types';
 import { quotaNotificationQueryKey } from './use-quota-notification-config';
 
-/**
- * `inherit` means: no override on this target. On a COS it is the Carbonio default text,
- * on an account it is the text of its COS (or the Carbonio default if the COS has no override).
- */
 export type QuotaNotificationContentOption = 'inherit' | 'custom';
 
-/** On a COS the interval is always a number: there is no "inherit" entry in its select. */
 export type QuotaNotificationIntervalChoice = 'inherit' | QuotaNotificationIntervalDays;
 
-/** What the admin edits. */
 export type QuotaNotificationDraft = {
 	option: QuotaNotificationContentOption;
 	subject: string;
@@ -54,16 +48,10 @@ export type QuotaNotificationPartResult = 'unchanged' | 'saved' | 'failed';
 export type QuotaNotificationSaveResult = {
 	content: QuotaNotificationPartResult;
 	interval: QuotaNotificationPartResult;
-	/** Set when the backend rejected a field of the content: the UI must focus it. */
 	focusField?: QuotaNotificationField;
-	/**
-	 * True when something failed and every failed part was refused with 403: the admin has no right
-	 * on the target. Unlike a transient failure, it says nothing about the other changes of the form.
-	 */
 	forbidden?: boolean;
 };
 
-/** The settings stored on the target, in the shape the admin edits. */
 export function getSavedQuotaNotification(
 	target: QuotaNotificationTarget,
 	config: QuotaNotificationConfig | undefined,
@@ -105,7 +93,6 @@ export function isQuotaNotificationChanged(
 	return isQuotaNotificationContentChanged(draft, saved) || draft.interval !== saved.interval;
 }
 
-/** The invalid fields of a changed custom message: a message already stored is not checked. */
 export function validateQuotaNotification(
 	draft: QuotaNotificationDraft,
 	saved: QuotaNotificationDraft,
@@ -127,7 +114,6 @@ export function getFirstInvalidQuotaNotificationField(
 	return errors.body ? 'body' : null;
 }
 
-/** The codes that say something about the text, the only ones shown under a field. */
 const TEXT_ERROR_CODES: ReadonlySet<QuotaNotificationErrorCode> = new Set([
 	'REQUIRED',
 	'TOO_LONG',
@@ -135,10 +121,6 @@ const TEXT_ERROR_CODES: ReadonlySet<QuotaNotificationErrorCode> = new Set([
 	'UNKNOWN_PLACEHOLDER',
 ]);
 
-/**
- * The backend lists every error of a field (too long, forbidden character, then one per unknown
- * placeholder). Like the client validation, show the first one.
- */
 function mapServerErrors(
 	errors: ReadonlyArray<QuotaNotificationFieldError>,
 ): QuotaNotificationFieldErrors {
@@ -174,7 +156,6 @@ async function savePart(isChanged: boolean, action: () => Promise<void>): Promis
 type SaveParams = {
 	queryClient: QueryClient;
 	target: QuotaNotificationTarget;
-	/** Id of the account or of the COS. */
 	id: string;
 	draft: QuotaNotificationDraft;
 	saved: QuotaNotificationDraft;
@@ -182,11 +163,9 @@ type SaveParams = {
 
 type SaveOutcome = {
 	result: QuotaNotificationSaveResult;
-	/** What the backend rejected, by field. */
 	fieldErrors: QuotaNotificationFieldErrors;
 };
 
-/** Calls only the parts that changed. Never throws: failures are reported per part. */
 export async function saveQuotaNotificationDraft({
 	queryClient,
 	target,

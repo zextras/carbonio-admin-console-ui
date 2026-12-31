@@ -10,7 +10,6 @@ import styles from './revert-to-inherited-icon.module.css';
 
 type RevertToInheritedIconProps = {
   label: string;
-  /** Replaces the label in the tooltip; the button keeps the label as its name. */
   tooltip?: React.ReactNode;
   onClick: () => void;
 };

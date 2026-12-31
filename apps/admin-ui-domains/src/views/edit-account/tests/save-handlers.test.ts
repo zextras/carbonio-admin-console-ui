@@ -42,7 +42,6 @@ function createDeps(): SaveDeps {
 
 function createContext(overrides: Partial<SaveContext> = {}): SaveContext {
   return {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     t: ((key: string, fallback?: string) => fallback ?? key) as any,
     successSnackbar: vi.fn(),
     errorSnackbar: vi.fn(),

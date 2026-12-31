@@ -9,7 +9,6 @@ import { buildAccountFormSchema } from '../account-form-schema';
 
 const TEN_GB = 10_737_418_240;
 
-// What the editor loads for an account with a password.
 const SAVED = {
   sn: 'Doe',
   displayName: 'Jane Doe',
@@ -23,7 +22,6 @@ type ValidateOptions = {
   domainQuotaLimit?: number;
 };
 
-/** The invalid fields after `changes` are made to a saved account, as `field: message`. */
 function validate(
   changes: Record<string, unknown>,
   { saved = SAVED, kind = 'account', domainQuotaLimit }: ValidateOptions = {},
@@ -188,7 +186,6 @@ describe('buildAccountFormSchema', () => {
     const INHERITED = { option: 'inherit', subject: '', body: '', interval: 'inherit' };
     const CUSTOM = { option: 'custom', subject: 'Almost full', body: 'Hi', interval: 7 };
 
-    /** The invalid parts of the message, with the reason shown under each field. */
     function validateNotification(
       quotaNotification: Record<string, unknown>,
       savedNotification: Record<string, unknown> = INHERITED,

@@ -125,7 +125,6 @@ function buildQuotaValues(quota: SuccessfulAccountQuota): Record<string, unknown
   };
 }
 
-/** The quota as last read from the server; undefined when the last read failed, as the known one is old. */
 function getFreshQuota(
   queryClient: QueryClient,
   accountId: string,
@@ -258,7 +257,6 @@ export function useAccountFormProvider({
   const [isSaving, setIsSaving] = useState(false);
   const [deligateDetail, setDeligateDetail] = useState<Record<string, any>>({});
   const isResource = kind === 'resource';
-  // Account-only data (user preferences, security, quota, sessions) is not shown for resources.
   const accountOnlyId = isResource ? undefined : account.id;
   const accountOnlyName = isResource ? undefined : account.name;
 
@@ -332,7 +330,6 @@ export function useAccountFormProvider({
     if (isQuotaNotificationFieldName(name)) {
       openCustomNotificationCard();
     }
-    // wait for the render that opens a collapsed card
     requestAnimationFrame(() => {
       sectionsRef.current?.querySelector<HTMLElement>(`[name="${name}"]`)?.focus();
     });
@@ -419,7 +416,6 @@ export function useAccountFormProvider({
       };
 
       const finalize = (unsavedQuotaNotification?: QuotaNotificationDraft): void => {
-        // A cleared quota is replaced by the inherited one, which only the server knows.
         const freshQuota = getFreshQuota(queryClient, account.id);
         const newSavedValues = { ...values, ...(freshQuota ? buildQuotaValues(freshQuota) : {}) };
         form.reset(newSavedValues, { keepDefaultValues: true });
@@ -452,13 +448,12 @@ export function useAccountFormProvider({
         remove(modifiedKeys, (ele) => ele === IS_DEFAULT_USER_NAME);
         remove(modifiedKeys, (ele) => ele === DEFAULT_COS_BOOLEAN);
 
-        // before the steps below take their keys out: what else, besides the notification, changed
         const hadOtherChanges = modifiedKeys.length > 0;
         const isDomainRename = modifiedKeys.includes(DOMAIN_NAME);
 
         const passwordChange = await savePassword(values, saved, modifiedKeys, deps, saveCtx);
 
-        try {
+        const saveSteps = async (): Promise<void> => {
           await saveRename(values, saved, modifiedKeys, deps, saveCtx);
           await saveCoreAttributes(values, modifiedKeys, deps, saveCtx);
           await saveLoginAs(values, modifiedKeys, deps, saveCtx);
@@ -479,7 +474,6 @@ export function useAccountFormProvider({
           );
           const isSaved = remainingResult !== 'failed' && notificationOutcome !== 'forbidden';
           if (remainingResult === 'success' && notificationOutcome === 'forbidden') {
-            // instead of the success snackbar: the form must not say everything was saved
             errorSnackbar(getQuotaNotificationForbiddenLabel(t, hadOtherChanges));
           } else if (remainingResult === 'success') {
             successSnackbar(
@@ -489,14 +483,11 @@ export function useAccountFormProvider({
               ),
             );
           }
-          // The account left this domain: close only once the awaited steps are saved, so a failed
-          // one keeps the editor open with what is left to save. Alias changes are not awaited.
           if (isDomainRename && isSaved) {
             onDomainRenamed();
           }
-        } catch {
-          // Step helpers already surfaced the error snackbar.
-        }
+        };
+        await saveSteps().catch(() => undefined);
       } finally {
         setIsSaving(false);
       }

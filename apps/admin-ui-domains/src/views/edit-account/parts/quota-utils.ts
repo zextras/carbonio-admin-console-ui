@@ -8,16 +8,10 @@ import { round } from 'lodash-es';
 import { ComputedLimit } from '../../../services/account-quota';
 import { BytesToGB, GbToBytes } from '../../utility/utils';
 
-/** Plain limit representation used by the quota inputs. */
 export type QuotaLimitValue = number | 'unlimited' | undefined;
 
-/** Enough to show a typed value again after its rounding to whole bytes. */
 const GB_DECIMALS = 6;
 
-/**
- * Converts the stored `ComputedLimit` into the plain limit representation
- * used by the quota inputs.
- */
 export function computedLimitToLimit(
   computed: ComputedLimit | undefined,
 ): QuotaLimitValue {
@@ -27,9 +21,6 @@ export function computedLimitToLimit(
   return computed.type === 'unlimited' ? 'unlimited' : computed.value;
 }
 
-/**
- * Converts a byte/`'unlimited'` limit into the editable GB value.
- */
 export function quotaValueFromLimit(limit: QuotaLimitValue): QuotaLimitValue {
   if (typeof limit === 'number') {
     return limit > 0 ? round(BytesToGB(limit), GB_DECIMALS) : undefined;
@@ -37,13 +28,11 @@ export function quotaValueFromLimit(limit: QuotaLimitValue): QuotaLimitValue {
   return limit;
 }
 
-/** Converts the GB text of the quota input into the limit to store; empty and zero mean no limit of its own. */
 export function quotaTextToLimit(text: string): ComputedLimit | undefined {
   const bytes = Math.round(GbToBytes(Number.parseFloat(text)));
   return bytes > 0 ? { type: 'limited', value: bytes } : undefined;
 }
 
-/** True when a limited quota is over the domain limit, which is undefined when not set. */
 export function exceedsDomainQuotaLimit(
   limit: ComputedLimit | undefined,
   domainQuotaLimit: number | undefined,

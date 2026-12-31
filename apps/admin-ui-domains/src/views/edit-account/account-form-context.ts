@@ -21,14 +21,12 @@ export type AccountFormValues = {
   repeatPassword?: string;
   deleteAdministrationRights?: Array<any>;
   totalComputedQuotaLimit?: ComputedLimit;
-  /** Only while it differs from the saved one: it is not an account attribute. */
   quotaNotification?: QuotaNotificationDraft;
 };
 
 export type AccountQuotaNotificationContext = {
   view: QuotaNotificationView;
   setView: React.Dispatch<React.SetStateAction<QuotaNotificationView>>;
-  /** Undefined until loaded, and when the backend does not expose it (e.g. no rights, CE). */
   config: QuotaNotificationConfig | undefined;
 };
 
@@ -40,7 +38,6 @@ export type AccountFormContextValue = {
   resetToSaved: () => void;
   isSaving: boolean;
   savedValues: AccountFormValues;
-  /** In bytes; undefined when the domain has no limit. */
   domainQuotaLimit?: number;
   cosDetail: Record<string, any>;
   accSpecificDetail: Record<string, any>;
@@ -68,25 +65,12 @@ export function useAccountForm(): AccountFormContextValue {
   return ctx;
 }
 
-/**
- * Pure toggle semantics shared by every boolean-ish switch in the edit-account
- * sections. Flips between `on` and `off`, but when the flipped value is
- * visually identical to the saved one, restores the exact saved value
- * (including `undefined`, i.e. "no override / inherited"), so toggling back
- * clears the dirty state instead of leaving a sticky sentinel behind.
- */
 export function computeToggledValue<T>(prev: unknown, saved: unknown, on: T, off: T): unknown {
   const next = prev === on ? off : on;
   const backToSaved = (next === on) === (saved === on);
   return backToSaved ? saved : next;
 }
 
-/**
- * Baseline-anchored toggle over the account form, replacing the per-section
- * `changeSwitchOption` copies. Use `useToggleAccountValue()('zimbraAttr')`
- * for TRUE/FALSE attrs; pass custom sentinels for other pairs
- * (e.g. ENABLED/DISABLED or true/false).
- */
 export function useToggleAccountValue(): (
   key: string,
   on?: string | boolean,
@@ -102,11 +86,6 @@ export function useToggleAccountValue(): (
   };
 }
 
-/**
- * setState-style setter shim over the form, for consumers that call the
- * setter updater-style (`set((prev) => ({ ...prev, key: value }))`).
- * Only differing keys are written to the form so untouched fields stay untouched.
- */
 export function useSetAccountValues(): (update: any) => void {
   const { form } = useAccountForm();
   return (update: any): void => {

@@ -63,7 +63,6 @@ const COS_CONTENT = {
   source: COS_SOURCE,
 };
 
-/** The account has no override: content from a customized COS, interval from the default. */
 const INHERITING_FROM_CUSTOM_COS = {
   content: { ...COS_CONTENT, inherited: COS_CONTENT },
   interval: {
@@ -79,7 +78,6 @@ const DEFAULT_CONTENT = {
   source: DEFAULT_SOURCE,
 };
 
-/** The COS has no override either: everything comes from the Carbonio default. */
 const INHERITING_FROM_DEFAULT = {
   content: { ...DEFAULT_CONTENT, inherited: DEFAULT_CONTENT },
   interval: INHERITING_FROM_CUSTOM_COS.interval,
@@ -105,7 +103,6 @@ type SetupOptions = {
   config?: unknown;
   getStatus?: number;
   quota?: GetAccountQuotaRawResponse;
-  /** Holds back the notification settings until it resolves. */
   waitFor?: Promise<void>;
 };
 
@@ -227,7 +224,6 @@ describe('AccountQuotaNotification (browser)', () => {
       const group = page.getByRole('radiogroup', { name: 'Quota Notification Email' });
       await expect.element(group).toBeVisible();
 
-      // The Show/Hide link of the card is below the contrast minimum, whatever the radios do.
       expect(await getA11yViolations({
         include: group.element(),
         exclude: group.getByRole('button', { name: 'Hide' }).element(),
@@ -324,7 +320,6 @@ describe('AccountQuotaNotification (browser)', () => {
       await expect.element(message).toHaveValue('Hi {{usedQuota}}');
       await expect.element(message).toHaveFocus();
 
-      // same as Ctrl+Z / Cmd+Z: the browser keeps a single undo history for the page
       document.execCommand('undo');
 
       await expect.element(message).toHaveValue('Hi ');
@@ -447,7 +442,6 @@ describe('AccountQuotaNotification (browser)', () => {
       await setupNotificationTest();
       await waitForSection();
 
-      // another change in the same form: it must not be saved either
       const displayName = page.getByRole('textbox', { name: 'Display Name' });
       await userEvent.fill(displayName, 'Updated Name');
       await userEvent.click(page.getByRole('radio', { name: 'Use a custom message for this account' }));
@@ -808,7 +802,6 @@ describe('AccountQuotaNotification (browser)', () => {
       await expect
         .element(page.getByText('Changes have been saved successfully'))
         .not.toBeInTheDocument();
-      // the notification was not saved: still modified
       await expect.element(page.getByRole('button', { name: 'Save' })).toBeVisible();
       await expect
         .element(page.getByRole('button', { name: 'Frequency' }))

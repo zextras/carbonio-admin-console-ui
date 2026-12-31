@@ -207,7 +207,6 @@ export const TRUE_FALSE = {
   FALSE: 'FALSE',
 } as const;
 
-// Storages API constants\
 export const STORAGES_API_BASE_URL = '/services/storages/admin';
 export const STORAGES_API_VERSION = '2';
 export const STORAGES_API_VERSION_HEADER = 'X-API-Version';

@@ -22,7 +22,6 @@ type EditorProps = {
   subject: string;
   message: string;
   errors: QuotaNotificationFieldErrors;
-  /** The value picked with an insert button does not fit in the message. */
   hasNoRoom: boolean;
   disabled: boolean;
   messageRef: React.Ref<HTMLTextAreaElement>;
@@ -36,7 +35,6 @@ type CustomCardProps = EditorProps & {
   id: string;
   title: string;
   helper: string;
-  /** The card shows the editor when the custom message is selected, a read-only copy otherwise. */
   isEditable: boolean;
   isOpen: boolean;
   onToggle: () => void;
@@ -82,7 +80,6 @@ const PlaceholderChips = ({ disabled, onInsert }: PlaceholderChipsProps) => {
             className={styles.chip}
             title={getQuotaNotificationPlaceholderToken(placeholder)}
             disabled={disabled}
-            // keeps the focus (and the caret) where it is: the value goes into the message
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => onInsert(placeholder)}
           >

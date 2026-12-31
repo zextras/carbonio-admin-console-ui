@@ -797,7 +797,6 @@ describe('EditAccountSecuritySection (browser)', () => {
       await expect.element(newOtpButton).toBeVisible();
       await newOtpButton.click();
 
-      // Wait for the wizard content to appear after API call
       await expect.element(page.getByText('Create OTP Wizard')).toBeVisible();
       await expect
         .element(page.getByText(`Please note: you'll be able to see these codes just once.`))
@@ -896,7 +895,7 @@ describe('EditAccountSecuritySection (browser)', () => {
       await expect.element(sendButton).toBeVisible();
       await expect.element(sendButton).toBeEnabled();
 
-      await otpEmailInput.fill('test@example'); // Invalid email
+      await otpEmailInput.fill('test@example');
       await userEvent.keyboard('{Tab}');
       await expect
         .element(page.getByText('One or more email addresses are invalid.'))
@@ -954,7 +953,6 @@ describe('EditAccountSecuritySection (browser)', () => {
 
       await createBrowserAPIInterceptor('post', '/service/admin/soap/zextras', () => {
         requestCount++;
-        // First request is for OTP generation, second is for sendMail
         if (requestCount === 1) {
           return HttpResponse.json({
             Body: {
@@ -978,7 +976,6 @@ describe('EditAccountSecuritySection (browser)', () => {
             },
           });
         }
-        // Simulate sendMail failure
         return HttpResponse.json(
           {
             Body: {
@@ -1008,7 +1005,6 @@ describe('EditAccountSecuritySection (browser)', () => {
 
       await sendButton.click();
 
-      // Verify error snackbar is shown
       await expect.element(page.getByText('Something went wrong. Please try again.')).toBeVisible();
     });
   });

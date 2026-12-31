@@ -21,9 +21,7 @@ import {
 import { useAccountForm } from './account-form-context';
 import { getQuotaNotificationErrors } from './account-form-schema';
 
-/** What the section remembers besides the form value: nothing here is saved. */
 export type QuotaNotificationView = {
-  /** The text typed so far, shown again after a visit to the inherited message. */
   typedText?: Pick<QuotaNotificationDraft, 'subject' | 'body'>;
   editedFields: Partial<Record<QuotaNotificationField, boolean>>;
   serverErrors: QuotaNotificationFieldErrors;
@@ -41,10 +39,6 @@ export type AccountQuotaNotificationState = Omit<
   'isDirty' | 'isContentDirty' | 'isIntervalDirty' | 'validate' | 'save' | 'reset'
 >;
 
-/**
- * The quota notification settings of the account form. The form holds them only while they differ
- * from the saved ones, so the saved ones can load or change at any time.
- */
 export function useAccountQuotaNotification(): AccountQuotaNotificationState {
   const { form, quotaNotification } = useAccountForm();
   const { config, view, setView } = quotaNotification;

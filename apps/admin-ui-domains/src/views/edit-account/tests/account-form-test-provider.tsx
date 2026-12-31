@@ -16,10 +16,6 @@ type AccountFormTestProviderProps = {
   children: ReactElement;
 };
 
-/**
- * Browser-test harness that provides the AccountFormContext backed by a real
- * TanStack form instance, so sections can be rendered in isolation.
- */
 export const AccountFormTestProvider = ({
   values,
   contextOverrides,

@@ -32,7 +32,6 @@ type OpenCards = Partial<Record<QuotaNotificationContentOption, boolean>>;
 
 type Params = {
 	target: QuotaNotificationTarget;
-	/** Id of the account or of the COS. */
 	id: string | undefined;
 	config: QuotaNotificationConfig | undefined;
 };
@@ -42,16 +41,13 @@ export type QuotaNotificationState = QuotaNotificationDraft & {
 	isDirty: boolean;
 	isContentDirty: boolean;
 	isIntervalDirty: boolean;
-	/** The selected card is expanded, the other one collapsed, unless the admin toggled it. */
 	isCardOpen: (option: QuotaNotificationContentOption) => boolean;
 	toggleCard: (option: QuotaNotificationContentOption) => void;
 	setOption: (option: QuotaNotificationContentOption) => void;
 	setSubject: (value: string) => void;
 	setBody: (value: string) => void;
 	setInterval: (choice: QuotaNotificationIntervalChoice) => void;
-	/** Validates the content when it is a changed custom message. Returns the first invalid field. */
 	validate: () => QuotaNotificationField | null;
-	/** Calls only the parts that changed. Never throws: failures are reported per part. */
 	save: () => Promise<QuotaNotificationSaveResult>;
 	reset: () => void;
 };
@@ -66,7 +62,6 @@ export function useQuotaNotificationState({ target, id, config }: Params): Quota
 
 	const key = `${target}:${id}`;
 	if (key !== prevKey) {
-		// another account / COS: forget the draft of the previous one
 		setPrevKey(key);
 		setDraftOverride(null);
 		setErrors({});
