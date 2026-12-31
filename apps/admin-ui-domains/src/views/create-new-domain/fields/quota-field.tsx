@@ -26,6 +26,7 @@ export const QuotaField = ({ form }: QuotaFieldProps) => {
 	return (
 		<div className={styles.fieldStart}>
 			<NumberInput
+				allowDecimals
 				label={t(
 					'label.max_mainbox_quota_for_the_domain_in_gb',
 					'Max mailbox quota for the domain (GB) (0=unlimited)',

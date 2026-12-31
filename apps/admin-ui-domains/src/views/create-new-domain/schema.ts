@@ -6,11 +6,14 @@
 
 import { z } from 'zod';
 
+import { isQuotaGBOrEmpty } from '../utility/quota-gb';
+
 export const CREATE_DOMAIN_VALIDATION_MESSAGES: Record<string, string> = {
   'domain.validation.domain_name_required': 'Domain name is required',
   'domain.validation.domain_name_invalid': 'Domain name cannot contain spaces or "@"',
   'domain.validation.invalid_email': 'Enter a valid email address.',
   'domain.validation.non_negative_integer': 'Enter a whole number of 0 or more',
+  'domain.validation.non_negative_number': 'Enter a number of 0 or more',
 };
 
 function isValidEmailOrEmpty(value: string): boolean {
@@ -43,9 +46,7 @@ export const createDomainSchema = z
       }),
     domainQuotaGB: z
       .string()
-      .refine(isNonNegativeIntegerOrEmpty, {
-        message: 'domain.validation.non_negative_integer',
-      }),
+      .refine(isQuotaGBOrEmpty, { message: 'domain.validation.non_negative_number' }),
     description: z.string(),
     zimbraNotes: z.string(),
     galSyncAccountName: z.string(),

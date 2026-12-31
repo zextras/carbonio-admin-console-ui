@@ -44,6 +44,7 @@ export const DomainQuotaSection = ({
               );
               return (
                 <NumberInput
+                  allowDecimals
                   label={t(
                     'label.max_quota_per_account_in_this_domain',
                     'Max quota per account in this domain (GB)',

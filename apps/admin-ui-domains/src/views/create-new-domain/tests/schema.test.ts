@@ -106,11 +106,21 @@ describe('createDomainSchema', () => {
     }
   });
 
-  it('rejects a decimal quota value', () => {
+  it('accepts a decimal quota value', () => {
     const result = createDomainSchema.safeParse({
       ...CREATE_DOMAIN_DEFAULT_VALUES,
       domainName: 'example.com',
       domainQuotaGB: '1.5',
+    });
+
+    expect(result.success).toBe(true);
+  });
+
+  it.each(['ten', '-1', '1e3', '.'])('rejects the quota value %s', (domainQuotaGB) => {
+    const result = createDomainSchema.safeParse({
+      ...CREATE_DOMAIN_DEFAULT_VALUES,
+      domainName: 'example.com',
+      domainQuotaGB,
     });
 
     expect(result.success).toBe(false);

@@ -18,7 +18,7 @@ import { useQueryErrorSnackbar } from '../../hooks/use-query-error-snackbar';
 import { useCreateDomain } from '../../services/use-create-domain';
 import { useCreateGalSyncAccount } from '../../services/use-create-gal-sync-account';
 import { useInitDomainForDelegation } from '../../services/use-init-domain-for-delegation';
-import { GbToBytes } from '../utility/utils';
+import { quotaGBToBytes } from '../utility/quota-gb';
 import { CREATE_DOMAIN_DEFAULT_VALUES, GAL_MODE_INTERNAL } from './constants';
 import { createDomainSchema } from './schema';
 import type { CreateDomainFormApi, CreateDomainFormValues } from './types';
@@ -39,7 +39,7 @@ function buildCreateDomainAttributes(value: CreateDomainFormValues): Array<Attri
     { n: 'zimbraAuthMech', _content: '' },
     { n: 'zimbraDomainMaxAccounts', _content: value.zimbraDomainMaxAccounts },
     ...(value.domainQuotaGB
-      ? [{ n: 'zimbraMailDomainQuota', _content: GbToBytes(value.domainQuotaGB).toString() }]
+      ? [{ n: 'zimbraMailDomainQuota', _content: String(quotaGBToBytes(value.domainQuotaGB)) }]
       : []),
     { n: 'zimbraDomainStatus', _content: ACTIVE },
     { n: 'zimbraPublicServiceProtocol', _content: HTTPS },
