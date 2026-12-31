@@ -3,8 +3,6 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { ComputedLimit, QuotaSource, QuotaStatus } from '../../../services/account-quota';
-
 export type AccountDetail = Record<string, any> & {
   carbonioFeatureWscEnabled?: string;
   carbonioWscShowMessageReads?: string;
@@ -20,13 +18,4 @@ export type AccountDetail = Record<string, any> & {
   carbonioWscMaxGroupMembers?: string;
   carbonioWscMaxRoomPictureSize?: string;
   carbonioWscMaxAttachmentSize?: string;
-  totalComputedQuotaLimit?: ComputedLimit;
-  totalQuotaUsed?: number;
-  totalQuotaUsedByModule?: Record<string, number>;
-  totalQuotaSource?: QuotaSource;
-  totalQuotaStatus?: QuotaStatus;
-};
-
-export type CosDetail = Record<string, any> & {
-  totalComputedQuotaLimit?: ComputedLimit;
 };

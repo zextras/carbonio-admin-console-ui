@@ -14,6 +14,7 @@ export function advancedCos(page: Page) {
   const unlimitedQuotaSwitch = page.getByRole('switch', {name: 'Unlimited quota', exact: true});
   const preventUserFromChangingPasswordSwitch = page.getByRole('switch', {name: 'Prevent user from changing password', exact: true});
 
+  const totalQuotaInput = page.getByRole('spinbutton', {name: 'Total quota(GB)', exact: true});
   const maxCharactersForForwardingAddressInput = page.getByRole('textbox', {name: 'Max characters for a forwarding address', exact: true});
   const maxNumberOfForwardingAddressesInput = page.getByRole('textbox', {name: 'Max number of forwarding addresses', exact: true});
   const maxContactsAllowedInFolderInput = page.getByRole('textbox', {name: 'Max contacts allowed in the folder', exact: true});
@@ -24,6 +25,8 @@ export function advancedCos(page: Page) {
   const numberOfConsecutiveFailedLoginsAllowedInput = page.getByRole('textbox', {name: 'Number of consecutive failed logins allowed', exact: true});
   const timeToLockoutTheAccountInput = page.getByRole('textbox', {name: 'Time to lockout the account', exact: true});
   const timeWindowFailedLoginsInput = page.getByRole('textbox', {name: 'Time window in which the failed logins must occur to lock the account:', exact: true});
+
+  const saveButton = page.getByRole('button', {name: 'Save', exact: true});
 
   async function isEnabled(toggle: Locator) {
     await expect.soft(toggle).toBeChecked();
@@ -65,6 +68,8 @@ export function advancedCos(page: Page) {
 
   return {
     title,
+    totalQuotaInput,
+    saveButton,
     checkDefaultToggleStates,
     checkInputsNotEmpty,
     checkInputsDisabled,

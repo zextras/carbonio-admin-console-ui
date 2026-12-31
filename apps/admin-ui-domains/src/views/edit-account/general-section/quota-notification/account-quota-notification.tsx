@@ -6,11 +6,9 @@
 import { Radio, RadioGroup, Select } from '@zextras/ui-components';
 import type {
   QuotaNotificationConfig,
-  QuotaNotificationField,
   QuotaNotificationIntervalChoice,
   QuotaNotificationPlaceholder,
   QuotaNotificationSource,
-  QuotaNotificationState,
 } from '@zextras/ui-shared';
 import {
   countCodePoints,
@@ -20,23 +18,17 @@ import {
   QUOTA_NOTIFICATION_INTERVALS,
 } from '@zextras/ui-shared';
 import type { TFunction } from 'i18next';
-import { useId, useImperativeHandle, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useAccountQuotaNotification } from '../../use-account-quota-notification';
 import { CustomCard } from './custom-card';
 import styles from './quota-notification.module.css';
 import { ReferenceCard } from './reference-card';
 import { getIntervalLabel } from './utils';
 
-export type QuotaNotificationHandle = {
-  /** Called by the form after a failed validation, to focus the first invalid field. */
-  focusField: (field: QuotaNotificationField) => void;
-};
-
 type AccountQuotaNotificationProps = {
-  state: QuotaNotificationState;
   config: QuotaNotificationConfig;
-  ref?: React.Ref<QuotaNotificationHandle>;
 };
 
 const KEY = 'account_details.quota_notification';
@@ -125,25 +117,15 @@ function getFrequencyHelper(
   );
 }
 
-export const AccountQuotaNotification = ({ state, config, ref }: AccountQuotaNotificationProps) => {
+export const AccountQuotaNotification = ({ config }: AccountQuotaNotificationProps) => {
   const [t] = useTranslation();
+  const state = useAccountQuotaNotification();
   const titleId = useId();
   const inheritCardId = useId();
   const customCardId = useId();
-  const subjectRef = useRef<HTMLInputElement>(null);
   const messageRef = useRef<HTMLTextAreaElement>(null);
-  // the textarea the user has put the caret in: until then a value is appended at the end
   const focusedMessage = useRef<HTMLTextAreaElement | null>(null);
   const [hasNoRoom, setHasNoRoom] = useState(false);
-
-  useImperativeHandle(ref, () => ({
-    focusField: (field) => {
-      // wait for the render that opens a collapsed card
-      requestAnimationFrame(() => {
-        (field === 'subject' ? subjectRef : messageRef).current?.focus();
-      });
-    },
-  }));
 
   const inheritedContentSource = config.content.inherited.source;
   const inheritedIntervalSource = config.interval.inherited.source;
@@ -165,7 +147,6 @@ export const AccountQuotaNotification = ({ state, config, ref }: AccountQuotaNot
   const isCustom = state.option === 'custom';
   const example = getQuotaNotificationPlaceholderToken('totalQuota');
 
-  // the insert buttons only fill the message: the subject takes no placeholder
   function handleInsert(placeholder: QuotaNotificationPlaceholder): void {
     const element = messageRef.current;
     if (!element) {
@@ -184,7 +165,6 @@ export const AccountQuotaNotification = ({ state, config, ref }: AccountQuotaNot
       return;
     }
     setHasNoRoom(false);
-    // typed through the browser, so that Ctrl+Z undoes it in the message (not an edit elsewhere)
     if (insertTextAsTyped(element, token, start, end)) {
       return;
     }
@@ -258,7 +238,6 @@ export const AccountQuotaNotification = ({ state, config, ref }: AccountQuotaNot
                 errors={state.errors}
                 hasNoRoom={hasNoRoom}
                 disabled={false}
-                subjectRef={subjectRef}
                 messageRef={messageRef}
                 onSubjectChange={(value) => state.setSubject(value)}
                 onMessageChange={(value) => {

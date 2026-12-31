@@ -20,4 +20,7 @@ export function invalidateAccountFormQueries(
   void queryClient.invalidateQueries({
     queryKey: domainQueryKeys.accountSpecificDetail(accountId),
   });
+  void queryClient.invalidateQueries({
+    queryKey: domainQueryKeys.accountQuota(accountId),
+  });
 }

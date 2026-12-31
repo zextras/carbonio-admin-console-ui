@@ -63,7 +63,6 @@ const COS_CONTENT = {
   source: COS_SOURCE,
 };
 
-/** The account has no override: content from a customized COS, interval from the default. */
 const INHERITING_FROM_CUSTOM_COS = {
   content: { ...COS_CONTENT, inherited: COS_CONTENT },
   interval: {
@@ -79,7 +78,6 @@ const DEFAULT_CONTENT = {
   source: DEFAULT_SOURCE,
 };
 
-/** The COS has no override either: everything comes from the Carbonio default. */
 const INHERITING_FROM_DEFAULT = {
   content: { ...DEFAULT_CONTENT, inherited: DEFAULT_CONTENT },
   interval: INHERITING_FROM_CUSTOM_COS.interval,
@@ -105,12 +103,14 @@ type SetupOptions = {
   config?: unknown;
   getStatus?: number;
   quota?: GetAccountQuotaRawResponse;
+  waitFor?: Promise<void>;
 };
 
 async function setupNotificationTest({
   config = INHERITING_FROM_CUSTOM_COS,
   getStatus = 200,
   quota = LIMITED_QUOTA,
+  waitFor,
 }: SetupOptions = {}): Promise<void> {
   createBrowserSoapAPIInterceptor('GetAccount', mockGetAccountResponse);
   createBrowserSoapAPIInterceptor('SearchDirectory', { cos: [{ name: 'students', id: 'cos-1' }] });
@@ -136,11 +136,12 @@ async function setupNotificationTest({
     '/services/storages/admin/quota/config/domains/domain-id',
     () => HttpResponse.json(null, { status: 404 }),
   );
-  await createBrowserAPIInterceptor('get', NOTIFICATION_URL, () =>
-    getStatus === 200
+  await createBrowserAPIInterceptor('get', NOTIFICATION_URL, async () => {
+    await waitFor;
+    return getStatus === 200
       ? HttpResponse.json(config as Record<string, unknown>)
-      : new HttpResponse(null, { status: getStatus }),
-  );
+      : new HttpResponse(null, { status: getStatus });
+  });
 
   const queryClient = getQueryClient();
   queryClient.setQueryData(['advanced-supported'], { supported: true });
@@ -223,7 +224,6 @@ describe('AccountQuotaNotification (browser)', () => {
       const group = page.getByRole('radiogroup', { name: 'Quota Notification Email' });
       await expect.element(group).toBeVisible();
 
-      // The Show/Hide link of the card is below the contrast minimum, whatever the radios do.
       expect(await getA11yViolations({
         include: group.element(),
         exclude: group.getByRole('button', { name: 'Hide' }).element(),
@@ -320,7 +320,6 @@ describe('AccountQuotaNotification (browser)', () => {
       await expect.element(message).toHaveValue('Hi {{usedQuota}}');
       await expect.element(message).toHaveFocus();
 
-      // same as Ctrl+Z / Cmd+Z: the browser keeps a single undo history for the page
       document.execCommand('undo');
 
       await expect.element(message).toHaveValue('Hi ');
@@ -340,9 +339,96 @@ describe('AccountQuotaNotification (browser)', () => {
       await expect.element(message).toHaveValue('Hi {{usedQuota}}');
       await expect.element(subject).toHaveValue('Almost full');
     });
+
+    it('has nothing to save after going back to the inherited message, and keeps the typed text', async () => {
+      await setupNotificationTest();
+      await waitForSection();
+      const custom = page.getByRole('radio', { name: 'Use a custom message for this account' });
+      const subject = page.getByRole('textbox', { name: 'Notification subject' });
+
+      await userEvent.click(custom);
+      await userEvent.fill(subject, 'Almost full');
+      await userEvent.click(
+        page.getByRole('radio', { name: 'Use the message inherited from the COS (students)' }),
+      );
+      await expect.element(page.getByRole('button', { name: 'Save' })).not.toBeInTheDocument();
+
+      await userEvent.click(custom);
+      await expect.element(subject).toHaveValue('Almost full');
+    });
+
+    it('shows the settings that load after another field was edited', async () => {
+      const server = new EventTarget();
+      const configReleased = new Promise<void>((resolve) => {
+        server.addEventListener('release', () => resolve(), { once: true });
+      });
+      await setupNotificationTest({ config: OWN_OVERRIDES, waitFor: configReleased });
+
+      await userEvent.fill(page.getByRole('textbox', { name: 'Display Name' }), 'Updated Name');
+      await expect
+        .element(page.getByRole('textbox', { name: 'Notification subject' }))
+        .not.toBeInTheDocument();
+      server.dispatchEvent(new Event('release'));
+      await waitForSection();
+
+      await expect
+        .element(page.getByRole('radio', { name: 'Use a custom message for this account' }))
+        .toBeChecked();
+      await expect
+        .element(page.getByRole('textbox', { name: 'Notification subject' }))
+        .toHaveValue('Maja, your storage is almost full');
+      await expect
+        .element(page.getByRole('textbox', { name: 'Display Name' }))
+        .toHaveValue('Updated Name');
+    });
   });
 
   describe('Validation on save', () => {
+    it('shows an invalid message together with the other invalid fields', async () => {
+      await setupNotificationTest();
+      await waitForSection();
+
+      await userEvent.clear(page.getByRole('textbox', { name: /^Surname/ }));
+      await userEvent.click(page.getByRole('radio', { name: 'Use a custom message for this account' }));
+      await page.getByRole('button', { name: 'Save' }).click();
+
+      await expect.element(page.getByText('Surname is required')).toBeVisible();
+      await expect.element(page.getByText('Enter a subject.')).toBeVisible();
+      await expect.element(page.getByText('Enter a message.')).toBeVisible();
+    });
+
+    it('shows only the errors of the fields when another tab is open', async () => {
+      await setupNotificationTest();
+      await waitForSection();
+
+      await userEvent.click(
+        page.getByRole('radio', { name: 'Use a custom message for this account' }),
+      );
+      await page.getByRole('tab', { name: 'PROFILE' }).click();
+      await page.getByRole('button', { name: 'Save' }).click();
+
+      await expect.element(page.getByText('Enter a subject.')).toBeVisible();
+      await expect.element(page.getByText('Enter a message.')).toBeVisible();
+      await expect
+        .element(page.getByRole('textbox', { name: 'Notification subject' }))
+        .toHaveFocus();
+      expect(page.getByRole('region', { name: 'Notifications' }).element().textContent).toBe('');
+    });
+
+    it('shows an unknown placeholder while typing, before any save', async () => {
+      await setupNotificationTest({ config: OWN_OVERRIDES });
+      await waitForSection();
+
+      await userEvent.fill(
+        page.getByRole('textbox', { name: 'Notification message' }),
+        'Hello {{firstName}}',
+      );
+
+      await expect
+        .element(page.getByText('Unknown value {{firstName}}. Use the Insert value buttons.'))
+        .toBeVisible();
+    });
+
     it('blocks the save, flags both fields and focuses the subject', async () => {
       const modifyAccount = await createBrowserAPIInterceptor(
         'post',
@@ -357,7 +443,6 @@ describe('AccountQuotaNotification (browser)', () => {
       await setupNotificationTest();
       await waitForSection();
 
-      // another change in the same form: it must not be saved either
       const displayName = page.getByRole('textbox', { name: 'Display Name' });
       await userEvent.fill(displayName, 'Updated Name');
       await userEvent.click(page.getByRole('radio', { name: 'Use a custom message for this account' }));
@@ -370,6 +455,50 @@ describe('AccountQuotaNotification (browser)', () => {
         .toHaveFocus();
       expect(putContent.getCalledTimes()).toBe(0);
       expect(modifyAccount.getCalledTimes()).toBe(0);
+    });
+
+    it('opens the collapsed card and focuses the invalid message', async () => {
+      await setupNotificationTest({ config: OWN_OVERRIDES });
+      await waitForSection();
+      const message = page.getByRole('textbox', { name: 'Notification message' });
+
+      await userEvent.clear(message);
+      await page.getByRole('button', { name: 'Hide' }).click();
+      await expect.element(message).not.toBeInTheDocument();
+      await page.getByRole('button', { name: 'Save' }).click();
+
+      await expect.element(page.getByText('Enter a message.')).toBeVisible();
+      await expect.element(message).toHaveFocus();
+    });
+
+    it('opens the General tab and the collapsed card to focus the invalid message', async () => {
+      await setupNotificationTest({ config: OWN_OVERRIDES });
+      await waitForSection();
+      const message = page.getByRole('textbox', { name: 'Notification message' });
+
+      await userEvent.clear(message);
+      await page.getByRole('button', { name: 'Hide' }).click();
+      await page.getByRole('tab', { name: 'PROFILE' }).click();
+      await page.getByRole('button', { name: 'Save' }).click();
+
+      await expect
+        .element(page.getByRole('tab', { name: 'GENERAL' }))
+        .toHaveAttribute('aria-selected', 'true');
+      await expect.element(page.getByText('Enter a message.')).toBeVisible();
+      await expect.element(message).toHaveFocus();
+    });
+
+    it('focuses the first invalid field, not the notification after it', async () => {
+      await setupNotificationTest();
+      await waitForSection();
+      const surname = page.getByRole('textbox', { name: /^Surname/ });
+
+      await userEvent.clear(surname);
+      await userEvent.click(page.getByRole('radio', { name: 'Use a custom message for this account' }));
+      await page.getByRole('button', { name: 'Save' }).click();
+
+      await expect.element(page.getByText('Enter a subject.')).toBeVisible();
+      await expect.element(surname).toHaveFocus();
     });
 
     it('rejects an unknown placeholder', async () => {
@@ -531,6 +660,83 @@ describe('AccountQuotaNotification (browser)', () => {
         .not.toBeInTheDocument();
     });
 
+    it('sends only the part that failed when the save is repeated', async () => {
+      const putContent = await createBrowserAPIInterceptor(
+        'put',
+        `${NOTIFICATION_URL}/content`,
+        NO_CONTENT_RESPONSE,
+      );
+      await createBrowserAPIInterceptor(
+        'put',
+        `${NOTIFICATION_URL}/interval`,
+        () => new HttpResponse(null, { status: 500 }),
+      );
+      await setupNotificationTest();
+      await waitForSection();
+      await createBrowserAPIInterceptor('get', NOTIFICATION_URL, () =>
+        HttpResponse.json({ ...OWN_OVERRIDES, interval: INHERITING_FROM_CUSTOM_COS.interval }),
+      );
+
+      await userEvent.click(page.getByRole('radio', { name: 'Use a custom message for this account' }));
+      await userEvent.fill(
+        page.getByRole('textbox', { name: 'Notification subject' }),
+        OWN_OVERRIDES.content.subject,
+      );
+      await userEvent.fill(
+        page.getByRole('textbox', { name: 'Notification message' }),
+        OWN_OVERRIDES.content.body,
+      );
+      await page.getByRole('button', { name: 'Frequency' }).click();
+      await page.getByRole('option', { name: 'Every 30 days' }).click();
+      await page.getByRole('button', { name: 'Save' }).click();
+      await expect
+        .element(
+          page.getByText('The quota notification frequency could not be saved. Please try again.'),
+        )
+        .toBeVisible();
+
+      const putInterval = await createBrowserAPIInterceptor(
+        'put',
+        `${NOTIFICATION_URL}/interval`,
+        NO_CONTENT_RESPONSE,
+      );
+      await createBrowserAPIInterceptor('get', NOTIFICATION_URL, () =>
+        HttpResponse.json(OWN_OVERRIDES),
+      );
+      await page.getByRole('button', { name: 'Save' }).click();
+
+      await expect.element(page.getByText('Changes have been saved successfully')).toBeVisible();
+      await expect.element(page.getByRole('button', { name: 'Save' })).not.toBeInTheDocument();
+      expect(putInterval.getCalledTimes()).toBe(1);
+      expect(putContent.getCalledTimes()).toBe(1);
+    });
+
+    it('does not send the notification settings as account attributes', async () => {
+      const modifyAccount = await createBrowserAPIInterceptor(
+        'post',
+        '/service/admin/soap/ModifyAccountRequest',
+        () => HttpResponse.json({ Body: { ModifyAccountResponse: {} } }),
+      );
+      await createBrowserAPIInterceptor(
+        'put',
+        `${NOTIFICATION_URL}/interval`,
+        NO_CONTENT_RESPONSE,
+      );
+      await setupNotificationTest();
+      await waitForSection();
+      await createBrowserAPIInterceptor('get', NOTIFICATION_URL, () =>
+        HttpResponse.json({ ...INHERITING_FROM_CUSTOM_COS, interval: OWN_OVERRIDES.interval }),
+      );
+
+      await page.getByRole('button', { name: 'Frequency' }).click();
+      await page.getByRole('option', { name: 'Every 30 days' }).click();
+      await page.getByRole('button', { name: 'Save' }).click();
+
+      await expect.element(page.getByText('Changes have been saved successfully')).toBeVisible();
+      await expect.element(page.getByRole('button', { name: 'Save' })).not.toBeInTheDocument();
+      expect(modifyAccount.getCalledTimes()).toBe(0);
+    });
+
     it('shows the field error returned by the backend and focuses the field', async () => {
       await createBrowserAPIInterceptor(
         'put',
@@ -555,6 +761,55 @@ describe('AccountQuotaNotification (browser)', () => {
       await expect
         .element(page.getByRole('textbox', { name: 'Notification subject' }))
         .toHaveFocus();
+    });
+
+    it('opens the General tab to focus the field rejected by the backend', async () => {
+      await createBrowserAPIInterceptor(
+        'put',
+        `${NOTIFICATION_URL}/content`,
+        () =>
+          HttpResponse.json(
+            { errors: [{ field: 'content.subject', code: 'FORBIDDEN_CHARACTER', detail: 'U+2028' }] },
+            { status: 400 },
+          ),
+      );
+      await setupNotificationTest({ config: OWN_OVERRIDES });
+      await waitForSection();
+      const subject = page.getByRole('textbox', { name: 'Notification subject' });
+
+      await userEvent.fill(subject, 'Subject');
+      await page.getByRole('tab', { name: 'PROFILE' }).click();
+      await page.getByRole('button', { name: 'Save' }).click();
+
+      await expect
+        .element(page.getByText('The text contains a character that is not allowed (U+2028).'))
+        .toBeVisible();
+      await expect.element(subject).toHaveFocus();
+    });
+
+    it('opens the collapsed card to focus the field rejected by the backend', async () => {
+      await createBrowserAPIInterceptor(
+        'put',
+        `${NOTIFICATION_URL}/content`,
+        () =>
+          HttpResponse.json(
+            { errors: [{ field: 'content.body', code: 'FORBIDDEN_CHARACTER', detail: 'U+2028' }] },
+            { status: 400 },
+          ),
+      );
+      await setupNotificationTest({ config: OWN_OVERRIDES });
+      await waitForSection();
+      const message = page.getByRole('textbox', { name: 'Notification message' });
+
+      await userEvent.fill(message, 'Message');
+      await page.getByRole('button', { name: 'Hide' }).click();
+      await expect.element(message).not.toBeInTheDocument();
+      await page.getByRole('button', { name: 'Save' }).click();
+
+      await expect
+        .element(page.getByText('The text contains a character that is not allowed (U+2028).'))
+        .toBeVisible();
+      await expect.element(message).toHaveFocus();
     });
   });
 
@@ -589,11 +844,49 @@ describe('AccountQuotaNotification (browser)', () => {
       await expect
         .element(page.getByText('Changes have been saved successfully'))
         .not.toBeInTheDocument();
-      // the notification was not saved: still modified
       await expect.element(page.getByRole('button', { name: 'Save' })).toBeVisible();
       await expect
         .element(page.getByRole('button', { name: 'Frequency' }))
         .toHaveTextContent('Every 30 days');
+    });
+
+    it('goes back to the saved notification on Cancel and keeps the saved changes', async () => {
+      await createBrowserAPIInterceptor('post', '/service/admin/soap/ModifyAccountRequest', () =>
+        HttpResponse.json({ Body: { ModifyAccountResponse: {} } }),
+      );
+      await createBrowserAPIInterceptor(
+        'put',
+        `${NOTIFICATION_URL}/interval`,
+        () => new HttpResponse(null, { status: 403 }),
+      );
+      await setupNotificationTest();
+      await waitForSection();
+      const [account] = mockGetAccountResponse.account;
+      createBrowserSoapAPIInterceptor('GetAccount', {
+        account: [
+          {
+            ...account,
+            a: account.a.map((attr) =>
+              attr.n === 'displayName' ? { ...attr, _content: 'Updated Name' } : attr,
+            ),
+          },
+        ],
+      });
+
+      await page.getByRole('button', { name: 'Frequency' }).click();
+      await page.getByRole('option', { name: 'Every 30 days' }).click();
+      await userEvent.fill(page.getByRole('textbox', { name: 'Display Name' }), 'Updated Name');
+      await page.getByRole('button', { name: 'Save' }).click();
+      await expect.element(page.getByText(/^The other changes have been saved\./)).toBeVisible();
+      await page.getByRole('button', { name: 'Cancel' }).click();
+
+      await expect
+        .element(page.getByRole('button', { name: 'Frequency' }))
+        .toHaveTextContent('Same as the Carbonio default (every 7 days)');
+      await expect
+        .element(page.getByRole('textbox', { name: 'Display Name' }))
+        .toHaveValue('Updated Name');
+      await expect.element(page.getByRole('button', { name: 'Save' })).not.toBeInTheDocument();
     });
 
     it('only says there is no permission when nothing else changed', async () => {

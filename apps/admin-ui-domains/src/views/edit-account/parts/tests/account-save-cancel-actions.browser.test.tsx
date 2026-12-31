@@ -9,18 +9,13 @@ import { page } from 'vitest/browser';
 
 import { AccountSaveCancelActions } from '../account-save-cancel-actions';
 
-async function setupAccountSaveCancelActions(
-  hasQuotaError = false,
-): Promise<{ onSave: ReturnType<typeof vi.fn>; onCancel: ReturnType<typeof vi.fn> }> {
+async function setupAccountSaveCancelActions(): Promise<{
+  onSave: ReturnType<typeof vi.fn>;
+  onCancel: ReturnType<typeof vi.fn>;
+}> {
   const onSave = vi.fn();
   const onCancel = vi.fn();
-  await setupBrowserTest(
-    <AccountSaveCancelActions
-      hasQuotaError={hasQuotaError}
-      onSave={onSave}
-      onCancel={onCancel}
-    />,
-  );
+  await setupBrowserTest(<AccountSaveCancelActions onSave={onSave} onCancel={onCancel} />);
   return { onSave, onCancel };
 }
 
@@ -33,12 +28,6 @@ describe('AccountSaveCancelActions (browser)', () => {
 
     await expect.element(cancelButton()).toBeVisible();
     await expect.element(saveButton()).toBeEnabled();
-  });
-
-  it('disables Save when there is a quota error', async () => {
-    await setupAccountSaveCancelActions(true);
-
-    await expect.element(saveButton()).toBeDisabled();
   });
 
   it('calls onCancel when Cancel is clicked', async () => {

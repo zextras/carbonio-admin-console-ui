@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import type { QuotaNotificationField, QuotaNotificationState } from '@zextras/ui-shared';
+import type { QuotaNotificationState } from '@zextras/ui-shared';
 import type { TFunction } from 'i18next';
 
 import type { useAddAccountAlias } from '../../../services/use-add-account-alias';
@@ -24,7 +24,7 @@ export type SaveDeps = {
   modifyAccountAttributes: ReturnType<typeof useModifyAccountAttributes>;
   removeDistributionListMember: ReturnType<typeof useRemoveDistributionListMember>;
   setCoreAttributes: (body: Record<string, unknown>) => Promise<unknown>;
-  quotaNotification: QuotaNotificationState;
+  quotaNotification: Pick<QuotaNotificationState, 'isDirty' | 'save'>;
   setLoginAs: ReturnType<typeof useLoginAsMutation>;
 };
 
@@ -37,5 +37,5 @@ export type SaveContext = {
   flushAccountCache: () => Promise<void>;
   onSaved: () => void;
   isAdvanced: boolean;
-  focusQuotaNotificationField: (field: QuotaNotificationField) => void;
+  focusField: (name: string) => void;
 };

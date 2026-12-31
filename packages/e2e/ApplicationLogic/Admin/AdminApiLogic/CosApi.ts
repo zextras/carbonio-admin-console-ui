@@ -1,5 +1,14 @@
 import {expect, type Page} from '@playwright/test';
-import {SOAP_REQUESTS, SOAP_URL, adminAccount, getResponseBody} from './BaseAdminAPI';
+import {
+  SOAP_REQUESTS,
+  SOAP_URL,
+  STORAGES_HEADERS,
+  STORAGES_QUOTA_URL,
+  adminAccount,
+  getResponseBody,
+} from './BaseAdminAPI';
+
+type CosTotalQuota = {type: 'limited' | 'unlimited'; value?: number; source: 'global' | 'cos'};
 
 const COS_TOGGLES = {
   SaveToSent: 'zimbraPrefSaveToSent',
@@ -186,12 +195,39 @@ export function cosApi(page: Page, domain: string) {
     });
   }
 
+  // The total quota the accounts of the COS inherit.
+  async function setTotalQuota(cosName: string, bytes: number): Promise<void> {
+    const id = await getCosIdByName(cosName);
+    const response = await page.request.put(`${STORAGES_QUOTA_URL}/config/cos/${id}`, {
+      headers: STORAGES_HEADERS,
+      data: {limit: {type: 'limited', value: bytes}},
+    });
+    expect(response.ok(), `Setting the total quota of ${cosName} should succeed`).toBe(true);
+  }
+
+  async function getTotalQuota(cosName: string): Promise<CosTotalQuota> {
+    const id = await getCosIdByName(cosName);
+    const response = await page.request.get(`${STORAGES_QUOTA_URL}/cos/${id}`, {headers: STORAGES_HEADERS});
+    expect(response.ok(), `Reading the total quota of ${cosName} should succeed`).toBe(true);
+    const body = (await response.json()) as {computedLimit: CosTotalQuota};
+    return body.computedLimit;
+  }
+
+  async function deleteTotalQuota(cosName: string): Promise<void> {
+    const id = await getCosIdByName(cosName);
+    await page.request.delete(`${STORAGES_QUOTA_URL}/config/cos/${id}`, {headers: STORAGES_HEADERS});
+  }
+
   return {
     clearMailHostPool,
     createCos,
     deleteCos,
     enableCosToggle,
     getCosAttributes,
+    getCosIdByName,
+    getTotalQuota,
+    setTotalQuota,
+    deleteTotalQuota,
     saveToSentToggle: COS_TOGGLES.SaveToSent,
   };
 }

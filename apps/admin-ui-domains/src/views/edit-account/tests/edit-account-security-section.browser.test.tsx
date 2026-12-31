@@ -387,6 +387,58 @@ describe('EditAccountSecuritySection (browser)', () => {
       setupEditAccountSecurityTest(wrapSecuritySection(overrides_recoveryContext));
       await expect.element(page.getByText('Forgotten Password', { exact: true })).toBeVisible();
     });
+
+    describe('User Recovery Email', () => {
+      const recoveryEmail = () => page.getByRole('textbox', { name: 'User Recovery Email' });
+      const errorMessage = () => page.getByText('Enter valid email Address');
+
+      it('keeps an address typed one character at a time', async () => {
+        await setupEditAccountSecurityTest(wrapSecuritySection());
+
+        await userEvent.type(recoveryEmail(), 'recovery@example.com');
+
+        await expect.element(recoveryEmail()).toHaveValue('recovery@example.com');
+        await expect.element(recoveryEmail()).toBeValid();
+      });
+
+      it('can be cleared without showing an error', async () => {
+        await setupEditAccountSecurityTest(
+          wrapSecuritySection({ zimbraPrefPasswordRecoveryAddress: 'recovery@example.com' }),
+        );
+
+        await userEvent.clear(recoveryEmail());
+
+        await expect.element(recoveryEmail()).toHaveValue('');
+        await expect.element(recoveryEmail()).toBeValid();
+      });
+
+      it('shows the error while the address is incomplete', async () => {
+        await setupEditAccountSecurityTest(wrapSecuritySection());
+
+        await userEvent.type(recoveryEmail(), 'recovery@');
+
+        await expect.element(recoveryEmail()).toHaveValue('recovery@');
+        await expect.element(recoveryEmail()).toBeInvalid();
+        await expect.element(errorMessage()).toBeVisible();
+      });
+
+      it('does not show the error message when the address is valid', async () => {
+        await setupEditAccountSecurityTest(
+          wrapSecuritySection({ zimbraPrefPasswordRecoveryAddress: 'recovery@example.com' }),
+        );
+
+        await expect.element(recoveryEmail()).toHaveValue('recovery@example.com');
+        await expect.element(errorMessage()).not.toBeInTheDocument();
+      });
+
+      it('drops the spaces around a pasted address', async () => {
+        await setupEditAccountSecurityTest(wrapSecuritySection());
+
+        await userEvent.fill(recoveryEmail(), '  recovery@example.com ');
+
+        await expect.element(recoveryEmail()).toHaveValue('recovery@example.com');
+      });
+    });
   });
 
   describe('OTP and Backup Features', () => {
@@ -745,7 +797,6 @@ describe('EditAccountSecuritySection (browser)', () => {
       await expect.element(newOtpButton).toBeVisible();
       await newOtpButton.click();
 
-      // Wait for the wizard content to appear after API call
       await expect.element(page.getByText('Create OTP Wizard')).toBeVisible();
       await expect
         .element(page.getByText(`Please note: you'll be able to see these codes just once.`))
@@ -844,7 +895,7 @@ describe('EditAccountSecuritySection (browser)', () => {
       await expect.element(sendButton).toBeVisible();
       await expect.element(sendButton).toBeEnabled();
 
-      await otpEmailInput.fill('test@example'); // Invalid email
+      await otpEmailInput.fill('test@example');
       await userEvent.keyboard('{Tab}');
       await expect
         .element(page.getByText('One or more email addresses are invalid.'))
@@ -902,7 +953,6 @@ describe('EditAccountSecuritySection (browser)', () => {
 
       await createBrowserAPIInterceptor('post', '/service/admin/soap/zextras', () => {
         requestCount++;
-        // First request is for OTP generation, second is for sendMail
         if (requestCount === 1) {
           return HttpResponse.json({
             Body: {
@@ -926,7 +976,6 @@ describe('EditAccountSecuritySection (browser)', () => {
             },
           });
         }
-        // Simulate sendMail failure
         return HttpResponse.json(
           {
             Body: {
@@ -956,7 +1005,6 @@ describe('EditAccountSecuritySection (browser)', () => {
 
       await sendButton.click();
 
-      // Verify error snackbar is shown
       await expect.element(page.getByText('Something went wrong. Please try again.')).toBeVisible();
     });
   });

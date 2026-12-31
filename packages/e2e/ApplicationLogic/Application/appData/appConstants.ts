@@ -14,3 +14,9 @@ export const notifications = {
   userPasswordSet: 'User password set successfully',
   userRightDeleted: 'Right for selected user deleted successfully',
 } as const;
+
+export const fieldErrors = {
+  invalidPhoneNumber: 'allowed chars are whitespaces, numbers and symbols -+()/,.',
+  quotaExceedsDomainLimit: (limitInGB: number) =>
+    `This value exceeds the domain limit (${limitInGB} GB). Please enter a lower value.`,
+} as const;

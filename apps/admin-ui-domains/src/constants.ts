@@ -196,10 +196,7 @@ export const ADMINISTRATORS = 'administrators';
 export const DISPLAYNAME = 'displayName';
 export const FETCH_DATA_LIMIT = 50;
 export const TOTAL_COMPUTED_QUOTA_LIMIT = 'totalComputedQuotaLimit';
-export const TOTAL_QUOTA_USED = 'totalQuotaUsed';
-export const TOTAL_QUOTA_USED_BY_MODULE = 'totalQuotaUsedByModule';
 export const TOTAL_QUOTA_SOURCE = 'totalQuotaSource';
-export const TOTAL_QUOTA_STATUS = 'totalQuotaStatus';
 export const MAILBOX_QUOTA_USED = 'mailboxQuotaUsed';
 export const TOO_MANY_SEARCH_RESULTS_ERROR = 'too many search results returned';
 export const PRIMARY_COLOR_CODE_EX = 'ex. #225CA8';
@@ -210,7 +207,6 @@ export const TRUE_FALSE = {
   FALSE: 'FALSE',
 } as const;
 
-// Storages API constants\
 export const STORAGES_API_BASE_URL = '/services/storages/admin';
 export const STORAGES_API_VERSION = '2';
 export const STORAGES_API_VERSION_HEADER = 'X-API-Version';

@@ -42,12 +42,6 @@ export function getQuotaNotificationForbiddenLabel(t: TFunction, othersSaved: bo
   );
 }
 
-/**
- * Content and frequency are separate calls. A failure stops the whole save: an error snackbar says
- * which part failed and the form must not report success. The exception is a 403, which says the
- * admin has no right on the quota notification and nothing about the other changes: the caller
- * keeps saving them and reports it at the end (`forbidden`); the notification stays modified.
- */
 export async function saveQuotaNotification(
   deps: SaveDeps,
   ctx: SaveContext,
@@ -63,7 +57,7 @@ export async function saveQuotaNotification(
     return 'forbidden';
   }
   if (result.focusField) {
-    ctx.focusQuotaNotificationField(result.focusField);
+    ctx.focusField(`quotaNotification.${result.focusField}`);
   }
   ctx.errorSnackbar(getErrorLabel(ctx.t, result));
   throw new Error('Quota notification save failed');

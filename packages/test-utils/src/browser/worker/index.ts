@@ -63,9 +63,11 @@ const defaultHandlers = [
 	soapFallbackHandler('GetCos'),
 	soapFallbackHandler('SearchDirectory'),
 	http.get('/services/catalog/services', () => HttpResponse.json({ items: [] })),
-	// Quota notification settings: tests that do not care get "not available", which hides the section.
 	http.all(/\/service\/extension\/zextras_admin\/quota\/notification\/configs\//, () =>
 		new HttpResponse(null, { status: 404 }),
+	),
+	http.get('/services/storages/admin/quota/cos/:cosId', () =>
+		HttpResponse.json({ computedLimit: { type: 'unlimited', source: 'global' } }),
 	),
 	http.get('/services/license/v1/info', () => HttpResponse.json({}, { status: 404 })),
 	http.get(
@@ -111,7 +113,7 @@ export const resetMockWorker = () => {
 export const createBrowserAPIInterceptor = async (
   method: 'get' | 'post' | 'put' | 'delete' | 'patch',
   url: string | RegExp,
-  response: () => HttpResponse<DefaultBodyType>,
+  response: () => HttpResponse<DefaultBodyType> | Promise<HttpResponse<DefaultBodyType>>,
 ): Promise<BrowserAPIInterceptor> => {
   let calledTimes = 0;
   const requests: Array<StrictRequest<DefaultBodyType>> = [];
@@ -231,10 +233,6 @@ export const delayedSoapApiForBrowser = <RequestParamsType, ResponseType = never
   };
 };
 
-/**
- * Answers the SOAP request only once `release` is called, like a slow server, so a test can
- * check what the UI does while the response is still pending.
- */
 export const heldSoapApiForBrowser = <ResponseType>(
   apiAction: string,
   response: ResponseType,
@@ -272,7 +270,6 @@ export const createBrowserZextrasActionInterceptor = (
 				| Record<string, unknown>
 				| undefined;
 			if (zextras?.action !== action) {
-        // Let other zextras handlers process non-matching actions.
         return;
 			}
 			calledTimes += 1;
@@ -302,7 +299,6 @@ export const delayedBrowserZextrasActionInterceptor = (
 				| Record<string, unknown>
 				| undefined;
 			if (zextras?.action !== action) {
-        // Let other zextras handlers process non-matching actions.
         return;
 			}
 			calledTimes += 1;

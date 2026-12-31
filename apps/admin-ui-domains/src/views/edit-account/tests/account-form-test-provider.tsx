@@ -4,10 +4,11 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { useForm } from '@tanstack/react-form';
-import { useQuotaNotificationState } from '@zextras/ui-shared';
 import { type ReactElement, useRef, useState } from 'react';
 
 import { AccountFormContext, type AccountFormContextValue } from '../account-form-context';
+import { buildAccountFormSchema } from '../account-form-schema';
+import { INITIAL_QUOTA_NOTIFICATION_VIEW } from '../use-account-quota-notification';
 
 type AccountFormTestProviderProps = {
   values: Record<string, any>;
@@ -15,10 +16,6 @@ type AccountFormTestProviderProps = {
   children: ReactElement;
 };
 
-/**
- * Browser-test harness that provides the AccountFormContext backed by a real
- * TanStack form instance, so sections can be rendered in isolation.
- */
 export const AccountFormTestProvider = ({
   values,
   contextOverrides,
@@ -26,19 +23,25 @@ export const AccountFormTestProvider = ({
 }: AccountFormTestProviderProps) => {
   const form = useForm({
     defaultValues: values,
+    validators: {
+      onChange: buildAccountFormSchema({
+        saved: values,
+        kind: contextOverrides?.kind ?? 'account',
+        domainQuotaLimit: contextOverrides?.domainQuotaLimit,
+      }),
+    },
     onSubmit: async () => {},
   });
   const [deligateDetail, setDeligateDetail] = useState<Record<string, any>>({});
-  const quotaNotificationState = useQuotaNotificationState({
-    target: 'accounts',
-    id: values?.zimbraId,
-    config: undefined,
-  });
-  const quotaNotificationRef = useRef(null);
+  const [quotaNotificationView, setQuotaNotificationView] = useState(
+    INITIAL_QUOTA_NOTIFICATION_VIEW,
+  );
+  const sectionsRef = useRef<HTMLDivElement>(null);
   const contextValue: AccountFormContextValue = {
     form,
     account: { id: values?.zimbraId ?? 'mock-zimbra-id', name: values?.name ?? '' },
     kind: 'account',
+    sectionsRef,
     resetToSaved: () => {
       form.reset(values, { keepDefaultValues: true });
     },
@@ -58,9 +61,9 @@ export const AccountFormTestProvider = ({
     refetchGrants: () => {},
     allowedDeletePassword: false,
     quotaNotification: {
-      state: quotaNotificationState,
+      view: quotaNotificationView,
+      setView: setQuotaNotificationView,
       config: undefined,
-      ref: quotaNotificationRef,
     },
   };
   return (

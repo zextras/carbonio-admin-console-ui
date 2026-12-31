@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { ManageAliases } from '../../../components/manageAliases';
 import { useAccountForm, useSetAccountValues } from '../account-form-context';
 import { EditAccountQuotaBar } from '../parts/edit-account-quota-bar';
+import { useAccountFieldError } from '../use-account-field-error';
 import styles from './account-info-fields.module.css';
 import { DomainRenameFields } from './domain-rename-fields';
 import { getAccountUserType } from './utils';
@@ -42,6 +43,7 @@ export const AccountInfoFields = ({ onNavigateToAdministration }: AccountInfoFie
   const setAccountValues = useSetAccountValues();
   const [t] = useTranslation();
   const isAdvanced = useIsAdvanced();
+  const surnameError = useAccountFieldError('sn');
   const [accountAliases, setAccountAliases] = useState<Array<{ label: string }>>([]);
   const [prevMail, setPrevMail] = useState<string | undefined>(undefined);
 
@@ -90,6 +92,7 @@ export const AccountInfoFields = ({ onNavigateToAdministration }: AccountInfoFie
               onChange={changeAccDetail}
               name="sn"
               value={values?.sn ?? ''}
+              {...surnameError}
             />
           </div>
           <div className={styles.third}>

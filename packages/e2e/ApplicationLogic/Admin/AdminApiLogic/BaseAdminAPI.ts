@@ -3,6 +3,10 @@ import projectsData from '../../../TestData/PlaywrightProjectsData.json';
 
 export const SOAP_URL = '/service/admin/soap/';
 
+// The total quotas live in the storages service, not in LDAP. The version header selects the API the console uses.
+export const STORAGES_QUOTA_URL = '/services/storages/admin/quota';
+export const STORAGES_HEADERS = {'X-API-Version': '2'};
+
 export const SOAP_REQUESTS = {
   FlushCacheRequest: 'FlushCacheRequest',
   GetConfigRequest: 'GetConfigRequest',
@@ -39,7 +43,7 @@ export async function getResponseBody(response: APIResponse) {
 export function baseAdminApi(page: Page, domain: string) {
   const getAdminAccount = () => adminAccount(domain);
 
-  async function getDomainId(name = domain): Promise<string> {
+  async function getDomain(name: string): Promise<{id: string; a?: Array<{n: string; _content: string}>}> {
     const response = await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.GetDomainRequest}`, {
       data: {
         Body: {
@@ -52,7 +56,15 @@ export function baseAdminApi(page: Page, domain: string) {
     });
 
     const body = await getResponseBody(response);
-    return body.Body.GetDomainResponse.domain[0].id;
+    return body.Body.GetDomainResponse.domain[0];
+  }
+
+  async function getDomainId(name = domain): Promise<string> {
+    return (await getDomain(name)).id;
+  }
+
+  async function getDomainAttribute(name: string, attributeName: string): Promise<string | undefined> {
+    return (await getDomain(name)).a?.find((attribute) => attribute.n === attributeName)?._content;
   }
 
   async function getServerName(): Promise<string> {
@@ -102,6 +114,14 @@ export function baseAdminApi(page: Page, domain: string) {
     return body.limit;
   }
 
+  async function setDomainQuotaLimit(bytes: number, name = domain): Promise<void> {
+    const domainId = await getDomainId(name);
+    const response = await page.request.put(`/services/storages/admin/quota/config/domains/${domainId}`, {
+      data: {limit: bytes},
+    });
+    expect(response.ok(), `Setting the quota of ${name} should succeed`).toBe(true);
+  }
+
   // The first server running the MTA service: the servers the console's Mail Transfer Agent server list
   // offers (useMtaServers, GetAllServersRequest with service mta).
   async function getMtaServerName(): Promise<string> {
@@ -138,9 +158,11 @@ export function baseAdminApi(page: Page, domain: string) {
   return {
     createDomain,
     getConfigValue,
+    getDomainAttribute,
     getDomainId,
     getDomainQuotaLimit,
     getMtaServerName,
     getServerName,
+    setDomainQuotaLimit,
   };
 }

@@ -21,7 +21,6 @@ import {
   SECURITY,
   USER_PREFERENCES,
 } from '../../constants';
-import { ComputedLimit } from '../../services/account-quota';
 import { useDomainQuota } from '../../services/use-domain-quota';
 import { STATUS } from '../manage/resources/resource-constants';
 import { ResourceDeleteDialog } from '../manage/resources/resource-delete-dialog';
@@ -39,11 +38,6 @@ import { AccountHeaderActions } from './parts/account-header-actions';
 import { AccountSaveCancelActions } from './parts/account-save-cancel-actions';
 import { DeleteAccountDialog } from './parts/delete-account-dialog';
 import { DeleteAccountHintModal } from './parts/delete-account-hint-modal';
-import {
-  computedLimitToLimit,
-  quotaExceedsDomainLimit,
-  quotaValueFromLimit,
-} from './parts/quota-utils';
 import { ReusedDefaultTabBar } from './parts/reused-default-tab-bar';
 import { UnsavedChangesModal } from './parts/unsaved-changes-modal';
 import { EditAccountSecuritySection } from './security-section';
@@ -56,7 +50,6 @@ export type EditAccountProps = {
   onSaved: () => void;
   onDeleted: () => void;
   defaultTab?: string;
-  /** Edits a calendar resource: resource tabs and fields, resource save and delete calls. */
   kind?: AccountKind;
 };
 
@@ -68,8 +61,6 @@ export const EditAccount = ({
   defaultTab,
   kind = 'account',
 }: EditAccountProps) => {
-  // A save can finish after the user has left: closing then would navigate them away again.
-  // "Save and leave" sets it too, as the editor can stay mounted for a while after the URL changes.
   const hasLeftRef = useRef(false);
   useEffect(() => {
     hasLeftRef.current = false;
@@ -78,18 +69,23 @@ export const EditAccount = ({
     };
   }, []);
 
+  const { domainId } = useParams();
+  const { data: quotaData } = useDomainQuota(domainId);
+  const domainQuotaLimit = quotaData?.type === 'success' ? quotaData.limit : undefined;
+
+  const [change, setChange] = useState(defaultTab ?? GENERAL_SECTION);
+
   const accountForm = useAccountFormProvider({
     account,
     onSaved,
-    onDomainRenamed: (): void => {
-      if (!hasLeftRef.current) closeEditor();
-    },
+    onDomainRenamed: closeEditor,
     kind,
+    domainQuotaLimit,
+    openTab: setChange,
   });
   const { t } = useTranslation();
-  const { form, isSaving, resetToSaved } = accountForm;
-  const isFormDirty = useSelector(form.store, (s) => !s.isDefaultValue);
-  const isDirty = isFormDirty || accountForm.quotaNotification.state.isDirty;
+  const { form, save, isSaving, resetToSaved, sectionsRef } = accountForm;
+  const isDirty = useSelector(form.store, (s) => !s.isDefaultValue);
   const isAdvanced = useIsAdvanced();
   const userSetting = useUserSettings();
 
@@ -100,7 +96,6 @@ export const EditAccount = ({
     (s) => s.values.zimbraAccountStatus === STATUS.CLOSED,
   );
 
-  const [change, setChange] = useState(defaultTab ?? GENERAL_SECTION);
   const [showModal, setShowModal] = useState(false);
   const [isOpenDeleteDialog, setIsOpenDeleteDialog] = useState<boolean>(false);
   const [isOpenDeleteHintModel, setIsOpenDeleteHintModel] = useState(false);
@@ -114,18 +109,6 @@ export const EditAccount = ({
     mutationKey: ['distribution-list-member-remove', ADMIN_RIGHTS_MUTATION_SCOPE],
   });
   const isSectionLoading = adminRightsAddPending + adminRightsRemovePending > 0;
-
-  const { domainId } = useParams();
-  const { data: quotaData } = useDomainQuota(domainId);
-  const domainQuotaConstraint = quotaData?.type === 'success' ? quotaData.limit : 'not-set';
-  const totalComputedQuotaLimit = useSelector(
-    form.store,
-    (s) => s.values.totalComputedQuotaLimit as ComputedLimit | undefined,
-  );
-  const hasQuotaError = quotaExceedsDomainLimit(
-    quotaValueFromLimit(computedLimitToLimit(totalComputedQuotaLimit)),
-    domainQuotaConstraint,
-  );
 
   const userType = getUserTypeFromAttrs(userSetting?.attrs);
 
@@ -153,12 +136,23 @@ export const EditAccount = ({
   };
 
   const onSave = (): void => {
-    void form.handleSubmit();
+    void save();
   };
 
-  const onSaveAndLeave = (): void => {
+  const onSaveAndLeave = async (): Promise<boolean> => {
     hasLeftRef.current = true;
-    onSave();
+    const isSaved = await save();
+    if (!isSaved) {
+      hasLeftRef.current = false;
+    }
+    return isSaved;
+  };
+
+  const onSaveAndClose = async (): Promise<void> => {
+    setShowModal(false);
+    if (await save()) {
+      closeEditor();
+    }
   };
 
   const onDeleteAccount = (): void => {
@@ -177,9 +171,11 @@ export const EditAccount = ({
     }
   };
 
-  // The route-leaving guard blocks on the state of the last render: commit that the editor is
-  // closing first, so the guard lets the editor's own close through.
   function closeEditor(): void {
+    if (hasLeftRef.current) {
+      return;
+    }
+    hasLeftRef.current = true;
     flushSync(() => setIsClosing(true));
     onClose();
   }
@@ -212,13 +208,7 @@ export const EditAccount = ({
               {`${account?.name}`}
             </ds-text>
           </div>
-          {isDirty && (
-            <AccountSaveCancelActions
-              hasQuotaError={hasQuotaError}
-              onSave={onSave}
-              onCancel={resetToSaved}
-            />
-          )}
+          {isDirty && <AccountSaveCancelActions onSave={onSave} onCancel={resetToSaved} />}
           {!isDirty && (
             <AccountHeaderActions
               accountId={account.id}
@@ -239,7 +229,7 @@ export const EditAccount = ({
           />
           <ds-divider></ds-divider>
         </div>
-        <div className={styles.sectionsPanel}>
+        <div ref={sectionsRef} className={styles.sectionsPanel}>
           {change === GENERAL_SECTION && (
             <EditAccountGeneralSection
               onNavigateToAdministration={(): void => setChange(ADMINISTRATION)}
@@ -261,10 +251,7 @@ export const EditAccount = ({
           resetToSaved();
           closeEditor();
         }}
-        onSave={(): void => {
-          setShowModal(false);
-          onSave();
-        }}
+        onSave={() => void onSaveAndClose()}
         onClose={(): void => {
           setShowModal(false);
         }}

@@ -14,6 +14,22 @@ export {
 	QUOTA_NOTIFICATION_SUBJECT_MAX_LENGTH,
 } from './constants';
 export { insertTextAsTyped } from './insert-text';
+export type {
+	QuotaNotificationContentOption,
+	QuotaNotificationDraft,
+	QuotaNotificationFieldErrors,
+	QuotaNotificationIntervalChoice,
+	QuotaNotificationPartResult,
+	QuotaNotificationSaveResult,
+} from './quota-notification-draft';
+export {
+	getFirstInvalidQuotaNotificationField,
+	getSavedQuotaNotification,
+	isQuotaNotificationChanged,
+	isQuotaNotificationContentChanged,
+	saveQuotaNotificationDraft,
+	validateQuotaNotification,
+} from './quota-notification-draft';
 export {
 	deleteQuotaNotificationContent,
 	deleteQuotaNotificationInterval,
@@ -54,12 +70,5 @@ export type {
 	QuotaNotificationTarget,
 } from './types';
 export { quotaNotificationQueryKey, useQuotaNotificationConfig } from './use-quota-notification-config';
-export type {
-	QuotaNotificationContentOption,
-	QuotaNotificationFieldErrors,
-	QuotaNotificationIntervalChoice,
-	QuotaNotificationPartResult,
-	QuotaNotificationSaveResult,
-	QuotaNotificationState,
-} from './use-quota-notification-state';
+export type { QuotaNotificationState } from './use-quota-notification-state';
 export { useQuotaNotificationState } from './use-quota-notification-state';

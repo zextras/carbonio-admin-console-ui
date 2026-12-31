@@ -33,7 +33,7 @@ import {ensureMailTabReady} from '../../uiHelpers/mailTabHelpers';
 import {uniquePrefix} from '../../uniquePrefix';
 
 // The delegation tests use two fixed accounts: test198 delegates its mailbox to test199.
-const test = base.extend({
+const test = base.extend<{newDomainName: string}>({
   accounts: async ({domain}, use, workerInfo) => {
     const fixed = (login: string) => ({login, password: specialUsers.password});
     await use({
@@ -46,6 +46,12 @@ const test = base.extend({
   adminPage: async ({adminPage}, use) => {
     await openAdminTab(adminPage, 'domains');
     await use(adminPage);
+  },
+
+  newDomainName: async ({adminPage, server}, use, testInfo) => {
+    const name = `${uniquePrefix(testInfo)}test-domain.com`;
+    await use(name);
+    await deleteAdminApi(adminPage, server).deleteTestDomain(name);
   },
 });
 
@@ -305,6 +311,40 @@ test.describe('Admin. Domains tests.', () => {
       const usage = settingsStorage(userPage).usage('1 GB');
       await expect(usage).toBeVisible();
     });
+
+    test('ATC02-04-16. Set a domain quota of 1.1 GB. It should be saved as whole bytes and shown as typed', async ({
+      adminPage,
+      server,
+    }) => {
+      const menu = domainsSideMenu(adminPage);
+      const general = domainsGlobalGeneralSettings(adminPage);
+      await menu.selectDomain(server.domain);
+      await menu.generalSettingsItem.click();
+      await expect(general.maxQuotaPerAccountInput, 'The domain should have no quota').toHaveValue('');
+
+      await general.maxQuotaPerAccountInput.pressSequentially('1.1');
+      await general.saveButton.click();
+
+      await expect
+        .poll(() => baseAdminApi(adminPage, server.domain).getDomainQuotaLimit(), 'The quota should be saved')
+        .toBe(Math.round(1.1 * 1024 ** 3));
+      await expect(general.saveButton, 'The form should have no unsaved changes').toBeHidden();
+      await adminPage.reload();
+      await expect(general.maxQuotaPerAccountInput, 'The saved quota should be shown').toHaveValue('1.1');
+    });
+  });
+
+  test('ATC02-04-17. Create a domain with a quota of 1.1 GB. The quota should be saved as whole bytes', async ({
+    adminPage,
+    server,
+    newDomainName,
+  }) => {
+    await createDomain(adminPage, newDomainName, '1.1');
+
+    expect(
+      await baseAdminApi(adminPage, server.domain).getDomainAttribute(newDomainName, 'zimbraMailDomainQuota'),
+      'The domain should be created with the typed quota',
+    ).toBe(String(Math.round(1.1 * 1024 ** 3)));
   });
 
   test('ATC02-04-09. Verify "Global Address List" header title should be visible @shallow', async ({adminPage, server}) => {

@@ -5,22 +5,38 @@
  */
 import { useSelector } from '@tanstack/react-store';
 import { Container, Row,TextInput } from '@zextras/ui-components';
-import React, { ChangeEvent, useState } from 'react';
+import React, { ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { isValidPhoneNumber } from '../utility/utils';
 import { useAccountForm, useSetAccountValues } from './account-form-context';
+import { useAccountFieldError } from './use-account-field-error';
+
+type PhoneFieldProps = {
+  name: 'telephoneNumber' | 'homePhone' | 'mobile' | 'pager' | 'facsimileTelephoneNumber';
+  label: string;
+};
+
+const PhoneField = ({ name, label }: PhoneFieldProps) => {
+  const { form } = useAccountForm();
+  const value = useSelector(form.store, (s) => s.values[name] as string | undefined);
+  const error = useAccountFieldError(name);
+  return (
+    <TextInput
+      label={label}
+      autoComplete="off"
+      name={name}
+      value={value ?? ''}
+      onChange={(e): void => form.setFieldValue(name, e.target.value)}
+      {...error}
+    />
+  );
+};
 
 export const EditAccountContactsSection: React.FC = () => {
   const { form } = useAccountForm();
   const setAccountValues = useSetAccountValues();
   const values = useSelector(form.store, (s) => s.values as Record<string, any>);
   const [t] = useTranslation();
-  const [isValidPhone, setIsValidPhone] = useState<boolean>(true);
-  const [isValidHomePhone, setIsValidHomePhone] = useState<boolean>(true);
-  const [isValidMobile, setIsValidMobile] = useState<boolean>(true);
-  const [isValidPager, setIsValidPager] = useState<boolean>(true);
-  const [isValidFaxNumber, setIsValidFaxNumber] = useState<boolean>(true);
 
   const changeAccDetail = (e: ChangeEvent<HTMLInputElement>): void => {
     setAccountValues((prev: Record<string, any>) => ({
@@ -29,25 +45,6 @@ export const EditAccountContactsSection: React.FC = () => {
     }));
   };
 
-  const changeValidatedPhoneDetail = (
-    e: ChangeEvent<HTMLInputElement>,
-    setIsValid: React.Dispatch<React.SetStateAction<boolean>>,
-  ): void => {
-    if (e.target.value) {
-      const validPhone = isValidPhoneNumber(e.target.value);
-      setIsValid(validPhone);
-      if (validPhone) {
-        changeAccDetail(e);
-      }
-    } else {
-      changeAccDetail(e);
-    }
-  };
-
-  const phoneTooltipLabel = t(
-    'domain.accounts.phoneNumber.tooltip',
-    'allowed chars are whitespaces, numbers and symbols -+()/,.',
-  );
   return (
     <Container
       mainAlignment="flex-start"
@@ -62,73 +59,23 @@ export const EditAccountContactsSection: React.FC = () => {
         </Row>
         <Row padding={{ top: 'large', left: 'large' }} width="100%" mainAlignment="space-between">
           <Row width="48%" mainAlignment="space-between">
-            <TextInput
-              onChange={(e: React.ChangeEvent<HTMLInputElement>): void => {
-                changeValidatedPhoneDetail(e, setIsValidPhone);
-              }}
-              hasError={!isValidPhone}
-              description={isValidPhone ? undefined : phoneTooltipLabel}
-              name="telephoneNumber"
-              label={t('label.phone', 'Phone')}
-              autoComplete="off"
-              value={values?.telephoneNumber ?? ''}
-            />
+            <PhoneField name="telephoneNumber" label={t('label.phone', 'Phone')} />
           </Row>
           <Row width="48%" mainAlignment="space-between">
-            <TextInput
-              label={t('label.home', 'Home')}
-              autoComplete="off"
-              onChange={(e: React.ChangeEvent<HTMLInputElement>): void => {
-                changeValidatedPhoneDetail(e, setIsValidHomePhone);
-              }}
-              hasError={!isValidHomePhone}
-              description={isValidHomePhone ? undefined : phoneTooltipLabel}
-              name="homePhone"
-              value={values?.homePhone ?? ''}
-            />
+            <PhoneField name="homePhone" label={t('label.home', 'Home')} />
           </Row>
         </Row>
         <Row width="100%" padding={{ top: 'large', left: 'large' }} mainAlignment="space-between">
           <Row width="48%" mainAlignment="flex-start">
-            <TextInput
-              label={t('label.mobile', 'Mobile')}
-              autoComplete="off"
-              onChange={(e: React.ChangeEvent<HTMLInputElement>): void => {
-                changeValidatedPhoneDetail(e, setIsValidMobile);
-              }}
-              hasError={!isValidMobile}
-              description={isValidMobile ? undefined : phoneTooltipLabel}
-              name="mobile"
-              value={values?.mobile ?? ''}
-            />
+            <PhoneField name="mobile" label={t('label.mobile', 'Mobile')} />
           </Row>
           <Row width="48%" mainAlignment="flex-start">
-            <TextInput
-              label={t('label.pager', 'Pager')}
-              autoComplete="off"
-              onChange={(e: React.ChangeEvent<HTMLInputElement>): void => {
-                changeValidatedPhoneDetail(e, setIsValidPager);
-              }}
-              hasError={!isValidPager}
-              description={isValidPager ? undefined : phoneTooltipLabel}
-              name="pager"
-              value={values?.pager ?? ''}
-            />
+            <PhoneField name="pager" label={t('label.pager', 'Pager')} />
           </Row>
         </Row>
         <Row width="100%" padding={{ top: 'large', left: 'large' }} mainAlignment="space-between">
           <Row width="48%" mainAlignment="flex-start">
-            <TextInput
-              label={t('label.fax_number', 'Fax Number')}
-              autoComplete="off"
-              onChange={(e: React.ChangeEvent<HTMLInputElement>): void => {
-                changeValidatedPhoneDetail(e, setIsValidFaxNumber);
-              }}
-              hasError={!isValidFaxNumber}
-              description={isValidFaxNumber ? undefined : phoneTooltipLabel}
-              name="facsimileTelephoneNumber"
-              value={values?.facsimileTelephoneNumber ?? ''}
-            />
+            <PhoneField name="facsimileTelephoneNumber" label={t('label.fax_number', 'Fax Number')} />
           </Row>
         </Row>
       </Row>

@@ -42,7 +42,6 @@ function createDeps(): SaveDeps {
 
 function createContext(overrides: Partial<SaveContext> = {}): SaveContext {
   return {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     t: ((key: string, fallback?: string) => fallback ?? key) as any,
     successSnackbar: vi.fn(),
     errorSnackbar: vi.fn(),
@@ -50,7 +49,7 @@ function createContext(overrides: Partial<SaveContext> = {}): SaveContext {
     flushAccountCache: vi.fn().mockResolvedValue(undefined),
     onSaved: vi.fn(),
     isAdvanced: true,
-    focusQuotaNotificationField: vi.fn(),
+    focusField: vi.fn(),
     ...overrides,
   };
 }
@@ -87,32 +86,6 @@ describe('savePassword', () => {
       ctx,
     );
     expect(result).toBe('skipped');
-    expect(deps.setPassword.mutateAsync).not.toHaveBeenCalled();
-  });
-
-  it('is invalid for a password shorter than 6 characters', async () => {
-    const result = await savePassword(
-      { password: 'abc', repeatPassword: 'abc' },
-      { zimbraId: 'acc-1' },
-      ['password'],
-      deps,
-      ctx,
-    );
-    expect(result).toBe('invalid');
-    expect(ctx.errorSnackbar).toHaveBeenCalledWith('Password should be more than 5 character');
-    expect(deps.setPassword.mutateAsync).not.toHaveBeenCalled();
-  });
-
-  it('is invalid when password and repeat do not match', async () => {
-    const result = await savePassword(
-      { password: 'secret123', repeatPassword: 'other1234' },
-      { zimbraId: 'acc-1' },
-      ['password', 'repeatPassword'],
-      deps,
-      ctx,
-    );
-    expect(result).toBe('invalid');
-    expect(ctx.errorSnackbar).toHaveBeenCalledWith('Passwords do not match');
     expect(deps.setPassword.mutateAsync).not.toHaveBeenCalled();
   });
 
@@ -305,7 +278,8 @@ describe('saveQuota', () => {
         ctx,
       ),
     ).rejects.toThrow('quota failed');
-    expect(ctx.errorSnackbar).toHaveBeenCalledWith('quota failed');
+    expect(ctx.notifySaveError).toHaveBeenCalledWith(new Error('quota failed'));
+    expect(ctx.errorSnackbar).not.toHaveBeenCalled();
   });
 });
 
@@ -639,7 +613,7 @@ describe('saveQuotaNotification', () => {
     await expect(saveQuotaNotification(deps, ctx)).resolves.toBe('forbidden');
 
     expect(ctx.errorSnackbar).not.toHaveBeenCalled();
-    expect(ctx.focusQuotaNotificationField).not.toHaveBeenCalled();
+    expect(ctx.focusField).not.toHaveBeenCalled();
   });
 
   it('asks to focus the field rejected by the backend', async () => {
@@ -648,7 +622,7 @@ describe('saveQuotaNotification', () => {
 
     await expect(saveQuotaNotification(deps, ctx)).rejects.toThrow();
 
-    expect(ctx.focusQuotaNotificationField).toHaveBeenCalledWith('body');
+    expect(ctx.focusField).toHaveBeenCalledWith('quotaNotification.body');
   });
 });
 

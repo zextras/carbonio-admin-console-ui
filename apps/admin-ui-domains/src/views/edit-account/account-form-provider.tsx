@@ -4,19 +4,23 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { useForm } from '@tanstack/react-form';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { type QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   flushCache,
+  getSavedQuotaNotification,
+  isQuotaNotificationChanged,
+  type QuotaNotificationDraft,
+  saveQuotaNotificationDraft,
   setCoreAttributes,
   useIsAdvanced,
   useQuotaNotificationConfig,
-  useQuotaNotificationState,
   useSnackbar,
   useUserAccount,
   useUserSettings,
 } from '@zextras/ui-shared';
-import { isEqual, reduce, remove } from 'lodash-es';
+import { isEqual } from 'lodash-es';
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -30,9 +34,6 @@ import {
   IS_DEFAULT_USER_NAME,
   TOTAL_COMPUTED_QUOTA_LIMIT,
   TOTAL_QUOTA_SOURCE,
-  TOTAL_QUOTA_STATUS,
-  TOTAL_QUOTA_USED,
-  TOTAL_QUOTA_USED_BY_MODULE,
   TRUE,
 } from '../../constants';
 import { type GetAccountQuotaResponse } from '../../services/account-quota';
@@ -67,8 +68,8 @@ import { useSetPassword } from '../../services/use-set-password';
 import { useSignatures } from '../../services/use-signatures';
 import { useUserSessions } from '../../services/use-user-sessions';
 import { type AccountFormContextValue, type AccountFormValues } from './account-form-context';
+import { buildAccountFormSchema, getFieldTab, getFirstInvalidField } from './account-form-schema';
 import type { AccountKind } from './account-kind';
-import type { QuotaNotificationHandle } from './general-section/quota-notification/account-quota-notification';
 import { invalidateAccountFormQueries } from './invalidate-account-form-queries';
 import { saveAliases } from './save/save-aliases';
 import {
@@ -85,6 +86,7 @@ import {
 } from './save/save-quota-notification';
 import { saveRename } from './save/save-rename';
 import type { SaveContext, SaveDeps } from './save/types';
+import { INITIAL_QUOTA_NOTIFICATION_VIEW } from './use-account-quota-notification';
 
 export function buildAccountFormValues(detail: FlattenedAccount | undefined): AccountFormValues {
   if (!detail) {
@@ -120,11 +122,18 @@ type SuccessfulAccountQuota = Extract<GetAccountQuotaResponse, { type: 'success'
 function buildQuotaValues(quota: SuccessfulAccountQuota): Record<string, unknown> {
   return {
     [TOTAL_COMPUTED_QUOTA_LIMIT]: quota.totalComputedLimit,
-    [TOTAL_QUOTA_USED]: quota.totalUsed,
-    [TOTAL_QUOTA_USED_BY_MODULE]: quota.usedByModules,
     [TOTAL_QUOTA_SOURCE]: quota.totalLimitSource,
-    [TOTAL_QUOTA_STATUS]: quota.totalStatus,
   };
+}
+
+function getFreshQuota(
+  queryClient: QueryClient,
+  accountId: string,
+): SuccessfulAccountQuota | undefined {
+  const state = queryClient.getQueryState<SuccessfulAccountQuota>(
+    domainQueryKeys.accountQuota(accountId),
+  );
+  return state?.status === 'success' ? state.data : undefined;
 }
 
 function buildCoreAttrValues(coreAttrs: AccountCoreAttributes): Record<string, unknown> {
@@ -221,12 +230,21 @@ function computeNextBaseline({
   return null;
 }
 
+function isQuotaNotificationFieldName(name: string): boolean {
+  return name.startsWith('quotaNotification.');
+}
+
 type AccountFormProviderParams = {
   account: { id: string; name: string; [key: string]: any };
   onSaved: () => void;
   onDomainRenamed: () => void;
-  /** A resource is saved through the calendar-resource calls and skips account-only data. */
   kind?: AccountKind;
+  domainQuotaLimit?: number;
+  openTab?: (tab: string) => void;
+};
+
+type AccountFormProviderValue = AccountFormContextValue & {
+  save: () => Promise<boolean>;
 };
 
 export function useAccountFormProvider({
@@ -234,7 +252,9 @@ export function useAccountFormProvider({
   onSaved,
   onDomainRenamed,
   kind = 'account',
-}: AccountFormProviderParams): AccountFormContextValue {
+  domainQuotaLimit,
+  openTab,
+}: AccountFormProviderParams): AccountFormProviderValue {
   const { t } = useTranslation();
   const createSnackbar = useSnackbar();
   const queryClient = useQueryClient();
@@ -244,7 +264,6 @@ export function useAccountFormProvider({
   const [isSaving, setIsSaving] = useState(false);
   const [deligateDetail, setDeligateDetail] = useState<Record<string, any>>({});
   const isResource = kind === 'resource';
-  // Account-only data (user preferences, security, quota, sessions) is not shown for resources.
   const accountOnlyId = isResource ? undefined : account.id;
   const accountOnlyName = isResource ? undefined : account.name;
 
@@ -266,12 +285,12 @@ export function useAccountFormProvider({
     account.id,
     isAdvanced && !isResource,
   );
-  const quotaNotification = useQuotaNotificationState({
-    target: 'accounts',
-    id: account.id,
-    config: quotaNotificationConfig,
-  });
-  const quotaNotificationRef = useRef<QuotaNotificationHandle>(null);
+  const savedQuotaNotification = getSavedQuotaNotification('accounts', quotaNotificationConfig);
+  const [quotaNotificationView, setQuotaNotificationView] = useState(
+    INITIAL_QUOTA_NOTIFICATION_VIEW,
+  );
+  const sectionsRef = useRef<HTMLDivElement>(null);
+  const isSavedRef = useRef(false);
   const { data: loginAs } = useQuery({
     queryKey: loginAsQueryKey(account.id),
     queryFn: () => getLoginAs(account.id),
@@ -308,7 +327,27 @@ export function useAccountFormProvider({
   const modifyAccountAttributes = useModifyAccountAttributes();
   const modifyCalResourceAttributes = useModifyCalResourceAttributes();
 
-  const saveDeps: SaveDeps = {
+  const openCustomNotificationCard = (): void => {
+    setQuotaNotificationView((prev) => ({
+      ...prev,
+      openCards: { ...prev.openCards, custom: true },
+    }));
+  };
+
+  const focusField = (name: string): void => {
+    const tab = getFieldTab(name);
+    flushSync(() => {
+      if (tab) {
+        openTab?.(tab);
+      }
+      if (isQuotaNotificationFieldName(name)) {
+        openCustomNotificationCard();
+      }
+    });
+    sectionsRef.current?.querySelector<HTMLElement>(`[name="${name}"]`)?.focus();
+  };
+
+  const saveDeps: Omit<SaveDeps, 'quotaNotification'> = {
     setPassword: useSetPassword(),
     renameAccount: isResource ? renameCalResource : renameAccount,
     addAlias: useAddAccountAlias(),
@@ -317,25 +356,50 @@ export function useAccountFormProvider({
     modifyAccountAttributes: isResource ? modifyCalResourceAttributes : modifyAccountAttributes,
     removeDistributionListMember: useRemoveDistributionListMember(account.id),
     setCoreAttributes,
-    quotaNotification,
     setLoginAs: useLoginAsMutation(account.id, currentUser?.id === account.id),
   };
+
+  const { data: deletePasswordRight } = useQuery({
+    queryKey: domainQueryKeys.checkRight(
+      account.name,
+      currentUser?.name ?? '',
+      'set.account.userPassword',
+    ),
+    queryFn: () =>
+      checkRightRequest(account.name, currentUser?.name ?? '', 'set.account.userPassword'),
+  });
+  const allowedDeletePassword = !!deletePasswordRight?.allow;
 
   const form = useForm({
     defaultValues: baseline?.values ?? {
       ...buildAccountFormValues(accountDetailData),
       ...(accountCoreAttributes ? buildCoreAttrValues(accountCoreAttributes) : {}),
     },
-    onSubmit: async ({ value }) => {
-      // Nothing is saved, not even the other fields, while the message is invalid.
-      const invalidQuotaNotificationField = quotaNotification.validate();
-      if (invalidQuotaNotificationField) {
-        quotaNotificationRef.current?.focusField(invalidQuotaNotificationField);
-        return;
+    validators: {
+      onChange: buildAccountFormSchema({
+        saved: { ...baseline?.values, quotaNotification: savedQuotaNotification },
+        kind,
+        domainQuotaLimit,
+        canDeletePassword: allowedDeletePassword,
+      }),
+    },
+    onSubmitInvalid: ({ formApi }) => {
+      const errors = formApi.state.errorMap.onChange;
+      const invalidFields = Object.keys(errors ?? {});
+      if (invalidFields.some(isQuotaNotificationFieldName)) {
+        openCustomNotificationCard();
       }
-
-      const values = { ...value } as Record<string, any>;
+      const firstInvalidField = getFirstInvalidField(errors);
+      if (firstInvalidField) {
+        focusField(firstInvalidField);
+      } else {
+        notifySaveError();
+      }
+    },
+    onSubmit: async ({ value }) => {
+      const { quotaNotification, ...values } = value as AccountFormValues;
       const saved = (baseline?.values ?? {}) as Record<string, any>;
+
       const saveCtx: SaveContext = {
         t,
         successSnackbar,
@@ -349,19 +413,47 @@ export function useAccountFormProvider({
         },
         onSaved,
         isAdvanced,
-        focusQuotaNotificationField: (field): void => {
-          quotaNotificationRef.current?.focusField(field);
+        focusField,
+      };
+
+      const deps: SaveDeps = {
+        ...saveDeps,
+        quotaNotification: {
+          isDirty:
+            !!quotaNotification &&
+            isQuotaNotificationChanged(quotaNotification, savedQuotaNotification),
+          save: async () => {
+            const { result, fieldErrors } = await saveQuotaNotificationDraft({
+              queryClient,
+              target: 'accounts',
+              id: account.id,
+              draft: quotaNotification ?? savedQuotaNotification,
+              saved: savedQuotaNotification,
+            });
+            setQuotaNotificationView((prev) => ({ ...prev, serverErrors: fieldErrors }));
+            return result;
+          },
         },
       };
 
-      const finalize = (): void => {
-        form.reset(values as AccountFormValues, { keepDefaultValues: true });
+      const forgetQuotaNotificationDraft = (): void => {
+        form.setFieldValue('quotaNotification', undefined);
+        setQuotaNotificationView(INITIAL_QUOTA_NOTIFICATION_VIEW);
+      };
+
+      const finalize = (unsavedQuotaNotification?: QuotaNotificationDraft): void => {
+        const freshQuota = getFreshQuota(queryClient, account.id);
+        const newSavedValues = { ...values, ...(freshQuota ? buildQuotaValues(freshQuota) : {}) };
+        form.reset(newSavedValues, { keepDefaultValues: true });
+        if (unsavedQuotaNotification) {
+          form.setFieldValue('quotaNotification', unsavedQuotaNotification);
+        }
         setBaseline({
           detail: accountDetailData,
-          quota: accountQuota,
+          quota: freshQuota ?? accountQuota,
           coreAttrs: accountCoreAttributes,
           loginAs: values.loginAs,
-          values: values as AccountFormValues,
+          values: newSavedValues,
         });
         onSaved();
         invalidateAccountFormQueries(queryClient, account.id);
@@ -369,52 +461,45 @@ export function useAccountFormProvider({
 
       setIsSaving(true);
       try {
-        const modifiedKeys: string[] = reduce(
-          values,
-          (result: string[], val, key) => (isEqual(val, saved[key]) ? result : [...result, key]),
-          [],
+        const unsentKeys = new Set([
+          CHANGE_NAME_BOOLEAN,
+          CHANGE_DISPLAY_NAME_BOOLEAN,
+          IS_DEFAULT_USER_NAME,
+          DEFAULT_COS_BOOLEAN,
+          'userPassword',
+          ...(values.password ? [] : ['password', 'repeatPassword']),
+        ]);
+        const modifiedKeys = Object.keys(values).filter(
+          (key) => !unsentKeys.has(key) && !isEqual(values[key], saved[key]),
         );
 
-        saveAdministrationRights(values, modifiedKeys, saveDeps, saveCtx);
+        saveAdministrationRights(values, modifiedKeys, deps, saveCtx);
 
-        remove(modifiedKeys, (ele) => ele === CHANGE_NAME_BOOLEAN);
-        remove(modifiedKeys, (ele) => ele === CHANGE_DISPLAY_NAME_BOOLEAN);
-        remove(modifiedKeys, (ele) => ele === IS_DEFAULT_USER_NAME);
-        remove(modifiedKeys, (ele) => ele === DEFAULT_COS_BOOLEAN);
-
-        // before the steps below take their keys out: what else, besides the notification, changed
         const hadOtherChanges = modifiedKeys.length > 0;
         const isDomainRename = modifiedKeys.includes(DOMAIN_NAME);
 
-        if (!isResource && !values.sn?.trim()) {
-          errorSnackbar(t('label.surname_required', 'Surname is required'));
-          return;
-        }
-
-        const passwordChange = await savePassword(values, saved, modifiedKeys, saveDeps, saveCtx);
-        if (passwordChange === 'invalid') {
-          return;
-        }
-
-        try {
-          await saveRename(values, saved, modifiedKeys, saveDeps, saveCtx);
-          await saveCoreAttributes(values, modifiedKeys, saveDeps, saveCtx);
-          await saveLoginAs(values, modifiedKeys, saveDeps, saveCtx);
-          saveAliases(values, saved, modifiedKeys, saveDeps, saveCtx);
-          await saveQuota(values, modifiedKeys, saveDeps, saveCtx);
-          const notificationOutcome = await saveQuotaNotification(saveDeps, saveCtx);
+        const saveSteps = async (): Promise<boolean> => {
+          const passwordChange = await savePassword(values, saved, modifiedKeys, deps, saveCtx);
+          await saveRename(values, saved, modifiedKeys, deps, saveCtx);
+          await saveCoreAttributes(values, modifiedKeys, deps, saveCtx);
+          await saveLoginAs(values, modifiedKeys, deps, saveCtx);
+          saveAliases(values, saved, modifiedKeys, deps, saveCtx);
+          await saveQuota(values, modifiedKeys, deps, saveCtx);
+          const notificationOutcome = await saveQuotaNotification(deps, saveCtx);
+          if (quotaNotification && notificationOutcome === 'saved') {
+            forgetQuotaNotificationDraft();
+          }
           const remainingResult = await saveRemainingAttributes(
             values,
             saved,
             modifiedKeys,
             passwordChange === 'changed',
-            saveDeps,
+            deps,
             saveCtx,
-            finalize,
+            () => finalize(notificationOutcome === 'forbidden' ? quotaNotification : undefined),
           );
           const isSaved = remainingResult !== 'failed' && notificationOutcome !== 'forbidden';
           if (remainingResult === 'success' && notificationOutcome === 'forbidden') {
-            // instead of the success snackbar: the form must not say everything was saved
             errorSnackbar(getQuotaNotificationForbiddenLabel(t, hadOtherChanges));
           } else if (remainingResult === 'success') {
             successSnackbar(
@@ -424,14 +509,12 @@ export function useAccountFormProvider({
               ),
             );
           }
-          // The account left this domain: close only once the awaited steps are saved, so a failed
-          // one keeps the editor open with what is left to save. Alias changes are not awaited.
           if (isDomainRename && isSaved) {
             onDomainRenamed();
           }
-        } catch {
-          // Step helpers already surfaced the error snackbar.
-        }
+          return isSaved;
+        };
+        isSavedRef.current = await saveSteps().catch(() => false);
       } finally {
         setIsSaving(false);
       }
@@ -464,29 +547,27 @@ export function useAccountFormProvider({
     );
   }, [accountDetailData, accountQuota, accountCoreAttributes, loginAs, isAdvanced, form]);
 
-  const { data: deletePasswordRight } = useQuery({
-    queryKey: domainQueryKeys.checkRight(
-      account.name,
-      currentUser?.name ?? '',
-      'set.account.userPassword',
-    ),
-    queryFn: () =>
-      checkRightRequest(account.name, currentUser?.name ?? '', 'set.account.userPassword'),
-  });
-  const allowedDeletePassword = !!deletePasswordRight?.allow;
-
   const resetToSaved = (): void => {
     form.reset(baseline?.values ?? {}, { keepDefaultValues: true });
-    quotaNotification.reset();
+    setQuotaNotificationView(INITIAL_QUOTA_NOTIFICATION_VIEW);
   };
 
-  const contextValue: AccountFormContextValue = {
+  const save = async (): Promise<boolean> => {
+    isSavedRef.current = false;
+    await form.handleSubmit();
+    return isSavedRef.current;
+  };
+
+  const contextValue: AccountFormProviderValue = {
     form,
+    save,
     account,
     kind,
+    sectionsRef,
     resetToSaved,
     isSaving,
     savedValues: baseline?.values ?? {},
+    domainQuotaLimit,
     cosDetail,
     accSpecificDetail,
     signatureList,
@@ -503,9 +584,9 @@ export function useAccountFormProvider({
     },
     allowedDeletePassword,
     quotaNotification: {
-      state: quotaNotification,
+      view: quotaNotificationView,
+      setView: setQuotaNotificationView,
       config: quotaNotificationConfig,
-      ref: quotaNotificationRef,
     },
   };
 

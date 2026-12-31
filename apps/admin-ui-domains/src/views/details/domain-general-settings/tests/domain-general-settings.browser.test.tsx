@@ -397,7 +397,6 @@ describe('DomainGeneralSettings (browser)', () => {
       const deleteButton = page.getByRole('button', { name: /delete domain/i });
       await deleteButton.click();
 
-      // When domain is empty (searchTotal=0), it deletes directly
       await expect.element(page.getByText('Domain has been deleted successfully')).toBeVisible();
     });
 
@@ -455,7 +454,6 @@ describe('DomainGeneralSettings (browser)', () => {
 
       await expect.poll(() => deleteDomainCalls.getCalledTimes()).toBeGreaterThanOrEqual(1);
 
-      // The delete flow has settled; no duplicate request may follow.
       await new Promise((resolve) => {
         setTimeout(resolve, 250);
       });
@@ -732,7 +730,6 @@ describe('DomainGeneralSettings (browser)', () => {
       await expect.element(quotaInput).not.toBeInTheDocument();
 
       quotaResponse.resolve();
-      // 5368709120 bytes = 5 GB
       await expect.element(quotaInput).toHaveValue(5);
     });
 
@@ -823,6 +820,89 @@ describe('DomainGeneralSettings (browser)', () => {
       await expect
         .element(page.getByText(/something went wrong/i), { timeout: 5000 })
         .toBeVisible();
+    });
+
+    describe('decimals', () => {
+      const DOMAIN_QUOTA_URL = '/services/storages/admin/quota/config/domains/:domainId';
+      const quotaInput = () =>
+        page.getByRole('spinbutton', { name: 'Max quota per account in this domain (GB)' });
+      const saveButton = () => page.getByRole('button', { name: 'Save' });
+
+      function storeQuota(limit: number): void {
+        worker.use(http.get(DOMAIN_QUOTA_URL, () => HttpResponse.json({ limit })));
+      }
+
+      async function setupQuota(limit: number) {
+        const qc = setupAdvancedGlobalAdmin();
+        storeQuota(limit);
+        const putQuota = await createBrowserAPIInterceptor('put', DOMAIN_QUOTA_URL, () =>
+          HttpResponse.json({}),
+        );
+        await setupBrowserTest(<DomainGeneralSettings />, {
+          queryClient: qc,
+          initialRouterEntry: `/${DOMAIN_ID}/general-settings`,
+          withDomainIdRoute: true,
+        });
+        await expect.element(quotaInput()).toBeVisible();
+        return putQuota;
+      }
+
+      it.each([
+        ['1.5', 1_610_612_736],
+        ['1.1', 1_181_116_006],
+      ])('should save a quota of %s GB as whole bytes', async (quota, bytes) => {
+        const putQuota = await setupQuota(5_368_709_120);
+        storeQuota(bytes);
+
+        await userEvent.clear(quotaInput());
+        await userEvent.type(quotaInput(), quota);
+        await saveButton().click();
+
+        await expect.poll(() => putQuota.getCalledTimes()).toBe(1);
+        expect(await putQuota.getLastRequest().json()).toEqual({ limit: bytes });
+        await expect.element(saveButton()).not.toBeInTheDocument();
+        await expect.element(quotaInput()).toHaveValue(Number(quota));
+      });
+
+      it('should show the stored quota without the rounding to whole bytes', async () => {
+        await setupQuota(1_181_116_006);
+
+        await expect.element(quotaInput()).toHaveValue(1.1);
+      });
+
+      it.each(['e', '+', '-'])('should keep the quota when %s is typed', async (key) => {
+        await setupQuota(5_368_709_120);
+
+        await userEvent.type(quotaInput(), `{End}${key}`);
+
+        await expect.element(quotaInput()).toHaveValue(5);
+        await expect.element(saveButton()).not.toBeInTheDocument();
+      });
+
+      it('should save another field when the stored quota is a decimal', async () => {
+        const savedDomain = {
+          domain: [
+            {
+              name: DOMAIN_NAME,
+              id: DOMAIN_ID,
+              a: buildDomainAttributes([{ n: 'description', _content: 'New description' }]),
+            },
+          ],
+        };
+        const putQuota = await setupQuota(1_610_612_736);
+        createBrowserSoapAPIInterceptor('ModifyDomain', savedDomain);
+        createBrowserSoapAPIInterceptor('FlushCache', {});
+        createBrowserSoapAPIInterceptor('GetDomain', savedDomain);
+
+        await userEvent.fill(page.getByLabelText(/description/i), 'New description');
+        await saveButton().click();
+
+        await expect
+          .element(page.getByText('The change has been saved successfully'))
+          .toBeVisible();
+        await expect.element(saveButton()).not.toBeInTheDocument();
+        expect(putQuota.getCalledTimes()).toBe(0);
+      });
     });
   });
 });

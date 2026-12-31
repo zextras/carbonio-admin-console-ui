@@ -10,17 +10,20 @@ import styles from './revert-to-inherited-icon.module.css';
 
 type RevertToInheritedIconProps = {
   label: string;
+  tooltip?: React.ReactNode;
   onClick: () => void;
 };
 
-export const RevertToInheritedIcon = ({ label, onClick }: RevertToInheritedIconProps) => (
+export const RevertToInheritedIcon = ({ label, tooltip, onClick }: RevertToInheritedIconProps) => (
   <Tooltip
     label={
-      <div className="pt-sm">
-        <ds-text as="strong" weight="bold">
-          {label}
-        </ds-text>
-      </div>
+      tooltip ?? (
+        <div className="pt-sm">
+          <ds-text as="strong" weight="bold">
+            {label}
+          </ds-text>
+        </div>
+      )
     }
   >
     <button

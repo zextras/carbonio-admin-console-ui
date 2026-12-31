@@ -4,15 +4,10 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { ComputedLimit } from '../../../services/account-quota';
-import { BytesToGB, GbToBytes } from '../../utility/utils';
+import { quotaBytesToGB, quotaGBToBytes } from '../../utility/quota-gb';
 
-/** Plain limit representation used by the quota inputs. */
 export type QuotaLimitValue = number | 'unlimited' | undefined;
 
-/**
- * Converts the stored `ComputedLimit` into the plain limit representation
- * used by the quota inputs.
- */
 export function computedLimitToLimit(
   computed: ComputedLimit | undefined,
 ): QuotaLimitValue {
@@ -22,25 +17,23 @@ export function computedLimitToLimit(
   return computed.type === 'unlimited' ? 'unlimited' : computed.value;
 }
 
-/**
- * Converts a byte/`'unlimited'` limit into the editable GB value.
- */
 export function quotaValueFromLimit(limit: QuotaLimitValue): QuotaLimitValue {
   if (typeof limit === 'number') {
-    return limit > 0 ? BytesToGB(limit) : undefined;
+    return limit > 0 ? quotaBytesToGB(limit) : undefined;
   }
   return limit;
 }
 
-/**
- * True when the quota value (in GB) exceeds a numeric domain quota constraint.
- */
-export function quotaExceedsDomainLimit(
-  quotaValue: QuotaLimitValue,
-  domainQuotaConstraint: number | 'not-set',
+export function quotaTextToLimit(text: string): ComputedLimit | undefined {
+  const bytes = quotaGBToBytes(text);
+  return bytes > 0 ? { type: 'limited', value: bytes } : undefined;
+}
+
+export function exceedsDomainQuotaLimit(
+  limit: ComputedLimit | undefined,
+  domainQuotaLimit: number | undefined,
 ): boolean {
-  if (typeof domainQuotaConstraint !== 'number' || typeof quotaValue !== 'number') {
-    return false;
-  }
-  return (GbToBytes(quotaValue) as number) > domainQuotaConstraint;
+  return (
+    domainQuotaLimit !== undefined && limit?.type === 'limited' && limit.value > domainQuotaLimit
+  );
 }

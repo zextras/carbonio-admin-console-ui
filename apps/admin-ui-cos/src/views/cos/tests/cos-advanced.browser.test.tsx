@@ -121,10 +121,6 @@ function mockQuotaSave(savedQuota: { type: string; value?: number; source: strin
     HttpResponse.json({ computedLimit: savedQuota }),
   );
 }
-/**
- * CE scenario: no `carbonio-advanced` service and no quota data cached.
- * The quota query is disabled and must not keep the page in loading state.
- */
 async function setupCeCosAdvancedTest(): Promise<void> {
   const queryClient = getQueryClient();
   await grantUserCosRights(queryClient);
@@ -698,8 +694,8 @@ describe('CosAdvanced', () => {
     it('should show the revert icon after changing the quota input value', async () => {
       await setupAdvancedQuotaTest(LIMITED_QUOTA_SEED);
 
-      const input = page.getByRole('textbox', { name: 'Total quota(GB)' });
-      await expect.element(input).toHaveValue('1');
+      const input = page.getByRole('spinbutton', { name: 'Total quota(GB)' });
+      await expect.element(input).toHaveValue(1);
 
       await userEvent.fill(input, '15');
 
@@ -719,7 +715,7 @@ describe('CosAdvanced', () => {
       await page.getByRole('button', { name: 'Save' }).click();
       await expect.element(page.getByRole('button', { name: 'Save' })).not.toBeInTheDocument();
 
-      await expect.element(page.getByRole('textbox', { name: 'Total quota(GB)' })).toHaveValue('1');
+      await expect.element(page.getByRole('spinbutton', { name: 'Total quota(GB)' })).toHaveValue(1);
 
       await expect
         .element(page.getByRole('img', { name: 'Click to revert to the inherited value' }))

@@ -21,7 +21,8 @@ import {
 import { useSelectedDomain } from '../../../hooks/use-selected-domain';
 import { useDomainQuota } from '../../../services/use-domain-quota';
 import type { Domain } from '../../../store/types';
-import { BytesToGB, getDateFromStr, getFormatedDate } from '../../utility/utils';
+import { quotaBytesToGB } from '../../utility/quota-gb';
+import { getDateFromStr, getFormatedDate } from '../../utility/utils';
 import { DomainCosLink } from './domain-cos-link';
 import styles from './domain-general-settings.module.css';
 import type { DomainGeneralSettingsFormValues } from './schema';
@@ -51,7 +52,7 @@ export const DomainGeneralSettings = () => {
     return <ds-page-shimmer></ds-page-shimmer>;
   }
 
-  const initialQuotaGB = quotaData?.type === 'success' ? String(BytesToGB(quotaData.limit)) : '';
+  const initialQuotaGB = quotaData?.type === 'success' ? String(quotaBytesToGB(quotaData.limit)) : '';
 
   return (
     <DomainGeneralSettingsForm

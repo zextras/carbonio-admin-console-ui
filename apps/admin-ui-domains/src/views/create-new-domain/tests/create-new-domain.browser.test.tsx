@@ -192,6 +192,31 @@ describe('CreateDomain (characterization)', () => {
     expect(getAttr(requestParams.a, 'zimbraMailDomainQuota')).toBe('2147483648');
   }, 20_000);
 
+  it.each([
+    ['1.5', '1610612736'],
+    ['1.1', '1181116006'],
+  ])('sends a quota of %s GB as whole bytes', async (quota, bytes) => {
+    const createDomainInterceptor = createBrowserSoapAPIInterceptor(
+      'CreateDomain',
+      mockCreateDomainResponse,
+    );
+    await setupCreateDomainTest();
+
+    await fillDomainName('example.com');
+    await userEvent.type(
+      page.getByRole('spinbutton', { name: /Max mailbox quota for the domain/i }),
+      quota,
+    );
+    await advanceToFinalStep();
+    await clickCreate();
+
+    const requestParams = (await createDomainInterceptor) as { a: Array<SoapAttribute> };
+    expect(getAttr(requestParams.a, 'zimbraMailDomainQuota')).toBe(bytes);
+    await expect
+      .element(page.getByText('example.com has been created successfully'))
+      .toBeVisible();
+  }, 20_000);
+
   it('sends the selected default COS id', async () => {
     const createDomainInterceptor = createBrowserSoapAPIInterceptor(
       'CreateDomain',
@@ -261,8 +286,6 @@ describe('CreateDomain (characterization)', () => {
     const galSeedKey = [...domainQueryKeys.gal(), 'seed'];
     queryClient.setQueryData(galSeedKey, { seeded: true });
 
-    // CreateDomain already invalidates the whole domain key space (GAL included). Re-seed when
-    // the GAL sync request arrives so only the GAL sync success can invalidate the seed again.
     const galSyncInterceptor = await createBrowserAPIInterceptor(
       'post',
       '/service/admin/soap/CreateGalSyncAccountRequest',
@@ -296,7 +319,6 @@ describe('CreateDomain (characterization)', () => {
     await expect.element(page.getByText('example.com has been created successfully')).toBeVisible();
   }, 20_000);
 
-  // Submitting before the mail servers arrive created the domain without its GAL sync account.
   it('keeps Create disabled until the mail servers load, then creates the GAL sync account', async () => {
     let releaseServers: () => void = () => undefined;
     const serversReleased = new Promise<void>((resolve) => {

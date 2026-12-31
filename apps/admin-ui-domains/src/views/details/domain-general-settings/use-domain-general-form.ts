@@ -18,7 +18,7 @@ import { domainQueryKeys } from '../../../services/domain-query-keys';
 import { useModifyDomain } from '../../../services/use-modify-domain';
 import { useSetDomainQuota } from '../../../services/use-set-domain-quota';
 import { useUnsetDomainQuota } from '../../../services/use-unset-domain-quota';
-import { GbToBytes } from '../../utility/utils';
+import { quotaGBToBytes } from '../../utility/quota-gb';
 import { type DomainGeneralSettingsFormValues, domainGeneralSettingsSchema } from './schema';
 
 type UseDomainGeneralFormArgs = {
@@ -66,7 +66,7 @@ export function useDomainGeneralForm({
           if (value.domainQuotaGB === '') {
             await unsetQuotaMutation.mutateAsync();
           } else {
-            await setQuotaMutation.mutateAsync(GbToBytes(Number(value.domainQuotaGB)));
+            await setQuotaMutation.mutateAsync(quotaGBToBytes(value.domainQuotaGB));
           }
         }
 

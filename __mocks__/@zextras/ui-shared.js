@@ -15,6 +15,17 @@ export {
 // Real implementations, imported via relative path so the project-wide
 // '@zextras/ui-shared' alias does not resolve back to this mock file.
 export { SnackbarManagerContext } from '../../packages/ui-shared/src/hooks/useSnackbar/snackbar-context';
+export {
+  getFirstInvalidQuotaNotificationField,
+  getSavedQuotaNotification,
+  isQuotaNotificationChanged,
+  saveQuotaNotificationDraft,
+  validateQuotaNotification,
+} from '../../packages/ui-shared/src/quota-notification/quota-notification-draft';
+export {
+  QUOTA_NOTIFICATION_FIELD_MAX_LENGTH,
+  truncateToCodePoints,
+} from '../../packages/ui-shared/src/quota-notification/quota-notification-validation';
 export { cosQuotaQueryKey, useCosQuota } from '../../packages/ui-shared/src/react-query/use-cos-quota';
 export { modifyConfigAttributes,useModifyConfig } from '../../packages/ui-shared/src/react-query/use-modify-config';
 export {

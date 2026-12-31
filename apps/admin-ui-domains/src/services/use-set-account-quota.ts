@@ -30,10 +30,10 @@ export const useSetAccountQuota = () => {
     },
     onSuccess: (_data, vars) => {
       void queryClient.invalidateQueries({
-        queryKey: domainQueryKeys.accountQuota(vars.accountId),
-      });
-      void queryClient.invalidateQueries({
         queryKey: domainQueryKeys.accountDetail(vars.accountId),
+      });
+      return queryClient.invalidateQueries({
+        queryKey: domainQueryKeys.accountQuota(vars.accountId),
       });
     },
   });

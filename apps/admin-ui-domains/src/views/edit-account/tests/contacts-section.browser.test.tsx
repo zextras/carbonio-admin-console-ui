@@ -119,42 +119,27 @@ describe('EditAccountContactsSection (browser)', () => {
       .toHaveValue('02/555,1238');
   });
 
-  it('rejects invalid phone numbers and leaves the stored values untouched', async () => {
+  it.each([
+    ['Phone', 'abc12', '12'],
+    ['Home', 'not-a-phone', '02 555 1235'],
+    ['Mobile', '12#34', '1234'],
+    ['Pager', 'call me', '555-1237'],
+    ['Fax Number', '555123@9', '5551239'],
+  ])('keeps an invalid %s number with an error until it is corrected', async (name, invalid, valid) => {
     setupContactsTest();
+    const input = page.getByRole('textbox', { name, exact: true });
 
-    await page.getByRole('textbox', { name: 'Phone', exact: true }).fill('abc12');
+    await input.fill(invalid);
+    await expect.element(input).toHaveValue(invalid);
     await expect
-      .element(page.getByRole('textbox', { name: 'Phone', exact: true }))
-      .toHaveValue('');
-    await expect
-      .element(page.getByText('probe-telephoneNumber:', { exact: true }))
-      .toBeVisible();
+      .element(input)
+      .toHaveAccessibleDescription('allowed chars are whitespaces, numbers and symbols -+()/,.');
+    await expect.element(input).toBeInvalid();
 
-    await page.getByRole('textbox', { name: 'Home', exact: true }).fill('not-a-phone');
-    await expect
-      .element(page.getByRole('textbox', { name: 'Home', exact: true }))
-      .toHaveValue('');
-    await expect.element(page.getByText('probe-homePhone:', { exact: true })).toBeVisible();
-
-    await page.getByRole('textbox', { name: 'Mobile', exact: true }).fill('12#34');
-    await expect
-      .element(page.getByRole('textbox', { name: 'Mobile', exact: true }))
-      .toHaveValue('');
-    await expect.element(page.getByText('probe-mobile:', { exact: true })).toBeVisible();
-
-    await page.getByRole('textbox', { name: 'Pager', exact: true }).fill('call me');
-    await expect
-      .element(page.getByRole('textbox', { name: 'Pager', exact: true }))
-      .toHaveValue('');
-    await expect.element(page.getByText('probe-pager:', { exact: true })).toBeVisible();
-
-    await page.getByRole('textbox', { name: 'Fax Number', exact: true }).fill('555123@9');
-    await expect
-      .element(page.getByRole('textbox', { name: 'Fax Number', exact: true }))
-      .toHaveValue('');
-    await expect
-      .element(page.getByText('probe-facsimileTelephoneNumber:', { exact: true }))
-      .toBeVisible();
+    await input.fill(valid);
+    await expect.element(input).toHaveValue(valid);
+    await expect.element(input).toBeValid();
+    await expect.element(input).not.toHaveAccessibleDescription();
   });
 
   it('clears stored phone numbers when the phone inputs are emptied', async () => {

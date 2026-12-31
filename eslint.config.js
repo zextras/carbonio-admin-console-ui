@@ -400,6 +400,13 @@ export default defineConfig(
       'local/no-useless-fragment': ['error', { allowExpressions: true }],
       // SonarQube S7765: use `.includes()` instead of `.some()`/`.indexOf()` to check existence
       'unicorn/prefer-includes': 'error',
+      // SonarQube S7776: use a `Set` and `.has()` for arrays only used to check existence
+      'unicorn/prefer-set-has': 'error',
+      // SonarQube S7721: declare functions in the outermost scope they can live in (like Sonar,
+      // arrow functions are not checked)
+      'unicorn/consistent-function-scoping': ['error', { checkArrowFunctions: false }],
+      // SonarQube S8786: no regular expression with super-linear backtracking
+      'sonarjs/super-linear-regex': 'error',
     },
   },
 
