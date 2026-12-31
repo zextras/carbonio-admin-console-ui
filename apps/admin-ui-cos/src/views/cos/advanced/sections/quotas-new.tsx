@@ -3,12 +3,12 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { Container, Switch, TextInput, Tooltip } from '@zextras/ui-components';
+import { Container, NumberInput, Switch, Tooltip } from '@zextras/ui-components';
 import type { ComputedLimit, QuotaSource } from '@zextras/ui-shared';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { BytesToGB, GbToBytes } from '../../../utility/utils';
+import { quotaBytesToGB, quotaGBToBytes } from '../../../utility/quota-gb';
 import { QuotaRevertIcon } from '../fields/quota-revert-icon';
 
 type COSQuotasNewProps = {
@@ -20,11 +20,18 @@ type COSQuotasNewProps = {
   showRevertButton: boolean;
 };
 
-function getDerivedQuotaValue(limit: ComputedLimit | undefined): number | 'unlimited' | undefined {
-  if (limit === undefined) return undefined;
-  if (limit.type === 'unlimited') return 'unlimited';
-  if (limit.value > 0) return BytesToGB(limit.value);
-  return undefined;
+const UNLIMITED = 'unlimited';
+
+function getQuotaText(limit: ComputedLimit | undefined): string {
+  if (limit === undefined) return '';
+  if (limit.type === 'unlimited') return UNLIMITED;
+  return limit.value > 0 ? String(quotaBytesToGB(limit.value)) : '';
+}
+
+function getLimitedQuota(initialLimit: ComputedLimit | undefined): ComputedLimit {
+  return initialLimit?.type === 'limited'
+    ? { type: 'limited', value: initialLimit.value }
+    : { type: 'limited', value: quotaGBToBytes('1') };
 }
 
 export const COSQuotasNew = ({
@@ -37,11 +44,7 @@ export const COSQuotasNew = ({
 }: COSQuotasNewProps) => {
   const [t] = useTranslation();
 
-  const derivedQuotaValue = getDerivedQuotaValue(totalComputedQuotaLimit);
-
-  const [quotaOverride, setQuotaOverride] = useState<number | 'unlimited' | null | undefined>(
-    undefined,
-  );
+  const [quotaOverride, setQuotaOverride] = useState<string | undefined>(undefined);
   const [prevTotal, setPrevTotal] = useState(totalComputedQuotaLimit);
   const [prevInitial, setPrevInitial] = useState(initialTotalComputedQuotaLimit);
 
@@ -53,39 +56,30 @@ export const COSQuotasNew = ({
     }
   }
 
-  const quotaValue = quotaOverride === undefined ? derivedQuotaValue : quotaOverride;
+  const quotaText = quotaOverride ?? getQuotaText(totalComputedQuotaLimit);
+  const isUnlimited = quotaText === UNLIMITED;
 
-  const inputOnChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const filteredStringValue = e.target.value.replaceAll(/\D/g, '');
-    const parsedValue =
-      filteredStringValue === '' ? undefined : Number.parseInt(filteredStringValue, 10);
-    const valueInGB = parsedValue !== undefined && parsedValue > 0 ? parsedValue : undefined;
-    if (valueInGB === undefined) {
-      setQuotaOverride(null);
-    } else {
-      onChange({ type: 'limited', value: GbToBytes(valueInGB) });
-      setQuotaOverride(valueInGB);
+  const inputOnChange = (text: string) => {
+    const value = quotaGBToBytes(text);
+    setQuotaOverride(text);
+    if (value > 0) {
+      onChange({ type: 'limited', value });
     }
+  };
+
+  const inputOnBlur = () => {
+    setQuotaOverride((text) =>
+      text === undefined || quotaGBToBytes(text) > 0 ? text : '',
+    );
   };
 
   const switchOnChange = () => {
-    if (quotaValue === 'unlimited') {
-      if (initialTotalComputedQuotaLimit?.type === 'limited') {
-        onChange({ type: 'limited', value: initialTotalComputedQuotaLimit.value });
-        setQuotaOverride(BytesToGB(initialTotalComputedQuotaLimit.value));
-      } else {
-        onChange({ type: 'limited', value: GbToBytes(1) });
-        setQuotaOverride(1);
-      }
-    } else {
-      onChange({ type: 'unlimited' });
-      setQuotaOverride('unlimited');
-    }
+    const limit: ComputedLimit = isUnlimited
+      ? getLimitedQuota(initialTotalComputedQuotaLimit)
+      : { type: 'unlimited' };
+    onChange(limit);
+    setQuotaOverride(getQuotaText(limit));
   };
-
-  const switchValue = quotaValue === 'unlimited';
-
-  const inputValue = typeof quotaValue === 'number' ? String(quotaValue) : '';
 
   const icon = totalQuotaSource === 'global' ? 'GlobeOutline' : undefined;
 
@@ -108,7 +102,7 @@ export const COSQuotasNew = ({
       <Container mainAlignment={'flex-start'} orientation={'horizontal'} gap={'0.5rem'}>
         <Switch
           onClick={switchOnChange}
-          value={switchValue}
+          value={isUnlimited}
           disabled={readonlyCOS}
           label={t('label.unlimited_quota', 'Unlimited quota')}
         />
@@ -119,12 +113,14 @@ export const COSQuotasNew = ({
         mainAlignment={'flex-start'}
         crossAlignment={'center'}
       >
-        <TextInput
+        <NumberInput
+          allowDecimals
           label={t('label.total_quota_limit_gb', 'Total quota(GB)')}
-          value={inputValue}
+          value={isUnlimited ? '' : quotaText}
           name="totalQuota"
           onChange={inputOnChange}
-          disabled={readonlyCOS || switchValue}
+          onBlur={inputOnBlur}
+          disabled={readonlyCOS || isUnlimited}
           icon={
             showRevertButton ? (
               <QuotaRevertIcon label={revertLabel} onClick={onChangeReset} />

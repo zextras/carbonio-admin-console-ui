@@ -17,7 +17,7 @@ vi.mock('../../../../services/use-invalidate-cos-quota', () => ({
 vi.mock('../../../../services/set-cos-quota', () => ({ setCosQuota: vi.fn() }));
 vi.mock('../../../../services/unset-cos-quota', () => ({ unsetCosQuota: vi.fn() }));
 
-const limitedQuota: ComputedLimit = { type: 'limited', value: 10737418240 }; // 10 GB
+const limitedQuota: ComputedLimit = { type: 'limited', value: 10737418240 };
 const unlimitedQuota: ComputedLimit = { type: 'unlimited' };
 
 const QuotaWrapper = ({
@@ -77,7 +77,7 @@ describe('COSQuotasNew (browser)', () => {
       />,
     );
 
-    const input = page.getByRole('textbox', { name: 'Total quota(GB)' });
+    const input = page.getByRole('spinbutton', { name: 'Total quota(GB)' });
     await userEvent.fill(input, '5');
 
     expect(onChangeMock).toHaveBeenLastCalledWith({
@@ -98,10 +98,10 @@ describe('COSQuotasNew (browser)', () => {
       />,
     );
 
-    const input = page.getByRole('textbox', { name: 'Total quota(GB)' });
+    const input = page.getByRole('spinbutton', { name: 'Total quota(GB)' });
     await userEvent.clear(input);
 
-    await expect.element(input).toHaveValue('');
+    await expect.element(input).toHaveValue(null);
     expect(onChangeMock).not.toHaveBeenCalledWith(undefined);
   });
 
@@ -133,7 +133,7 @@ describe('COSQuotasNew (browser)', () => {
       />,
     );
 
-    const input = page.getByRole('textbox', { name: 'Total quota(GB)' });
+    const input = page.getByRole('spinbutton', { name: 'Total quota(GB)' });
     await expect.element(input).toBeDisabled();
   });
 
@@ -168,10 +168,90 @@ describe('COSQuotasNew (browser)', () => {
       />,
     );
 
-    const input = page.getByRole('textbox', { name: 'Total quota(GB)' });
-    await userEvent.fill(input, 'abc');
+    const input = page.getByRole('spinbutton', { name: 'Total quota(GB)' });
+    await userEvent.type(input, 'abc');
 
-    await expect.element(input).toHaveValue('');
+    await expect.element(input).toHaveValue(null);
+  });
+
+  it.each(['e', '+', '-'])('should keep the quota when %s is typed', async (key) => {
+    const onChangeMock = vi.fn();
+    await setupBrowserTest(
+      <COSQuotasNew
+        totalComputedQuotaLimit={limitedQuota}
+        initialTotalComputedQuotaLimit={limitedQuota}
+        onChange={onChangeMock}
+        readonlyCOS={false}
+        showRevertButton={false}
+      />,
+    );
+
+    const input = page.getByRole('spinbutton', { name: 'Total quota(GB)' });
+    await userEvent.type(input, `{End}${key}`);
+
+    await expect.element(input).toHaveValue(10);
+    expect(onChangeMock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['1.5', 1_610_612_736],
+    ['1.1', 1_181_116_006],
+    ['0.05', 53_687_091],
+    ['1.05', 1_127_428_915],
+  ])('should call onChange with whole bytes when %s is typed', async (text, value) => {
+    const onChangeMock = vi.fn();
+    await setupBrowserTest(
+      <COSQuotasNew
+        totalComputedQuotaLimit={undefined}
+        initialTotalComputedQuotaLimit={undefined}
+        onChange={onChangeMock}
+        readonlyCOS={false}
+        showRevertButton={false}
+      />,
+    );
+
+    const input = page.getByRole('spinbutton', { name: 'Total quota(GB)' });
+    await userEvent.type(input, text);
+
+    await expect.element(input).toHaveValue(Number(text));
+    expect(onChangeMock).toHaveBeenLastCalledWith({ type: 'limited', value });
+  });
+
+  it('should drop a typed zero when the input is left', async () => {
+    const onChangeMock = vi.fn();
+    await setupBrowserTest(
+      <COSQuotasNew
+        totalComputedQuotaLimit={undefined}
+        initialTotalComputedQuotaLimit={undefined}
+        onChange={onChangeMock}
+        readonlyCOS={false}
+        showRevertButton={false}
+      />,
+    );
+
+    const input = page.getByRole('spinbutton', { name: 'Total quota(GB)' });
+    await userEvent.type(input, '0');
+    await userEvent.tab();
+
+    await expect.element(input).toHaveValue(null);
+    expect(onChangeMock).not.toHaveBeenCalled();
+  });
+
+  it('should show the stored quota without the rounding to whole bytes', async () => {
+    const storedQuota: ComputedLimit = { type: 'limited', value: 1_181_116_006 };
+    await setupBrowserTest(
+      <COSQuotasNew
+        totalComputedQuotaLimit={storedQuota}
+        initialTotalComputedQuotaLimit={storedQuota}
+        onChange={vi.fn()}
+        readonlyCOS={false}
+        showRevertButton={false}
+      />,
+    );
+
+    await expect
+      .element(page.getByRole('spinbutton', { name: 'Total quota(GB)' }))
+      .toHaveValue(1.1);
   });
 
   it('should disable input when readonlyCOS is true', async () => {
@@ -185,7 +265,7 @@ describe('COSQuotasNew (browser)', () => {
       />,
     );
 
-    const input = page.getByRole('textbox', { name: 'Total quota(GB)' });
+    const input = page.getByRole('spinbutton', { name: 'Total quota(GB)' });
     await expect.element(input).toBeDisabled();
   });
 
@@ -237,8 +317,8 @@ describe('COSQuotasNew (browser)', () => {
       />,
     );
 
-    const input = page.getByRole('textbox', { name: 'Total quota(GB)' });
-    await expect.element(input).toHaveValue('');
+    const input = page.getByRole('spinbutton', { name: 'Total quota(GB)' });
+    await expect.element(input).toHaveValue(null);
   });
 
   it('should display GB value in input when limited quota has a positive value', async () => {
@@ -252,8 +332,8 @@ describe('COSQuotasNew (browser)', () => {
       />,
     );
 
-    const input = page.getByRole('textbox', { name: 'Total quota(GB)' });
-    await expect.element(input).toHaveValue('10');
+    const input = page.getByRole('spinbutton', { name: 'Total quota(GB)' });
+    await expect.element(input).toHaveValue(10);
   });
 
   it('should render empty input when limited quota value is 0', async () => {
@@ -267,8 +347,8 @@ describe('COSQuotasNew (browser)', () => {
       />,
     );
 
-    const input = page.getByRole('textbox', { name: 'Total quota(GB)' });
-    await expect.element(input).toHaveValue('');
+    const input = page.getByRole('spinbutton', { name: 'Total quota(GB)' });
+    await expect.element(input).toHaveValue(null);
   });
 
   it('should not stay dirty when unlimited quota is toggled off and back on', async () => {
