@@ -18,7 +18,7 @@ import {
   useUserAccount,
   useUserSettings,
 } from '@zextras/ui-shared';
-import { isEqual, reduce, remove } from 'lodash-es';
+import { isEqual } from 'lodash-es';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -362,6 +362,17 @@ export function useAccountFormProvider({
     setLoginAs: useLoginAsMutation(account.id, currentUser?.id === account.id),
   };
 
+  const { data: deletePasswordRight } = useQuery({
+    queryKey: domainQueryKeys.checkRight(
+      account.name,
+      currentUser?.name ?? '',
+      'set.account.userPassword',
+    ),
+    queryFn: () =>
+      checkRightRequest(account.name, currentUser?.name ?? '', 'set.account.userPassword'),
+  });
+  const allowedDeletePassword = !!deletePasswordRight?.allow;
+
   const form = useForm({
     defaultValues: baseline?.values ?? {
       ...buildAccountFormValues(accountDetailData),
@@ -372,6 +383,7 @@ export function useAccountFormProvider({
         saved: { ...baseline?.values, quotaNotification: savedQuotaNotification },
         kind,
         domainQuotaLimit,
+        canDeletePassword: allowedDeletePassword,
       }),
     },
     onSubmitInvalid: ({ formApi }) => {
@@ -450,18 +462,19 @@ export function useAccountFormProvider({
 
       setIsSaving(true);
       try {
-        const modifiedKeys: string[] = reduce(
-          values,
-          (result: string[], val, key) => (isEqual(val, saved[key]) ? result : [...result, key]),
-          [],
+        const unsentKeys = [
+          CHANGE_NAME_BOOLEAN,
+          CHANGE_DISPLAY_NAME_BOOLEAN,
+          IS_DEFAULT_USER_NAME,
+          DEFAULT_COS_BOOLEAN,
+          'userPassword',
+          ...(values.password ? [] : ['password', 'repeatPassword']),
+        ];
+        const modifiedKeys = Object.keys(values).filter(
+          (key) => !unsentKeys.includes(key) && !isEqual(values[key], saved[key]),
         );
 
         saveAdministrationRights(values, modifiedKeys, deps, saveCtx);
-
-        remove(modifiedKeys, (ele) => ele === CHANGE_NAME_BOOLEAN);
-        remove(modifiedKeys, (ele) => ele === CHANGE_DISPLAY_NAME_BOOLEAN);
-        remove(modifiedKeys, (ele) => ele === IS_DEFAULT_USER_NAME);
-        remove(modifiedKeys, (ele) => ele === DEFAULT_COS_BOOLEAN);
 
         const hadOtherChanges = modifiedKeys.length > 0;
         const isDomainRename = modifiedKeys.includes(DOMAIN_NAME);
@@ -534,17 +547,6 @@ export function useAccountFormProvider({
       { keepDefaultValues: false },
     );
   }, [accountDetailData, accountQuota, accountCoreAttributes, loginAs, isAdvanced, form]);
-
-  const { data: deletePasswordRight } = useQuery({
-    queryKey: domainQueryKeys.checkRight(
-      account.name,
-      currentUser?.name ?? '',
-      'set.account.userPassword',
-    ),
-    queryFn: () =>
-      checkRightRequest(account.name, currentUser?.name ?? '', 'set.account.userPassword'),
-  });
-  const allowedDeletePassword = !!deletePasswordRight?.allow;
 
   const resetToSaved = (): void => {
     form.reset(baseline?.values ?? {}, { keepDefaultValues: true });

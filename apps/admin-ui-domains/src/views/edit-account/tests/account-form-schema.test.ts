@@ -12,6 +12,7 @@ const TEN_GB = 10_737_418_240;
 const SAVED = {
   sn: 'Doe',
   displayName: 'Jane Doe',
+  userPassword: 'VALUE-BLOCKED',
   password: '******',
   repeatPassword: '******',
 };
@@ -20,13 +21,19 @@ type ValidateOptions = {
   saved?: Record<string, unknown>;
   kind?: 'account' | 'resource';
   domainQuotaLimit?: number;
+  canDeletePassword?: boolean;
 };
 
 function validate(
   changes: Record<string, unknown>,
-  { saved = SAVED, kind = 'account', domainQuotaLimit }: ValidateOptions = {},
+  { saved = SAVED, kind = 'account', domainQuotaLimit, canDeletePassword }: ValidateOptions = {},
 ): Array<string> {
-  const result = buildAccountFormSchema({ saved, kind, domainQuotaLimit }).safeParse({
+  const result = buildAccountFormSchema({
+    saved,
+    kind,
+    domainQuotaLimit,
+    canDeletePassword,
+  }).safeParse({
     ...saved,
     ...changes,
   });
@@ -93,8 +100,32 @@ describe('buildAccountFormSchema', () => {
       ]);
     });
 
-    it('accepts both fields emptied', () => {
-      expect(validate({ password: '', repeatPassword: '' })).toEqual([]);
+    it('rejects both fields emptied', () => {
+      expect(validate({ password: '', repeatPassword: '' })).toEqual([
+        'password: account_details.password_empty',
+      ]);
+    });
+
+    it('points to the delete button when the admin can delete the password', () => {
+      expect(validate({ password: '', repeatPassword: '' }, { canDeletePassword: true })).toEqual([
+        'password: account_details.password_empty_use_delete',
+      ]);
+    });
+
+    it('asks to repeat the password when only the first field is emptied', () => {
+      expect(validate({ password: '' })).toEqual([
+        'repeatPassword: label.password_and_repeat_password_not_match',
+      ]);
+    });
+
+    it('accepts both fields empty when the account has no password', () => {
+      const saved = { sn: 'Doe', password: '', repeatPassword: '' };
+
+      expect(validate({ displayName: 'New' }, { saved })).toEqual([]);
+    });
+
+    it('accepts both fields empty after the password was deleted', () => {
+      expect(validate({ userPassword: '', password: '', repeatPassword: '' })).toEqual([]);
     });
   });
 

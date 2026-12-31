@@ -22,6 +22,8 @@ import { exceedsDomainQuotaLimit } from './parts/quota-utils';
 
 const SURNAME_REQUIRED = 'label.surname_required';
 const PASSWORD_TOO_SHORT = 'label.password_length_msg';
+const PASSWORD_EMPTY = 'account_details.password_empty';
+const PASSWORD_EMPTY_USE_DELETE = 'account_details.password_empty_use_delete';
 const PASSWORDS_DO_NOT_MATCH = 'label.password_and_repeat_password_not_match';
 const INVALID_EMAIL = 'label.enter_valid_email_address';
 const INVALID_PHONE = 'domain.accounts.phoneNumber.tooltip';
@@ -31,6 +33,9 @@ const INVALID_QUOTA_NOTIFICATION = 'account_details.quota_notification.invalid';
 const FIELD_MESSAGES: Record<string, string> = {
   [SURNAME_REQUIRED]: 'Surname is required',
   [PASSWORD_TOO_SHORT]: 'Password should be more than 5 character',
+  [PASSWORD_EMPTY]: 'The password cannot be empty',
+  [PASSWORD_EMPTY_USE_DELETE]:
+    'The password cannot be empty. To remove it, use the delete password button.',
   [PASSWORDS_DO_NOT_MATCH]: 'Passwords do not match',
   [INVALID_EMAIL]: 'Enter valid email Address',
   [INVALID_PHONE]: 'allowed chars are whitespaces, numbers and symbols -+()/,.',
@@ -75,9 +80,15 @@ type AccountFormSchemaParams = {
   saved: Record<string, unknown>;
   kind: AccountKind;
   domainQuotaLimit?: number;
+  canDeletePassword?: boolean;
 };
 
-export function buildAccountFormSchema({ saved, kind, domainQuotaLimit }: AccountFormSchemaParams) {
+export function buildAccountFormSchema({
+  saved,
+  kind,
+  domainQuotaLimit,
+  canDeletePassword = false,
+}: AccountFormSchemaParams) {
   const optionalText = (field: string, isValid: (value: string) => boolean, message: string) =>
     z
       .string()
@@ -129,6 +140,17 @@ export function buildAccountFormSchema({ saved, kind, domainQuotaLimit }: Accoun
         })
         .optional(),
     })
+    .refine(
+      (values) =>
+        !saved.password ||
+        values.userPassword === '' ||
+        !!values.password ||
+        !!values.repeatPassword,
+      {
+        message: canDeletePassword ? PASSWORD_EMPTY_USE_DELETE : PASSWORD_EMPTY,
+        path: ['password'],
+      },
+    )
     .refine((values) => (values.password ?? '') === (values.repeatPassword ?? ''), {
       message: PASSWORDS_DO_NOT_MATCH,
       path: ['repeatPassword'],
