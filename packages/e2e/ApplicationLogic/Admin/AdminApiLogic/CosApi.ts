@@ -8,6 +8,8 @@ import {
   getResponseBody,
 } from './BaseAdminAPI';
 
+type CosTotalQuota = {type: 'limited' | 'unlimited'; value?: number; source: 'global' | 'cos'};
+
 const COS_TOGGLES = {
   SaveToSent: 'zimbraPrefSaveToSent',
 } as const;
@@ -203,6 +205,14 @@ export function cosApi(page: Page, domain: string) {
     expect(response.ok(), `Setting the total quota of ${cosName} should succeed`).toBe(true);
   }
 
+  async function getTotalQuota(cosName: string): Promise<CosTotalQuota> {
+    const id = await getCosIdByName(cosName);
+    const response = await page.request.get(`${STORAGES_QUOTA_URL}/cos/${id}`, {headers: STORAGES_HEADERS});
+    expect(response.ok(), `Reading the total quota of ${cosName} should succeed`).toBe(true);
+    const body = (await response.json()) as {computedLimit: CosTotalQuota};
+    return body.computedLimit;
+  }
+
   async function deleteTotalQuota(cosName: string): Promise<void> {
     const id = await getCosIdByName(cosName);
     await page.request.delete(`${STORAGES_QUOTA_URL}/config/cos/${id}`, {headers: STORAGES_HEADERS});
@@ -215,6 +225,7 @@ export function cosApi(page: Page, domain: string) {
     enableCosToggle,
     getCosAttributes,
     getCosIdByName,
+    getTotalQuota,
     setTotalQuota,
     deleteTotalQuota,
     saveToSentToggle: COS_TOGGLES.SaveToSent,

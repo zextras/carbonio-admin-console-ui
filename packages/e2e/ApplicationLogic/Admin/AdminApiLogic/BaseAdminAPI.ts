@@ -43,7 +43,7 @@ export async function getResponseBody(response: APIResponse) {
 export function baseAdminApi(page: Page, domain: string) {
   const getAdminAccount = () => adminAccount(domain);
 
-  async function getDomainId(name = domain): Promise<string> {
+  async function getDomain(name: string): Promise<{id: string; a?: Array<{n: string; _content: string}>}> {
     const response = await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.GetDomainRequest}`, {
       data: {
         Body: {
@@ -56,7 +56,15 @@ export function baseAdminApi(page: Page, domain: string) {
     });
 
     const body = await getResponseBody(response);
-    return body.Body.GetDomainResponse.domain[0].id;
+    return body.Body.GetDomainResponse.domain[0];
+  }
+
+  async function getDomainId(name = domain): Promise<string> {
+    return (await getDomain(name)).id;
+  }
+
+  async function getDomainAttribute(name: string, attributeName: string): Promise<string | undefined> {
+    return (await getDomain(name)).a?.find((attribute) => attribute.n === attributeName)?._content;
   }
 
   async function getServerName(): Promise<string> {
@@ -150,6 +158,7 @@ export function baseAdminApi(page: Page, domain: string) {
   return {
     createDomain,
     getConfigValue,
+    getDomainAttribute,
     getDomainId,
     getDomainQuotaLimit,
     getMtaServerName,

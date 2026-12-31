@@ -450,4 +450,32 @@ test.describe('Admin. Class of Service tests.', () => {
     await menu.preferences.click();
     await expect(prefs.autoAddContactsSwitch, 'Toggle should be on').toBeChecked();
   });
+
+  test('ATC05-02-30. Advanced. Change the total quota to 1.1 GB. It should be saved as whole bytes and shown as typed', async ({
+    adminPage,
+    server,
+  }, testInfo) => {
+    const api = cosApi(adminPage, server.domain);
+    const cosName = `autotestcos${uniquePrefix(testInfo)}`;
+    createdCos.push(cosName);
+    await api.createCos(cosName, 'Autotest COS with a total quota', '');
+    await api.setTotalQuota(cosName, 5 * 1024 ** 3);
+
+    await openAdminTab(adminPage, 'classOfService');
+    const menu = classOfServiceSideMenu(adminPage);
+    await menu.selectCos(cosName);
+    await menu.advanced.click();
+    const advanced = advancedCos(adminPage);
+    await expect(advanced.totalQuotaInput, 'The COS should have its own quota').toHaveValue('5');
+
+    await advanced.totalQuotaInput.clear();
+    await advanced.totalQuotaInput.pressSequentially('1.1');
+    await clickAndAwaitNotification(adminPage, advanced.saveButton, notifications.changesSavedSucessfully);
+
+    await expect
+      .poll(() => api.getTotalQuota(cosName), 'The quota should be saved in the COS')
+      .toEqual({type: 'limited', value: Math.round(1.1 * 1024 ** 3), source: 'cos'});
+    await adminPage.reload();
+    await expect(advanced.totalQuotaInput, 'The saved quota should be shown').toHaveValue('1.1');
+  });
 });
