@@ -25,7 +25,6 @@ type EditorProps = {
   /** The value picked with an insert button does not fit in the message. */
   hasNoRoom: boolean;
   disabled: boolean;
-  subjectRef: React.Ref<HTMLInputElement>;
   messageRef: React.Ref<HTMLTextAreaElement>;
   onSubjectChange: (value: string) => void;
   onMessageChange: (value: string) => void;
@@ -101,7 +100,6 @@ const Editor = ({
   errors,
   hasNoRoom,
   disabled,
-  subjectRef,
   messageRef,
   onSubjectChange,
   onMessageChange,
@@ -118,7 +116,7 @@ const Editor = ({
       <TextInput
         label={t('account_details.quota_notification.subject_label', 'Notification subject')}
         value={subject}
-        ref={subjectRef}
+        name="quotaNotification.subject"
         autoComplete="off"
         disabled={disabled}
         hasError={!!errors.subject}
@@ -131,6 +129,7 @@ const Editor = ({
         label={t('account_details.quota_notification.message_label', 'Notification message')}
         value={message}
         ref={messageRef}
+        name="quotaNotification.body"
         rows={7}
         placeholder={t('account_details.quota_notification.message_placeholder', 'Write the email your users receive')}
         disabled={disabled}

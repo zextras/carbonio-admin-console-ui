@@ -7,7 +7,6 @@ import { useForm } from '@tanstack/react-form';
 import { type QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   flushCache,
-  getFirstInvalidQuotaNotificationField,
   getSavedQuotaNotification,
   isQuotaNotificationChanged,
   type QuotaNotificationDraft,
@@ -68,13 +67,8 @@ import { useSetPassword } from '../../services/use-set-password';
 import { useSignatures } from '../../services/use-signatures';
 import { useUserSessions } from '../../services/use-user-sessions';
 import { type AccountFormContextValue, type AccountFormValues } from './account-form-context';
-import {
-  buildAccountFormSchema,
-  getQuotaNotificationErrors,
-  getSnackbarErrorMessage,
-} from './account-form-schema';
+import { buildAccountFormSchema, getSnackbarErrorMessage } from './account-form-schema';
 import type { AccountKind } from './account-kind';
-import type { QuotaNotificationHandle } from './general-section/quota-notification/account-quota-notification';
 import { invalidateAccountFormQueries } from './invalidate-account-form-queries';
 import { saveAliases } from './save/save-aliases';
 import {
@@ -236,13 +230,15 @@ function computeNextBaseline({
   return null;
 }
 
+function isQuotaNotificationFieldName(name: string): boolean {
+  return name.startsWith('quotaNotification.');
+}
+
 type AccountFormProviderParams = {
   account: { id: string; name: string; [key: string]: any };
   onSaved: () => void;
   onDomainRenamed: () => void;
-  /** A resource is saved through the calendar-resource calls and skips account-only data. */
   kind?: AccountKind;
-  /** In bytes; undefined when the domain has no limit. */
   domainQuotaLimit?: number;
 };
 
@@ -288,7 +284,7 @@ export function useAccountFormProvider({
   const [quotaNotificationView, setQuotaNotificationView] = useState(
     INITIAL_QUOTA_NOTIFICATION_VIEW,
   );
-  const quotaNotificationRef = useRef<QuotaNotificationHandle>(null);
+  const sectionsRef = useRef<HTMLDivElement>(null);
   const { data: loginAs } = useQuery({
     queryKey: loginAsQueryKey(account.id),
     queryFn: () => getLoginAs(account.id),
@@ -325,6 +321,23 @@ export function useAccountFormProvider({
   const modifyAccountAttributes = useModifyAccountAttributes();
   const modifyCalResourceAttributes = useModifyCalResourceAttributes();
 
+  const openCustomNotificationCard = (): void => {
+    setQuotaNotificationView((prev) => ({
+      ...prev,
+      openCards: { ...prev.openCards, custom: true },
+    }));
+  };
+
+  const focusField = (name: string): void => {
+    if (isQuotaNotificationFieldName(name)) {
+      openCustomNotificationCard();
+    }
+    // wait for the render that opens a collapsed card
+    requestAnimationFrame(() => {
+      sectionsRef.current?.querySelector<HTMLElement>(`[name="${name}"]`)?.focus();
+    });
+  };
+
   const saveDeps: Omit<SaveDeps, 'quotaNotification'> = {
     setPassword: useSetPassword(),
     renameAccount: isResource ? renameCalResource : renameAccount,
@@ -342,8 +355,6 @@ export function useAccountFormProvider({
       ...buildAccountFormValues(accountDetailData),
       ...(accountCoreAttributes ? buildCoreAttrValues(accountCoreAttributes) : {}),
     },
-    // Only onChange, which also runs on submit. With onSubmit too, the errors of a refused save would
-    // stay after the field is corrected and keep blocking the next one.
     validators: {
       onChange: buildAccountFormSchema({
         saved: { ...baseline?.values, quotaNotification: savedQuotaNotification },
@@ -354,23 +365,15 @@ export function useAccountFormProvider({
     onSubmitInvalid: ({ formApi }) => {
       const errors = formApi.state.errorMap.onChange;
       errorSnackbar(getSnackbarErrorMessage(errors, t));
-      const invalidField = getFirstInvalidQuotaNotificationField(
-        getQuotaNotificationErrors(errors),
-      );
-      if (!invalidField) {
-        return;
+      const invalidFields = Object.keys(errors ?? {});
+      if (invalidFields.some(isQuotaNotificationFieldName)) {
+        openCustomNotificationCard();
       }
-      setQuotaNotificationView((prev) => ({
-        ...prev,
-        openCards: { ...prev.openCards, custom: true },
-      }));
-      // The snackbar names the first invalid field: the focus must not go to another one.
-      if (Object.keys(errors ?? {})[0] === `quotaNotification.${invalidField}`) {
-        quotaNotificationRef.current?.focusField(invalidField);
+      if (invalidFields[0]) {
+        focusField(invalidFields[0]);
       }
     },
     onSubmit: async ({ value }) => {
-      // The notification has its own calls: with the other values it would be sent as an attribute.
       const { quotaNotification, ...values } = value as AccountFormValues;
       const saved = (baseline?.values ?? {}) as Record<string, any>;
 
@@ -387,9 +390,7 @@ export function useAccountFormProvider({
         },
         onSaved,
         isAdvanced,
-        focusQuotaNotificationField: (field): void => {
-          quotaNotificationRef.current?.focusField(field);
-        },
+        focusField,
       };
 
       const deps: SaveDeps = {
@@ -548,6 +549,7 @@ export function useAccountFormProvider({
     form,
     account,
     kind,
+    sectionsRef,
     resetToSaved,
     isSaving,
     savedValues: baseline?.values ?? {},
@@ -571,7 +573,6 @@ export function useAccountFormProvider({
       view: quotaNotificationView,
       setView: setQuotaNotificationView,
       config: quotaNotificationConfig,
-      ref: quotaNotificationRef,
     },
   };
 

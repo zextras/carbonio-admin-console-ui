@@ -50,7 +50,7 @@ function createContext(overrides: Partial<SaveContext> = {}): SaveContext {
     flushAccountCache: vi.fn().mockResolvedValue(undefined),
     onSaved: vi.fn(),
     isAdvanced: true,
-    focusQuotaNotificationField: vi.fn(),
+    focusField: vi.fn(),
     ...overrides,
   };
 }
@@ -614,7 +614,7 @@ describe('saveQuotaNotification', () => {
     await expect(saveQuotaNotification(deps, ctx)).resolves.toBe('forbidden');
 
     expect(ctx.errorSnackbar).not.toHaveBeenCalled();
-    expect(ctx.focusQuotaNotificationField).not.toHaveBeenCalled();
+    expect(ctx.focusField).not.toHaveBeenCalled();
   });
 
   it('asks to focus the field rejected by the backend', async () => {
@@ -623,7 +623,7 @@ describe('saveQuotaNotification', () => {
 
     await expect(saveQuotaNotification(deps, ctx)).rejects.toThrow();
 
-    expect(ctx.focusQuotaNotificationField).toHaveBeenCalledWith('body');
+    expect(ctx.focusField).toHaveBeenCalledWith('quotaNotification.body');
   });
 });
 

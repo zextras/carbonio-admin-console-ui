@@ -10,7 +10,6 @@ import { createContext, useContext } from 'react';
 
 import type { ComputedLimit } from '../../services/account-quota';
 import type { AccountKind } from './account-kind';
-import type { QuotaNotificationHandle } from './general-section/quota-notification/account-quota-notification';
 import type { QuotaNotificationView } from './use-account-quota-notification';
 
 export type AccountFormValues = {
@@ -31,13 +30,13 @@ export type AccountQuotaNotificationContext = {
   setView: React.Dispatch<React.SetStateAction<QuotaNotificationView>>;
   /** Undefined until loaded, and when the backend does not expose it (e.g. no rights, CE). */
   config: QuotaNotificationConfig | undefined;
-  ref: React.RefObject<QuotaNotificationHandle | null>;
 };
 
 export type AccountFormContextValue = {
   form: AnyFormApi;
   account: { id: string; name: string; [key: string]: any };
   kind: AccountKind;
+  sectionsRef: React.RefObject<HTMLDivElement | null>;
   resetToSaved: () => void;
   isSaving: boolean;
   savedValues: AccountFormValues;
@@ -76,12 +75,7 @@ export function useAccountForm(): AccountFormContextValue {
  * (including `undefined`, i.e. "no override / inherited"), so toggling back
  * clears the dirty state instead of leaving a sticky sentinel behind.
  */
-export function computeToggledValue<T>(
-  prev: unknown,
-  saved: unknown,
-  on: T,
-  off: T,
-): unknown {
+export function computeToggledValue<T>(prev: unknown, saved: unknown, on: T, off: T): unknown {
   const next = prev === on ? off : on;
   const backToSaved = (next === on) === (saved === on);
   return backToSaved ? saved : next;

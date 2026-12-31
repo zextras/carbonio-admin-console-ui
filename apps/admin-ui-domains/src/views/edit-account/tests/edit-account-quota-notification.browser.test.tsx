@@ -462,6 +462,33 @@ describe('AccountQuotaNotification (browser)', () => {
       expect(modifyAccount.getCalledTimes()).toBe(0);
     });
 
+    it('opens the collapsed card and focuses the invalid message', async () => {
+      await setupNotificationTest({ config: OWN_OVERRIDES });
+      await waitForSection();
+      const message = page.getByRole('textbox', { name: 'Notification message' });
+
+      await userEvent.clear(message);
+      await page.getByRole('button', { name: 'Hide' }).click();
+      await expect.element(message).not.toBeInTheDocument();
+      await page.getByRole('button', { name: 'Save' }).click();
+
+      await expect.element(page.getByText('Enter a message.')).toBeVisible();
+      await expect.element(message).toHaveFocus();
+    });
+
+    it('focuses the first invalid field, not the notification after it', async () => {
+      await setupNotificationTest();
+      await waitForSection();
+      const surname = page.getByRole('textbox', { name: /^Surname/ });
+
+      await userEvent.clear(surname);
+      await userEvent.click(page.getByRole('radio', { name: 'Use a custom message for this account' }));
+      await page.getByRole('button', { name: 'Save' }).click();
+
+      await expect.element(page.getByText('Enter a subject.')).toBeVisible();
+      await expect.element(surname).toHaveFocus();
+    });
+
     it('rejects an unknown placeholder', async () => {
       await setupNotificationTest();
       await waitForSection();
@@ -722,6 +749,31 @@ describe('AccountQuotaNotification (browser)', () => {
       await expect
         .element(page.getByRole('textbox', { name: 'Notification subject' }))
         .toHaveFocus();
+    });
+
+    it('opens the collapsed card to focus the field rejected by the backend', async () => {
+      await createBrowserAPIInterceptor(
+        'put',
+        `${NOTIFICATION_URL}/content`,
+        () =>
+          HttpResponse.json(
+            { errors: [{ field: 'content.body', code: 'FORBIDDEN_CHARACTER', detail: 'U+2028' }] },
+            { status: 400 },
+          ),
+      );
+      await setupNotificationTest({ config: OWN_OVERRIDES });
+      await waitForSection();
+      const message = page.getByRole('textbox', { name: 'Notification message' });
+
+      await userEvent.fill(message, 'Message');
+      await page.getByRole('button', { name: 'Hide' }).click();
+      await expect.element(message).not.toBeInTheDocument();
+      await page.getByRole('button', { name: 'Save' }).click();
+
+      await expect
+        .element(page.getByText('The text contains a character that is not allowed (U+2028).'))
+        .toBeVisible();
+      await expect.element(message).toHaveFocus();
     });
   });
 

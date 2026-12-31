@@ -63,7 +63,7 @@ export async function saveQuotaNotification(
     return 'forbidden';
   }
   if (result.focusField) {
-    ctx.focusQuotaNotificationField(result.focusField);
+    ctx.focusField(`quotaNotification.${result.focusField}`);
   }
   ctx.errorSnackbar(getErrorLabel(ctx.t, result));
   throw new Error('Quota notification save failed');

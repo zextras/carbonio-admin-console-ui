@@ -66,7 +66,7 @@ export const QuotaDisplay = () => {
       {isAdvanced && <EditAccountQuotaInputs />}
       {isAdvanced && quotaNotification.config && (
         <>
-          <AccountQuotaNotification config={quotaNotification.config} ref={quotaNotification.ref} />
+          <AccountQuotaNotification config={quotaNotification.config} />
           <div className="w-full pt-md">
             <ds-divider></ds-divider>
           </div>

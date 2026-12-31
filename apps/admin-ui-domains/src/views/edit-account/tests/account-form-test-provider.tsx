@@ -40,11 +40,12 @@ export const AccountFormTestProvider = ({
   const [quotaNotificationView, setQuotaNotificationView] = useState(
     INITIAL_QUOTA_NOTIFICATION_VIEW,
   );
-  const quotaNotificationRef = useRef(null);
+  const sectionsRef = useRef<HTMLDivElement>(null);
   const contextValue: AccountFormContextValue = {
     form,
     account: { id: values?.zimbraId ?? 'mock-zimbra-id', name: values?.name ?? '' },
     kind: 'account',
+    sectionsRef,
     resetToSaved: () => {
       form.reset(values, { keepDefaultValues: true });
     },
@@ -67,7 +68,6 @@ export const AccountFormTestProvider = ({
       view: quotaNotificationView,
       setView: setQuotaNotificationView,
       config: undefined,
-      ref: quotaNotificationRef,
     },
   };
   return (

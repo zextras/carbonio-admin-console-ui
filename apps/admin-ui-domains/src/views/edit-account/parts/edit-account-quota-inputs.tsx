@@ -123,7 +123,7 @@ export const EditAccountQuotaInputs = () => {
           step="any"
           description={getInputDescription(domainQuotaLimit, hasError, t)}
           label={t('label.total_quota_limit_gb', 'Total quota(GB)')}
-          name="totalQuota"
+          name={QUOTA_FIELD}
           onChange={(e) => {
             const text = sanitizeQuotaText(e.target.value);
             setTypedText(text);

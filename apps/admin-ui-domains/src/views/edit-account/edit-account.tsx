@@ -86,7 +86,7 @@ export const EditAccount = ({
     domainQuotaLimit,
   });
   const { t } = useTranslation();
-  const { form, isSaving, resetToSaved } = accountForm;
+  const { form, isSaving, resetToSaved, sectionsRef } = accountForm;
   const isDirty = useSelector(form.store, (s) => !s.isDefaultValue);
   const isAdvanced = useIsAdvanced();
   const userSetting = useUserSettings();
@@ -219,7 +219,7 @@ export const EditAccount = ({
           />
           <ds-divider></ds-divider>
         </div>
-        <div className={styles.sectionsPanel}>
+        <div ref={sectionsRef} className={styles.sectionsPanel}>
           {change === GENERAL_SECTION && (
             <EditAccountGeneralSection
               onNavigateToAdministration={(): void => setChange(ADMINISTRATION)}
