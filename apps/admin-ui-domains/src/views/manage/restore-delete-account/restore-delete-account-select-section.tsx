@@ -3,265 +3,258 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import type { RowSelectionState, Updater } from '@tanstack/react-table';
 import {
-	Container,
-	CustomHeaderFactory,
-	HoverableRowFactory,
-	LegacyInput,
-	ListRow,
-	Paging,
-	Row,
-	Table,
+	type DataTableColumnDef,
+	DataTableLiveRegion,
+	DataTablePagination,
+	DataTableRoot,
+	DataTableSearch,
+	DataTableTable,
+	DataTableTableFooter,
+	DataTableToolbar,
 } from '@zextras/ui-components';
-import { getBackupAccounts, useDebouncedValue } from '@zextras/ui-shared';
-import { type FC, type ReactElement, useContext, useState } from 'react';
+import { resolveTableStatus, useDebouncedValue } from '@zextras/ui-shared';
+import { useContext, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
+import { RECORD_DISPLAY_LIMIT } from '../../../constants';
 import { useQueryErrorSnackbar } from '../../../hooks/use-query-error-snackbar';
 import { useSelectedDomain } from '../../../hooks/use-selected-domain';
+import { useServerTableState } from '../../../hooks/use-server-table-state';
+import { type BackupAccountRow, useBackupAccounts } from '../../../services/use-backup-accounts';
 import { getFormatedShortDate } from '../../utility/utils';
 import { RestoreDeleteAccountContext } from './restore-delete-account-context';
+import styles from './restore-delete-account-select-section.module.css';
 
-const SearchFilterIcon = (): ReactElement => (
-	<ds-icon icon="FunnelOutline" size="large" color="primary-text"></ds-icon>
-);
+const SEARCH_DEBOUNCE_MS = 1000;
 
-const ACCOUNT_LIMIT = 10;
-
-function buildAccountRowId(item: any): string {
-	return `${item?.id}-${item?.serverName}`;
-}
-
-const backupAccountsQueryKeys = {
-	all: ['backup-accounts'] as const,
-	list: (domainName: string | undefined, filter: string, page: number) =>
-		[...backupAccountsQueryKeys.all, domainName, filter, page] as const,
+type BackupAccountCellProps = {
+	row: { original: BackupAccountRow };
 };
 
-export const RestoreDeleteInheritedSelectSection: FC<any> = () => {
-	const { t } = useTranslation();
-	const [selectedAccountRows, setSelectedAccountRows] = useState<[] | [string]>([]);
-	const [accountOffset, setAccountOffset] = useState<number>(0);
+type DateCellProps = {
+	timestamp: number | undefined;
+};
+
+function buildAccountRowId(account: BackupAccountRow): string {
+	return `${account.id}-${account.serverName}`;
+}
+
+function formatTimestamp(timestamp: number | undefined): string {
+	return timestamp ? getFormatedShortDate(new Date(timestamp)) : '';
+}
+
+const AccountNameCell = ({ row }: BackupAccountCellProps) => (
+	<ds-text as="span" size="small" weight="regular" color="gray0">
+		{row.original.name || ' '}
+	</ds-text>
+);
+
+const ServerNameCell = ({ row }: BackupAccountCellProps) => (
+	<ds-text as="span" size="small" weight="light" color="gray0">
+		{row.original.serverName || ' '}
+	</ds-text>
+);
+
+const HasBackupCell = ({ row }: BackupAccountCellProps) => (
+	<ds-text as="span" size="small" weight="light" color="gray0">
+		{row.original.status === 'Active' ? 'Yes' : 'No'}
+	</ds-text>
+);
+
+const DateCell = ({ timestamp }: DateCellProps) => (
+	<ds-text as="span" size="small" weight="light" color="gray0">
+		{formatTimestamp(timestamp) || '\u00a0'}
+	</ds-text>
+);
+
+const CreationDateCell = ({ row }: BackupAccountCellProps) => (
+	<DateCell timestamp={row.original.creationTimestamp} />
+);
+
+const DeletionDateCell = ({ row }: BackupAccountCellProps) => (
+	<DateCell timestamp={row.original.deletedTimestamp} />
+);
+
+/**
+ * First step of the Restore Account wizard: pick one backup account from a
+ * server-filtered, server-paged list. The pick fills the wizard context, which
+ * enables NEXT.
+ */
+export const RestoreDeleteInheritedSelectSection = () => {
+	const [t] = useTranslation();
 	const { data: domain } = useSelectedDomain();
 	const domainName = domain?.name;
-	const context = useContext(RestoreDeleteAccountContext);
-	const { setRestoreAccountDetail } = context;
-	const [searchString, setSearchString] = useState<string>('');
-	const debouncedSearchString = useDebouncedValue(searchString, 1000);
+	const { restoreAccountDetail, setRestoreAccountDetail } = useContext(RestoreDeleteAccountContext);
+	const [totalRowCount, setTotalRowCount] = useState<number | undefined>();
 
-	const { data, isFetching, isError } = useQuery({
-		queryKey: backupAccountsQueryKeys.list(domainName, debouncedSearchString, accountOffset),
-		queryFn: () =>
-			getBackupAccounts({
-				page: accountOffset,
-				pageSize: ACCOUNT_LIMIT,
-				domains: domainName ?? '',
-				filter: debouncedSearchString,
-			}),
-		placeholderData: keepPreviousData,
+	const { pagination, setPagination, rowSelection, setRowSelection, searchString, setSearchString } =
+		useServerTableState({
+			resetKey: domainName,
+			pageSize: RECORD_DISPLAY_LIMIT,
+			totalRowCount,
+		});
+
+	const debouncedSearch = useDebouncedValue(searchString, SEARCH_DEBOUNCE_MS);
+	const { data, isPending, isError, error, refetch } = useBackupAccounts({
+		domainName,
+		filter: debouncedSearch,
+		page: pagination.pageIndex,
+		pageSize: pagination.pageSize,
 	});
 
-	const accounts: Array<any> = data?.accounts ?? [];
-	const totalItem = data?.maxPage ? data.maxPage * ACCOUNT_LIMIT : 1;
+	const accounts = data?.accounts ?? [];
+	const allServerError = data?.allServerError;
+	const loadFailed = isError || Boolean(allServerError);
+	const tableStatus = resolveTableStatus(isPending, loadFailed, accounts.length);
+	const showPaginationControls = totalRowCount !== undefined && totalRowCount > RECORD_DISPLAY_LIMIT;
 
-	useQueryErrorSnackbar(data?.allServerError);
+	if (data?.total !== totalRowCount && data !== undefined) {
+		setTotalRowCount(data.total);
+	}
 
-	const accountHeader: Array<any> = [
-		{
-			id: 'account',
-			label: t('label.account', 'Account'),
-			width: '30%',
-			bold: true,
-		},
-		{
-			id: 'serverName',
-			label: t('label.server_name', 'Server Name'),
-			width: '30%',
-			bold: true,
-		},
-		{
-			id: 'hasBackup',
-			label: t('label.has_backup', 'Has Backup'),
-			width: '10%',
-			bold: true,
-		},
-		{
-			id: 'creat_date',
-			label: t('label.creation_date', 'Creation Date'),
-			width: '10%',
-			bold: true,
-		},
-		{
-			id: 'delete_date',
-			label: t('label.deletion_date', 'Deletion Date'),
-			width: '10%',
-			bold: true,
-		},
-	];
+	useQueryErrorSnackbar(isError ? error : null);
+	useQueryErrorSnackbar(allServerError ?? null);
 
-	const onAccountRowClick = (item: any): void => {
-		if (item?.id) {
-			setSelectedAccountRows([buildAccountRowId(item)]);
-			setRestoreAccountDetail(() => ({
-				name: item?.name,
-				copyAccount: item?.name,
-				id: item?.id,
-				status: item?.status,
-				createDate: item?.creationTimestamp,
-				serverName: item?.serverName,
-			}));
+	function selectAccount(account: BackupAccountRow): void {
+		setRowSelection({ [buildAccountRowId(account)]: true });
+		setRestoreAccountDetail({
+			...restoreAccountDetail,
+			name: account.name,
+			copyAccount: account.name,
+			id: account.id,
+			status: account.status,
+			createDate: account.creationTimestamp,
+			serverName: account.serverName,
+		});
+	}
+
+	// Only one account can be restored at a time, so a newly checked row replaces the previous pick.
+	const handleRowSelectionChange = (updater: Updater<RowSelectionState>): void => {
+		const next = typeof updater === 'function' ? updater(rowSelection) : updater;
+		const addedId = Object.keys(next).find((id) => next[id] && !rowSelection[id]);
+		const account = accounts.find((item) => buildAccountRowId(item) === addedId);
+		if (account) {
+			selectAccount(account);
 		}
 	};
 
-	const accountRows: Array<any> = accounts.map((item: any) => ({
-		id: buildAccountRowId(item),
-		columns: [
-			<Container
-				key={item?.name}
-				onClick={(): void => onAccountRowClick(item)}
-				crossAlignment="flex-start"
-			>
-				<ds-text as="span" size="small" weight="regular" key={item?.name} color="gray0">
-					{item?.name}
-				</ds-text>
-			</Container>,
-			<Container
-				key={item?.serverName}
-				onClick={(): void => onAccountRowClick(item)}
-				crossAlignment="flex-start"
-			>
-				<ds-text as="span" size="small" weight="light" key={item?.serverName} color="gray0">
-					{item?.serverName}
-				</ds-text>
-			</Container>,
-			<Container
-				key={item?.status}
-				onClick={(): void => onAccountRowClick(item)}
-				crossAlignment="flex-start"
-			>
-				<ds-text as="span" size="small" weight="light" key={item?.status} color="gray0">
-					{item?.status === 'Active' ? 'Yes' : 'No'}
-				</ds-text>
-			</Container>,
-			<Container
-				key={item?.creationTimestamp}
-				onClick={(): void => onAccountRowClick(item)}
-				crossAlignment="flex-start"
-			>
-				<ds-text as="span" size="small" weight="light" key={item?.creationTimestamp} color="gray0">
-					{getFormatedShortDate(new Date(item?.creationTimestamp))}
-				</ds-text>
-			</Container>,
-			<Container
-				key={item?.id}
-				onClick={(): void => onAccountRowClick(item)}
-				crossAlignment="flex-start"
-			>
-				<ds-text as="span" size="small" weight="light" key={item?.id} color="gray0">
-					{item?.deletedTimestamp ? getFormatedShortDate(new Date(item?.deletedTimestamp)) : ''}
-				</ds-text>
-			</Container>,
-		],
-	}));
+	const columns: Array<DataTableColumnDef<BackupAccountRow>> = [
+		{
+			id: 'account',
+			accessorKey: 'name',
+			header: t('label.account', 'Account'),
+			enableSorting: false,
+			meta: { width: '30%', primary: true, fixed: true },
+			cell: AccountNameCell,
+		},
+		{
+			id: 'serverName',
+			accessorKey: 'serverName',
+			header: t('label.server_name', 'Server Name'),
+			enableSorting: false,
+			meta: { width: '25%' },
+			cell: ServerNameCell,
+		},
+		{
+			id: 'hasBackup',
+			accessorFn: (row) => (row.status === 'Active' ? 'Yes' : 'No'),
+			header: t('label.has_backup', 'Has Backup'),
+			enableSorting: false,
+			meta: { width: '10%' },
+			cell: HasBackupCell,
+		},
+		{
+			id: 'creationDate',
+			accessorFn: (row) => formatTimestamp(row.creationTimestamp),
+			header: t('label.creation_date', 'Creation Date'),
+			enableSorting: false,
+			meta: { width: '15%' },
+			cell: CreationDateCell,
+		},
+		{
+			id: 'deletionDate',
+			accessorFn: (row) => formatTimestamp(row.deletedTimestamp),
+			header: t('label.deletion_date', 'Deletion Date'),
+			enableSorting: false,
+			meta: { width: '15%' },
+			cell: DeletionDateCell,
+		},
+	];
 
 	return (
-		<Container
-			orientation="column"
-			crossAlignment="flex-start"
-			mainAlignment="flex-start"
-			width="100%"
-			padding={{ top: 'extralarge' }}
-			style={{ overflowY: 'auto' }}
-			maxHeight="calc(100vh - 17.5em)"
-		>
-			<Row mainAlignment="flex-start" width="100%">
-				<Container crossAlignment="flex-start" background="gray6">
-					<Row
-						orientation="horizontal"
-						mainAlignment="space-between"
-						crossAlignment="flex-start"
-						width="fill"
-						padding={{ bottom: 'large', right: 'large', left: 'large' }}
+		<div className={styles.root}>
+			<div className={styles.panel}>
+				<div className={styles.intro}>
+					<ds-text as="p" size="medium" color="gray0" weight="regular">
+						{t(
+							'label.restore_select_account_row_1',
+							`Through this tool, you'll be able to restore an entire account from the backup into a new account.`,
+						)}
+					</ds-text>
+					<ds-text as="p" size="medium" color="gray0" weight="regular">
+						<Trans
+							i18nKey="label.restore_select_account_row_2"
+							defaults="<bold>Note</bold> that all the mails, appointments, contacts, and settings of the account will be restored, as they were at the chosen timestamp."
+							components={{ bold: <strong /> }}
+						/>
+					</ds-text>
+				</div>
+				<div className={styles.tableArea}>
+					<DataTableRoot
+						data={accounts}
+						columns={columns}
+						getRowId={buildAccountRowId}
+						primaryColumnId="account"
+						getRowLabel={(account) => account.name}
+						enableSorting={false}
+						manualSorting
+						manualPagination
+						manualFiltering
+						rowCount={totalRowCount}
+						enableRowSelection
+						enableSelectAllPageRows={false}
+						state={{ pagination, rowSelection }}
+						onPaginationChange={setPagination}
+						onRowSelectionChange={handleRowSelectionChange}
 					>
-						<Container padding={{ bottom: 'medium' }} crossAlignment="flex-start">
-							<ds-text as="p" size="medium" color="gray0" weight="regular">
-								{t(
-									'label.restore_select_account_row_1',
-									`Through this tool, you'll be able to restore an entire account from the backup into a new account.`,
-								)}
-							</ds-text>
-						</Container>
-						<Container padding={{ bottom: 'medium' }} crossAlignment="flex-start">
-							{
-								<ds-text as="p" size="medium" color="gray0" weight="regular">
-									<Trans
-										i18nKey="label.restore_select_account_row_2"
-										defaults="<bold>Note</bold> that all the mails, appointments, contacts, and settings of the account will be restored, as they were at the chosen timestamp."
-										components={{ bold: <strong /> }}
-									/>
-								</ds-text>
-							}
-						</Container>
-						<Container padding={{ bottom: 'medium', top: 'large' }}>
-							<LegacyInput
-								disabled={accountRows.length === 0 && !searchString && !isError}
-								backgroundColor="gray5"
+						<DataTableLiveRegion />
+						<DataTableToolbar>
+							<DataTableSearch
 								value={searchString}
-								onChange={(e: any): void => {
-									setSearchString(e.target.value);
-									setAccountOffset(0);
-								}}
+								onSearchChange={setSearchString}
 								label={t('label.filter_account_list', 'Filter Account List')}
-								CustomIcon={SearchFilterIcon}
+								placeholder={t('label.filter_account_list', 'Filter Account List')}
 							/>
-						</Container>
-						<ListRow>
-							<Row height={isFetching ? 'fit' : 'calc(100vh - 35.625em)'}>
-								<Table
-									label={t('label.restore_account', 'Restore Account')}
-									style={{ overflow: 'auto', height: '100%' }}
-									multiSelect={false}
-									rows={accountRows}
-									headers={accountHeader}
-									showCheckbox={false}
-									selectedRows={selectedAccountRows}
-									RowFactory={HoverableRowFactory}
-									HeaderFactory={CustomHeaderFactory}
-								/>
-								{isFetching && (
-									<Container
-										crossAlignment="center"
-										mainAlignment="center"
-										height="fit"
-										padding={{ top: 'medium' }}
-									>
-										<ds-spinner></ds-spinner>
-									</Container>
-								)}
-							</Row>
-						</ListRow>
-
-						<ListRow>
-							<Container padding={{ top: 'large', bottom: 'small' }}>
-								<ds-divider></ds-divider>
-							</Container>
-						</ListRow>
-						<ListRow>
-							<Container mainAlignment="flex-end" crossAlignment="flex-end">
-								<Paging
-									totalItem={totalItem}
-									pageSize={ACCOUNT_LIMIT}
-									currentPageProp={accountOffset ? accountOffset + 1 : 1}
-									onPageChange={(val: number): void => {
-										setAccountOffset(val - 1);
-									}}
-								/>
-							</Container>
-						</ListRow>
-					</Row>
-				</Container>
-			</Row>
-		</Container>
+						</DataTableToolbar>
+						<DataTableTable
+							aria-label={t('label.restore_account', 'Restore Account')}
+							status={tableStatus}
+							onRetry={() => {
+								refetch().catch(() => {});
+							}}
+							onRowClick={selectAccount}
+							emptyTitle={t('label.this_list_is_empty', 'This list is empty.')}
+							// An empty string suppresses the default "create a new item" hint, which does not apply here.
+							emptyDescription=""
+							errorTitle={t('label.something_went_wrong', 'Something went wrong')}
+							errorDescription={t(
+								'label.could_not_load_backup_accounts',
+								'We could not load the backup accounts. Try again.',
+							)}
+							retryLabel={t('label.retry', 'Retry')}
+						/>
+						{tableStatus !== 'loading' &&
+							tableStatus !== 'error' &&
+							(showPaginationControls ? (
+								<DataTablePagination />
+							) : (
+								<DataTableTableFooter paginationThreshold={RECORD_DISPLAY_LIMIT} />
+							))}
+					</DataTableRoot>
+				</div>
+			</div>
+		</div>
 	);
 };
