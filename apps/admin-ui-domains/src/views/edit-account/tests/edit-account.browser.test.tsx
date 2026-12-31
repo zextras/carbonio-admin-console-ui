@@ -410,6 +410,46 @@ describe('EditAccount (browser)', () => {
       await expect.element(repeatPassword()).toHaveAccessibleDescription('Passwords do not match');
     });
 
+    describe('focus after a refused save', () => {
+      const quota = () => page.getByRole('spinbutton', { name: 'Total quota(GB)' });
+      const phone = () => page.getByRole('textbox', { name: 'Phone', exact: true });
+      const recoveryEmail = () => page.getByRole('textbox', { name: 'User Recovery Email' });
+
+      it.each([
+        { name: 'surname', tab: 'GENERAL', edited: surname, value: '', invalid: surname },
+        { name: 'password', tab: 'GENERAL', edited: password, value: 'abc', invalid: password },
+        {
+          name: 'repeated password',
+          tab: 'GENERAL',
+          edited: password,
+          value: 'secret123',
+          invalid: repeatPassword,
+        },
+        { name: 'total quota', tab: 'GENERAL', edited: quota, value: '20', invalid: quota },
+        { name: 'phone', tab: 'PROFILE', edited: phone, value: 'abc', invalid: phone },
+        {
+          name: 'recovery email',
+          tab: 'SECURITY',
+          edited: recoveryEmail,
+          value: 'recovery@',
+          invalid: recoveryEmail,
+        },
+      ])('goes to the invalid $name', async ({ tab, edited, value, invalid }) => {
+        await setupGeneralTab();
+        await expect.element(quota()).toHaveValue(10);
+        await expect
+          .element(quota())
+          .toHaveAccessibleDescription(/The maximum allowed value is 10 GB/);
+        await page.getByRole('tab', { name: tab, exact: true }).click();
+
+        await userEvent.fill(edited(), value);
+        await saveButton().click();
+
+        await expect.element(invalid()).toHaveAttribute('aria-invalid', 'true');
+        await expect.element(invalid()).toHaveFocus();
+      });
+    });
+
     it('restores the saved quota on Cancel', async () => {
       await setupGeneralTab();
       const quota = page.getByRole('spinbutton', { name: 'Total quota(GB)' });
