@@ -37,12 +37,6 @@ export { batchService } from '../../packages/ui-shared/src/services/batch-servic
 export { getDomainList } from '../../packages/ui-shared/src/services/domain-search-service';
 export { fetchAccount } from '../../packages/ui-shared/src/services/get-account-service';
 export { getCosQuota } from '../../packages/ui-shared/src/services/get-cos-quota';
-export {
-  fetchExternalSoap,
-  getSoapFetchRequest,
-  postSoapFetchRequest,
-  soapFetch,
-} from '@zextras/ui-shared';
 
 export const useDomainInformation = vi.fn();
 export const DASHBOARD_ROUTE_ID = 'dashboard';
