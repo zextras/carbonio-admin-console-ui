@@ -26,6 +26,8 @@ const saveButton = () => page.getByRole('button', { name: 'Save', exact: true })
 const deleteButton = () => page.getByRole('button', { name: 'DELETE USER PASSWORD FROM THE LDAP' });
 const notification = (text: string) =>
   page.getByRole('region', { name: 'Notifications' }).getByText(text);
+const expectNoNotification = () =>
+  expect(page.getByRole('region', { name: 'Notifications' }).element().textContent).toBe('');
 
 type SavedAccount = { displayName?: string; hasPassword: boolean; minLength?: string };
 
@@ -115,9 +117,9 @@ describe('EditAccount password (browser)', () => {
 
     await changePassword('1234567');
 
-    await expect.element(notification(message)).toBeVisible();
     await expect.element(password()).toHaveAccessibleDescription(message);
     await expect.element(password()).toHaveFocus();
+    expectNoNotification();
     expect(setPassword.getCalledTimes()).toBe(0);
   });
 
@@ -155,9 +157,9 @@ describe('EditAccount password (browser)', () => {
     await userEvent.clear(repeatPassword());
     await saveButton().click();
 
-    await expect.element(notification(message)).toBeVisible();
     await expect.element(password()).toHaveAccessibleDescription(message);
     await expect.element(password()).toHaveFocus();
+    expectNoNotification();
     expect(modifyAccount.getCalledTimes()).toBe(0);
     expect(setPassword.getCalledTimes()).toBe(0);
   });

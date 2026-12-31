@@ -77,6 +77,9 @@ function setupAdvancedEditAccountMocks(): void {
   );
 }
 
+const expectNoNotification = () =>
+  expect(page.getByRole('region', { name: 'Notifications' }).element().textContent).toBe('');
+
 describe('EditAccount (browser)', () => {
   it('shows Storage usage on initial load in the General tab when quota data is available', async () => {
     setupAdvancedEditAccountMocks();
@@ -406,8 +409,9 @@ describe('EditAccount (browser)', () => {
       await userEvent.fill(password(), 'secret123');
       await saveButton().click();
 
-      await expect.element(notification('Passwords do not match')).toBeVisible();
       await expect.element(repeatPassword()).toHaveAccessibleDescription('Passwords do not match');
+      await expect.element(repeatPassword()).toHaveFocus();
+      expectNoNotification();
     });
 
     describe('focus after a refused save', () => {
@@ -517,7 +521,7 @@ describe('EditAccount (browser)', () => {
             edits: [invalidPhone, invalidRecoveryEmail],
             tab: 'PROFILE',
             invalid: phone,
-            message: 'Phone numbers can contain only digits, spaces and the symbols -+()/,.',
+            message: 'allowed chars are whitespaces, numbers and symbols -+()/,.',
           },
           {
             name: 'the repeated password before the phone',
@@ -531,7 +535,7 @@ describe('EditAccount (browser)', () => {
             edits: [shortPassword, invalidQuota],
             tab: 'GENERAL',
             invalid: quota,
-            message: 'The total quota exceeds the domain limit',
+            message: 'This value exceeds the domain limit (10 GB). Please enter a lower value.',
           },
           {
             name: 'the surname before the recovery email of the open tab',
@@ -554,10 +558,11 @@ describe('EditAccount (browser)', () => {
 
           await saveButton().click();
 
-          await expect.element(notification(message)).toBeVisible();
           await expect.element(tabItem(tab)).toHaveAttribute('aria-selected', 'true');
           await expect.element(invalid()).toHaveAttribute('aria-invalid', 'true');
+          await expect.element(invalid()).toHaveAccessibleDescription(message);
           await expect.element(invalid()).toHaveFocus();
+          expectNoNotification();
         });
       });
     });
@@ -646,8 +651,14 @@ describe('EditAccount (browser)', () => {
       await userEvent.fill(quota, '20');
       await saveButton().click();
 
-      await expect.element(notification('The total quota exceeds the domain limit')).toBeVisible();
       await expect.element(quota).toHaveAttribute('aria-invalid', 'true');
+      await expect
+        .element(quota)
+        .toHaveAccessibleDescription(
+          'This value exceeds the domain limit (10 GB). Please enter a lower value.',
+        );
+      await expect.element(quota).toHaveFocus();
+      expectNoNotification();
       expect(putQuotaInterceptor.getCalledTimes()).toBe(0);
     });
 
@@ -666,7 +677,9 @@ describe('EditAccount (browser)', () => {
       await page.getByRole('button', { name: 'BACK', exact: true }).click();
       await page.getByRole('button', { name: 'Save the changes' }).click();
 
-      await expect.element(notification('The total quota exceeds the domain limit')).toBeVisible();
+      await expect.element(quota).toHaveAttribute('aria-invalid', 'true');
+      await expect.element(quota).toHaveFocus();
+      expectNoNotification();
       expect(putQuotaInterceptor.getCalledTimes()).toBe(0);
     });
   });
@@ -740,12 +753,10 @@ describe('EditAccount (browser)', () => {
       await saveButton().click();
 
       await expect
-        .element(
-          page
-            .getByRole('region', { name: 'Notifications' })
-            .getByText('The user recovery email is not a valid email address'),
-        )
-        .toBeVisible();
+        .element(recoveryEmail())
+        .toHaveAccessibleDescription('Enter valid email Address');
+      await expect.element(recoveryEmail()).toHaveFocus();
+      expectNoNotification();
       await expect.element(recoveryEmail()).toHaveValue('recovery@');
       await expect.element(saveButton()).toBeVisible();
       expect(modifyAccountInterceptor.getCalledTimes()).toBe(0);

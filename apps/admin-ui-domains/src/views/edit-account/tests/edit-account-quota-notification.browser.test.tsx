@@ -392,26 +392,27 @@ describe('AccountQuotaNotification (browser)', () => {
       await userEvent.click(page.getByRole('radio', { name: 'Use a custom message for this account' }));
       await page.getByRole('button', { name: 'Save' }).click();
 
-      await expect.element(page.getByText('Surname is required').first()).toBeVisible();
+      await expect.element(page.getByText('Surname is required')).toBeVisible();
       await expect.element(page.getByText('Enter a subject.')).toBeVisible();
       await expect.element(page.getByText('Enter a message.')).toBeVisible();
     });
 
-    it('says why the save is refused when another tab is open', async () => {
+    it('shows only the errors of the fields when another tab is open', async () => {
       await setupNotificationTest();
       await waitForSection();
 
-      await userEvent.click(page.getByRole('radio', { name: 'Use a custom message for this account' }));
+      await userEvent.click(
+        page.getByRole('radio', { name: 'Use a custom message for this account' }),
+      );
       await page.getByRole('tab', { name: 'PROFILE' }).click();
       await page.getByRole('button', { name: 'Save' }).click();
 
+      await expect.element(page.getByText('Enter a subject.')).toBeVisible();
+      await expect.element(page.getByText('Enter a message.')).toBeVisible();
       await expect
-        .element(
-          page.getByText(
-            'The quota notification message is not valid. Check its subject and text in the General tab.',
-          ),
-        )
-        .toBeVisible();
+        .element(page.getByRole('textbox', { name: 'Notification subject' }))
+        .toHaveFocus();
+      expect(page.getByRole('region', { name: 'Notifications' }).element().textContent).toBe('');
     });
 
     it('shows an unknown placeholder while typing, before any save', async () => {

@@ -1,5 +1,5 @@
 import {type Browser, expect, type Page} from '@playwright/test';
-import {adminNotifications, clickAndAwaitNotification, openAdminTab} from '../../../ApplicationLogic/Admin/adminActions';
+import {clickAndAwaitNotification, openAdminTab} from '../../../ApplicationLogic/Admin/adminActions';
 import {accountApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/AccountAPI';
 import {baseAdminApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/BaseAdminAPI';
 import {cosApi} from '../../../ApplicationLogic/Admin/AdminApiLogic/CosApi';
@@ -12,7 +12,7 @@ import {userNameGeneralTab} from '../../../ApplicationLogic/Admin/AdminUILogic/C
 import {userNamePreferencesTab} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/UserNamePreferencesTab';
 import {userNameProfileTab} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/UserNameProfileTab';
 import {userNameSecurityTab} from '../../../ApplicationLogic/Admin/AdminUILogic/Components/Domains/UserNameSecurityTab';
-import {notifications} from '../../../ApplicationLogic/Application/appData/appConstants';
+import {fieldErrors, notifications} from '../../../ApplicationLogic/Application/appData/appConstants';
 import {mailsApi, SENT_FOLDER_ID} from '../../../ApplicationLogic/Application/ApplicationAPILogic/Mails/MailsAPI';
 import {headerMenu} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/HeaderMenu';
 import {mailsList} from '../../../ApplicationLogic/Application/ApplicationUILogic/Components/Mails/MailsList';
@@ -348,10 +348,10 @@ test.describe('Admin. Domains - User Account Settings tests.', () => {
     await profile.phone.fill('+39 abc');
     await expect(profile.phone, 'The phone should stay as typed').toHaveValue('+39 abc');
     await modal.saveButton.click();
-    await expect(
-      adminNotifications(adminPage).withText(notifications.invalidPhoneNumber),
-      'The admin should be told why nothing was saved',
-    ).toBeVisible();
+    await expect(profile.phone, 'The refused save should focus the phone').toBeFocused();
+    await expect(profile.phone, 'The phone should say why nothing was saved').toHaveAccessibleDescription(
+      fieldErrors.invalidPhoneNumber,
+    );
     expect(await api.getAccountAttribute(accounts.user.login, 'company'), 'The company should not be saved').toBe('');
 
     await profile.phone.fill(profileData.phone);
@@ -567,7 +567,11 @@ test.describe('Admin. Domains - User Account Settings tests.', () => {
       await generalTab.click();
 
       await totalQuota.fill('20');
-      await clickAndAwaitNotification(adminPage, saveButton, notifications.quotaExceedsDomainLimit);
+      await saveButton.click();
+      await expect(totalQuota, 'The refused save should focus the quota').toBeFocused();
+      await expect(totalQuota, 'The quota should say why nothing was saved').toHaveAccessibleDescription(
+        fieldErrors.quotaExceedsDomainLimit(10),
+      );
       expect(
         await api.getAccountAttribute(accounts.user.login, 'company'),
         'The valid change should not be saved without the quota',

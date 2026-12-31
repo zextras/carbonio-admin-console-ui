@@ -331,8 +331,8 @@ describe('getFirstInvalidField', () => {
     expect(getFirstInvalidField(buildErrors(['unknown', 'mobile']))).toBe('mobile');
   });
 
-  it('returns the first error when no field has a known position', () => {
-    expect(getFirstInvalidField(buildErrors(['unknown', 'other']))).toBe('unknown');
+  it('returns nothing when no field has a known position', () => {
+    expect(getFirstInvalidField(buildErrors(['unknown', 'other']))).toBeUndefined();
   });
 
   it.each([

@@ -43,6 +43,8 @@ const notificationSubject = () => page.getByRole('textbox', { name: 'Notificatio
 const tab = (name: string) => page.getByRole('tab', { name, exact: true });
 const notification = (text: string | RegExp) =>
   page.getByRole('region', { name: 'Notifications' }).getByText(text);
+const expectNoNotification = () =>
+  expect(page.getByRole('region', { name: 'Notifications' }).element().textContent).toBe('');
 const dialogs = () => page.getByRole('dialog');
 
 function getAccountResponse(savedDisplayName: string) {
@@ -251,11 +253,12 @@ describe('EditAccount unsaved changes dialogs (browser)', () => {
 
       await save();
 
-      await expect.element(notification('Surname is required')).toBeVisible();
       await expect.element(dialogs()).not.toBeInTheDocument();
       await expect.element(tab('GENERAL')).toHaveAttribute('aria-selected', 'true');
       await expect.element(surname()).toHaveAttribute('aria-invalid', 'true');
+      await expect.element(surname()).toHaveAccessibleDescription('Surname is required');
       await expect.element(surname()).toHaveFocus();
+      expectNoNotification();
       expect(onClose).not.toHaveBeenCalled();
     },
   );

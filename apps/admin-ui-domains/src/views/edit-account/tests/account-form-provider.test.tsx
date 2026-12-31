@@ -7,6 +7,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 
 const mockUseAccountDetail = vi.hoisted(() => vi.fn());
 const mockUseAccountSpecificDetail = vi.hoisted(() => vi.fn());
@@ -129,7 +130,10 @@ vi.mock('../../../services/use-set-password', () => ({
   useSetPassword: mockUseSetPassword,
 }));
 
+vi.mock('../account-form-schema', { spy: true });
+
 import { useAccountFormProvider } from '../account-form-provider';
+import { buildAccountFormSchema } from '../account-form-schema';
 
 function createWrapper(queryClient: QueryClient) {
   const Wrapper = ({ children }: { children: ReactNode }) => (
@@ -157,6 +161,7 @@ describe('useAccountFormProvider', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(buildAccountFormSchema).mockReset();
 
     mockUseAccountSpecificDetail.mockReturnValue({ data: {} });
     mockUseCosDetail.mockReturnValue({ data: {} });
@@ -254,57 +259,6 @@ describe('useAccountFormProvider', () => {
     const modifyAccountAttributes = mockUseModifyAccountAttributes.mock.results[0]?.value;
     expect(modifyAccountAttributes.mutateAsync).toHaveBeenCalled();
     expect(mockFlushCache).not.toHaveBeenCalled();
-  });
-
-  it('blocks submission and shows an error when the surname is blank', async () => {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    const { result } = renderHook(
-      () => useAccountFormProvider({ account, onSaved, onDomainRenamed }),
-      { wrapper: createWrapper(queryClient) },
-    );
-
-    await waitFor(() => expect(result.current.savedValues.sn).toBe('Doe'));
-
-    act(() => {
-      result.current.form.setFieldValue('sn', '   ');
-    });
-    await act(async () => {
-      await result.current.form.handleSubmit();
-    });
-
-    expect(mockCreateSnackbar).toHaveBeenCalledWith(
-      expect.objectContaining({ label: 'Surname is required' }),
-    );
-    const modifyAccountAttributes = mockUseModifyAccountAttributes.mock.results[0]?.value;
-    expect(modifyAccountAttributes.mutateAsync).not.toHaveBeenCalled();
-  });
-
-  it('sends nothing, not even the admin rights removal, when the recovery email is invalid', async () => {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    const { result } = renderHook(
-      () => useAccountFormProvider({ account, onSaved, onDomainRenamed }),
-      { wrapper: createWrapper(queryClient) },
-    );
-
-    await waitFor(() => expect(result.current.savedValues.sn).toBe('Doe'));
-
-    act(() => {
-      result.current.form.setFieldValue('zimbraPrefPasswordRecoveryAddress', 'recovery@');
-      result.current.form.setFieldValue('zimbraIsAdminAccount', 'FALSE');
-      result.current.form.setFieldValue('deleteAdministrationRights', [{ id: 'list-1' }]);
-    });
-    await act(async () => {
-      await result.current.form.handleSubmit();
-    });
-
-    expect(mockCreateSnackbar).toHaveBeenCalledWith({
-      severity: 'error',
-      label: 'The user recovery email is not a valid email address',
-    });
-    const modifyAccountAttributes = mockUseModifyAccountAttributes.mock.results[0]?.value;
-    expect(modifyAccountAttributes.mutateAsync).not.toHaveBeenCalled();
-    const removeMember = mockUseRemoveDistributionListMember.mock.results[0]?.value;
-    expect(removeMember.mutateAsync).not.toHaveBeenCalled();
   });
 
   it('saves other changes when the stored recovery email is invalid but unchanged', async () => {
@@ -405,53 +359,20 @@ describe('useAccountFormProvider', () => {
     expect(onSaved).not.toHaveBeenCalled();
   });
 
-  it('blocks submission and shows an error when the new password is too short', async () => {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    const { result } = renderHook(
-      () => useAccountFormProvider({ account, onSaved, onDomainRenamed }),
-      { wrapper: createWrapper(queryClient) },
-    );
-
-    await waitFor(() => expect(result.current.savedValues.sn).toBe('Doe'));
-
-    act(() => {
-      result.current.form.setFieldValue('password', '123');
-      result.current.form.setFieldValue('repeatPassword', '123');
-    });
-    await act(async () => {
-      await result.current.form.handleSubmit();
-    });
-
-    expect(mockCreateSnackbar).toHaveBeenCalledWith(
-      expect.objectContaining({ label: 'The password must have at least {{min}} characters' }),
-    );
-    const modifyAccountAttributes = mockUseModifyAccountAttributes.mock.results[0]?.value;
-    expect(modifyAccountAttributes.mutateAsync).not.toHaveBeenCalled();
-  });
-
   it.each([
-    ['a blank surname', { sn: ' ' }, 'Surname is required'],
-    [
-      'a short password',
-      { password: '123', repeatPassword: '123' },
-      'The password must have at least {{min}} characters',
-    ],
+    ['a blank surname', { sn: ' ' }],
+    ['a short password', { password: '123', repeatPassword: '123' }],
     [
       'a repeated password that does not match',
       { password: 'secret123', repeatPassword: 'secret124' },
-      'Passwords do not match',
     ],
-    [
-      'an invalid phone number',
-      { mobile: '+39 abc' },
-      'Phone numbers can contain only digits, spaces and the symbols -+()/,.',
-    ],
+    ['an invalid phone number', { mobile: '+39 abc' }],
+    ['an invalid recovery email', { zimbraPrefPasswordRecoveryAddress: 'recovery@' }],
     [
       'a quota over the domain limit',
       { totalComputedQuotaLimit: { type: 'limited', value: 21_474_836_480 } },
-      'The total quota exceeds the domain limit',
     ],
-  ])('sends nothing, not even the admin rights removal, with %s', async (_case, changes, label) => {
+  ])('sends nothing and shows no snackbar with %s', async (_case, changes) => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const { result } = renderHook(
       () =>
@@ -477,12 +398,39 @@ describe('useAccountFormProvider', () => {
       await result.current.form.handleSubmit();
     });
 
-    expect(mockCreateSnackbar.mock.calls).toEqual([[{ severity: 'error', label }]]);
+    expect(mockCreateSnackbar).not.toHaveBeenCalled();
     const { mutateAsync: modify } = mockUseModifyAccountAttributes.mock.results[0].value;
     expect(modify).not.toHaveBeenCalled();
     const { mutateAsync: removeMember } = mockUseRemoveDistributionListMember.mock.results[0].value;
     expect(removeMember).not.toHaveBeenCalled();
     expect(onSaved).not.toHaveBeenCalled();
+  });
+
+  it('shows the generic error when the invalid field is not in the list of the tabs', async () => {
+    vi.mocked(buildAccountFormSchema).mockReturnValue(
+      z.looseObject({ displayName: z.string().max(3) }) as unknown as ReturnType<
+        typeof buildAccountFormSchema
+      >,
+    );
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { result } = renderHook(
+      () => useAccountFormProvider({ account, onSaved, onDomainRenamed }),
+      { wrapper: createWrapper(queryClient) },
+    );
+    await waitFor(() => expect(result.current.savedValues.sn).toBe('Doe'));
+
+    act(() => {
+      result.current.form.setFieldValue('displayName', 'New Display Name');
+    });
+    await act(async () => {
+      await result.current.form.handleSubmit();
+    });
+
+    expect(mockCreateSnackbar.mock.calls).toEqual([
+      [{ severity: 'error', label: 'Something went wrong. Please try again.' }],
+    ]);
+    const { mutateAsync: modify } = mockUseModifyAccountAttributes.mock.results[0].value;
+    expect(modify).not.toHaveBeenCalled();
   });
 
   it('saves every change once the invalid field is corrected', async () => {

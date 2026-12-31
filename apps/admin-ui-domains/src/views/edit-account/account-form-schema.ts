@@ -39,22 +39,6 @@ const FIELD_MESSAGES: Record<string, string> = {
   [PASSWORDS_DO_NOT_MATCH]: 'Passwords do not match',
   [INVALID_EMAIL]: 'Enter valid email Address',
   [INVALID_PHONE]: 'allowed chars are whitespaces, numbers and symbols -+()/,.',
-  [QUOTA_EXCEEDS_DOMAIN_LIMIT]: 'The total quota exceeds the domain limit',
-};
-
-const SNACKBAR_MESSAGES: Record<string, { key: string; text: string }> = {
-  [INVALID_EMAIL]: {
-    key: 'account_details.invalid_recovery_email',
-    text: 'The user recovery email is not a valid email address',
-  },
-  [INVALID_PHONE]: {
-    key: 'account_details.invalid_phone_number',
-    text: 'Phone numbers can contain only digits, spaces and the symbols -+()/,.',
-  },
-  [INVALID_QUOTA_NOTIFICATION]: {
-    key: INVALID_QUOTA_NOTIFICATION,
-    text: 'The quota notification message is not valid. Check its subject and text in the General tab.',
-  },
 };
 
 const FIELD_TABS_IN_SCREEN_ORDER: Record<string, string> = {
@@ -174,10 +158,7 @@ type AccountFormErrors =
 
 export function getFirstInvalidField(errors: AccountFormErrors): string | undefined {
   const invalidFields = Object.keys(errors ?? {});
-  return (
-    Object.keys(FIELD_TABS_IN_SCREEN_ORDER).find((field) => invalidFields.includes(field)) ??
-    invalidFields[0]
-  );
+  return Object.keys(FIELD_TABS_IN_SCREEN_ORDER).find((field) => invalidFields.includes(field));
 }
 
 export function getFieldErrorMessage(
@@ -199,15 +180,4 @@ export function getQuotaNotificationErrors(
       | QuotaNotificationValidationError
       | undefined;
   return { subject: getError('subject'), body: getError('body') };
-}
-
-export function getSnackbarErrorMessage(errors: AccountFormErrors, t: TFunction): string {
-  const field = getFirstInvalidField(errors);
-  const issue = field ? errors?.[field]?.[0] : undefined;
-  if (!issue) {
-    return t('label.something_wrong_error_msg', 'Something went wrong. Please try again.');
-  }
-  const { message: key, params } = issue;
-  const message = SNACKBAR_MESSAGES[key] ?? { key, text: FIELD_MESSAGES[key] ?? key };
-  return t(message.key, message.text, params as TOptions);
 }

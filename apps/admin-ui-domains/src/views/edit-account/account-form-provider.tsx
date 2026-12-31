@@ -68,12 +68,7 @@ import { useSetPassword } from '../../services/use-set-password';
 import { useSignatures } from '../../services/use-signatures';
 import { useUserSessions } from '../../services/use-user-sessions';
 import { type AccountFormContextValue, type AccountFormValues } from './account-form-context';
-import {
-  buildAccountFormSchema,
-  getFieldTab,
-  getFirstInvalidField,
-  getSnackbarErrorMessage,
-} from './account-form-schema';
+import { buildAccountFormSchema, getFieldTab, getFirstInvalidField } from './account-form-schema';
 import type { AccountKind } from './account-kind';
 import { invalidateAccountFormQueries } from './invalidate-account-form-queries';
 import { saveAliases } from './save/save-aliases';
@@ -390,7 +385,6 @@ export function useAccountFormProvider({
     },
     onSubmitInvalid: ({ formApi }) => {
       const errors = formApi.state.errorMap.onChange;
-      errorSnackbar(getSnackbarErrorMessage(errors, t));
       const invalidFields = Object.keys(errors ?? {});
       if (invalidFields.some(isQuotaNotificationFieldName)) {
         openCustomNotificationCard();
@@ -398,6 +392,8 @@ export function useAccountFormProvider({
       const firstInvalidField = getFirstInvalidField(errors);
       if (firstInvalidField) {
         focusField(firstInvalidField);
+      } else {
+        notifySaveError();
       }
     },
     onSubmit: async ({ value }) => {
