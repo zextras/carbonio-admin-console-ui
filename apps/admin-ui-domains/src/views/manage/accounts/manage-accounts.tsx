@@ -5,34 +5,34 @@
  */
 import { useQueryClient } from '@tanstack/react-query';
 import {
-	buildFilterChips,
-	Button,
-	type DataTableColumnDef,
-	DataTableCustomize,
-	DataTableFilterChips,
-	type DataTableFilterDef,
-	DataTableFilters,
-	DataTableLiveRegion,
-	DataTablePagination,
-	DataTableRoot,
-	type DataTableRowAction,
-	DataTableSearch,
-	DataTableTable,
-	DataTableTableFooter,
-	DataTableToolbar,
-	ModalOverlay,
-	removeFilterChip,
-	StatusBadge,
-	Tooltip,
-	useSnackbar,
+  buildFilterChips,
+  Button,
+  type DataTableColumnDef,
+  DataTableCustomize,
+  DataTableFilterChips,
+  type DataTableFilterDef,
+  DataTableFilters,
+  DataTableLiveRegion,
+  DataTablePagination,
+  DataTableRoot,
+  type DataTableRowAction,
+  DataTableSearch,
+  DataTableTable,
+  DataTableTableFooter,
+  DataTableToolbar,
+  ModalOverlay,
+  removeFilterChip,
+  StatusBadge,
+  Tooltip,
+  useSnackbar,
 } from '@zextras/ui-components';
 import {
-	buildSearchFilterQuery,
-	enumFilterValues,
-	joinLdapFragments,
-	resolveTableStatus,
-	statusFilterToLdap,
-	useDebouncedValue,
+  buildSearchFilterQuery,
+  enumFilterValues,
+  joinLdapFragments,
+  resolveTableStatus,
+  statusFilterToLdap,
+  useDebouncedValue,
 } from '@zextras/ui-shared';
 import { noop } from 'lodash-es';
 import { useState } from 'react';
@@ -45,51 +45,35 @@ import { useSelectedDomain } from '../../../hooks/use-selected-domain';
 import { useServerTableState } from '../../../hooks/use-server-table-state';
 import { domainQueryKeys } from '../../../services/domain-query-keys';
 import {
-	AccountListEntry,
-	parseAccountListDirectory,
-	useAccountListDirectory,
+  AccountListEntry,
+  parseAccountListDirectory,
+  useAccountListDirectory,
 } from '../../../services/use-account-list-directory';
 import { useModifyAccountAttributes } from '../../../services/use-modify-account-attributes';
 import { getAccountStatusBadgeTone, getStatusDisplay } from '../../../utils/status';
 import { AccountEditPage } from '../../edit-account/account-edit-page';
 import { somethingWrongSnackbarConfig } from '../../edit-account/general-section/utils';
 import { useEditRoute } from '../../edit-account/use-edit-route';
-import {
-	AccountRowItem,
-	flattenAccountAttributes,
-	getAccountUserType,
-} from './account-row';
+import { ACCOUNT_LIST_ATTRS, ACCOUNT_TYPE_LDAP } from './account-list-query';
+import { AccountRowItem, flattenAccountAttributes, getAccountUserType } from './account-row';
 import styles from './accounts.module.css';
 import { CreateAccount } from './create-account/create-account';
 
-const ACCOUNT_LIST_ATTRS =
-	'displayName,zimbraId,zimbraAliasTargetId,cn,sn,zimbraMailHost,uid,zimbraCOSId,zimbraAccountStatus,zimbraLastLogonTimestamp,description,zimbraIsSystemAccount,zimbraIsDelegatedAdminAccount,zimbraIsAdminAccount,zimbraIsSystemResource,zimbraAuthTokenValidityValue,zimbraIsExternalVirtualAccount,zimbraMailStatus,zimbraIsAdminGroup,zimbraCalResType,zimbraDomainType,zimbraDomainName,zimbraDomainStatus,zimbraCreateTimestamp,zimbraMailQuota,zimbraNotes,mail';
-
-const ACCOUNT_TYPE_LDAP: Record<string, string> = {
-	admin: '(&(zimbraIsAdminAccount=TRUE))',
-	delegatedAdmin:
-		'(&(zimbraIsDelegatedAdminAccount=TRUE)(!(zimbraIsAdminAccount=TRUE)))',
-	external: '(&(zimbraIsExternalVirtualAccount=TRUE))',
-	system: '(&(zimbraIsSystemAccount=TRUE))',
-	normal:
-		'(&(!(zimbraIsAdminAccount=TRUE))(!(zimbraIsDelegatedAdminAccount=TRUE))(!(zimbraIsSystemAccount=TRUE))(!(zimbraIsExternalVirtualAccount=TRUE)))',
-};
-
 const ACCOUNT_TYPE_OPTIONS = [
-	{ id: 'admin', label: 'Admin' },
-	{ id: 'delegatedAdmin', label: 'DelegatedAdmin' },
-	{ id: 'external', label: 'External' },
-	{ id: 'system', label: 'System' },
-	{ id: 'normal', label: 'Normal' },
+  { id: 'admin', label: 'Admin' },
+  { id: 'delegatedAdmin', label: 'DelegatedAdmin' },
+  { id: 'external', label: 'External' },
+  { id: 'system', label: 'System' },
+  { id: 'normal', label: 'Normal' },
 ] as const;
 
 const ACCOUNT_STATUS_IDS = [
-	'active',
-	'maintenance',
-	'locked',
-	'closed',
-	'pending',
-	'lockout',
+  'active',
+  'maintenance',
+  'locked',
+  'closed',
+  'pending',
+  'lockout',
 ] as const;
 
 const ACCOUNT_SORTABLE_IDS = new Set(['name', 'displayName']);
@@ -99,488 +83,485 @@ const NAME_SORT: Array<{ id: string; desc: boolean }> = [{ id: 'name', desc: fal
 type AccountSortState = Array<{ id: string; desc: boolean }>;
 
 type AccountListData = {
-	accounts: Array<AccountListEntry>;
-	total: number;
+  accounts: Array<AccountListEntry>;
+  total: number;
 };
 
 function selectAccountListWithTotal(res: { searchTotal?: number }): AccountListData {
-	return {
-		accounts: parseAccountListDirectory(res),
-		total: res?.searchTotal ?? 0,
-	};
+  return {
+    accounts: parseAccountListDirectory(res),
+    total: res?.searchTotal ?? 0,
+  };
 }
 
 function typeFilterToLdap(typeIds: Array<string>): string {
-	const fragments = typeIds
-		.map((id) => ACCOUNT_TYPE_LDAP[id])
-		.filter((fragment): fragment is string => Boolean(fragment));
-	return joinLdapFragments(fragments);
+  const fragments = typeIds
+    .map((id) => ACCOUNT_TYPE_LDAP[id])
+    .filter((fragment): fragment is string => Boolean(fragment));
+  return joinLdapFragments(fragments);
 }
 
 function sortingToAccountParams(sorting: AccountSortState): {
-	sortBy: string;
-	sortAscending: typeof ASC | typeof DESC;
+  sortBy: string;
+  sortAscending: typeof ASC | typeof DESC;
 } {
-	const entry =
-		sorting.find((item) => ACCOUNT_SORTABLE_IDS.has(item.id)) ?? NAME_SORT[0];
-	return {
-		sortBy: entry.id,
-		sortAscending: entry.desc ? DESC : ASC,
-	};
+  const entry = sorting.find((item) => ACCOUNT_SORTABLE_IDS.has(item.id)) ?? NAME_SORT[0];
+  return {
+    sortBy: entry.id,
+    sortAscending: entry.desc ? DESC : ASC,
+  };
 }
 
 type AccountCellProps = {
-	row: { original: AccountRowItem };
+  row: { original: AccountRowItem };
 };
 
 /** Module-level cells so ManageAccounts does not define components inline (S6478). */
 const AccountEmailCell = ({ row }: AccountCellProps) => (
-	<ds-text as="span" size="small" color="gray0" weight="regular">
-		{row.original.name || ' '}
-	</ds-text>
+  <ds-text as="span" size="small" color="gray0" weight="regular">
+    {row.original.name || ' '}
+  </ds-text>
 );
 
 const AccountDisplayNameCell = ({ row }: AccountCellProps) => (
-	<ds-text as="span" size="small" color="gray0" weight="light">
-		{(row.original.displayName as string | undefined) || '\u00a0'}
-	</ds-text>
+  <ds-text as="span" size="small" color="gray0" weight="light">
+    {(row.original.displayName as string | undefined) || '\u00a0'}
+  </ds-text>
 );
 
 const AccountAliasesCell = ({ row }: AccountCellProps) => {
-	const mailAddresses = (row.original.mail as Array<string> | undefined) ?? [];
-	const aliasCount = Math.max(mailAddresses.length - 1, 0);
-	if (aliasCount > 0) {
-		return (
-			<Tooltip placement="bottom" label={mailAddresses.slice(1).join(', ')} maxWidth="auto">
-				<ds-text as="span" size="small" weight="light" color="secondary">
-					{aliasCount}
-				</ds-text>
-			</Tooltip>
-		);
-	}
-	return (
-		<ds-text as="span" size="small" color="secondary" weight="light">
-			0
-		</ds-text>
-	);
+  const mailAddresses = (row.original.mail as Array<string> | undefined) ?? [];
+  const aliasCount = Math.max(mailAddresses.length - 1, 0);
+  if (aliasCount > 0) {
+    return (
+      <Tooltip placement="bottom" label={mailAddresses.slice(1).join(', ')} maxWidth="auto">
+        <ds-text as="span" size="small" weight="light" color="secondary">
+          {aliasCount}
+        </ds-text>
+      </Tooltip>
+    );
+  }
+  return (
+    <ds-text as="span" size="small" color="secondary" weight="light">
+      0
+    </ds-text>
+  );
 };
 
 const AccountTypeCell = ({ row }: AccountCellProps) => (
-	<ds-text as="span" size="small" color="gray0" weight="light">
-		{getAccountUserType(row.original)}
-	</ds-text>
+  <ds-text as="span" size="small" color="gray0" weight="light">
+    {getAccountUserType(row.original)}
+  </ds-text>
 );
 
 const AccountStatusCell = ({ row }: AccountCellProps) => {
-	const { t } = useTranslation();
-	const status = row.original.zimbraAccountStatus as string | undefined;
-	const { label: statusLabel } = getStatusDisplay(status ?? '', t);
-	return <StatusBadge tone={getAccountStatusBadgeTone(status ?? '')} label={statusLabel} />;
+  const { t } = useTranslation();
+  const status = row.original.zimbraAccountStatus as string | undefined;
+  const { label: statusLabel } = getStatusDisplay(status ?? '', t);
+  return <StatusBadge tone={getAccountStatusBadgeTone(status ?? '')} label={statusLabel} />;
 };
 
 const AccountDescriptionCell = ({ row }: AccountCellProps) => {
-	const description = (row.original.description as string | undefined) ?? '\u00a0';
-	return (
-		<Tooltip label={description}>
-			<ds-text as="span" size="small" weight="light" color="gray0">
-				{description}
-			</ds-text>
-		</Tooltip>
-	);
+  const description = (row.original.description as string | undefined) ?? '\u00a0';
+  return (
+    <Tooltip label={description}>
+      <ds-text as="span" size="small" weight="light" color="gray0">
+        {description}
+      </ds-text>
+    </Tooltip>
+  );
 };
 
 export const ManageAccounts = () => {
-	const [t] = useTranslation();
-	const createSnackbar = useSnackbar();
-	const queryClient = useQueryClient();
-	const { domainId } = useParams();
-	const { data: domain } = useSelectedDomain();
-	const domainName = domain?.name;
+  const [t] = useTranslation();
+  const createSnackbar = useSnackbar();
+  const queryClient = useQueryClient();
+  const { domainId } = useParams();
+  const { data: domain } = useSelectedDomain();
+  const domainName = domain?.name;
 
-	const [showCreateAccountView, setShowCreateAccountView] = useState<boolean>(false);
-	const { editingId, initialTab, openEditor, closeEditor } = useEditRoute();
+  const [showCreateAccountView, setShowCreateAccountView] = useState<boolean>(false);
+  const { editingId, initialTab, openEditor, closeEditor } = useEditRoute();
 
-	// #5: the query total is only available after the query hook runs, so
-	// feed it back into the table state via the documented adjust-state-
-	// when-props-change pattern (same as the hook's resetKey); the raw
-	// value keeps a pending query (no placeholder data yet) from clamping.
-	const [totalRowCount, setTotalRowCount] = useState<number | undefined>();
+  // #5: the query total is only available after the query hook runs, so
+  // feed it back into the table state via the documented adjust-state-
+  // when-props-change pattern (same as the hook's resetKey); the raw
+  // value keeps a pending query (no placeholder data yet) from clamping.
+  const [totalRowCount, setTotalRowCount] = useState<number | undefined>();
 
-	const {
-		sorting,
-		setSorting,
-		pagination,
-		setPagination,
-		searchString,
-		setSearchString,
-		filters,
-		setFilters,
-	} = useServerTableState({
-		resetKey: domainId,
-		pageSize: RECORD_DISPLAY_LIMIT,
-		initialSorting: NAME_SORT,
-		totalRowCount,
-	});
+  const {
+    sorting,
+    setSorting,
+    pagination,
+    setPagination,
+    searchString,
+    setSearchString,
+    filters,
+    setFilters,
+  } = useServerTableState({
+    resetKey: domainId,
+    pageSize: RECORD_DISPLAY_LIMIT,
+    initialSorting: NAME_SORT,
+    totalRowCount,
+  });
 
-	const typeFilter = typeFilterToLdap(enumFilterValues(filters, 'type'));
-	const statusFilter = statusFilterToLdap(
-		enumFilterValues(filters, 'status'),
-		'zimbraAccountStatus',
-	);
+  const typeFilter = typeFilterToLdap(enumFilterValues(filters, 'type'));
+  const statusFilter = statusFilterToLdap(
+    enumFilterValues(filters, 'status'),
+    'zimbraAccountStatus',
+  );
 
-	const debouncedSearch = useDebouncedValue(searchString, 700);
-	const searchQuery = buildSearchFilterQuery(debouncedSearch, statusFilter, typeFilter);
-	const { sortBy, sortAscending } = sortingToAccountParams(sorting);
+  const debouncedSearch = useDebouncedValue(searchString, 700);
+  const searchQuery = buildSearchFilterQuery(debouncedSearch, statusFilter, typeFilter);
+  const { sortBy, sortAscending } = sortingToAccountParams(sorting);
 
-	const { data, isPending, isError, error, refetch } = useAccountListDirectory(
-		{
-			attr: ACCOUNT_LIST_ATTRS,
-			type: 'accounts',
-			domainName,
-			query: searchQuery,
-			offset: pagination.pageIndex * pagination.pageSize,
-			limit: pagination.pageSize,
-			sortBy,
-			sortAscending,
-			select: selectAccountListWithTotal,
-		},
-		!!domainName,
-	);
+  const { data, isPending, isError, error, refetch } = useAccountListDirectory(
+    {
+      attr: ACCOUNT_LIST_ATTRS,
+      type: 'accounts',
+      domainName,
+      query: searchQuery,
+      offset: pagination.pageIndex * pagination.pageSize,
+      limit: pagination.pageSize,
+      sortBy,
+      sortAscending,
+      select: selectAccountListWithTotal,
+    },
+    !!domainName,
+  );
 
-	const { data: allAccountsData } = useAccountListDirectory(
-		{
-			attr: ACCOUNT_LIST_ATTRS,
-			type: 'accounts',
-			domainName,
-			query: '',
-			offset: 0,
-			limit: 1,
-			sortBy: 'name',
-			sortAscending: ASC,
-			select: selectAccountListWithTotal,
-		},
-		!!domainName,
-	);
+  const { data: allAccountsData } = useAccountListDirectory(
+    {
+      attr: ACCOUNT_LIST_ATTRS,
+      type: 'accounts',
+      domainName,
+      query: '',
+      offset: 0,
+      limit: 1,
+      sortBy: 'name',
+      sortAscending: ASC,
+      select: selectAccountListWithTotal,
+    },
+    !!domainName,
+  );
 
-	if (data?.total !== totalRowCount) {
-		setTotalRowCount(data?.total);
-	}
+  if (data?.total !== totalRowCount) {
+    setTotalRowCount(data?.total);
+  }
 
-	const modifyAccountAttributes = useModifyAccountAttributes();
+  const modifyAccountAttributes = useModifyAccountAttributes();
 
-	useQueryErrorSnackbar(error);
+  useQueryErrorSnackbar(error);
 
-	const openDetailView = (account: AccountRowItem): void => {
-		openEditor(account.id);
-	};
+  const openDetailView = (account: AccountRowItem): void => {
+    openEditor(account.id);
+  };
 
-	const openCreatedAccount = (account: AccountRowItem): void => {
-		openEditor(account.id, { tab: ADMINISTRATION });
-	};
+  const openCreatedAccount = (account: AccountRowItem): void => {
+    openEditor(account.id, { tab: ADMINISTRATION });
+  };
 
-	const refreshAccountList = (): void => {
-		void queryClient.invalidateQueries({
-			queryKey: domainQueryKeys.accountListDirectory.base(),
-		});
-	};
+  const refreshAccountList = (): void => {
+    void queryClient.invalidateQueries({
+      queryKey: domainQueryKeys.accountListDirectory.base(),
+    });
+  };
 
-	const handleAccountCreated = (created: boolean): void => {
-		if (created) {
-			void queryClient.invalidateQueries({ queryKey: domainQueryKeys.accountCount.base() });
-		}
-	};
+  const handleAccountCreated = (created: boolean): void => {
+    if (created) {
+      void queryClient.invalidateQueries({ queryKey: domainQueryKeys.accountCount.base() });
+    }
+  };
 
-	const handleAccountDeleted = (): void => {
-		void queryClient.invalidateQueries({ queryKey: domainQueryKeys.accountListDirectory.base() });
-		void queryClient.invalidateQueries({ queryKey: domainQueryKeys.accountCount.base() });
-	};
+  const handleAccountDeleted = (): void => {
+    void queryClient.invalidateQueries({ queryKey: domainQueryKeys.accountListDirectory.base() });
+    void queryClient.invalidateQueries({ queryKey: domainQueryKeys.accountCount.base() });
+  };
 
-	const accounts: Array<AccountRowItem> = (data?.accounts ?? []).map(flattenAccountAttributes);
-	const totalAccount = data?.total ?? 0;
-	const totalAccountsCatalog = allAccountsData?.total ?? 0;
-	const tableStatus = resolveTableStatus(isPending, isError, accounts.length);
+  const accounts: Array<AccountRowItem> = (data?.accounts ?? []).map(flattenAccountAttributes);
+  const totalAccount = data?.total ?? 0;
+  const totalAccountsCatalog = allAccountsData?.total ?? 0;
+  const tableStatus = resolveTableStatus(isPending, isError, accounts.length);
 
-	const filterDefs: Array<DataTableFilterDef> = [
-		{
-			id: 'type',
-			label: t('label.type', 'Type'),
-			type: 'enum',
-			options: ACCOUNT_TYPE_OPTIONS.map((option) => ({
-				label: option.label,
-				value: option.id,
-			})),
-		},
-		{
-			id: 'status',
-			label: t('label.status', 'Status'),
-			type: 'enum',
-			options: ACCOUNT_STATUS_IDS.map((value) => {
-				const { label } = getStatusDisplay(value, t);
-				return { label, value };
-			}),
-		},
-	];
+  const filterDefs: Array<DataTableFilterDef> = [
+    {
+      id: 'type',
+      label: t('label.type', 'Type'),
+      type: 'enum',
+      options: ACCOUNT_TYPE_OPTIONS.map((option) => ({
+        label: option.label,
+        value: option.id,
+      })),
+    },
+    {
+      id: 'status',
+      label: t('label.status', 'Status'),
+      type: 'enum',
+      options: ACCOUNT_STATUS_IDS.map((value) => {
+        const { label } = getStatusDisplay(value, t);
+        return { label, value };
+      }),
+    },
+  ];
 
-	const rowActions: Array<DataTableRowAction> = [
-		{ id: 'edit', label: t('label.edit_account', 'Edit account') },
-	];
+  const rowActions: Array<DataTableRowAction> = [
+    { id: 'edit', label: t('label.edit_account', 'Edit account') },
+  ];
 
-	// Only name and display name are sortable server-side; clearing them
-	// falls back to name ascending (the SearchDirectory default).
-	function handleSortingChange(
-		updater: AccountSortState | ((prev: AccountSortState) => AccountSortState),
-	): void {
-		setSorting((prev) => {
-			const next = typeof updater === 'function' ? updater(prev) : updater;
-			const sortableOnly = next
-				.filter((entry) => ACCOUNT_SORTABLE_IDS.has(entry.id))
-				.slice(0, 1);
-			return sortableOnly.length > 0 ? sortableOnly : NAME_SORT;
-		});
-	}
+  // Only name and display name are sortable server-side; clearing them
+  // falls back to name ascending (the SearchDirectory default).
+  function handleSortingChange(
+    updater: AccountSortState | ((prev: AccountSortState) => AccountSortState),
+  ): void {
+    setSorting((prev) => {
+      const next = typeof updater === 'function' ? updater(prev) : updater;
+      const sortableOnly = next.filter((entry) => ACCOUNT_SORTABLE_IDS.has(entry.id)).slice(0, 1);
+      return sortableOnly.length > 0 ? sortableOnly : NAME_SORT;
+    });
+  }
 
-	function handleCellEditCommit({
-		columnId,
-		value,
-		row,
-	}: {
-		rowId: string;
-		columnId: string;
-		value: string;
-		row: AccountRowItem;
-	}): void {
-		if (columnId !== 'displayName') {
-			return;
-		}
-		void modifyAccountAttributes
-			.mutateAsync({
-				id: row.id,
-				modifiedData: { displayName: value },
-			})
-			.then(() => {
-				createSnackbar({
-					severity: 'success',
-					label: t('label.display_name_saved', 'Display name saved: {{value}}', {
-						value,
-					}),
-				});
-				refreshAccountList();
-			})
-			.catch((mutationError: { message?: string }) => {
-				createSnackbar(somethingWrongSnackbarConfig(mutationError, t));
-			});
-	}
+  function handleCellEditCommit({
+    columnId,
+    value,
+    row,
+  }: {
+    rowId: string;
+    columnId: string;
+    value: string;
+    row: AccountRowItem;
+  }): void {
+    if (columnId !== 'displayName') {
+      return;
+    }
+    void modifyAccountAttributes
+      .mutateAsync({
+        id: row.id,
+        modifiedData: { displayName: value },
+      })
+      .then(() => {
+        createSnackbar({
+          severity: 'success',
+          label: t('label.display_name_saved', 'Display name saved: {{value}}', {
+            value,
+          }),
+        });
+        refreshAccountList();
+      })
+      .catch((mutationError: { message?: string }) => {
+        createSnackbar(somethingWrongSnackbarConfig(mutationError, t));
+      });
+  }
 
-	const columns: Array<DataTableColumnDef<AccountRowItem>> = [
-		{
-			id: 'name',
-			accessorKey: 'name',
-			header: t('label.email', 'Email'),
-			enableSorting: true,
-			meta: { width: '350px', fixed: true, primary: true, copyable: true },
-			cell: AccountEmailCell,
-		},
-		{
-			id: 'displayName',
-			accessorFn: (row) => (row.displayName as string | undefined) ?? '',
-			header: t('label.person_name', 'Name'),
-			enableSorting: true,
-			meta: { width: '12rem', fixed: true, editable: true },
-			cell: AccountDisplayNameCell,
-		},
-		{
-			id: 'aliases',
-			accessorFn: (row) => {
-				const mailAddresses = (row.mail as Array<string> | undefined) ?? [];
-				return Math.max(mailAddresses.length - 1, 0);
-			},
-			header: t('label.Aliases', 'Aliases'),
-			enableSorting: false,
-			meta: { width: '10%', align: 'right' },
-			cell: AccountAliasesCell,
-		},
-		{
-			id: 'type',
-			accessorFn: (row) => getAccountUserType(row),
-			header: t('label.type', 'Type'),
-			enableSorting: false,
-			meta: { width: '10%' },
-			cell: AccountTypeCell,
-		},
-		{
-			id: 'status',
-			accessorFn: (row) => (row.zimbraAccountStatus as string | undefined) ?? '',
-			header: t('label.status', 'Status'),
-			enableSorting: false,
-			meta: { width: '10%' },
-			cell: AccountStatusCell,
-		},
-		{
-			id: 'description',
-			accessorFn: (row) => (row.description as string | undefined) ?? '',
-			header: t('label.description', 'Description'),
-			enableSorting: false,
-			meta: { width: '30%' },
-			cell: AccountDescriptionCell,
-		},
-	];
+  const columns: Array<DataTableColumnDef<AccountRowItem>> = [
+    {
+      id: 'name',
+      accessorKey: 'name',
+      header: t('label.email', 'Email'),
+      enableSorting: true,
+      meta: { width: '350px', fixed: true, primary: true, copyable: true },
+      cell: AccountEmailCell,
+    },
+    {
+      id: 'displayName',
+      accessorFn: (row) => (row.displayName as string | undefined) ?? '',
+      header: t('label.person_name', 'Name'),
+      enableSorting: true,
+      meta: { width: '12rem', fixed: true, editable: true },
+      cell: AccountDisplayNameCell,
+    },
+    {
+      id: 'aliases',
+      accessorFn: (row) => {
+        const mailAddresses = (row.mail as Array<string> | undefined) ?? [];
+        return Math.max(mailAddresses.length - 1, 0);
+      },
+      header: t('label.Aliases', 'Aliases'),
+      enableSorting: false,
+      meta: { width: '10%', align: 'right' },
+      cell: AccountAliasesCell,
+    },
+    {
+      id: 'type',
+      accessorFn: (row) => getAccountUserType(row),
+      header: t('label.type', 'Type'),
+      enableSorting: false,
+      meta: { width: '10%' },
+      cell: AccountTypeCell,
+    },
+    {
+      id: 'status',
+      accessorFn: (row) => (row.zimbraAccountStatus as string | undefined) ?? '',
+      header: t('label.status', 'Status'),
+      enableSorting: false,
+      meta: { width: '10%' },
+      cell: AccountStatusCell,
+    },
+    {
+      id: 'description',
+      accessorFn: (row) => (row.description as string | undefined) ?? '',
+      header: t('label.description', 'Description'),
+      enableSorting: false,
+      meta: { width: '30%' },
+      cell: AccountDescriptionCell,
+    },
+  ];
 
-	const filterChips = buildFilterChips(filters, filterDefs);
-	const showPaginationControls = totalAccount > RECORD_DISPLAY_LIMIT;
+  const filterChips = buildFilterChips(filters, filterDefs);
+  const showPaginationControls = totalAccount > RECORD_DISPLAY_LIMIT;
 
-	return (
-		<>
-			{editingId && (
-				<AccountEditPage
-					key={editingId}
-					accountId={editingId}
-					initialTab={initialTab}
-					onClose={closeEditor}
-					onSaved={refreshAccountList}
-					onDeleted={handleAccountDeleted}
-				/>
-			)}
-		<div className={styles.page} hidden={!!editingId}>
-			<div className={styles.headerOuterRow}>
-				<div className={styles.headerBar}>
-					<div className={styles.headerRow}>
-						<div className={styles.headerSide}>
-							<div className={styles.headerTitles}>
-								<ds-text as="h1" size="medium" weight="bold" color="gray0">
-									{t('domain.accounts.title', 'Accounts')}
-								</ds-text>
-								<ds-text as="p" size="small" weight="light" color="gray1">
-									{t('domain.accounts.count', '{{count}} accounts', {
-										count: totalAccountsCatalog,
-									})}
-								</ds-text>
-							</div>
-						</div>
-						<div className={styles.headerActions}>
-							<Button
-								color="primary"
-								icon="Plus"
-								iconPlacement="left"
-								label={t('label.add_account', 'Add account')}
-								style={{ textTransform: 'none' }}
-								onClick={(): void => setShowCreateAccountView(true)}
-							/>
-						</div>
-					</div>
-				</div>
-			</div>
-			<div className={styles.dividerRow}>
-				<ds-divider></ds-divider>
-			</div>
-			<div className={styles.scrollArea}>
-				<div className={styles.contentRow}>
-					<div className={styles.tablePanel}>
-						<div className={styles.tableRow}>
-							<DataTableRoot
-								data={accounts}
-								columns={columns}
-								getRowId={(row) => row.id}
-								primaryColumnId="name"
-								getRowLabel={(account) => account.name}
-								manualSorting
-								manualPagination
-								manualFiltering
-								rowCount={totalAccount}
-								persistenceKey="admin.domains.manage-accounts"
-								state={{ sorting, pagination }}
-								onSortingChange={handleSortingChange}
-								onPaginationChange={setPagination}
-								rowActions={rowActions}
-								rowActionsMode="direct"
-								onRowAction={({ action, row }) => {
-									if (action.id === 'edit') {
-										openDetailView(row);
-									}
-								}}
-							>
-								<DataTableLiveRegion />
-								<DataTableToolbar>
-									<DataTableSearch
-										value={searchString}
-										onSearchChange={setSearchString}
-										placeholder={t(
-											'label.i_am_looking_for_this_account',
-											`I'm looking for this account…`,
-										)}
-										label={t(
-											'label.i_am_looking_for_this_account',
-											`I'm looking for this account…`,
-										)}
-									/>
-									<DataTableFilters
-										filterDefs={filterDefs}
-										filters={filters}
-										onFiltersChange={setFilters}
-										onApplyResetSelection={noop}
-									/>
-									<DataTableCustomize />
-								</DataTableToolbar>
-								{filterChips.length > 0 && (
-									<DataTableFilterChips
-										chips={filterChips}
-										onRemoveChip={(chip) => {
-											setFilters(removeFilterChip(filters, chip));
-										}}
-										onClearAll={() => {
-											setFilters({});
-										}}
-									/>
-								)}
-								<DataTableTable
-									aria-label={t('domain.accounts.title', 'Accounts')}
-									status={tableStatus}
-									onRetry={() => {
-										void refetch();
-									}}
-									onRowClick={openDetailView}
-									emptyTitle={t('label.this_list_is_empty', 'This list is empty.')}
-									emptyDescription={
-										<Trans
-											i18nKey="label.create_account_list_msg"
-											defaults="You can create a new Account by clicking on <bold>Create</bold> button (upper right corner) or on the Add (<bold>+</bold>) button up here"
-											components={{ bold: <strong /> }}
-										/>
-									}
-									errorTitle={t('label.something_went_wrong', 'Something went wrong')}
-									errorDescription={t(
-										'label.could_not_load_accounts',
-										'We could not load accounts. Try again.',
-									)}
-									retryLabel={t('label.retry', 'Retry')}
-									onCellEditCommit={handleCellEditCommit}
-								/>
-								{tableStatus !== 'loading' &&
-									tableStatus !== 'error' &&
-									(showPaginationControls ? (
-										<DataTablePagination />
-									) : (
-										<DataTableTableFooter paginationThreshold={RECORD_DISPLAY_LIMIT} />
-									))}
-							</DataTableRoot>
-						</div>
-					</div>
-				</div>
-			</div>
-			{showCreateAccountView && (
-				<ModalOverlay
-									open={showCreateAccountView}
-									label={t('account.new.create_account_wizard', 'Create Account Wizard')}
-									maxWidth="58.75rem"
-								>
-					<CreateAccount
-						setShowCreateAccountView={setShowCreateAccountView}
-						setIsAccountCreated={handleAccountCreated}
-						getAccountList={refreshAccountList}
-						onOpenCreatedAccount={openCreatedAccount}
-					/>
-				</ModalOverlay>
-			)}
-		</div>
-		</>
-	);
+  return (
+    <>
+      {editingId && (
+        <AccountEditPage
+          key={editingId}
+          accountId={editingId}
+          initialTab={initialTab}
+          onClose={closeEditor}
+          onSaved={refreshAccountList}
+          onDeleted={handleAccountDeleted}
+        />
+      )}
+      <div className={styles.page} hidden={!!editingId}>
+        <div className={styles.headerOuterRow}>
+          <div className={styles.headerBar}>
+            <div className={styles.headerRow}>
+              <div className={styles.headerSide}>
+                <div className={styles.headerTitles}>
+                  <ds-text as="h1" size="medium" weight="bold" color="gray0">
+                    {t('domain.accounts.title', 'Accounts')}
+                  </ds-text>
+                  <ds-text as="p" size="small" weight="light" color="gray1">
+                    {t('domain.accounts.count', '{{count}} accounts', {
+                      count: totalAccountsCatalog,
+                    })}
+                  </ds-text>
+                </div>
+              </div>
+              <div className={styles.headerActions}>
+                <Button
+                  color="primary"
+                  icon="Plus"
+                  iconPlacement="left"
+                  label={t('label.add_account', 'Add account')}
+                  style={{ textTransform: 'none' }}
+                  onClick={(): void => setShowCreateAccountView(true)}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className={styles.dividerRow}>
+          <ds-divider></ds-divider>
+        </div>
+        <div className={styles.scrollArea}>
+          <div className={styles.contentRow}>
+            <div className={styles.tablePanel}>
+              <div className={styles.tableRow}>
+                <DataTableRoot
+                  data={accounts}
+                  columns={columns}
+                  getRowId={(row) => row.id}
+                  primaryColumnId="name"
+                  getRowLabel={(account) => account.name}
+                  manualSorting
+                  manualPagination
+                  manualFiltering
+                  rowCount={totalAccount}
+                  persistenceKey="admin.domains.manage-accounts"
+                  state={{ sorting, pagination }}
+                  onSortingChange={handleSortingChange}
+                  onPaginationChange={setPagination}
+                  rowActions={rowActions}
+                  rowActionsMode="direct"
+                  onRowAction={({ action, row }) => {
+                    if (action.id === 'edit') {
+                      openDetailView(row);
+                    }
+                  }}
+                >
+                  <DataTableLiveRegion />
+                  <DataTableToolbar>
+                    <DataTableSearch
+                      value={searchString}
+                      onSearchChange={setSearchString}
+                      placeholder={t(
+                        'label.i_am_looking_for_this_account',
+                        `I'm looking for this account…`,
+                      )}
+                      label={t(
+                        'label.i_am_looking_for_this_account',
+                        `I'm looking for this account…`,
+                      )}
+                    />
+                    <DataTableFilters
+                      filterDefs={filterDefs}
+                      filters={filters}
+                      onFiltersChange={setFilters}
+                      onApplyResetSelection={noop}
+                    />
+                    <DataTableCustomize />
+                  </DataTableToolbar>
+                  {filterChips.length > 0 && (
+                    <DataTableFilterChips
+                      chips={filterChips}
+                      onRemoveChip={(chip) => {
+                        setFilters(removeFilterChip(filters, chip));
+                      }}
+                      onClearAll={() => {
+                        setFilters({});
+                      }}
+                    />
+                  )}
+                  <DataTableTable
+                    aria-label={t('domain.accounts.title', 'Accounts')}
+                    status={tableStatus}
+                    onRetry={() => {
+                      void refetch();
+                    }}
+                    onRowClick={openDetailView}
+                    emptyTitle={t('label.this_list_is_empty', 'This list is empty.')}
+                    emptyDescription={
+                      <Trans
+                        i18nKey="label.create_account_list_msg"
+                        defaults="You can create a new Account by clicking on <bold>Create</bold> button (upper right corner) or on the Add (<bold>+</bold>) button up here"
+                        components={{ bold: <strong /> }}
+                      />
+                    }
+                    errorTitle={t('label.something_went_wrong', 'Something went wrong')}
+                    errorDescription={t(
+                      'label.could_not_load_accounts',
+                      'We could not load accounts. Try again.',
+                    )}
+                    retryLabel={t('label.retry', 'Retry')}
+                    onCellEditCommit={handleCellEditCommit}
+                  />
+                  {tableStatus !== 'loading' &&
+                    tableStatus !== 'error' &&
+                    (showPaginationControls ? (
+                      <DataTablePagination />
+                    ) : (
+                      <DataTableTableFooter paginationThreshold={RECORD_DISPLAY_LIMIT} />
+                    ))}
+                </DataTableRoot>
+              </div>
+            </div>
+          </div>
+        </div>
+        {showCreateAccountView && (
+          <ModalOverlay
+            open={showCreateAccountView}
+            label={t('account.new.create_account_wizard', 'Create Account Wizard')}
+            maxWidth="58.75rem"
+          >
+            <CreateAccount
+              setShowCreateAccountView={setShowCreateAccountView}
+              setIsAccountCreated={handleAccountCreated}
+              getAccountList={refreshAccountList}
+              onOpenCreatedAccount={openCreatedAccount}
+            />
+          </ModalOverlay>
+        )}
+      </div>
+    </>
+  );
 };

@@ -109,6 +109,24 @@ export function accountApi(page: Page, domain: string) {
     return {id: account.id, name: account.name};
   }
 
+  // Creates a global admin ('admin') or a delegated admin ('delegated') account; returns its id and name.
+  async function createAdminAccount(
+    name: string,
+    password: string,
+    kind: 'admin' | 'delegated',
+  ): Promise<{id: string; name: string}> {
+    const adminAttr = kind === 'admin' ? 'zimbraIsAdminAccount' : 'zimbraIsDelegatedAdminAccount';
+    const body = await soapRequest('CreateAccountRequest', {
+      name: {_content: name},
+      password: {_content: password},
+      a: [{n: adminAttr, _content: 'TRUE'}],
+    });
+    const raw = body.CreateAccountResponse?.account;
+    const account = Array.isArray(raw) ? raw[0] : raw;
+    expect(account?.id, `CreateAccountResponse should hold the id of ${name}`).toBeTruthy();
+    return {id: account.id, name: account.name};
+  }
+
   async function accountExists(name: string): Promise<boolean> {
     const response = await page.request.post(`${SOAP_URL}${SOAP_REQUESTS.GetAccountRequest}`, {
       data: {
@@ -459,6 +477,7 @@ export function accountApi(page: Page, domain: string) {
   return {
     resetAccountQuota,
     createAccount,
+    createAdminAccount,
     accountExists,
     getAccountIdByGetAccount,
     getCalendarResourceId,

@@ -10,6 +10,7 @@ import { FC, Suspense } from 'react';
 import { useLocation } from 'react-router';
 
 import { CREATE_NEW_DOMAIN_ROUTE_ID } from '../constants';
+import { useAdministratorsTableWidthStore } from '../store/administrators-table-width';
 import { useResourcesTableWidthStore } from '../store/resources-table-width';
 import { contentMaxWidth } from './content-max-width';
 import { DomainContentPanel } from './domain-content-panel';
@@ -20,6 +21,7 @@ export const AppView: FC = () => {
   const detailViewMaxWidth = useDetailViewMaxWidth();
   const { pathname } = useLocation();
   const resourcesTableWidth = useResourcesTableWidthStore((s) => s.width);
+  const administratorsTableWidth = useAdministratorsTableWidthStore((s) => s.width);
   const isCreateNewDomain = pathname.includes(CREATE_NEW_DOMAIN_ROUTE_ID);
 
   return (
@@ -41,7 +43,12 @@ export const AppView: FC = () => {
         <Container style={{ maxWidth: '100%' }}>
           <Container
             style={{
-              maxWidth: contentMaxWidth(detailViewMaxWidth, pathname, resourcesTableWidth),
+              maxWidth: contentMaxWidth(
+                detailViewMaxWidth,
+                pathname,
+                resourcesTableWidth,
+                administratorsTableWidth,
+              ),
               transition: 'width 300ms',
             }}
           >
