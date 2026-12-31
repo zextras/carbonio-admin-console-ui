@@ -24,6 +24,7 @@ import {
 import {
   buildSearchFilterQuery,
   enumFilterValues,
+  joinLdapFragments,
   resolveTableStatus,
   useDebouncedValue,
 } from '@zextras/ui-shared';
@@ -39,8 +40,10 @@ import {
   parseAccountListDirectory,
   useAccountListDirectory,
 } from '../../../services/use-account-list-directory';
+import { useAdministratorsTableWidthStore } from '../../../store/administrators-table-width';
 import { AccountEditPage } from '../../edit-account/account-edit-page';
 import { useEditRoute } from '../../edit-account/use-edit-route';
+import { ACCOUNT_LIST_ATTRS, ACCOUNT_TYPE_LDAP } from '../../manage/accounts/account-list-query';
 import {
   type AccountRowItem,
   flattenAccountAttributes,
@@ -48,13 +51,10 @@ import {
 } from '../../manage/accounts/account-row';
 import styles from './global-administrators.module.css';
 
-const ADMIN_ACCOUNT_ATTRS =
-  'displayName,zimbraId,zimbraAliasTargetId,cn,sn,zimbraMailHost,uid,zimbraCOSId,zimbraAccountStatus,zimbraLastLogonTimestamp,description,zimbraIsSystemAccount,zimbraIsDelegatedAdminAccount,zimbraIsAdminAccount,zimbraIsSystemResource,zimbraAuthTokenValidityValue,zimbraIsExternalVirtualAccount,zimbraMailStatus,zimbraIsAdminGroup,zimbraCalResType,zimbraDomainType,zimbraDomainName,zimbraDomainStatus,zimbraCreateTimestamp,zimbraMailQuota,zimbraNotes,mail';
-
-const ADMIN_ONLY_FILTER = '(&(zimbraIsAdminAccount=TRUE))';
-const DELEGATED_ONLY_FILTER =
-  '(&(zimbraIsDelegatedAdminAccount=TRUE)(!(zimbraIsAdminAccount=TRUE)))';
-const ALL_ADMINS_FILTER = `(|${ADMIN_ONLY_FILTER}${DELEGATED_ONLY_FILTER})`;
+const ALL_ADMINS_FILTER = joinLdapFragments([
+  ACCOUNT_TYPE_LDAP.admin,
+  ACCOUNT_TYPE_LDAP.delegatedAdmin,
+]);
 
 const ADMIN_SORTABLE_IDS = new Set(['name']);
 const NAME_SORT: Array<{ id: string; desc: boolean }> = [{ id: 'name', desc: false }];
@@ -81,7 +81,8 @@ function selectAdminListWithTotal(res: { searchTotal?: number }): AdminListData 
 function buildAdminDirectoryQuery(searchText: string, selectedTypes: Array<string>): string {
   let typeClause = ALL_ADMINS_FILTER;
   if (selectedTypes.length === 1) {
-    typeClause = selectedTypes[0] === 'admin' ? ADMIN_ONLY_FILTER : DELEGATED_ONLY_FILTER;
+    typeClause =
+      selectedTypes[0] === 'admin' ? ACCOUNT_TYPE_LDAP.admin : ACCOUNT_TYPE_LDAP.delegatedAdmin;
   }
   const searchClause = buildSearchFilterQuery(searchText, '');
   return searchClause ? `(&${typeClause}${searchClause})` : typeClause;
@@ -137,6 +138,8 @@ export const GlobalAdministrators = () => {
   const [t] = useTranslation();
   const queryClient = useQueryClient();
   const { editingId, openEditor, closeEditor } = useEditRoute();
+  const tableWidth = useAdministratorsTableWidthStore((s) => s.width);
+  const setTableWidth = useAdministratorsTableWidthStore((s) => s.setWidth);
   const [totalRowCount, setTotalRowCount] = useState<number | undefined>();
 
   const {
@@ -160,7 +163,7 @@ export const GlobalAdministrators = () => {
   const { sortBy, sortAscending } = sortingToAdminParams(sorting);
 
   const { data, isPending, isError, error, refetch } = useAccountListDirectory({
-    attr: ADMIN_ACCOUNT_ATTRS,
+    attr: ACCOUNT_LIST_ATTRS,
     type: 'accounts',
     domainName: '',
     query: searchQuery,
@@ -172,7 +175,7 @@ export const GlobalAdministrators = () => {
   });
 
   const { data: allAdminsData } = useAccountListDirectory({
-    attr: ADMIN_ACCOUNT_ATTRS,
+    attr: ACCOUNT_LIST_ATTRS,
     type: 'accounts',
     domainName: '',
     query: ALL_ADMINS_FILTER,
@@ -338,7 +341,7 @@ export const GlobalAdministrators = () => {
                     onFiltersChange={setFilters}
                     onApplyResetSelection={noop}
                   />
-                  <DataTableCustomize />
+                  <DataTableCustomize width={tableWidth} onWidthChange={setTableWidth} />
                 </DataTableToolbar>
                 {filterChips.length > 0 && (
                   <DataTableFilterChips

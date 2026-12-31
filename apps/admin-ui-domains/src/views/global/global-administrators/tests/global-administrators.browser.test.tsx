@@ -360,14 +360,31 @@ describe('GlobalAdministrators (browser)', () => {
         .toBe(true);
     });
 
-    it('should allow typing in the search input', async () => {
-      setupSearchDirectoryInterceptor();
+    it('should search administrators with the typed text and the admin type clause', async () => {
+      const calls = interceptDynamicSearchDirectory(() => ({
+        account: ADMIN_ACCOUNTS,
+        searchTotal: ADMIN_ACCOUNTS.length,
+        more: false,
+      }));
 
       await setupBrowserTest(<GlobalAdministrators />);
+      await expect.element(page.getByText('admin@example.com')).toBeVisible();
 
       const searchInput = page.getByLabelText(`I'm looking for this account…`);
       await userEvent.type(searchInput, 'admin');
-      await expect.element(searchInput).toHaveValue('admin');
+
+      await expect
+        .poll(() =>
+          calls.some((call) => {
+            const query = queryContent(call);
+            return (
+              query.includes('mail=*admin*') &&
+              query.includes('zimbraIsAdminAccount=TRUE') &&
+              query.includes('zimbraIsDelegatedAdminAccount=TRUE')
+            );
+          }),
+        )
+        .toBe(true);
     });
 
     it('should request the next page when total exceeds ten', async () => {
@@ -405,6 +422,33 @@ describe('GlobalAdministrators (browser)', () => {
       await setupBrowserTest(<GlobalAdministrators />);
 
       await expect.element(page.getByText('Something went wrong')).toBeVisible();
+    });
+  });
+
+  describe('Table width', () => {
+    function widthOption(name: 'Standard' | 'Full width') {
+      return page.getByRole('radiogroup', { name: 'Width' }).getByRole('radio', { name });
+    }
+
+    it('remembers the Full width choice when the page is opened again', async () => {
+      setupSearchDirectoryInterceptor();
+      const firstVisit = await setupBrowserTest(<GlobalAdministrators />);
+      await expect.element(page.getByText('admin@example.com')).toBeVisible();
+      await page.getByRole('button', { name: 'Customize' }).click();
+      await expect.element(widthOption('Standard')).toBeChecked();
+
+      await widthOption('Full width').click();
+      await expect.element(widthOption('Full width')).toBeChecked();
+      await firstVisit.unmount();
+
+      await setupBrowserTest(<GlobalAdministrators />);
+      await expect.element(page.getByText('admin@example.com')).toBeVisible();
+      await page.getByRole('button', { name: 'Customize' }).click();
+      await expect.element(widthOption('Full width')).toBeChecked();
+
+      // Back to the default, so the choice does not leak into later tests.
+      await widthOption('Standard').click();
+      await expect.element(widthOption('Standard')).toBeChecked();
     });
   });
 

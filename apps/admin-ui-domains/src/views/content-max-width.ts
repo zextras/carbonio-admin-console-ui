@@ -6,20 +6,36 @@
 
 import type { DataTableWidth } from '@zextras/ui-components';
 
-import { RESOURCES } from '../constants';
+import { ADMINISTRATORS, RESOURCES } from '../constants';
+
+function lastPathSegment(pathname: string): string | undefined {
+  return pathname.split('/').findLast((segment) => segment !== '');
+}
 
 function isResourcesPage(pathname: string): boolean {
-  return pathname.split('/').findLast((segment) => segment !== '') === RESOURCES;
+  return lastPathSegment(pathname) === RESOURCES;
+}
+
+function isAdministratorsListPage(pathname: string): boolean {
+  return lastPathSegment(pathname) === ADMINISTRATORS;
 }
 
 /**
  * The max-width of the domains content panel: the shared detail-view cap, lifted on the
- * resources page while its table is set to full width. Every other page keeps the cap.
+ * resources or Global Administrators list while that table is set to full width. Every other
+ * page, including the account editor, keeps the cap.
  */
 export function contentMaxWidth(
   cap: string,
   pathname: string,
   resourcesTableWidth: DataTableWidth,
+  administratorsTableWidth: DataTableWidth,
 ): string {
-  return resourcesTableWidth === 'full' && isResourcesPage(pathname) ? 'none' : cap;
+  if (resourcesTableWidth === 'full' && isResourcesPage(pathname)) {
+    return 'none';
+  }
+  if (administratorsTableWidth === 'full' && isAdministratorsListPage(pathname)) {
+    return 'none';
+  }
+  return cap;
 }
